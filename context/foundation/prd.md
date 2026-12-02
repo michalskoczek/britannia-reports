@@ -1,9 +1,9 @@
 ---
 project: "Britannia Reports"
-version: 1
+version: 2
 status: draft
 created: 2026-05-23
-updated: 2026-08-03
+updated: 2026-12-02
 context_type: brownfield
 product_type: web-app
 target_scale:
@@ -19,6 +19,8 @@ timeline_budget:
 # Britannia Reports — PRD
 
 Brownfield change to an existing Angular web app: turn a stateless public PDF-form tool into a stateful multi-user product with accounts, a student database, reusable templates limited to one form type, and a role-shaped admin scaffold. Sections below describe the delta against the current system, not the full system.
+
+> **Amended 2026-12-02 — v2 scope.** The MVP described here is live. This document now also carries the scope of the v2 redesign and the Cambridge CSV import, added as dated amendments next to the text they change; new requirements are FR-019 to FR-028. Wherever an MVP statement and a 2026-12-02 amendment disagree, the amendment wins. v2 is delivered to the staging environment first and reaches production only after the client accepts it.
 
 ## Current System Overview
 
@@ -72,6 +74,7 @@ A new role introduced by this change. Before: not a user of the current app at a
 - **Bilingual UI preserved and extended.** Polish / English switching continues to work across the four existing form types and is extended (with translations shipped from day one) to every new surface: sign-in, student management, template management.
 - **Three non-templated form types unchanged — behaviourally and visually.** End-of-school-year, Cambridge, and Teddy Eddie forms behave *and look* exactly as today — fields, validation, layout, on-screen presentation (colours, component styling, table styling), and PDF output. "Unchanged" here is a visual guardrail as well as a behavioural one: an incidental restyle counts as a regression, not as polish.
   - **One carve-out, added 2026-07-27.** The end-of-school-year and Cambridge forms are exempt from the *on-screen* half of this guardrail for exactly one deliberate change: the design refresh in roadmap slice `S-05` — split on 2026-07-27 into `S-05a` (`report-design-language`, extraction) and `S-05b` (`report-design-refresh`, application), which together bring them onto the Teddy Eddie form's visual language. Everything else stays in force for them — fields, validation, and PDF output are untouched, and no other visual change is licensed. The Teddy Eddie form is the reference design and stays under the full guardrail, visual half included.
+  - **Amended 2026-12-02 (v2) — the on-screen half is lifted for all four forms; the PDF half is not.** The redesign changes the layout and controls of every report form, Teddy Eddie included (FR-019, FR-022 to FR-024, FR-028). What each form collects and the PDF it produces stay as they are. The PDF fidelity guardrail above remains in force without exceptions, and any change to a PDF definition runs `docs/pdf-fidelity-check.md`.
 
 ## User Stories
 
@@ -91,6 +94,36 @@ A new role introduced by this change. Before: not a user of the current app at a
 - The student picker populates student-identity fields (name, free-text class label — but see FR-005's 2026-07-31 amendment: there are four such fields and `class` is a select). Template apply never writes to those fields; they are owned by the picker.
 - Polish / English switching continues to function on the trimester/semester form after the template is applied.
 - The generated PDF for a templated report is visually equivalent to a PDF produced by typing the same field values manually.
+
+### US-02: Teacher prepares Cambridge reports for a whole group from a CSV file
+
+Added 2026-12-02.
+
+- **Given** a signed-in teacher with a CSV file exported from the school's results spreadsheet
+- **When** they upload the file, review the students one by one and correct what needs correcting
+- **Then** they download the group's PDFs in one action, without retyping any result
+
+#### Acceptance Criteria
+
+- The teacher never maps columns or picks a separator; all three export variants are recognised from the file itself.
+- A value that matches no option is left empty and listed as a warning with its original text; it never rejects the file or the student.
+- A part that has not been marked yet stays empty and is never treated as 0%.
+- A student can be skipped and restored; a skipped student gets no PDF.
+- The PDF for an imported student is visually equivalent to one produced by typing the same values into the Cambridge form.
+
+### US-03: Teacher corrects an existing template
+
+Added 2026-12-02.
+
+- **Given** a signed-in teacher with a saved template
+- **When** they open it on the templates page and change its content
+- **Then** they can save or discard the change, and unsaved changes are visibly marked
+
+#### Acceptance Criteria
+
+- Saving updates the same template; no copy is created.
+- A template still contains no student-identity data and no per-student assessment.
+- No other teacher can read or change the template.
 
 ## Scope of Change
 
@@ -115,7 +148,7 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
   > - **`sex` is stored.** It is `Validators.required` on the trimester/semester form and selects the gendered wording `Uczeń` / `Uczennica` in the generated PDF. A roster omitting it would leave FR-013's picker filling two of the four student-identity controls, and the teacher re-picking sex for every single report — the retyping this whole change exists to remove.
   > - **`class` is a closed select, not free text.** The report form already binds `class` to a thirteen-value option list (`src/app/shared/select-values.ts`), so a free-text label pre-filled by FR-013 would be a value outside that list. The roster reuses the same constant; the letter of this FR was traded for a working pre-fill.
   >
-  > The four stored fields are exactly the four student-identity controls FR-013 pre-fills, and a spec asserts that equality (`src/app/students/student-domain.spec.ts`), so the two cannot drift. See `## Non-Goals` → "No over-detailed student or teacher records" for the matching amendment, and `context/foundation/roadmap.md` → S-03 Outcome for the full record.
+  > The four stored fields are exactly the four student-identity controls FR-013 pre-fills, and a spec asserts that equality (`src/app/students/student-domain.spec.ts`), so the two cannot drift. See `## Non-Goals` → "No over-detailed student or teacher records" for the matching amendment, and `context/foundation/archive/2026-12-02-roadmap-mvp.md` → S-03 Outcome for the full record.
 - [new] **FR-006** — Teacher can view a list of their own students. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
 - [new] **FR-007** — Teacher can edit a student's information. Priority: must-have.
@@ -123,7 +156,7 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
 - [new] **FR-008** — Teacher can delete a student. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
 
-### Templates (trimester/semester form only in MVP)
+### Templates (trimester/semester form only in MVP; all four report types in v2)
 
 - [new] **FR-009** — Teacher can save a filled-out trimester/semester form as a named template. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
@@ -133,6 +166,10 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
   > Socrates: Counter-argument considered: "Apply-after-edit conflict policy is non-trivial and the wrong choice will frustrate users in week one." Resolution: revised; explicit conflict policy now baked into the FR — overwrite with confirmation when fields are non-empty, student-identity fields out of template domain.
 - [new] **FR-012** — Teacher can delete a template. Priority: must-have.
   > Socrates: Counter-argument considered: "Templates may have been used by historical reports — deletion loses provenance." Resolution: kept; no report history is stored (see `## Non-Goals`), so template deletion is provenance-safe.
+- [new] **FR-020** — Teacher can edit their own saved template on a separate templates page, then save or discard the changes; unsaved changes are marked. Added 2026-12-02. Priority: must-have.
+  > Replaces the MVP's write-once rule (see `## Non-Goals`). The access rules deny template updates to everyone today, so they change with this FR: the owner, and only the owner, may update.
+- [new] **FR-021** — Teacher can save, list, apply, edit and delete templates for all four report types. Added 2026-12-02. Priority: must-have.
+  > FR-011's policy applies to every type: confirmation before overwriting non-empty fields, and no student-identity or per-student assessment fields in a template.
 
 ### Report generation
 
@@ -155,11 +192,34 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
 - [preserved] **FR-017** — Teacher can fill a Teddy Eddie report and download it as PDF. Fields, validation, layout, on-screen presentation, and PDF output are untouched; the only delta is sign-in gating. This form carries the reference visual language that `S-05` aligns the others to, so it takes no design delta of its own — changing it would move the target the other forms are being matched against. Priority: must-have.
   > Socrates: No counter-argument; preservation as defensive FR is correct.
   > Amended 2026-07-27: guardrail made explicitly visual; recorded as the reference design for `S-05`, and therefore the strictest of the three.
+  > Amended 2026-12-02 (FR-014 to FR-017): the v2 redesign replaces the on-screen layout and controls of all four forms, so "layout and on-screen presentation untouched" no longer applies. Their PDF output stays untouched.
+- [new] **FR-022** — Teacher sees a live preview of the PDF while filling in any of the four reports. Added 2026-12-02. Priority: must-have.
+  > The preview runs on incomplete forms, so rendering must survive empty fields. It shows the same document the download produces. The step-by-step wizard was considered and rejected.
+- [modified] **FR-023** — The "Generate PDF" button is visible only when the PDF can be downloaded without errors. Added 2026-12-02. Priority: must-have.
+  > User decision of 2026-12-02; the mockups' always-active button is rejected.
+- [new] **FR-024** — Teacher can pick a student from their roster in all four report types, not only trimester/semester. Added 2026-12-02. Priority: must-have.
+  > Taken from the mockups, which show the picker on all four reports. Extends FR-013, whose disjoint-domain rule is unchanged: the picker fills only the identity fields the given form has.
+
+### Cambridge results and CSV import
+
+Added 2026-12-02. The data contract is in `context/changes/cambridge-csv-import/`.
+
+- [new] **FR-025** — Teacher can upload a CSV file of Cambridge mock-exam results and see the whole group in an overview: review each student, correct the data, mark as reviewed, skip or restore. Settings common to the group are set once. Priority: must-have.
+  > Replaces the one-student picker agreed on 2026-10-18. The file is processed in the browser and is not stored.
+- [new] **FR-026** — Teacher can generate the PDFs for all students who are not skipped in one action, as one ZIP file or as separate files. Priority: must-have.
+- [new] **FR-027** — The Cambridge decision text is proposed from the percentage score. Priority: must-have.
+  > Below 60 "Jeszcze warto trochę popracować."; from 60 "Już niewiele Ci brakuje!"; from 70 "Jesteś na dobrej drodze!"; from 80 "Kciuk w górę! Powinno Ci dobrze pójść!"; from 90 "Brawo! Możesz śmiało zdawać!". A boundary score belongs to the higher band. These are the five texts the app already uses; the mockups' wording is rejected. An empty score gets no decision.
+- [modified] **FR-028** — In the Cambridge form, choosing the exam type adds one test for each skill with today's date, and "add test" also defaults to today's date. Priority: must-have.
 
 ### Internationalization
 
 - [preserved] **FR-018** — Any user can switch the UI between Polish and English on every screen — existing and new. Existing screens keep their current Polish / English coverage; new screens (sign-in, student management, template management) ship with Polish / English translations from day one. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
+
+### Layout and devices
+
+- [new] **FR-019** — Teacher can use every screen on a phone, a tablet and a desktop: below 640 px, 640 to 1023 px, and from 1024 px. Navigation leads to Reports, Students and Templates; the signed-out screen shows no navigation. Added 2026-12-02. Priority: must-have.
+  > Each screen is delivered for all three sizes at once, not retrofitted. Fonts, colours and corner radii stay as they are.
 
 ### Removed capabilities
 
@@ -182,6 +242,8 @@ The current app uses Angular Material together with Bootstrap as its visual-lang
 **Resolved 2026-07-20.** `src/CLAUDE.md` records the convention: new surfaces prefer Material; existing report layouts that mix Material and Bootstrap keep their current stack. Bootstrap 5 stays wired in `angular.json` (scss + JS bundle) — it is not removed — but sign-in, student management, and template management are built on Material. Either choice is safe for the PDF fidelity guardrail, since pdfmake is independent of the UI library.
 
 **Amended 2026-07-27.** The rule above covers *new* surfaces. Work on the `identity-and-data-platform` and `pdf-fidelity-baseline` foundations surfaced a gap it does not cover: among the four existing report forms, the Teddy Eddie form already carries the newest design while the trimester/semester, end-of-school-year, and Cambridge forms carry an older one (colours, component styling, table styling). "Existing report layouts keep their current stack" was written to prevent an unplanned rewrite, not to freeze that drift permanently. Roadmap slice `S-05` closes it as a deliberate, scoped change, with Teddy Eddie as the reference; it is delivered in two steps, `S-05a` (`report-design-language`) then `S-05b` (`report-design-refresh`). This applies to on-screen presentation only — the PDF fidelity guardrail is untouched, and pdfmake output is out of `S-05`'s scope.
+
+**Amended 2026-12-02.** The v2 mockups are now the reference for layout and controls on every screen. They are implemented on the existing design tokens; fonts, colours and corner radii do not change, and no external design system is connected. Where a mockup and this document differ, this document wins. Known differences: decision texts (FR-027), the "Generate PDF" button (FR-023), and everything the mockups show for report history and the student archive (out of scope, see `## Non-Goals`).
 
 ### Data migration
 
@@ -207,6 +269,8 @@ Two mechanical (non-domain) interaction policies introduced by this change are d
 
 These are syntactic interaction policies for the pre-fill mechanism, not domain decisions about the user's data.
 
+**Amended 2026-12-02 — v2 adds one domain rule.** FR-027 proposes a decision text from a score, so "does not classify, score, recommend" above no longer holds in full. The thresholds are fixed and the school already applies them in its spreadsheet. The teacher can still change the result. Nothing else is calculated or recommended by the app.
+
 ## Access Control Changes
 
 **Current model.** No authentication. The app is served at a public URL; anyone with the URL can open any form and produce a PDF. There are no user identities, no role separation, and no enforced permission boundaries.
@@ -224,12 +288,16 @@ These are syntactic interaction policies for the pre-fill mechanism, not domain 
 
 ## Non-Goals
 
+> **Amended 2026-12-02 (v2).** Three items below are back in scope: responsive layout, template editing, and templates for other report types; each is marked. Report history stays out, and so does a student archive, although the mockups show both. They are recorded as future ideas in `context/foundation/roadmap.md` → Parked.
+
 The MVP explicitly does NOT do the following. Each item has a one-line rationale so the decision is preserved if the question recurs.
 
 ### From the original idea-notes
 
 - **No report history / no PDF archive in the application.** Reports are generate-and-go; generated PDFs are not stored server-side or available for later in-app retrieval. Rationale: keeps the data footprint minimal, makes template deletion provenance-safe (FR-012), and avoids a v2-sized retention / access-control surface.
+  > **Confirmed 2026-12-02:** still out of scope in v2. If it is revived, the preferred direction is storing form answers without names rather than PDF files.
 - **No mobile or responsive layout.** Desktop browsers only. Rationale: teachers do this work at school computers or home desktops; a separate mobile UI doubles the testing surface for marginal benefit.
+  > **Back in scope 2026-12-02:** FR-019.
 - **No template sharing between teachers.** Templates are strictly per-teacher. Rationale: shared-template governance (ownership, edit rights, version drift) is a v2-sized problem; the MVP unlock is per-teacher reuse, not cross-teacher reuse.
 - **No PDF format alternatives.** PDF only — no Word, plain-text, or HTML output. Rationale: a single-format pipeline keeps the PDF fidelity guardrail tractable and matches the existing system's only output format.
 
@@ -240,7 +308,10 @@ The MVP explicitly does NOT do the following. Each item has a one-line rationale
 - **No multi-tenant / multiple schools.** Britannia school only. Rationale: locked as primary persona scope in shaping; multi-tenant is a different product.
 - **No class entity and no class-CRUD UI.** Class is a free-text label on a student (FR-005). Rationale: the shaping Socratic round identified a second-level CRUD surface as too heavy for MVP; a per-school canonical class taxonomy can land in v2 if real demand emerges.
 - **No template editing.** Templates are write-once; to change a template, the teacher deletes it and saves a new one. Rationale: the shaping Socratic round identified three management surfaces for one entity (save / edit / delete) as over-complex for MVP.
+  > **Back in scope 2026-12-02:** FR-020.
 - **No templates for forms other than trimester/semester.** Year-end, Cambridge, and Teddy Eddie forms remain template-free in MVP. Rationale: cuts template UI work by approximately three-quarters and lets MVP prove the template concept on the most-used form type before generalizing.
+  > **Back in scope 2026-12-02:** FR-021.
+- **No student archive.** Added 2026-12-02. A student is either on the roster or deleted (FR-008). Rationale: an archive only has value together with report history, which is out of scope.
 - **No over-detailed student or teacher records.** Minimal personal data only — students have a name and a free-text class label; teachers have a Google identity and a display name. Rationale: from the original idea-notes; aligns with EU minor-data minimization principles.
 
   > **Amended 2026-07-31 by `S-03` (`student-roster`).** The non-goal stands — a student record is still four fields and nothing else, with no contact details, no date of birth, no guardian data, no notes, and no report history — but the record is **wider than this bullet described**: `studentName`, `name` (display first name), `sex`, and `class`. `sex` is stored because it is a required control on the report form and drives gendered PDF wording, so omitting it would mean re-entering it per report; `class` is a value from the report form's own thirteen-item select rather than free text, because a free-text label could not pre-fill that control. Both are recorded in full under FR-005. Data minimization is unchanged as a principle and the deletion path (FR-008) is unchanged; what changed is the honest description of the stored shape. Open Question #2 (the GDPR baseline) is **not** affected by this amendment and stays open — see `context/foundation/roadmap.md` → Open Roadmap Question #1 for what is now live.
@@ -257,6 +328,11 @@ Numbered list. Each entry names what's unknown, who needs to resolve it, and the
    **Status 2026-07-30 — OVERTAKEN BY EVENTS, not answered.** `S-02`'s final phase ran on 2026-07-30 and deployed `S-05b` + `S-01` + `S-02` in one release, **so the FR-004 regression is live and the cutover message never shipped**. Anyone holding a bookmark to `britannia-reports.web.app` now meets a sign-in screen with no advance notice. This was decided deliberately during `S-02`'s planning — the decision was to accept the cost, not to discover it — and the window in which the director could have supplied a message in advance has closed.
 
    What is left is a support obligation rather than an open question: someone will eventually ask why the URL stopped working, and the answer is that their address needs seeding in `allowedUsers` (`docs/teacher-allowlist-runbook.md`). A retroactive note to existing visitors is still the director's call, but it would be new work, not a resolution of this question.
+
+5. **When teachers write semester reports.** Late January is a guess. It affects only the v2 release date. Owner: user (with the client). Resolution latest: before the production release. Added 2026-12-02.
+6. **Decision in the CSV versus the thresholds (FR-027).** The spreadsheet lets a teacher override a decision by hand, so a file can disagree with the thresholds. Proposed default: the value from the file wins on import, and the thresholds apply when a score is typed or changed in the app. Owner: user. Resolution latest: planning of the CSV slice. Added 2026-12-02.
+7. **Automatic exam recommendation.** The group overview mockup preselects a recommendation from the student's average. Nobody has decided this, and it is a different rule from FR-027. Proposed default: take the recommendation from the file and calculate nothing. Owner: user (with the client). Resolution latest: planning of the CSV slice. Added 2026-12-02.
+8. **Lists of allowed courses and classes in the school's spreadsheet.** Until they match the app's lists, the import matches what it can and warns about the rest. Owner: school director. Not blocking. Added 2026-12-02.
 
 ### Resolved since this PRD was written
 
