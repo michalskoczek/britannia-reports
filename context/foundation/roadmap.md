@@ -1,282 +1,267 @@
 ---
 project: "Britannia Reports"
-version: 1
-status: draft
-created: 2026-07-10
-updated: 2026-11-07
-prd_version: 1
-main_goal: low-complexity
-top_blocker: time
+version: 2
+status: active
+created: 2026-12-02
+updated: 2026-12-02
+prd_version: 2
+main_goal: market-feedback
+top_blocker: external
+milestone_id: redesign-and-cambridge-import
+milestone_seq: 2
+milestone_status: open
 ---
 
 # Roadmap: Britannia Reports
 
-> Derived from `context/foundation/prd.md` (v1) + auto-researched codebase baseline (2026-07-10).
-> Supplementary inputs: `context/foundation/infrastructure.md`, `context/deployment/deploy-plan.md`, `context/foundation/stack-assessment.md`.
-> Edit-in-place; archive when superseded.
-> Items below are listed in dependency order. The "At a glance" table is the index.
+> Derived from `context/foundation/prd.md` (v2) + the v2 mockups + a codebase check on 2026-12-02.
+> Edit-in-place; archive when superseded. The MVP roadmap is `context/foundation/archive/2026-12-02-roadmap-mvp.md`.
+> Slices below are listed in dependency order. The "At a glance" table is the index.
+
+## Milestone
+
+**M-2: Redesign and Cambridge import** — Status: open
+
+- **Intent:** teachers work in the new layout on any device, reuse templates in all four reports, and prepare Cambridge reports for a whole group from one file; the client can judge it on staging and decide about production.
+- **Source materials:** `context/foundation/prd.md` (v2, amendments of 2026-12-02) and `context/changes/cambridge-csv-import/`.
+- **Done when:** every S-NN below is `done` and the client has made the production decision.
+- **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
+
+**Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16.
 
 ## Vision recap
 
-Britannia Reports is a live Angular SPA that lets language-school teachers fill a structured form and download a per-student report as PDF. It already removed the worst pain — nobody writes reports in MS Word anymore. But teachers still retype roughly 80% of the same phrasing across students and across classes, so the bottleneck moved from the PDF tool to the repetitive typing.
+Britannia Reports is a live web app in which signed-in teachers fill in a form and download a per-student PDF, with a student roster and templates for the trimester/semester report. The MVP proved the template idea on one report type, on desktop, in the old layout.
 
-The change turns a stateless public tool into a stateful, signed-in product. The lever is **per-teacher templates**: a teacher invests once in writing the reusable phrasing for their cohort, and every subsequent report becomes only the per-student delta. Everything else this change introduces — Google sign-in, a student roster, a role scaffold for the director — exists to make templates possible, scoped, and safe. Two compounding capabilities (director oversight, admin-editable form content) are deliberately deferred so the MVP can prove the template lever inside a three-week after-hours budget.
+v2 extends the same idea: less typing per report. Every report type gets templates and a student picker, the teacher sees the PDF while typing, and Cambridge results come from a file instead of being retyped.
 
 ## North star
 
-**S-02: Teacher saves a trimester/semester report as a named template, applies it to a new report, and downloads the PDF** — this is the one slice whose success or failure decides whether the whole change was worth making.
+**S-09: Teacher writes a semester report in the new layout with a live PDF preview** — it is the most-used and largest form, so it shows the client earliest whether the new way of working is better.
 
-> **North star**, here, means: the smallest flow that runs end-to-end — from the user's click to a finished PDF — and whose successful delivery would prove the product's central claim. That claim is the one sentence the PRD's Problem Statement stakes everything on: *"Templates per teacher are the real lever."* If a teacher can save phrasing once and re-apply it, the change pays for itself; if they can't, no amount of sign-in polish or roster management rescues it. So this slice is placed as early as its prerequisites allow, and everything else is sequenced around it.
->
-> Note what the north star deliberately leaves out: picking a student from the roster (`FR-013`). The PRD itself rules that templates own the boilerplate fields and the student picker owns the student-identity fields, and that the two never write to the same field. Because those domains are disjoint, the template lever can be proven without a roster — which is exactly why the roster is a sibling slice rather than a prerequisite.
+> "North star" here means the smallest end-to-end slice whose delivery would prove the main idea of the milestone. It comes as early as its prerequisites allow.
 
 ## At a glance
 
-| ID   | Change ID                     | Outcome (user can …)                                                          | Prerequisites | PRD refs                                          | Status   |
-| ---- | ----------------------------- | ----------------------------------------------------------------------------- | ------------- | ------------------------------------------------- | -------- |
-| F-01 | `identity-and-data-platform`  | (foundation) an identity provider and a persistent store exist, and deny by default | —             | §Access Control Changes, FR-001, FR-002, OQ-3     | done |
-| F-02 | `pdf-fidelity-baseline`       | (foundation) a repeatable before/after PDF comparison exists for all four report types | —             | §Success Criteria (Guardrails), FR-015, FR-016, FR-017 | done |
-| S-05a | `report-design-language`     | (enabling) the visual language is extracted from the Teddy Eddie form into tokens, mixins, and shared patterns, and written down | F-01, F-02    | OQ-1                                              | done, **deployed 2026-07-30** |
-| S-05b | `report-design-refresh`      | fill the semester, year-end, and Cambridge **forms** in that same visual language | S-05a         | OQ-1, FR-014, FR-015, FR-016, FR-017              | done, **deployed 2026-07-30** |
-| S-01 | `google-sign-in-gate`         | sign in with Google and reach the four existing report forms; unauthenticated visitors cannot | F-01, F-02    | FR-001, FR-002, FR-003, FR-004, FR-014, FR-015, FR-016, FR-017, FR-018 | done, **deployed 2026-07-30** |
-| S-02 | `trimester-report-templates`  | save a trimester/semester report as a named template, list, apply, and delete templates | S-01          | US-01, FR-009, FR-010, FR-011, FR-012, FR-014, FR-018 | done, **deployed 2026-07-30** |
-| S-03 | `student-roster`              | add, view, edit, and delete students on their own roster                       | S-01          | FR-005, FR-006, FR-007, FR-008, FR-018            | done, **deployed 2026-07-31** |
-| S-04 | `student-picker-in-report`    | pick a student from the roster when starting a trimester/semester report       | S-02, S-03    | US-01, FR-013, FR-014                             | done, **deployed 2026-08-04** |
-
-**All four slices and both foundations are implemented as of 2026-08-03.** `US-01` runs end to end — roster → picker → template → PDF — which is the full flow the PRD's primary success criterion names. `S-04` is the last one, and its release is its own Phase 6; every earlier row is already in production. Everything under `## Parked` stayed parked; nothing in the table above is outstanding.
-
-`OQ-N` refers to the numbered entries in the PRD's `## Open Questions`.
+| ID   | Change ID                    | Outcome (user can …)                                                              | Prerequisites | PRD refs                              | Status   |
+| ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
+| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | —             | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | ready    |
+| S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | proposed |
+| S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
+| S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
+| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a live preview and a picked student | S-09          | FR-015, FR-019, FR-022, FR-023, FR-024 | proposed |
+| S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a live preview and a picked student | S-09       | FR-017, FR-019, FR-022, FR-023, FR-024 | proposed |
+| S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-022, FR-023, FR-024, FR-027, FR-028 | proposed |
+| S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
+| S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | proposed |
+| S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
+| S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
 
 ## Streams
 
-Navigation aid — groups items that share a Prerequisites chain. Canonical ordering still lives in the dependency graph below; this table is the proposed reading order across parallel tracks.
+| Stream | Theme                 | Chain                                        | Note                                                             |
+| ------ | --------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
+| A      | Frame and simple screens | `S-06` → `S-07`                           | First client demo.                                               |
+| B      | Reports and templates | `S-08` → `S-09` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
+| C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo and the production decision. |
 
-| Stream | Theme                | Chain                        | Note                                                                                       |
-| ------ | -------------------- | ---------------------------- | ------------------------------------------------------------------------------------------ |
-| A      | Access & storage     | `F-01` → `S-01`              | The gate everything else stands on. Nothing user-visible ships until `S-01` lands.          |
-| B      | Regression barrier   | `F-02`                       | Joins Stream A at `S-01`; also guards `S-02`. Runs parallel with `F-01`.                    |
-| C      | The template lever   | `S-02` → `S-04`              | Carries the north star. Under `main_goal: low-complexity` this chain gets priority on ties. |
-| D      | Roster               | `S-03`                       | Parallel with `S-02`; joins Stream C at `S-04`.                                             |
-| E      | Visual consistency   | `S-05a` → `S-05b`            | Runs first among slices. `S-05a` is the gate: once it merges, Stream A's `S-01` can run in parallel with `S-05b`. |
+The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
 
 ## Baseline
 
-What's already in place in the codebase as of 2026-07-10 (auto-researched, user-confirmed).
-Foundations below assume these are present and do NOT re-scaffold them.
+What is already in place in the codebase as of 2026-12-02.
 
-- **Frontend:** present — Angular 20.3 standalone (`src/app/app.config.ts:25`), Angular Material 20 + Bootstrap 5, `ngx-translate@17` with PL/EN bundles under `src/assets/i18n/`. **Caveat: there is no router.** Navigation is `NgComponentOutlet` over a tab registry (`src/app/shared/static-data/tab-data.ts`); no `provideRouter`, no `Routes`, no guards anywhere. FR-004 asks for a redirect to a sign-in page, and today there is nothing to redirect into. Establishing that navigation surface is inside `S-01`, not a foundation — it is only needed the moment the first gated screen exists.
-- **Backend / API:** absent — client-only SPA. `provideHttpClient()` (`app.config.ts:27`) serves the i18n loader, not a backend. No server, no serverless functions, no Cloud Functions directory.
-- **Data:** absent — no `firebase` or `@angular/fire` dependency in `package.json`; no `firestore.rules`, no indexes file, no migrations. `firebase firestore:databases:list` returns `No databases found`.
-- **Auth:** absent — no provider integration, no sign-in path, no session or token handling, no route-level guard.
-- **Deploy / infra:** partial — Firebase Hosting is **live** at `https://britannia-reports.web.app`, deployed from the `master` branch (since 2026-11-07; earlier `dev`, then `10xdevs`). `firebase.json` (public dir `dist/browser`, SPA rewrite) and `.firebaserc` (project `britannia-reports`) are on disk; `firebase-tools` is installed globally (15.26.0), not as a project dependency. CI/CD since 2026-11-20: PR gates in `.github/workflows/ci.yml`, automated deploys to staging (`develop`) and production (`master`) — see `docs/PLAN-AUTOMATYZACJI.md`.
-- **Observability:** absent — no logging library, no error tracking, no analytics. The only diagnostic in the tree is `console.error(err)` at `src/main.ts:6`.
-
-Two decisions already recorded upstream and treated as settled by this roadmap:
-
-- `context/foundation/infrastructure.md` selects **Firebase (Hosting + Authentication + Firestore)** as the platform, and records **`eur3` (Europe multi-region)** as the Firestore location. This closed PRD Open Question #3, which the PRD now also lists as resolved (agreement reached 2026-07-30 — see Open Roadmap Question #3).
-- `src/CLAUDE.md` already instructs "for new surfaces, prefer Material" — which resolves PRD Open Question #1 for everything this roadmap adds, without requiring a consolidation project.
+- **Frontend:** present — Angular 20 with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
+- **Backend / API:** absent by design — client-only app.
+- **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); template updates are denied to everyone, the owner included.
+- **Auth:** present — Google sign-in, allowlist, route guards (`src/app/auth/`).
+- **Deploy / infra:** present — CI gates, automatic deploys of `develop` to staging and `master` to production (`docs/PLAN-AUTOMATYZACJI.md`).
+- **Observability:** absent — not required by the PRD.
 
 ## Foundations
 
-### F-01: Identity and data platform
-
-- **Outcome:** (foundation) a Google identity provider is enabled and a persistent store exists in the recorded region, wired into the app's global providers, with access rules that deny everything by default. No collections, no schemas, no queries — those arrive with the slices that need them.
-- **Change ID:** `identity-and-data-platform`
-- **PRD refs:** `## Access Control Changes`, FR-001, FR-002, Open Question #3
-- **Unlocks:** `S-01` (sign-in gate has an identity provider to call and an allowlist to read), `S-02` and `S-03` (both need a store to persist into). Reduces PRD Open Question #3 from "no store committed" to "store exists and is locked to a region".
-- **Prerequisites:** —
-- **Parallel with:** F-02
-- **Blockers:** —
-- **Unknowns:** —
-- **Risk:** The store's region is a **one-way door** — `infrastructure.md` records `eur3`, and changing it later means a new database plus a data migration, not a config edit. That irreversibility is the entire reason this is a foundation rather than the first step of `S-01`: it must be decided deliberately, once, before any slice writes a byte. Enabling the identity provider is a manual console step with no CLI equivalent, so it needs a human's hands before any agent can proceed. Scope discipline matters here: the temptation is to design the whole data model now. Resist it — every collection this MVP needs is introduced by the slice that first reads or writes it, and `S-01`, `S-02`, and `S-03` each still integrate this layer through real user capabilities.
-- **Status:** done — archived 2026-11-07
-
-### F-02: PDF fidelity baseline
-
-- **Outcome:** (foundation) a repeatable procedure exists for comparing a report's PDF before and after a change, with reference form inputs and reference PDFs captured for all four report types.
-- **Change ID:** `pdf-fidelity-baseline`
-- **PRD refs:** `## Success Criteria` → Guardrails ("PDF output fidelity preserved", "Three non-templated form types unchanged"), FR-015, FR-016, FR-017
-- **Unlocks:** the verification path that `S-01` requires (gating touches all four forms) and that `S-02` requires (template apply writes into the trimester/semester form's state). Without it, the PRD's hardest guardrail is unfalsifiable — you cannot claim "visually equivalent" against nothing.
-- **Prerequisites:** —
-- **Parallel with:** F-01
-- **Blockers:** —
-- **Unknowns:** —
-- **Risk:** Sequenced first because a regression barrier captured *after* the first change has already lost the thing it was supposed to protect. The scope trap is building a pixel-diff harness; under `main_goal: low-complexity` this is reference inputs plus committed reference PDFs and a written comparison procedure — `src/CLAUDE.md` already prescribes the manual before/after check, and this foundation just makes it reproducible rather than remembered.
-- **Status:** done — archived 2026-11-07
+None. Everything the slices need is present, or enters with the first slice that uses it. S-08 is an enabling slice, not a foundation; its consumers are named.
 
 ## Slices
 
-> **S-05 was split into `S-05a` + `S-05b` on 2026-07-27.** The split exists to unblock parallelism: a conflict assessment of `S-05` against `S-01` found exactly one serious collision — the shared style tokens under `src/assets/styles/utils/`, which twelve component stylesheets already `@use`. `S-05` would reorganise them; `S-01` needs them to build its new sign-in surface. Landing the token/pattern layer as its own small change (`S-05a`) removes that collision, after which the bulk of the restyle (`S-05b`) and the sign-in gate touch disjoint files and can run at the same time.
+### S-06: Roster in the new layout
 
-### S-05a: Visual language extraction — **first slice to build**
-
-- **Outcome:** (enabling) The visual language the Teddy Eddie form already embodies exists as a named, documented set of design tokens, mixins, and shared component patterns that any surface can `@use` — instead of living implicitly in one feature folder. No user-visible change.
-- **Change ID:** `report-design-language`
-- **PRD refs:** PRD Open Question #1 (visual-language consolidation, extended 2026-07-27)
-- **Prerequisites:** F-01, F-02 — both `impl_reviewed` as of 2026-07-27, so this slice is unblocked today
+- **Outcome:** user can move between Reports, Students and Templates in the new top bar and manage their roster on a phone, a tablet and a desktop.
+- **Change ID:** `student-roster-redesign`
+- **PRD refs:** FR-005, FR-006, FR-007, FR-008, FR-018, FR-019
+- **Prerequisites:** —
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - The Teddy Eddie form is the reference design, but it was never written down as one — which parts are the intended language and which are incidental to that form is unrecorded. Deciding that boundary *is* this slice's work. — Owner: implementer. Block: no.
-- **Risk:** This slice exists because of a contract, not a feature. `src/assets/styles/utils/` currently holds six flat colour variables and is `@use`d by twelve component stylesheets; `src/CLAUDE.md` already names Teddy Eddie the styling reference and the older three "not the reference". Extracting that into a stable, additive token set is what lets `S-05b` and `S-01` proceed without fighting over the same files. **The token names it publishes are a contract** — once `S-01` compiles against them, renaming one is a breaking change, so prefer additive extension afterwards. Keep it genuinely small: this is extraction and naming, not a design system. If it grows past the shared style layer and the shared form/UI components, it has absorbed `S-05b`'s work and the split has stopped paying for itself.
-- **Outcome (2026-07-28):** delivered in three phases plus an epilogue (`675444a`, `b677cd4`, `f34ffd1`, `36c2c9b`) and merged into `10xdevs-m2l5`. The published contract is `src/assets/styles/utils/` (six token files behind `index.scss`) plus `src/assets/styles/patterns/` (composite mixins, forwarded through `mixins.scss` so existing `@use` paths keep resolving), documented in `docs/design-language.md`. The split paid off exactly as predicted: `S-01` and `S-05b` then ran concurrently and collided on only four files, all resolved mechanically at merge time on 2026-07-29.
-- **Status:** done — archived 2026-11-07; merged into `10xdevs-m2l5`, **deployed 2026-07-30** as part of `S-02`'s Phase 6
+  - What the Templates section shows before S-13. Proposed: the existing list with delete, without editing. — Owner: user. Block: no.
+  - How to keep an unsaved report when the teacher changes section. — Owner: implementer, at planning. Block: no.
+- **Risk:** it absorbs the top bar, the segment control and the new breakpoints because it is the first slice that needs them. The breakpoint change reaches old screens too, so they need a visual check. New labels break end-to-end tests that find controls by name.
+- **Status:** ready
 
-### S-05b: UI improvements — apply the language to the three forms
+### S-07: Sign-in in the new layout
 
-- **Outcome:** A teacher filling the semester, year-end, or Cambridge **form** sees the same visual language the Teddy Eddie form already uses — colours, component styling, table styling — instead of the older design those three forms still carry. The generated PDFs are visually identical to today's: this slice changes the forms used to produce PDFs, never the PDFs themselves.
-- **Change ID:** `report-design-refresh`
-- **PRD refs:** PRD Open Question #1 (visual-language consolidation, extended 2026-07-27); FR-014, FR-015, FR-016 (each names the `S-05` on-screen refresh as a licensed delta); FR-017 (the reference design — takes no delta)
-- **Prerequisites:** S-05a
-- **Parallel with:** S-01
-- **Blockers:** —
-- **Unknowns:**
-  - Whether the three forms can adopt the shared form components without touching their component classes is unproven; the answer decides how close this slice gets to the form-model boundary below. — Owner: implementer. Block: no.
-- **Risk:** The bulk of the work — 2,079 lines of template across the three forms, carrying Bootstrap grid markup with Material form fields dropped into it. **Sequenced early among slices deliberately:** every later slice adds surface to these same forms (`S-01` gates them, `S-02` writes templates into the trimester/semester form, `S-04` adds a picker to it), so restyling first means that surface is built once against the final visual language rather than rebuilt.
-  The hard boundary is the PDF: FR-015–FR-017 were amended on 2026-07-27 to make "unchanged" an explicitly *visual* guardrail, and this slice is carved out of the **on-screen half only**. If the refresh appears to require pdfmake changes, that is a PRD question, not an implementation call.
-  **The subtle hazard is `F-02`, and it does not announce itself.** The fidelity fixtures never drive the DOM — they call the component's own API (`form.patchValue` plus the array-building methods) — so template changes cannot break the check. But the fixtures *encode template facts in prose*: `semestr-report.fixture.ts` records that `class` holds a plain string because the template binds `[value]="classItem.value"`, and that all fourteen `FormArray`s stay empty because the template binds no `formArrayName`. Change either and the fixture describes a state the UI no longer produces — the reference PDF still matches, the check still passes, and it is now wrong. `F-02` stays as it is; keeping the form model and control names frozen is what makes that true.
-- **Outcome (2026-07-29):** delivered in five phases plus an epilogue on `feature/report-design-refresh` (`e1e2433` → `5d44b8e`, review triage in `993eba7`), merged into `10xdevs-m2l5` on 2026-07-29. The Cambridge template went 1059 → 289 lines; all three forms now compose the shared wrappers with zero raw `mat-form-field` outside table cells. The "can the three forms adopt the shared components without touching their component classes" unknown resolved to **no** — see the deviation below. Form-model contract specs (`semestr-`, `year-`, `cambridge-report.component.spec.ts`) now freeze each report's control names and `FormArray`s, which is what makes "the restyle did not move a control" machine-checked.
-- **Deviation carried forward (2026-07-29):** the two hand-rolled year-end tables were converted to `mat-table`, which the plan explicitly forbade, and that forced a **third** kind of edit into `year-report.component.ts` (~92 lines: column lists, a `detailRows` descriptor carrying form-control names, `getPathRowGroup`, `trackByIndex`). The plan's own stop-condition said the PDF-fidelity capture must run before such a phase merges. **It was not run**, by recorded triage decision — the records were corrected instead of the code. No `pdfmake` document-definition line changed and the smoke specs render every fixture, so nothing is known-broken, but the year-end PDF is the one report whose fidelity is now asserted rather than verified. See `## Open Roadmap Questions` #7.
-- **Status:** done — archived 2026-07-29, **deployed 2026-07-30** as part of `S-02`'s Phase 6
-
-### S-01: Google sign-in gate
-
-- **Outcome:** A teacher signs in with a Google account and reaches the four existing report forms; a visitor who is not signed in lands on a sign-in screen and cannot reach any form.
-- **Change ID:** `google-sign-in-gate`
-- **PRD refs:** FR-001, FR-002, FR-003, FR-004, FR-014 (sign-in gating portion), FR-015, FR-016, FR-017, FR-018
-- **Prerequisites:** F-01, F-02 (hard); `S-05a` (soft — see below)
-- **Parallel with:** S-05b, once `S-05a` has merged
-- **Blockers:** —
-- **Unknowns:** both resolved during implementation (2026-07-28).
-  - ~~Navigation layer~~ → a minimal Angular Router: two routes (`/sign-in`, guarded shell), `@angular/router` was already an unused dependency. The tab registry stays the composition mechanism inside the shell; there is no route per report type.
-  - ~~Shape of the FR-003 seed~~ → a Firestore collection `allowedUsers`, document id = the lowercased Google address, one `role` field (`teacher` | `director`), read-only to the account it names and writable by nobody. Keyed on email rather than UID because a UID does not exist before first sign-in, which would make advance seeding impossible. Procedure: `docs/teacher-allowlist-runbook.md`.
-- **Parallelism with Stream E** (assessed 2026-07-27): the two slices work on different layers and can run concurrently. `S-01` works *above* the report components — `AppComponent` mounts them through `NgComponentOutlet` against `TabData.tabs`, so the gate can sit in the shell without editing a single report template. `S-05b` works *inside* three of those templates. `S-05a` is a soft prerequisite rather than a hard one: `S-01` builds a new sign-in surface that must `@use` the shared style tokens, and starting before `S-05a` publishes them means either a merge-time build break or a sign-in screen in the old visual language — the exact rework the Stream E ordering exists to avoid. Remaining contested files after `S-05a` lands, all minor: `src/assets/i18n/{en,pl}.json` (both slices append keys) and `src/app/shared/components/UI/header/` (`S-01` wants sign-out there). Coordinate those two; everything else is disjoint.
-- **Risk:** This is the slice that carries the change's only deliberate regression — the public URL stops working for anyone not on file. It also touches all four report forms, which is precisely where the PDF fidelity guardrail bites, hence `F-02` as a prerequisite rather than an afterthought. Sequenced first among slices because both the north star and the roster need an identity to scope "their own" data against; there is no cheaper ordering. The three preserved form types (`FR-015`–`FR-017`) must come out of this slice behaviourally untouched — gating wraps them, it does not enter them. One cost the entry above understates: `src/CLAUDE.md` records that the first change adding a real collection must stand up the Firebase emulator suite and a rules-testing harness first. `FR-003`'s teacher allowlist is that collection, so this slice owns that work and is larger than it looks — which is also what makes the parallel window for `S-05b` comfortable.
-- **Outcome (2026-07-28):** delivered in five phases on `feature/google-sign-in-gate` (`ca0458e`, `b29afa0`, `8f5940f`, `3efa55c`, + epilogue). **Two deliberate deviations, both carried forward:**
-  - **The emulator suite and rules-testing harness were NOT built.** The slice shipped one conditional rule without them, on the argument that `allowedUsers` is read-only to every caller and holds no student data. That argument does not extend to `S-02` or `S-03`, which now inherit the work as a hard prerequisite. See `## Open Roadmap Questions` #5.
-  - **Nothing was deployed *by this slice*.** No hosting deploy, not even a preview channel; the public-URL regression stayed unpublished and App Check enforcement stayed off. **Both were picked up by `S-02`'s Phase 6 on 2026-07-30**, which deployed `S-05b` + `S-01` + `S-02` together and enabled enforcement — so neither is outstanding any more. See Open Roadmap Questions #2 and #6.
-- **What it cost that the plan did not predict:** three defects reached a running browser through a fully green test suite — a broken SDK call (`setPersistence` with a value from `@angular/fire`'s wildcard re-export), a guard reading stale session state after sign-in, and a sign-out that never left the shell. All three lived in the seam between the app and Firebase, which is exactly the seam unit-test fakes replace. Treat "the suite is green" as saying nothing about the Firebase layer.
-- **Merged (2026-07-29):** landed on `10xdevs-m2l5` after `S-05b`, as Stream E's ordering intended. The four contested files predicted above resolved exactly as predicted and mechanically: both i18n bundles (append-only, key parity re-verified at 267/267), `button.component.ts` (both slices added an identical `disabled` input; `S-05b`'s `variant` is the superset), and `docs/design-language.md` (three sections where each slice retired the other's "no consumer" markers). Combined gates on the merge commit: lint clean, **50/50** specs, both production and development builds type-check, five pre-existing SCSS budget warnings and no new ones.
-- **Status:** done — archived 2026-07-29, **deployed 2026-07-30** as part of `S-02`'s Phase 6
-
-### S-02: Trimester/semester report templates — **north star**
-
-- **Outcome:** A teacher saves a filled-out trimester/semester report as a named template, sees a list of their own templates, applies one to a new report (with a confirmation prompt before overwriting non-empty fields), deletes templates they no longer want, and downloads the resulting PDF.
-- **Change ID:** `trimester-report-templates`
-- **PRD refs:** US-01, FR-009, FR-010, FR-011, FR-012, FR-014, FR-018
-- **Prerequisites:** S-01
-- **Parallel with:** S-03
-- **Blockers:** —
-- **Unknowns:** resolved during implementation (2026-07-30).
-  - ~~An empty template must apply as a no-op (US-01 acceptance criteria), but "empty" is undefined for fields that carry defaults rather than blanks.~~ → **"Empty" means equal to the defaults, and the two halves of the requirement were separated.** A stored template always carries every key of its domain and Apply always writes all ten, including `null`s — that is FR-011's "replaces all template-controlled fields". Emptiness is a separate, explicit comparison against one `TEMPLATE_DOMAIN_DEFAULTS` constant that mirrors `createForm()`; when a template matches it, Apply does nothing and shows no dialog. Because Apply can also *clear* a field the teacher typed, the confirmation dialog lists fields it will clear alongside fields it will overwrite — FR-011 only names the second.
-- **Risk:** The load-bearing risk is the template-apply merge policy in FR-011, and the PRD's own Socratic round flagged it: *"the wrong choice will frustrate users in week one."* Apply overwrites every template-controlled field, prompts before clobbering non-empty ones, and never touches the student-identity fields. Getting the field-domain boundary wrong here quietly breaks `S-04` later, when the student picker starts writing to the other half of the same form. Delete is folded in rather than split off because the PRD's Non-Goals already removed template editing — save, list, apply, delete is the entire surface, and splitting it would leave a one-FR leftover slice. Sequenced immediately after `S-01` because it is the north star and nothing but identity blocks it.
-- **Outcome (2026-07-30):** delivered in five phases on `10xdevs-S02` (`f0c08c5`, `8a822b2`, `f386745`, `8551b70`, + this documentation phase). **The north star runs end-to-end**: a teacher fills the cohort fields, saves a named template, sees it listed, applies it to a fresh report behind a confirmation dialog, deletes it, and downloads a PDF indistinguishable from a hand-typed one. Four things are worth carrying forward.
-  - **The inherited prerequisite was built first.** The emulator suite, `.emulator-data/`, JDK 21, and the `npm run test:rules` harness landed in Phase 1, *before* the first per-teacher rule — which closes Open Roadmap Question #5 for this slice and hands `S-03` a working harness instead of an obligation. `infrastructure.md` → Getting Started step 4 records what was and was not built.
-  - **The field-domain boundary is machine-checked, not documented.** `src/app/templates/template-domain.ts` partitions all 48 controls of the trimester/semester form into four disjoint sets — `TEMPLATE_DOMAIN` (10), `STUDENT_IDENTITY_FIELDS` (4), `PER_STUDENT_FIELDS` (12), `UNREACHABLE_FIELDS` (22) — and `semestr-report.component.spec.ts` asserts pairwise disjointness plus that the union equals `Object.keys(form.controls)` exactly. See the note under `S-04`.
-  - **The domain was narrowed below what FR-011 permits.** Every per-student assessment field stays out: a template that pre-filled a mark would turn "the teacher missed one select" into "a parent received another child's grade". `realizedMaterial` and every organizational select are in, so the mechanical bulk of the retyping is still removed.
-  - **Rules enforce more than the UI does.** `allow update: if false` on `users/{uid}/reportTemplates/{templateId}`, with the normalized name as the document id, makes PRD's write-once non-goal and the uniqueness of template names one store-level invariant rather than two UI checks.
-- **Status:** done — archived 2026-11-07; implemented and **deployed 2026-07-30**. Phase 6 ran: Firestore rules released first, then hosting (28 files from `dist/browser`), publishing `S-05b` + `S-01` + `S-02` in one release; App Check enforcement enabled after confirming verified requests. Shipped **without** the FR-004 cutover message, deliberately — see Open Roadmap Question #2. Post-deploy verification against production passed, including a second seeded account seeing only its own templates.
-
-### S-03: Student roster
-
-- **Outcome:** A teacher adds a student with a name and a free-text class label, views a list of their own students, edits a student's information, and deletes a student.
-- **Change ID:** `student-roster`
-- **PRD refs:** FR-005, FR-006, FR-007, FR-008, FR-018
-- **Prerequisites:** S-01
-- **Parallel with:** S-02
-- **Blockers:** —
-- **Unknowns:**
-  - PRD Open Question #2 — the GDPR baseline for minors' data (export on request, deletion on request, retention windows, consent language) was never pinned. This slice is the first time student data is persisted anywhere. — Owner: school director. Block: no. *Rationale for `no`:* the PRD scopes resolution to "before any non-Britannia user touches the system", and Britannia is the only tenant in MVP; FR-008 (delete a student) covers the deletion path in the meantime. This does not make the question go away — see `## Open Roadmap Questions`.
-- **Inherited from `S-02` (2026-07-30):** a working emulator suite and rules-testing harness. `S-03` no longer owns building them — it owns *using* them: add its own scenarios to `test/rules/` before shipping its first per-teacher rule, and follow the path-keyed ownership shape (`users/{uid}/<collection>/{docId}`, compared against `request.auth.uid`) that `firestore.rules` prints as the template to copy. The gateway/service split in `src/app/templates/` is the seam to mirror for the roster's Firestore calls.
-- **Risk:** The cheapest slice in the roadmap and the one most likely to grow. The PRD's Non-Goals cut a class entity down to a free-text label and cut student records down to a name — both cuts exist because the shaping session identified second-level CRUD as MVP-too-big. Sequenced parallel with the north star, not before it: under `main_goal: low-complexity`, a roster with nobody to write reports for proves nothing, and if the schedule runs out, `S-02` shipping without `S-03` is a coherent product while the reverse is not.
-- **Outcome (2026-07-31):** delivered in four phases on `10xdevs-S03` (`e6dadbb`, `f0273a7`, `266de58`, + this documentation phase). A teacher opens **Uczniowie / Students** from the header, adds a student, sees their own roster sorted by name, edits any field in place, and deletes behind a confirmation dialog; a second allowlisted account sees a disjoint list and cannot reach the first one's subtree. Five things are worth carrying forward.
-  - **The stored record carries FOUR identity fields, not the two the PRD names — a deliberate widening.** `studentName`, `name` (the display first name substituted into PDF prose), `sex`, `class`. `sex` is `Validators.required` on the report form and selects the gendered wording `Uczeń`/`Uczennica` in the PDF; a roster omitting it would leave `S-04`'s picker filling two of four fields and the teacher re-picking sex for every report — the retyping this whole change exists to remove. PRD FR-005 and §Non-Goals carry a dated amendment recording this.
-  - **`class` is the same closed select as the report form**, sourced from the same `classes` constant in `src/app/shared/select-values.ts` — thirteen fixed values. FR-005's "free-text class label" does not survive contact with that control: a free-text label pre-filled by `S-04` would be a value outside the option list. The letter of FR-005 was traded for a working `S-04` prefill.
-  - **Document ids are Firestore auto-ids, unlike templates.** A student's name is mutable (FR-007) and non-unique — two children may share one — so a name-keyed id would turn a rename into a non-atomic delete + create and would reject a legitimate second "Jan Kowalski". The name is an ordinary field; nothing enforces uniqueness, deliberately.
-  - **The project's first `update` rule.** `users/{uid}/students/{studentId}` allows read, create, update and delete to the owning, allowlisted uid — where `reportTemplates` one block up denies `update` to everyone. Document-shape validation is deliberately absent from the rule: a rule restating a schema drifts from it silently, and the boundary that actually protects a child's record is ownership. `test/rules/students.test.mjs` proves all four operations across five callers.
-  - **The `S-04` seam is machine-checked, not documented.** `src/app/students/student-domain.spec.ts` asserts `STUDENT_IDENTITY_DOMAIN` names exactly the same four controls as `templates/template-domain.ts`'s `STUDENT_IDENTITY_FIELDS`. If either side drifts, a spec fails instead of the picker silently ceasing to fill a field.
-- **What it cost that the plan did not predict:** adding a second file to `test/rules/` broke the first one. `node --test` runs one process per file in parallel against one emulator, and `@firebase/rules-unit-testing` namespaces by `projectId` — so two files sharing an id share a dataset, and each `clearFirestore()` deleted the other's fixtures mid-test. The symptom appeared in the untouched templates suite. Recorded in `context/foundation/lessons.md` and at the bottom of `firestore.rules`.
-- **Known consequence, deliberately not solved here:** navigating to `/students` destroys `ShellComponent`, so the active tab resets to Teddy Eddie and any half-filled report form is lost. Tolerable for `S-03` — roster management happens *before* report writing. **Not tolerable for `S-04`**, where "this student isn't in my roster yet" arrives mid-report; that slice needs either an in-form quick-add or preserved form state. Recorded in `src/CLAUDE.md`. **Resolved 2026-08-03 by `S-04`'s quick-add** — the picker creates a student in place, so the mid-report case never navigates. The shell reset itself is unchanged and still not a bug.
-- **Status:** done — archived 2026-11-07; implemented and **deployed 2026-07-31**. Phase 5 ran: `10xdevs-S03` fast-forwarded into `10xdevs` (`3c67a3e`), Firestore rules released first, then hosting. Post-deploy verification against production passed, including a second seeded account seeing only its own roster and the four report forms still rendering and downloading a PDF.
-
-### S-04: Student picker in the trimester/semester report
-
-- **Outcome:** A teacher picks a student from their roster when starting a trimester/semester report, and the student-identity fields pre-fill from the picked student — completing the full flow described in US-01 and in the PRD's primary success criterion.
-- **Change ID:** `student-picker-in-report`
-- **PRD refs:** US-01, FR-013, FR-014
-- **Prerequisites:** S-02, S-03 — **both landed.** This slice is unblocked as of 2026-07-31.
+- **Outcome:** user can sign in on the new screen, in Polish or English, on any device; the signed-out bar shows no navigation.
+- **Change ID:** `sign-in-redesign`
+- **PRD refs:** FR-001, FR-004, FR-018, FR-019
+- **Prerequisites:** S-06
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **The roster stores exactly `STUDENT_IDENTITY_FIELDS`, and a spec asserts it (added 2026-07-31).** `S-03` deliberately widened the record from the PRD's two fields to all four — `studentName`, `name`, `sex`, `class` — precisely so this picker can emit a `StudentIdentity` object into the form with **no mapping layer**, the same way `ReportTemplateFields` is the payload `TemplatePanelComponent` emits. `src/app/students/student-domain.spec.ts` asserts `STUDENT_IDENTITY_DOMAIN` and `STUDENT_IDENTITY_FIELDS` name the same four controls, so a drift on either side fails a test rather than silently leaving a field unfilled. Two consequences for this slice: `class` is a value from the `classes` select (not free text), so no value-mapping is needed at the form boundary; and `sex` arrives pre-picked, which is what removes the per-report re-entry the north star's flow still has today.
-- **The navigation cost `S-03` deferred lands here (added 2026-07-31).** `/students` is a route, so leaving the shell resets `TabData.tabs` to its default and drops any unsaved report-form state. `S-03` accepted that because roster management happens before report writing. This slice cannot: "the student isn't in my roster yet" arrives *mid-report*, and sending the teacher to `/students` would discard the form they were filling. Budget for either an in-form quick-add or preserved shell state — it is not a detail that resolves itself.
-- **The disjoint-domain rule is now machine-checked, and this is the slice that depends on it (added 2026-07-30).** `S-02` declared the partition in `src/app/templates/template-domain.ts` and asserted it in `src/app/semestr-report/semestr-report.component.spec.ts`: `TEMPLATE_DOMAIN` (10), `STUDENT_IDENTITY_FIELDS` (4 — `studentName`, `name`, `sex`, `class`), `PER_STUDENT_FIELDS` (12), `UNREACHABLE_FIELDS` (22), pairwise disjoint, union equal to `Object.keys(form.controls)`. The picker writes only the second set; if it needs a control from any other set, the spec fails and the boundary FR-013 rests on has to be re-decided deliberately rather than drifted through. `S-02` also left the seam to reuse: `SemestrReportComponent` exchanges a typed payload with the panel through two methods and never hands out `form`, and the `date` conversion (`YYYY-MM-DD` at the form boundary, so no other file learns whether the control holds a `Moment` or a `Date`) is the pattern to copy for any date the picker pre-fills. Note the 22 `UNREACHABLE_FIELDS` are controls no template binds — do not treat their presence in the form as a licence to pre-fill them.
-- **Risk:** This is where the two pre-fill mechanisms meet, and the PRD's Socratic round called it out: two mechanisms writing into one form risk order-dependent confusion. The resolution baked into FR-013 is a disjoint-domain rule — the picker owns student-identity fields, the template owns boilerplate, neither writes the other's — and it must hold regardless of whether the teacher picks the student first or applies the template first, because the PRD explicitly declines to enforce an order. Sequenced last because it is the only slice that requires both the roster and the templates to exist, and because it is the smallest of the four: by the time it runs, the field-domain boundary was already drawn in `S-02`.
-- **Outcome (2026-08-03):** delivered in four implementation phases on `10xdevs-S04` (`139a2c1`, `af51052`, `1671933`, `45147fc`) plus this documentation phase. A teacher opens the trimester/semester tab, picks a student from a panel above the template panel, and the four identity controls fill; picking over a filled form lists the affected fields in the same `ConfirmDialogComponent` the template panel uses, and Cancel reverts the select as well as skipping the write. `US-01` now runs end to end. Four things are worth carrying forward.
-  - **The two pre-fill mechanisms share a seam, not just a rule.** `StudentPickerComponent` never sees `SemestrReportComponent.form` — it takes `currentIdentity` as a signal input and emits a `StudentIdentity` through `apply`, exactly the shape `TemplatePanelComponent` established in `S-02`. The report translates in `collectStudentIdentity()` / `applyStudentIdentity()`, which patch `STUDENT_IDENTITY_FIELDS` and nothing else, and a spec asserts the other 44 controls are untouched. The predicted order-dependence never materialised because neither mechanism can reach the other's controls.
-  - **A pre-existing silent defect was fixed, and it is wider than FR-013.** The six descriptive-mark selects build their options from `mark.value` or `mark.valueFemale` depending on `sex`, so a control holding the other variant matched no option: the select rendered blank, `required` still passed, and the wrong-gender sentence reached the PDF. Reachable *today* by changing the sex select by hand; the picker would have made it one click. The fix is keyed on `sex.valueChanges`, not on the picker — so a manual sex change behaves identically — and it rewrites values inside `PER_STUDENT_FIELDS` without moving the partition. Recorded as a dated FR-013 amendment in the PRD because it changes a form under the preservation guardrail.
-  - **The shell-reset cost was paid with quick-add, not with preserved state.** The note above budgeted for "either an in-form quick-add or preserved shell state". Quick-add won: the picker mounts the same `StudentFormComponent` the roster uses, calls `validate()` then `create()`, selects the new student, and routes through the same confirm path a manual pick uses. No `RouteReuseStrategy`, no preserved shell, no navigation — so the form is never destroyed. Leaving the shell still drops the form; that is unchanged and now unnecessary for this case. `src/CLAUDE.md` records the resolution so the open question is not rebuilt as a navigation refactor.
-  - **The PDF-fidelity check was narrowed, not skipped — and it came back byte-identical.** `src/CLAUDE.md` puts the `pdfmake` document definition *and its inputs* behind `docs/pdf-fidelity-check.md`, and the remap rewrites inputs. A four-type baseline was captured in Phase 1 from the branch point `67588f4`, before any edit, and re-captured in Phase 3: all eight files identical in size, with every differing byte inside the two documented non-deterministic regions (`/CreationDate`, the trailer `/ID`). No content stream differs by a byte. What was *not* done is a field-by-field re-verification of the other three report types, which this slice cannot reach.
-- **Extra beyond the plan (2026-08-03):** one unplanned commit, `89aaa48`, laid the trimester/semester form's sections out in columns (`.section-row` wrappers plus `--thirds` / `--halves` / `--grades` through the published `form-col` mixin). Template and SCSS only — no form control moved, so the 48-control partition and the `pdfmake` document definition are untouched, and the eight fidelity fixtures re-captured byte-identical. Disclosed here because it is scope the plan did not contain, not because anything about it is unresolved.
-- **Status:** done — archived 2026-11-07; implemented 2026-08-03 on `10xdevs-S04` and **deployed 2026-08-04**. Phase 6 ran: `10xdevs-S04` fast-forwarded into `10xdevs` (`4ddf834`), then hosting alone — no `firestore.rules` change, so the rules-first ordering `S-02` and `S-03` needed did not apply, and `npm run test:rules` was run as a regression check only (36/36). Post-deploy verification against production passed, including a second seeded account seeing only its own roster in the picker.
+- **Risk:** small, but every user passes through it. The access-denied and failed-check states must stay distinct. First client demo follows.
+- **Status:** proposed
+
+### S-08: Shared report controls
+
+- **Outcome:** (enabling) choice cards, chips and the rating control exist as shared controls and replace the first long selects without changing any form value.
+- **Change ID:** `report-form-components`
+- **PRD refs:** FR-014, FR-019
+- **Prerequisites:** S-06
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** an enabling slice is allowed only because it names its consumers: S-09, S-10, S-11 and S-12. It must not grow past the controls they need. Form control names and values stay the same, because PDFs and templates read them.
+- **Status:** proposed
+
+### S-09: Semester report in the new layout — north star
+
+- **Outcome:** user can write a semester report in the new layout with a live PDF preview, and sees "Generate PDF" only when the download will work.
+- **Change ID:** `semester-report-redesign`
+- **PRD refs:** FR-014, FR-019, FR-022, FR-023
+- **Prerequisites:** S-08
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** the hardest slice; split it into phases when planning, not into more slices. The preview runs on incomplete forms, so rendering must survive empty fields, and that work is the likeliest way to change a PDF by accident. Run the fidelity procedure.
+- **Status:** proposed
+
+### S-10: Year-end report in the new layout
+
+- **Outcome:** user can write a year-end report in the new layout with a live preview and a student picked from the roster.
+- **Change ID:** `year-report-redesign`
+- **PRD refs:** FR-015, FR-019, FR-022, FR-023, FR-024
+- **Prerequisites:** S-09
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** this PDF was never compared across an earlier table conversion; see Open Roadmap Question #2 before starting.
+- **Status:** proposed
+
+### S-11: Teddy Eddie report in the new layout
+
+- **Outcome:** user can write a Teddy Eddie report in the new layout with a live preview and a student picked from the roster.
+- **Change ID:** `teddy-eddie-report-redesign`
+- **PRD refs:** FR-017, FR-019, FR-022, FR-023, FR-024
+- **Prerequisites:** S-09
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** it also fixes the download button label (`context/changes/teddy-eddie-pdf-button-label/`); the end-to-end test that looks for "PDF" changes in the same commit.
+- **Status:** proposed
+
+### S-12: Cambridge report in the new layout
+
+- **Outcome:** user can write a Cambridge report in the new layout, with tests pre-added for the exam type and the decision proposed from the score.
+- **Change ID:** `cambridge-report-redesign`
+- **PRD refs:** FR-016, FR-019, FR-022, FR-023, FR-024, FR-027, FR-028
+- **Prerequisites:** S-09
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** the decision texts are the five the app already uses, not the mockup's. The rule lives here because this form is the first to need it; S-15 reuses it.
+- **Status:** proposed
+
+### S-13: Templates page with editing
+
+- **Outcome:** user can find, edit and delete their saved templates on a separate page, and save or discard changes.
+- **Change ID:** `template-editing`
+- **PRD refs:** US-03, FR-010, FR-012, FR-019, FR-020
+- **Prerequisites:** S-09
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - How renaming works, given that a template is stored under its name today. — Owner: implementer, at planning. Block: no.
+- **Risk:** the only slice that loosens access rules. It needs rules tests (owner allowed, other teacher denied) and the rules must reach an environment before the app that uses them.
+- **Status:** proposed
+
+### S-14: Templates for all reports
+
+- **Outcome:** user can save, apply and edit templates for the year-end, Teddy Eddie and Cambridge reports.
+- **Change ID:** `templates-for-all-reports`
+- **PRD refs:** US-03, FR-021
+- **Prerequisites:** S-10, S-11, S-12, S-13
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Whether two report types may have templates with the same name. — Owner: implementer, at planning. Block: no.
+- **Risk:** each form needs its own split into template, student and assessment fields, checked by tests as in the semester form; existing semester templates must keep working. Second client demo follows.
+- **Status:** proposed
+
+### S-15: Cambridge group from a CSV file
+
+- **Outcome:** user can upload a group's results, set what is common once, and review, correct or skip each student.
+- **Change ID:** `cambridge-csv-import`
+- **PRD refs:** US-02, FR-019, FR-025, FR-027
+- **Prerequisites:** S-12
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Whether the file's decision or the threshold wins when they differ (PRD Open Question #6). — Owner: user. Block: no, a default is proposed.
+  - Whether the app preselects a recommendation (PRD Open Question #7). — Owner: user. Block: no, a default is proposed.
+  - An unmarked part: a row with only a date, or no row. — Owner: implementer, at planning. Block: no.
+- **Risk:** the spreadsheet's class and course values do not match the app's lists; the import leaves unmatched fields empty and warns instead of guessing. Research and test files already exist in `context/changes/cambridge-csv-import/`.
+- **Status:** proposed
+
+### S-16: PDFs for the whole group
+
+- **Outcome:** user can download PDFs for all students who were not skipped, as one ZIP file or as separate files.
+- **Change ID:** `cambridge-group-pdf`
+- **PRD refs:** US-02, FR-026
+- **Prerequisites:** S-15
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - Which ZIP library to add; a new dependency needs approval. — Owner: user. Block: no, it is decided at planning.
+- **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo and the production decision follow.
+- **Status:** proposed
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID                    | Suggested issue title                                                | Ready for `/10x-plan` | Notes                                                          |
-| ---------- | ---------------------------- | -------------------------------------------------------------------- | --------------------- | -------------------------------------------------------------- |
-| F-01       | `identity-and-data-platform` | Enable Google auth provider and create the Firestore store in `eur3`  | yes                   | Run `/10x-plan identity-and-data-platform`. One-way region choice. |
-| F-02       | `pdf-fidelity-baseline`      | Capture reference PDFs and a before/after comparison procedure        | yes                   | Parallel with F-01. Run `/10x-plan pdf-fidelity-baseline`.     |
-| S-05a      | `report-design-language`     | Extract the Teddy Eddie visual language into shared tokens, mixins, and patterns | done          | Merged 2026-07-28. Token and pattern names are now a contract — extend additively, do not rename. |
-| S-05b      | `report-design-refresh`      | Align the semester, year-end, and Cambridge forms with the Teddy Eddie design | done                  | Merged 2026-07-29, **deployed 2026-07-30** (in `S-02`'s Phase 6). Year-end PDF fidelity asserted but not captured — Open Roadmap Question #7. |
-| S-01       | `google-sign-in-gate`        | Gate the four report forms behind Google sign-in                      | done                  | Merged 2026-07-29, **deployed 2026-07-30** (in `S-02`'s Phase 6) — the FR-004 public-URL regression is now live. Emulator harness deferred to S-02/S-03 and built there. |
-| S-02       | `trimester-report-templates` | Save, list, apply, and delete trimester/semester templates            | done                  | North star, implemented and **deployed 2026-07-30**. Phase 6 published `S-05b` + `S-01` + `S-02` in one release and enabled App Check enforcement. Built the emulator suite and rules harness first; ownership keys on the `{uid}` path segment. |
-| S-03       | `student-roster`             | Teacher-scoped student roster with add / view / edit / delete         | done                  | Implemented and **deployed 2026-07-31** (rules first, then hosting). Stores four identity fields, not two — PRD FR-005 / §Non-Goals amended to match. First `update` rule in the project. **Minors' data is now live — Open Roadmap Question #1 is no longer hypothetical.** |
-| S-04       | `student-picker-in-report`   | Pre-fill student-identity fields from the roster in the report form   | done                  | Implemented 2026-08-03 on `10xdevs-S04` and **deployed 2026-08-04** (hosting only — `firestore.rules` untouched). Both notes below resolved as predicted: no mapping layer was needed, and the shell-reset cost was paid with an in-form quick-add rather than preserved state. A `sex` change now re-maps the six descriptive marks — a defect fix wider than FR-013, amended into the PRD. |
+| Roadmap ID | Change ID                     | Suggested issue title                                              | Ready for `/10x-plan` | Notes |
+| ---------- | ----------------------------- | ------------------------------------------------------------------ | --------------------- | ----- |
+| S-06       | `student-roster-redesign`     | New top bar and student roster on desktop, tablet and phone         | yes                   | Run `/10x-plan student-roster-redesign` |
+| S-07       | `sign-in-redesign`            | New sign-in screen                                                  | no                    | After S-06; demo 1 |
+| S-08       | `report-form-components`      | Shared report controls: choice cards, chips, rating                 | no                    | After S-06 |
+| S-09       | `semester-report-redesign`    | Semester report: new layout with live PDF preview                   | no                    | After S-08; PDF check |
+| S-10       | `year-report-redesign`        | Year-end report: new layout with live PDF preview                   | no                    | After S-09; PDF check |
+| S-11       | `teddy-eddie-report-redesign` | Teddy Eddie report: new layout with live PDF preview                | no                    | After S-09; PDF check |
+| S-12       | `cambridge-report-redesign`   | Cambridge report: new layout, live PDF preview, proposed decisions  | no                    | After S-09; PDF check |
+| S-13       | `template-editing`            | Templates page with editing                                         | no                    | After S-09; rules change |
+| S-14       | `templates-for-all-reports`   | Templates for year-end, Teddy Eddie and Cambridge reports           | no                    | After S-10 to S-13; demo 2 |
+| S-15       | `cambridge-csv-import`        | Cambridge: upload a CSV file and review the group                   | no                    | After S-12 |
+| S-16       | `cambridge-group-pdf`         | Cambridge: download PDFs for the whole group                        | no                    | After S-15; demo 3 |
 
 ## Open Roadmap Questions
 
-1. **GDPR baseline for minors' data. STILL OPEN — and no longer hypothetical as of 2026-07-31.** Export on request, deletion on request, retention windows, and consent-flow language were never pinned. Owner: school director. Block: nothing in MVP (Britannia is the only tenant, and FR-008 provides a deletion path), but it gates any use beyond Britannia. Carried verbatim from PRD Open Question #2.
-
-   **`S-03` shipped, so student data is live.** What is stored per child: `studentName` (full name), `name` (display first name), `sex`, and `class`, at `users/{uid}/students/{studentId}` — one teacher's subtree, unreadable by any other teacher, proven by `test/rules/students.test.mjs`. Note the record is **wider than the PRD's data-minimization claim described** — four fields, not "a name and a free-text class label" — because `sex` drives gendered PDF wording and would otherwise be re-entered per report. That widening is deliberate and recorded as a dated amendment in the PRD, but it is exactly the kind of detail a GDPR conversation needs to start from, so it is repeated here rather than left in the FR. FR-008 (delete a student) remains the only deletion path; there is no export, no retention window, and no consent language. Nothing about this changed the question's owner or its urgency — it changed the question from "what will we store" to "here is what we store".
-2. **Cutover communication to bookmarked-link users.** FR-004 removes public-URL access; the message telling existing visitors that they now need a seeded account does not exist. Owner: school director. Carried from PRD Open Question #4. **OVERTAKEN BY EVENTS 2026-07-30 — not answered.** `S-02`'s Phase 6 deployed `S-05b` + `S-01` + `S-02` in one release, so **the FR-004 regression is now live and the message never shipped**. Anyone holding a bookmark to `britannia-reports.web.app` now meets a sign-in screen with no advance notice. That was decided during `S-02`'s planning as a deliberate acceptance of the cost, not discovered afterwards. What remains is no longer a deploy gate but a support question the director still owns: whoever gets asked "why can't I open the reports any more" needs an answer, and seeding that person's address in `allowedUsers` is the fix (`docs/teacher-allowlist-runbook.md`). Closing this as a roadmap question; if the director wants a retroactive note sent, that is new work, not this item.
-3. ~~**Backend persistence platform (PRD Open Question #3) — effectively resolved, PRD not yet updated.**~~ **CLOSED 2026-07-30.** The PRD now carries #3 under `## Open Questions` → "Resolved since this PRD was written", with the execution record: Firebase selected, Firestore created in `eur3` by `F-01`, the first collection and conditional rule added by `S-01`, and the first per-teacher collection plus the rules harness added by `S-02`. The two documents agree; nothing is outstanding.
-4. **Visual-language consolidation (PRD Open Question #1) — now owned by `S-05a` + `S-05b`.** `src/CLAUDE.md` directs new surfaces to Angular Material, which covers new work. What it does not cover is the drift found during `F-01`/`F-02`: the semester, year-end, and Cambridge *forms* still carry an older design while the Teddy Eddie form carries the newest. `S-05a` names and extracts that language, `S-05b` applies it; generated PDFs are out of scope for both. Owner: implementer. Block: none.
-5. ~~**Firestore rules have no automated test, and the next slice inherits that.**~~ **CLOSED for `S-02` on 2026-07-30; `S-03` inherits the harness, not the obligation.** `S-01` shipped the first conditional rule (`allowedUsers`) without a harness, deliberately — read-only to every caller, no student data, so the pre-mortem's cross-teacher leak had no surface in it. That argument expired at `S-02`'s first per-teacher collection, and `S-02` built the harness in its Phase 1, **before** writing the rule above it.
-
-   **What exists now:** an `emulators` block in `firebase.json` (Firestore 8080, Auth 9099, UI 4000), `useEmulators: true` in `environment.ts` with `connect*Emulator` wiring in `app.config.ts` and `provideAppCheck` skipped while the flag is on, `npm run emulators` with a gitignored `.emulator-data/`, JDK 21.0.12 on the dev machine, and `npm run test:rules` asserting four scenarios: owner reads/creates/deletes their own template, teacher B denied read/create/delete against it, unauthenticated caller denied everything, and `update` denied even to the owner. No second test *framework* was needed — Node's built-in `node --test` on `.mjs` files outside `src/` keeps Karma, `tsconfig.spec.json` and ESLint out of it.
-
-   **What is still true and worth reading as a residual risk, not a closed one:** the harness is **not** wired into `npm test` and there is no CI, so nothing runs it for you — run it yourself whenever `firestore.rules` changes, before deploying. Owner for that habit: whoever edits the rules. `S-03` owes its own scenarios. Added 2026-07-28, closed 2026-07-30.
-6. ~~**App Check enforcement is unowned.**~~ **CLOSED 2026-07-30 — enforcement is ON.** Registered in monitoring mode since F-01; `S-01` was expected to enable it and deliberately did not, since enforcement requires a deployed client and that slice deployed nothing. `S-02`'s Phase 6 ran the sequence: deployed the wired client, used the live app so real attestations flowed, confirmed the verified-request ratio in the Console, *then* enforced — and re-verified sign-in plus a template save afterwards. Enforcing before observing would have locked out every legitimate request had the reCAPTCHA key or the authorized domain been misconfigured.
-
-   **Two things to carry forward rather than close.** A broken App Check surfaces as `permission-denied` **on a Firestore call, not as a sign-in failure** — so a clean sign-in followed by a failing save is this, not a rules bug. And `provideAppCheck` is skipped entirely while `useEmulators` is true, so local development against the emulators never exercises this path; flipping that flag to `false` locally now requires a registered debug token per machine and browser profile, or every Firestore call is denied. Added 2026-07-28, closed 2026-07-30.
-7. **The year-end report's PDF fidelity is asserted, not verified.** `S-05b` converted its two hand-rolled tables to `mat-table` and put ~92 lines of table-descriptor code into `year-report.component.ts`, past the boundary its own plan set as the trigger for running the `F-02` capture — and the capture was skipped by recorded triage decision. Every other report either kept its component class untouched or has a captured reference. Owner: implementer. Block: **nothing today** (no `pdfmake` line changed, smoke specs render every fixture), but the next change touching `year-report.component.ts` should run `npm run test:capture` against `49f9fd9` first, so it inherits a real baseline instead of this argument. Also: `F-02`'s fixtures encode template facts in prose, and `S-05b` changed those templates — re-read `year-report.fixture.ts` before trusting it. Added 2026-07-29.
-
-   **Still open after `S-04` (2026-08-03), and not narrowed by it.** `S-04` captured all four report types at its branch point `67588f4` and re-captured them after its own edits, byte-identical. That gives the year-end report a *recent* reference it did not have before — but `67588f4` is already downstream of `S-05b`, so it baselines the state this question doubts rather than the state before it. The gap the question names is unchanged: nothing has ever compared the year-end PDF across the `mat-table` conversion. Owner and block unchanged.
+1. **GDPR baseline for minors' data.** Owner: school director. Block: nothing in this milestone; it gates any use beyond Britannia. Student data has been live since 2026-07-31: full name, display first name, sex and class, per teacher. Deleting a student is the only safeguard; there is no export, retention window or consent text. Carried from M-1 question #1 and PRD Open Question #2. The CSV import stores nothing, so it does not widen this.
+2. **The year-end report's PDF fidelity is asserted, not verified.** Owner: implementer. Block: nothing, but S-10 should first capture a reference against `49f9fd9`, the state before the table conversion. Carried from M-1 question #7, where the full record is.
+3. **When teachers write semester reports.** Owner: user, with the client. Block: none; it matters only for the release date. PRD Open Question #5.
+4. **Lists of courses and classes in the school's spreadsheet.** Owner: school director. Block: none. PRD Open Question #8.
 
 ## Parked
 
-- **Report history / PDF archive in the app.** Why parked: PRD §Non-Goals — keeps the data footprint minimal and makes template deletion (FR-012) provenance-safe.
-- **Mobile or responsive layout.** Why parked: PRD §Non-Goals — teachers work at desktops; a mobile UI doubles the testing surface.
-- **Template sharing between teachers.** Why parked: PRD §Non-Goals — shared-template governance is a v2-sized problem.
-- **PDF format alternatives (Word, HTML, plain text).** Why parked: PRD §Non-Goals — a single-format pipeline keeps the fidelity guardrail tractable.
-- **Google Drive save alongside PDF download.** Why parked: PRD §Non-Goals — an entire additional integration inside a three-week budget.
-- **Admin-editable form fields.** Why parked: PRD §Non-Goals — form-schema editing is a small CMS.
-- **Multi-tenant / multiple schools.** Why parked: PRD §Non-Goals — a different product.
-- **Class entity and class-CRUD UI.** Why parked: PRD §Non-Goals — class stays a free-text label on a student (FR-005).
-- **Template editing.** Why parked: PRD §Non-Goals — templates are write-once; delete and re-save.
-- **Templates for year-end, Cambridge, and Teddy Eddie forms.** Why parked: PRD §Non-Goals — prove the template concept on the most-used form type first.
-- **Admin invite UI (director provisions teachers without a developer).** Why parked: PRD §Non-Goals / FR-003 — the developer-seed tax is an accepted MVP scope cut.
-- **Per-school canonical class taxonomy.** Why parked: `shape-notes.md` §Forward: technical-roadmap — v2 if real demand emerges.
-- **CI/CD pipeline.** Why parked: identified as Gap 3 in `stack-assessment.md` and still open, but not implied by any PRD requirement. Under `main_goal: low-complexity` it is real work that ships nothing to a teacher. Reconsider the moment a second contributor touches the repo.
-- **Observability (logging, error tracking, analytics).** Why parked: absent in baseline and not implied by any PRD requirement. The PRD's secondary success criterion is explicitly self-reported, not instrumented.
+- **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
+- **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.
+- **Template sharing between teachers.** Why parked: PRD §Non-Goals.
+- **PDF format alternatives (Word, HTML, plain text).** Why parked: PRD §Non-Goals.
+- **Google Drive save alongside PDF download.** Why parked: PRD §Non-Goals.
+- **Admin-editable form fields.** Why parked: PRD §Non-Goals.
+- **Multi-tenant / multiple schools.** Why parked: PRD §Non-Goals.
+- **Class entity and class management.** Why parked: PRD §Non-Goals.
+- **Admin invite UI.** Why parked: FR-003; the developer seeds accounts.
+- **Observability (logging, error tracking, analytics).** Why parked: not implied by any PRD requirement.
+
+## Milestone History
+
+- **M-1: MVP — templates and roster** (`mvp-templates-and-roster`) — closed 2026-12-02. Teachers sign in, keep a roster, and reuse templates in the trimester/semester report; all slices (F-01, F-02, S-01 to S-05b) are live. Full record: `context/foundation/archive/2026-12-02-roadmap-mvp.md`.
 
 ## Done
-
-- **S-05b: A teacher filling the semester, year-end, or Cambridge form sees the same visual language the Teddy Eddie form already uses — colours, component styling, table styling — instead of the older design those three forms still carry. The generated PDFs are visually identical to today's.** — Archived 2026-07-29 → `context/archive/2026-07-28-report-design-refresh/`. Lesson: a plan's own stop-condition is only a guardrail if the phase that trips it stops — the year-end `mat-table` conversion tripped one and merged anyway (Open Roadmap Question #7).
-- **S-01: A teacher signs in with a Google account and reaches the four existing report forms; a visitor who is not signed in lands on a sign-in screen and cannot reach any form.** — Archived 2026-07-29 → `context/archive/2026-07-28-google-sign-in-gate/`. Lesson: a green unit suite says nothing about the Firebase seam — three defects reached a running browser through it.
-- **F-01: (foundation) a Google identity provider is enabled and a persistent store exists in the recorded region, wired into the app's global providers, with access rules that deny everything by default. No collections, no schemas, no queries — those arrive with the slices that need them.** — Archived 2026-11-07 → `context/archive/2026-07-21-identity-and-data-platform/`. Lesson: —.
-- **F-02: (foundation) a repeatable procedure exists for comparing a report's PDF before and after a change, with reference form inputs and reference PDFs captured for all four report types.** — Archived 2026-11-07 → `context/archive/2026-07-24-pdf-fidelity-baseline/`. Lesson: —.
-- **S-05a: (enabling) The visual language the Teddy Eddie form already embodies exists as a named, documented set of design tokens, mixins, and shared component patterns that any surface can `@use` — instead of living implicitly in one feature folder. No user-visible change.** — Archived 2026-11-07 → `context/archive/2026-07-27-report-design-language/`. Lesson: —.
-- **S-02: A teacher saves a filled-out trimester/semester report as a named template, sees a list of their own templates, applies one to a new report (with a confirmation prompt before overwriting non-empty fields), deletes templates they no longer want, and downloads the resulting PDF.** — Archived 2026-11-07 → `context/archive/2026-07-30-trimester-report-templates/`. Lesson: —.
-- **S-03: A teacher adds a student with a name and a free-text class label, views a list of their own students, edits a student's information, and deletes a student.** — Archived 2026-11-07 → `context/archive/2026-07-31-student-roster/`. Lesson: —.
-- **S-04: A teacher picks a student from their roster when starting a trimester/semester report, and the student-identity fields pre-fill from the picked student — completing the full flow described in US-01 and in the PRD's primary success criterion.** — Archived 2026-11-07 → `context/archive/2026-07-31-student-picker-in-report/`. Lesson: —.

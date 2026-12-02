@@ -73,8 +73,9 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 
 ## Znane pułapki
 
-- **App Check w narzędziowej przeglądarce Claude zwraca 400** na produkcji (reCAPTCHA v3 odrzuca
-  automatyzację). To nie awaria — sprawdzaj logowaniem we własnej przeglądarce.
+- **App Check w narzędziowej przeglądarce Claude zwracał 400** na produkcji, gdy działała na
+  reCAPTCHA v3 (odrzucała automatyzację). Po migracji na Enterprise nie sprawdzono tego ponownie.
+  Sam taki błąd nie oznacza awarii — potwierdź logowaniem we własnej przeglądarce.
 - **Ostrzeżenie „Cross-Origin-Opener-Policy would block the window.closed call”** przy logowaniu —
   znane zachowanie Firebase Auth z okienkiem Google, nieszkodliwe.
 - **Workflowy wyzwalane komentarzami i `workflow_run` działają z wersji na `master`.** Zmiana w
