@@ -10,17 +10,23 @@ a number = take that issue if its prerequisites allow it).
 1. **Read the state.** `gh project item-list 1 --owner michalskoczek --format json --limit 100`,
    open PRs into `develop`, and `context/foundation/roadmap.md` on `origin/develop`. Report it in a
    few lines. If the board and the PRs disagree, trust the PRs and fix the card. With `status`, only
-   report, and stop here.
+   report, and stop here. If `gh` reports a missing `project` scope, stop and ask the user to run
+   `gh auth refresh -h github.com -s project`; never guess the board state.
 2. **One slice at a time.** If a card is In progress or In review, continue that one: go to step 4.
    Never start a second slice, because they share styles, translations and report components.
+   If more than one card is open, or an open card has no matching session, branch or PR, list what
+   you found and ask the user which one to continue. Start nothing until they answer.
 3. **Start the next card.** Take the first Todo card in roadmap order whose prerequisites are
-   merged to `develop`. Move it to In progress. Start a separate session in its own worktree with a
-   fresh context and a brief that contains:
+   merged to `develop`. Move it to In progress. Start a separate session with the desktop
+   app's `start_session` tool (`mcp__ccd_session__start_session`: `initiation` "user_asked",
+   `context` "fresh", `use_worktree` true, `source_branch` "develop"). Running this command is the
+   user's request for that session. If the tool is not available, say so and stop; do not replace it
+   with a subagent, because the user has to approve the plan in that session. The brief contains:
    - run `/task <issue>`, with the roadmap **Change ID** as the slug for `/10x-new` and `/10x-plan`;
      if that change folder already exists, use it instead of creating one;
    - the PRD requirements of the slice, and that the PRD wins over the mockups;
-   - the mockups are in `C:\dev\britannia-redesign-review` (read its `CLAUDE.md` first); never
-     commit anything from there;
+   - the mockups are in `C:\dev\britannia-redesign-review`, a folder on the owner's machine (read
+     its `CLAUDE.md` first); if it is missing, stop and ask; never commit anything from there;
    - show the plan to the user and wait for approval; open the PR into `develop`; never merge.
 4. **Check the result yourself.** A session's report is not proof. Read the diff against the issue's
    acceptance criteria and the plan, then check CI and the automatic review. Send problems back to
