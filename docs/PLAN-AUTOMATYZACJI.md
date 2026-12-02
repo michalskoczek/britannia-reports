@@ -42,7 +42,7 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 | URL | https://britannia-reports.web.app | https://britannia-reports-staging.web.app |
 | Dane | prawdziwi nauczyciele i uczniowie | tylko fikcyjni uczniowie |
 | Build | `npm run build` | `npm run build -- --configuration staging` |
-| App Check | reCAPTCHA **v3 (klasyczny, przestarzały)**, wymuszony na Firestore | reCAPTCHA **Enterprise**, **jeszcze niewymuszony** |
+| App Check | reCAPTCHA **Enterprise** (migracja z v3 w grudniu 2026), wymuszony na Firestore | reCAPTCHA **Enterprise**, wymuszony na Firestore od 2026-12-02 |
 | Allowlista | `allowedUsers` w produkcji | `allowedUsers` w stagingu (2 konta właściciela) |
 
 ## Decyzje
@@ -61,14 +61,10 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 
 ## Co zostało do zrobienia
 
-1. **Wymuszanie App Check na stagingu.** Po kilku dniach używania: konsola Firebase (staging) →
-   App Check → APIs → Cloud Firestore → gdy widać zweryfikowane żądania → **Enforce**.
-2. **Migracja produkcji z klasycznego reCAPTCHA v3 na Enterprise.** Klasyczny jest przestarzały
-   (konsola Firebase nie pozwala już go rejestrować dla nowych aplikacji). Kolejność: klucz Enterprise
-   w Google Cloud dla domen produkcji → rejestracja w App Check (produkcja) → `appCheckProvider:
-   'recaptcha-enterprise'` + nowy klucz w `environment.prod.ts` → staging → produkcja → obserwacja
-   metryk. Osobna zmiana przez flow 10x; wymuszanie na produkcji jest włączone, więc zła kolejność
-   zablokuje logowanie.
+1. **Wymuszanie App Check na stagingu — zrobione 2026-12-02**, sprawdzone testem z zablokowaną
+   wymianą tokenu App Check (logowanie odrzucone) i bez blokady (logowanie i zapis działają).
+2. **Po migracji produkcji na reCAPTCHA Enterprise:** gdy metryki App Check będą poprawne przez kilka
+   dni, usunąć stary klucz v3 (konsola Firebase i reCAPTCHA) oraz gałąź `recaptcha-v3` z kodu.
 3. **Tablica GitHub Projects.** Wymaga `gh auth refresh -h github.com -s project` (token nie ma tego
    uprawnienia), potem tablica ze statusami powiązana z repo.
 4. **Workload Identity Federation zamiast kluczy JSON** (opcjonalnie) — logowanie CI do Google bez
