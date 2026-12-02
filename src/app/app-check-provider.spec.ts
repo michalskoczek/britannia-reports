@@ -17,13 +17,14 @@ describe('appCheckProviderFor', () => {
     expect(provider).toBeInstanceOf(ReCaptchaEnterpriseProvider);
   });
 
-  // Production's App Check registration is the classic provider; switching the provider here
-  // without re-registering the app in the console would fail every attestation in production.
-  it('keeps production on the classic v3 provider it is registered with', () => {
-    expect(production.appCheckProvider).toBe('recaptcha-v3');
+  // App Check is enforced in both projects: a provider that does not match the registered key
+  // fails every attestation and locks every teacher out.
+  it('keeps production and staging on the Enterprise provider their keys belong to', () => {
+    expect(production.appCheckProvider).toBe('recaptcha-enterprise');
+    expect(staging.appCheckProvider).toBe('recaptcha-enterprise');
   });
 
-  it('puts staging on Enterprise, the only provider a new app can register', () => {
-    expect(staging.appCheckProvider).toBe('recaptcha-enterprise');
+  it('gives production and staging separate keys, each bound to its own domains', () => {
+    expect(production.recaptchaSiteKey).not.toBe(staging.recaptchaSiteKey);
   });
 });

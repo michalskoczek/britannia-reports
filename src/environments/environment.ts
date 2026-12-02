@@ -23,6 +23,6 @@ export const environment: Environment = {
     messagingSenderId: '1039458477078',
     appId: '1:1039458477078:web:90de33b8569b522a060137',
   },
-  recaptchaSiteKey: '6LfffGEtAAAAAHj0u6_WmNZLrw6FM9BbLukS05ZL',
-  appCheckProvider: 'recaptcha-v3',
+  recaptchaSiteKey: '6LdaLD0uAAAAAAWlFhyV5Tcz1V0I8f7M1t7rCPrq',
+  appCheckProvider: 'recaptcha-enterprise',
 };

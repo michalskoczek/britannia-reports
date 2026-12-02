@@ -13,11 +13,10 @@
  * token, no emulators). The Firebase config values and the reCAPTCHA site key are PUBLIC BY
  * DESIGN, exactly as in `environment.prod.ts`.
  *
- * App Check uses reCAPTCHA ENTERPRISE here (`appCheckProvider`), not the classic v3 provider
- * production runs on: Firebase stopped accepting new classic registrations, and the staging
- * project is new. The key is created in Google Cloud → Security → Fraud Defense (score-based,
- * Web, no checkbox, domain verification ON) and has no secret half. Until the staging app has
- * produced real verified attestations, App Check enforcement must stay OFF in that project.
+ * App Check uses reCAPTCHA Enterprise (`appCheckProvider`), like production, but with this
+ * project's own key. The key is created in Google Cloud → Security → Fraud Defense (score-based,
+ * Web, no checkbox, domain verification ON) and has no secret half. App Check is
+ * ENFORCED on staging Firestore since 2026-12-02, so a wrong key here locks everyone out.
  */
 import { Environment } from './environment.model';
 
