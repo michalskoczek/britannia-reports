@@ -1,5 +1,9 @@
 # Import CSV wyników Cambridge — specyfikacja dla implementacji
 
+> **Częściowo nieaktualne od 2026-12-02.** Pierwszeństwo ma `change.md` („Decyzje z 2026-12-02"):
+> własny parser zamiast SheetJS (§1, §7), `Rekomendacja` to radio, nie select (§3), przegląd grupy
+> zamiast wyboru jednego ucznia (§6.5, §8).
+
 Dokument dla osoby/agenta implementującego import CSV na stronie szkoły (formularz
 „Wyniki próbnych egzaminów Cambridge”). Opisuje kontrakt danych, nie implementację.
 
@@ -102,7 +106,7 @@ przed `parseFloat`, odrzuć wartości spoza 0–100.
 
 ## 5. Przykładowe pliki
 
-W katalogu `przyklady-csv/` są trzy gotowe pliki do testów:
+W katalogu `fixtures/` są trzy gotowe pliki do testów:
 `przyklad-yle.csv`, `przyklad-a2-b1.csv`, `przyklad-b2-c1.csv`.
 
 Plik A2-B1 celowo zawiera dwa przypadki brzegowe: ucznia z pustą sekcją Speaking
