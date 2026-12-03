@@ -1,7 +1,7 @@
 ---
 change_id: angular-upgrade
 title: Upgrade Angular and its dependencies to the newest Angular 21
-status: implemented
+status: impl_reviewed
 created: 2026-12-03
 updated: 2026-12-03
 archived_at: null
@@ -53,7 +53,7 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 ### Phase 2 notes (2026-12-03)
 
 - `ng update` put `provideZoneChangeDetection()` in `main.ts`. It was moved to `app.config.ts`, as the plan requires; `main.ts` is unchanged.
-- The control-flow migration skipped `special-marks.component.html`: neither the app nor any spec imports `RatingScaleComponent` or `SpecialMarksComponent`. `angular-eslint` 21 rejects `*ngIf`/`*ngFor`, so the template was converted by hand.
+- The control-flow migration skipped `special-marks.component.html`: neither the app nor any spec imports `RatingScaleComponent` or `SpecialMarksComponent`. `angular-eslint` 21 rejects `*ngIf`/`*ngFor`, so the template was converted by hand. The old component imported `NgIf` but not `NgFor`, so its select options could not render; with `@for` they would. Nothing mounts the component, so teachers see no difference.
 - `firebase` 12.19 types use `Temporal.Instant`, which TypeScript 5.9 does not have, and `@angular/fire` 21 requires `firebase ^12.18`. `src/temporal.d.ts` declares the type; `skipLibCheck` was not turned on.
 - Sass moved from 1.90.0 to 1.97.3. In `angular.json` the obsolete `mixed-decls` entry was replaced with `if-function` (Bootstrap's own sources). Compiled with both versions, all 30 stylesheets, Bootstrap included, give identical CSS.
 - The migration removed `lib` from `tsconfig.json`; the default for the `ES2022` target covers it.
