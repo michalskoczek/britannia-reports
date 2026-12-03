@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateService, TranslationObject } from '@ngx-translate/core';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
 
 /**
@@ -12,7 +12,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.comp
  * groups stay separate, and the boolean it closes with means what the caller
  * assumes it means.
  *
- * `translateTestingImports` loads no translations, so the pipe echoes the key it
+ * `translateTestingProviders` loads no translations, so the pipe echoes the key it
  * was given — which is what makes "this string went through the pipe" assertable
  * without pinning a spec to a copy of the bundle. The one case that needs real
  * text is interpolation, and it registers its own.
@@ -32,8 +32,9 @@ describe('ConfirmDialogComponent', () => {
     close = jasmine.createSpy('close');
 
     await TestBed.configureTestingModule({
-      imports: [ConfirmDialogComponent, ...translateTestingImports],
+      imports: [ConfirmDialogComponent],
       providers: [
+        ...translateTestingProviders,
         provideNoopAnimations(),
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: MatDialogRef, useValue: { close } },

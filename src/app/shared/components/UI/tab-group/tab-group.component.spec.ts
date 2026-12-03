@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Tab } from '../../../../model/tab.interface';
 import { TabData } from '../../../static-data/tab-data';
-import { translateTestingImports } from '../../../testing/translate-testing';
+import { translateTestingProviders } from '../../../testing/translate-testing';
 import { TabGroupComponent } from './tab-group.component';
 
 /**
@@ -35,7 +35,8 @@ describe('TabGroupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TabGroupComponent, ...translateTestingImports],
+      imports: [TabGroupComponent],
+      providers: [...translateTestingProviders],
     }).compileComponents();
   });
 

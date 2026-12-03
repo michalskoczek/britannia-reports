@@ -1,6 +1,6 @@
 import { Component, inject, input, output } from '@angular/core';
 import { ControlContainer, FormArray, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { DateComponent } from '../../shared/components/form/date/date.component';
@@ -24,7 +24,7 @@ import { resultOfExam } from '../../shared/exams';
   styleUrl: './exam-term-rows.component.scss',
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     ButtonComponent,
     DateComponent,
     InputTextComponent,

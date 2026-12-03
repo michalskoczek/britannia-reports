@@ -3,7 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { TeddyEddieReportComponent } from './teddy-eddie-report.component';
-import { translateTestingImports } from '../shared/testing/translate-testing';
+import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { teddyEddieFixtures } from '../shared/testing/pdf-fidelity/fixtures/teddy-eddie-report.fixture';
 import { teddyEddieEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/teddy-eddie-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -19,8 +19,8 @@ describe('TeddyEddieReportComponent — PDF fidelity smoke', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [TeddyEddieReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [TeddyEddieReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TeddyEddieReportComponent);
@@ -72,8 +72,8 @@ describe('TeddyEddieReportComponent — reachable edge states', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [TeddyEddieReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [TeddyEddieReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TeddyEddieReportComponent);

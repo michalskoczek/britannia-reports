@@ -2,7 +2,7 @@ import { Component, computed, inject, input, OnDestroy, OnInit, output } from '@
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, ErrorStateMatcher } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { SelectOptions } from './select-options';
@@ -18,7 +18,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
 
 @Component({
   selector: 'app-select',
-  imports: [MatFormField, MatError, MatLabel, MatOption, MatSelect, TranslateModule, ReactiveFormsModule],
+  imports: [MatFormField, MatError, MatLabel, MatOption, MatSelect, TranslatePipe, ReactiveFormsModule],
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
 })

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { SessionState } from '../../model/auth.interface';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { SessionService } from '../session.service';
 import { SignInComponent } from './sign-in.component';
 
@@ -23,8 +23,9 @@ describe('SignInComponent', () => {
     signIn = jasmine.createSpy('signIn').and.resolveTo();
 
     await TestBed.configureTestingModule({
-      imports: [SignInComponent, ...translateTestingImports],
+      imports: [SignInComponent],
       providers: [
+        ...translateTestingProviders,
         provideNoopAnimations(),
         provideRouter([]),
         { provide: SessionService, useValue: { state, signIn } },

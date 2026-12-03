@@ -3,13 +3,13 @@ import { TranslateService } from '@ngx-translate/core';
 import { NgOptimizedImage } from '@angular/common';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../../button/button.component';
 import { SessionService } from '../../../../auth/session.service';
 
 @Component({
   selector: 'app-header',
-  imports: [NgOptimizedImage, MatSlideToggle, ButtonComponent, RouterLink, RouterLinkActive, TranslateModule],
+  imports: [NgOptimizedImage, MatSlideToggle, ButtonComponent, RouterLink, RouterLinkActive, TranslatePipe],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -37,7 +37,7 @@ export class HeaderComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.translateService.setDefaultLang('pl');
+    this.translateService.setFallbackLang('pl');
   }
 
   public switchLanguage(): void {

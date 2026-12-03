@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormWrapperComponent } from './form-wrapper.component';
-import { translateTestingImports } from '../../../testing/translate-testing';
+import { translateTestingProviders } from '../../../testing/translate-testing';
 
 describe('FormWrapperComponent', () => {
   let component: FormWrapperComponent;
@@ -9,7 +9,8 @@ describe('FormWrapperComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormWrapperComponent, ...translateTestingImports]
+      imports: [FormWrapperComponent],
+      providers: [...translateTestingProviders]
     })
     .compileComponents();
 

@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
@@ -64,7 +64,7 @@ const SNACKBAR_DURATION_MS = 4000;
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     FormWrapperComponent,
     SelectComponent,
     StudentFormComponent,

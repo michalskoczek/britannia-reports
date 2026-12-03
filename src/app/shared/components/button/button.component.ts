@@ -1,13 +1,13 @@
 import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 @Component({
   selector: 'app-button',
-  imports: [MatButton, TranslateModule, MatIcon],
+  imports: [MatButton, TranslatePipe, MatIcon],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })

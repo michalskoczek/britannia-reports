@@ -12,7 +12,7 @@ import { StudentIdentity } from '../../model/student.interface';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { Sex } from '../../shared/enum/sex.enum';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentFormComponent, StudentFormControls } from '../student-form/student-form.component';
@@ -200,8 +200,9 @@ describe('StudentPickerComponent', () => {
     snackBar = { open: jasmine.createSpy('open') };
 
     await TestBed.configureTestingModule({
-      imports: [StudentPickerComponent, ...translateTestingImports],
+      imports: [StudentPickerComponent],
       providers: [
+        ...translateTestingProviders,
         provideNoopAnimations(),
         { provide: StudentsGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },

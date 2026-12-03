@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { SelectComponent } from './select.component';
-import { translateTestingImports } from '../../../testing/translate-testing';
+import { translateTestingProviders } from '../../../testing/translate-testing';
 
 describe('SelectComponent', () => {
   let component: SelectComponent;
@@ -9,7 +9,8 @@ describe('SelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SelectComponent, ...translateTestingImports]
+      imports: [SelectComponent],
+      providers: [...translateTestingProviders]
     })
     .compileComponents();
 

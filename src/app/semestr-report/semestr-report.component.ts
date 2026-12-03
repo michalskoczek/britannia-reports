@@ -20,7 +20,7 @@ import {
 } from '../shared/marks';
 import { additionalExamInformations, examsRecommendations, learningRecommendations } from '../shared/exams';
 import { image } from '../shared/images-base64';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ReportType } from '../shared/enum/report-type.enum';
 import { Sex } from '../shared/enum/sex.enum';
 import { MatError } from '@angular/material/input';
@@ -167,7 +167,7 @@ const toControlDate = (value: unknown): Date | null =>
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     MatError,
     MatAccordion,
     MatExpansionPanel,
@@ -202,7 +202,7 @@ export class SemestrReportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
-    this.translate.setDefaultLang('pl');
+    this.translate.setFallbackLang('pl');
   }
   title = 'britannia-reports';
 

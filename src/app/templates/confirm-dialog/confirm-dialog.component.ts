@@ -6,7 +6,7 @@ import {
   MatDialogRef,
   MatDialogTitle,
 } from '@angular/material/dialog';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent, ButtonVariant } from '../../shared/components/button/button.component';
 
 /**
@@ -59,7 +59,7 @@ export interface ConfirmDialogData {
   templateUrl: './confirm-dialog.component.html',
   styleUrl: './confirm-dialog.component.scss',
   standalone: true,
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, TranslateModule, ButtonComponent],
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe, ButtonComponent],
 })
 export class ConfirmDialogComponent {
   protected readonly data: ConfirmDialogData = inject<ConfirmDialogData>(MAT_DIALOG_DATA);

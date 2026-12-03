@@ -14,7 +14,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { ReportTemplate, ReportTemplateFields, TemplateField } from '../../model/report-template.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
@@ -70,7 +70,7 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './template-panel.component.html',
   styleUrl: './template-panel.component.scss',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, FormWrapperComponent, InputTextComponent, ButtonComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, FormWrapperComponent, InputTextComponent, ButtonComponent],
 })
 export class TemplatePanelComponent implements OnInit {
   /**

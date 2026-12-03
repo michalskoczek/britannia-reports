@@ -273,9 +273,9 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 3.1 `npm ci` works without flags
-- [ ] 3.2 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass
-- [ ] 3.3 `grep -rn TranslateModule src --include=*.ts` finds nothing
+- [x] 3.1 `npm ci` works without flags
+- [x] 3.2 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass
+- [x] 3.3 `grep -rn TranslateModule src --include=*.ts` finds nothing
 
 ### Phase 4: Proof that nothing changed
 

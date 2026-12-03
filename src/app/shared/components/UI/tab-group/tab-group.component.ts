@@ -1,12 +1,12 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Tab } from '../../../../model/tab.interface';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { TabData } from '../../../static-data/tab-data';
 import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-tab-group',
-  imports: [TranslateModule, NgClass],
+  imports: [TranslatePipe, NgClass],
   standalone: true,
   templateUrl: './tab-group.component.html',
   styleUrl: './tab-group.component.scss',

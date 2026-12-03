@@ -13,7 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
@@ -50,7 +50,7 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './student-roster.component.html',
   styleUrl: './student-roster.component.scss',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, FormWrapperComponent, StudentFormComponent, ButtonComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, FormWrapperComponent, StudentFormComponent, ButtonComponent],
 })
 export class StudentRosterComponent implements OnInit {
   private readonly studentsService: StudentsService = inject(StudentsService);

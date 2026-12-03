@@ -1,6 +1,6 @@
 import { Component, input, InputSignal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { StudentIdentity } from '../../model/student.interface';
 import { InputTextComponent } from '../../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
@@ -66,7 +66,7 @@ export const resetStudentForm = (form: FormGroup<StudentFormControls>): void => 
   templateUrl: './student-form.component.html',
   styleUrl: './student-form.component.scss',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslateModule, InputTextComponent, SelectComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, InputTextComponent, SelectComponent],
 })
 export class StudentFormComponent {
   /** Owned by the host, so it can read, patch and reset it around its own flow. */

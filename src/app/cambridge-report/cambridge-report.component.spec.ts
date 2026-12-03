@@ -4,7 +4,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
 import { CambridgeReportComponent } from './cambridge-report.component';
-import { translateTestingImports } from '../shared/testing/translate-testing';
+import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -20,8 +20,8 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [CambridgeReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [CambridgeReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -73,8 +73,8 @@ describe('CambridgeReportComponent — reachable edge states', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [CambridgeReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [CambridgeReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -122,8 +122,8 @@ describe('CambridgeReportComponent — the submit gate', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CambridgeReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [CambridgeReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -212,8 +212,8 @@ describe('CambridgeReportComponent — form model contract', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CambridgeReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [CambridgeReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);

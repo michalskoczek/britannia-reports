@@ -4,7 +4,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
 import { YearReportComponent } from './year-report.component';
-import { translateTestingImports } from '../shared/testing/translate-testing';
+import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { yearFixtures } from '../shared/testing/pdf-fidelity/fixtures/year-report.fixture';
 import { yearEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/year-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -20,8 +20,8 @@ describe('YearReportComponent — PDF fidelity smoke', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [YearReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [YearReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -68,8 +68,8 @@ describe('YearReportComponent — reachable edge states', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [YearReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [YearReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -144,8 +144,8 @@ describe('YearReportComponent — form model contract', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [YearReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()],
+      imports: [YearReportComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);

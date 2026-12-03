@@ -60,3 +60,12 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 - Plan step 2.1: the project denies `rm -rf` to the agent. Plain `npm ci` was run, which deletes `node_modules` itself.
 - Results: lint and `tsc` pass, 267 of 267 unit tests, 7 of 7 hook tests, three builds, e2e 4 of 4. No spec changed. Initial total is 4.21 MB (1.12 MB transfer), up from 4.02 MB (1.07 MB).
 - `npm audit`: 35 findings instead of 61; production dependencies 6 instead of 16.
+
+### Phase 3 notes (2026-12-03)
+
+- `@ngx-translate/core` and `@ngx-translate/http-loader` are at 18.1.0. No other package moved in the lock.
+- `TranslateModule` became `TranslatePipe` in the components; the spec helper is now `translateTestingProviders`, spread into `providers`. No assertion changed.
+- `TeddyEddieFormComponent` imports no pipe: its template never used one, and the build reported NG8113 once the module no longer hid that.
+- v18 HTTP loader: a missing translation file is now logged and replaced with an empty bundle instead of failing the load. The app keeps that default.
+- Results: `npm ci`, lint and `tsc` pass, 267 of 267 unit tests, three builds. Initial total is 4.22 MB (1.13 MB transfer).
+- Browser check on emulators, at the pane's own width: all four report forms and the roster, PL and EN and back. No raw keys, no mixed languages, no console errors after sign-in. The three widths are checked in `/task 93` step 6.
