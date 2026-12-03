@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-02
+updated: 2026-12-03
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -24,8 +24,9 @@ milestone_status: open
 
 - **Intent:** teachers work in the new layout on any device, reuse templates in all four reports, and prepare Cambridge reports for a whole group from one file; the client can judge it on staging and decide about production.
 - **Source materials:** `context/foundation/prd.md` (v2, amendments of 2026-12-02) and `context/changes/cambridge-csv-import/`.
-- **Done when:** every S-NN below is `done` and the client has made the production decision.
+- **Done when:** every F-NN and S-NN below is `done` and the client has made the production decision.
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
+  - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular version (user request, 2026-12-03).
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16.
 
@@ -45,7 +46,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 
 | ID   | Change ID                    | Outcome (user can …)                                                              | Prerequisites | PRD refs                              | Status   |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
-| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | —             | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | ready    |
+| F-03 | `angular-upgrade`            | (foundation) the app runs on the newest stable Angular with matching dependencies  | —             | MS-01                                 | ready    |
+| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | proposed |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | proposed |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
@@ -61,7 +63,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 
 | Stream | Theme                 | Chain                                        | Note                                                             |
 | ------ | --------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
-| A      | Frame and simple screens | `S-06` → `S-07`                           | First client demo.                                               |
+| A      | Frame and simple screens | `F-03` → `S-06` → `S-07`                  | First client demo.                                               |
 | B      | Reports and templates | `S-08` → `S-09` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo and the production decision. |
 
@@ -80,7 +82,21 @@ What is already in place in the codebase as of 2026-12-02.
 
 ## Foundations
 
-None. Everything the slices need is present, or enters with the first slice that uses it. S-08 is an enabling slice, not a foundation; its consumers are named.
+Everything else the slices need is present, or enters with the first slice that uses it. S-08 is an enabling slice, not a foundation; its consumers are named.
+
+### F-03: Angular upgrade — first item to build
+
+- **Outcome:** (foundation) the app runs on the newest stable Angular with matching dependencies; teachers see no difference.
+- **Change ID:** `angular-upgrade`
+- **PRD refs:** MS-01
+- **Unlocks:** S-06 and, through it, every later slice, so the new screens are built once, on the new version.
+- **Prerequisites:** —
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:**
+  - On 2026-12-03 the stable AngularFire accepts only Angular 21, and Angular 22 needs its release candidate. Stop at 21 or use the release candidate? — Owner: user, at planning. Block: no, the upgrade to 21 is needed either way.
+- **Risk:** it touches every screen at once. It comes first so that a regression cannot be confused with a redesign change. Reference PDFs must be captured before the first step.
+- **Status:** ready
 
 ## Slices
 
@@ -89,14 +105,14 @@ None. Everything the slices need is present, or enters with the first slice that
 - **Outcome:** user can move between Reports, Students and Templates in the new top bar and manage their roster on a phone, a tablet and a desktop.
 - **Change ID:** `student-roster-redesign`
 - **PRD refs:** FR-005, FR-006, FR-007, FR-008, FR-018, FR-019
-- **Prerequisites:** —
+- **Prerequisites:** F-03
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
   - What the Templates section shows before S-13. Proposed: the existing list with delete, without editing. — Owner: user. Block: no.
   - How to keep an unsaved report when the teacher changes section. — Owner: implementer, at planning. Block: no.
 - **Risk:** it absorbs the top bar, the segment control and the new breakpoints because it is the first slice that needs them. The breakpoint change reaches old screens too, so they need a visual check. New labels break end-to-end tests that find controls by name.
-- **Status:** ready
+- **Status:** proposed
 
 ### S-07: Sign-in in the new layout
 
@@ -228,7 +244,8 @@ None. Everything the slices need is present, or enters with the first slice that
 
 | Roadmap ID | Change ID                     | Suggested issue title                                              | Ready for `/10x-plan` | Notes |
 | ---------- | ----------------------------- | ------------------------------------------------------------------ | --------------------- | ----- |
-| S-06       | `student-roster-redesign`     | New top bar and student roster on desktop, tablet and phone         | yes                   | Run `/10x-plan student-roster-redesign` |
+| F-03       | `angular-upgrade`             | Upgrade Angular and its dependencies to the newest stable version   | yes                   | First. Run `/10x-plan angular-upgrade` |
+| S-06       | `student-roster-redesign`     | New top bar and student roster on desktop, tablet and phone         | no                    | After F-03 |
 | S-07       | `sign-in-redesign`            | New sign-in screen                                                  | no                    | After S-06; demo 1 |
 | S-08       | `report-form-components`      | Shared report controls: choice cards, chips, rating                 | no                    | After S-06 |
 | S-09       | `semester-report-redesign`    | Semester report: new layout with live PDF preview                   | no                    | After S-08; PDF check |
