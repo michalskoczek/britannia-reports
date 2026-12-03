@@ -279,6 +279,12 @@
     "languageEn": "EN",
     "account": "Konto {{email}}"
   },
+  "unsavedReport": {
+    "title": "Wyjść z tego raportu?",
+    "message": "Raport nie jest nigdzie zapisany. Jeśli wyjdziesz, wpisane dane przepadną.",
+    "stay": "Zostań",
+    "leave": "Wyjdź bez zapisywania"
+  },
   "templates": {
     "listTitle": "Moje szablony",
     "listLead": "Szablony zapisane w raporcie semestralnym. Zastosujesz je w tym samym raporcie.",

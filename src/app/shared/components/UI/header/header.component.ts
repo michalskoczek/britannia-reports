@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { SessionService } from '../../../../auth/session.service';
 import { emailInitials } from '../../../../helper/account/email-initials';
+import { UnsavedReportService } from '../../../../shell/unsaved-report.service';
 import { LayoutService } from '../../../services/layout.service';
 import { AccountSheetComponent, AccountSheetData } from './account-sheet/account-sheet.component';
 import { LanguageSwitchComponent } from './language-switch/language-switch.component';
@@ -37,6 +38,7 @@ interface Section {
 export class HeaderComponent {
   private readonly session: SessionService = inject(SessionService);
   private readonly router: Router = inject(Router);
+  private readonly unsavedReport: UnsavedReportService = inject(UnsavedReportService);
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
   private readonly translate: TranslateService = inject(TranslateService);
 
@@ -85,6 +87,11 @@ export class HeaderComponent {
    * does after signing in.
    */
   protected async signOut(): Promise<void> {
+    // Before the session goes, not after: without a session there is nothing to stay on.
+    if (!(await this.unsavedReport.confirmLeave())) {
+      return;
+    }
+
     // Navigate whatever happens. By the time this rejects the local session is
     // already gone or unreadable, so leaving the user parked inside the shell
     // is the worse outcome — `authGuard` re-checks on the way back in.

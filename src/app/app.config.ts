@@ -5,7 +5,7 @@ import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { provideMissingTranslationHandler, provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { provideAppCheck, initializeAppCheck } from '@angular/fire/app-check';
@@ -67,7 +67,10 @@ export const appConfig: ApplicationConfig = {
     { provide: MAT_DATE_LOCALE, useValue: 'pl-PL' },
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { floatLabel: 'always' } },
     provideMomentDateAdapter(MY_FORMATS),
-    provideRouter(routes),
+    // `computed` puts the browser history back when `unsavedReportGuard` refuses the
+    // Back button. The default overwrites the previous entry instead, so a second
+    // Back would leave the app and drop the report without asking.
+    provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     // Skipped entirely under the emulators: attesting to the real project while
     // Auth and Firestore point at localhost protects nothing, and it would drag

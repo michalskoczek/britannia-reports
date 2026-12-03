@@ -1,7 +1,5 @@
 <main class="main-wrapper">
-  <app-tab-group (clickTabEvent)="emitTab($event)"></app-tab-group>
+  <app-tab-group [activeTabId]="activeTab().id" (clickTabEvent)="requestTab($event)"></app-tab-group>
 
-  @if (activeTab) {
-    <ng-container *ngComponentOutlet="activeTab.component"></ng-container>
-  }
+  <ng-container *ngComponentOutlet="activeTab().component"></ng-container>
 </main>

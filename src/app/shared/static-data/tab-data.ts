@@ -10,28 +10,24 @@ export class TabData {
       id: 'semester-report',
       name: 'semesterReport',
       defaultActive: false,
-      isActive: false,
       component: SemestrReportComponent,
     },
     {
       id: 'end-of-year-report',
       name: 'endOfYearReport',
       defaultActive: false,
-      isActive: false,
       component: YearReportComponent,
     },
     {
       id: 'cambridge',
       name: 'cambridge',
       defaultActive: false,
-      isActive: false,
       component: CambridgeReportComponent,
     },
     {
       id: 'teddy-eddie-report',
       name: 'teddyEddieReport',
       defaultActive: true,
-      isActive: false,
       component: TeddyEddieReportComponent,
     },
   ];

@@ -318,28 +318,28 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 2.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [x] 2.2 `pl.json` and `en.json` have the same keys
-- [x] 2.3 Header specs cover signed-in, signed-out, language switch and sign-out
-- [x] 2.4 Template list specs cover list, empty, failure with retry, delete confirmed and cancelled
+- [x] 2.1 Lint, `npx tsc --noEmit`, build and unit tests pass — 31027b9
+- [x] 2.2 `pl.json` and `en.json` have the same keys — 31027b9
+- [x] 2.3 Header specs cover signed-in, signed-out, language switch and sign-out — 31027b9
+- [x] 2.4 Template list specs cover list, empty, failure with retry, delete confirmed and cancelled — 31027b9
 
 #### Manual
 
-- [x] 2.5 The bar does not overlap or scroll sideways at 390, 820, 1024 and 1280 px, in Polish and English
-- [x] 2.6 The PDF button is fully visible above the bottom navigation in all four reports
+- [x] 2.5 The bar does not overlap or scroll sideways at 390, 820, 1024 and 1280 px, in Polish and English — 31027b9
+- [x] 2.6 The PDF button is fully visible above the bottom navigation in all four reports — 31027b9
 
 ### Phase 3: Unsaved report prompt
 
 #### Automated
 
-- [ ] 3.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [ ] 3.2 Specs: pristine leaves without a prompt, dirty asks, cancel and Escape stay, confirm leaves and does not ask twice, a lost session passes
-- [ ] 3.3 A spec per report type shows that a value typed through its own controls makes the form dirty
+- [x] 3.1 Lint, `npx tsc --noEmit`, build and unit tests pass
+- [x] 3.2 Specs: pristine leaves without a prompt, dirty asks, cancel and Escape stay, confirm leaves and does not ask twice, a lost session passes
+- [x] 3.3 A spec per report type shows that a value typed through its own controls makes the form dirty
 
 #### Manual
 
-- [ ] 3.4 Staying keeps every typed value and the active tab and section in the bar
-- [ ] 3.5 The browser Back button asks too, and the address stays correct after choosing to stay
+- [x] 3.4 Staying keeps every typed value and the active tab and section in the bar
+- [x] 3.5 The browser Back button asks too, and the address stays correct after choosing to stay
 
 ### Phase 4: Roster in the new layout
 

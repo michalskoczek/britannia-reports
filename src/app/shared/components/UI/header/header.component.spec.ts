@@ -4,6 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
 import { SessionService } from '../../../../auth/session.service';
 import { SessionState } from '../../../../model/auth.interface';
+import { UnsavedReportService } from '../../../../shell/unsaved-report.service';
 import { LanguageService } from '../../../services/language.service';
 import { LayoutService } from '../../../services/layout.service';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -24,6 +25,7 @@ describe('HeaderComponent', () => {
   let state: WritableSignal<SessionState>;
   let isDesktop: WritableSignal<boolean>;
   let signOut: jasmine.Spy;
+  let confirmLeave: jasmine.Spy;
   let router: Router;
   let fixture: ComponentFixture<HeaderComponent>;
 
@@ -54,6 +56,7 @@ describe('HeaderComponent', () => {
     state = signal<SessionState>(signedIn);
     isDesktop = signal(true);
     signOut = jasmine.createSpy('signOut').and.resolveTo();
+    confirmLeave = jasmine.createSpy('confirmLeave').and.resolveTo(true);
 
     TestBed.configureTestingModule({
       imports: [HeaderComponent],
@@ -63,6 +66,7 @@ describe('HeaderComponent', () => {
         provideRouter([{ path: '**', component: BlankComponent }]),
         { provide: SessionService, useValue: { state, signOut } },
         { provide: LayoutService, useValue: { isDesktop } },
+        { provide: UnsavedReportService, useValue: { confirmLeave } },
       ],
     });
 
@@ -168,6 +172,25 @@ describe('HeaderComponent', () => {
 
       expect(sheet()).toBeNull();
       expect(signOut).not.toHaveBeenCalled();
+    });
+
+    it('asks about an unsaved report first', async () => {
+      await openAccount();
+      overlayButton('auth.signOut').click();
+      await settle();
+
+      expect(confirmLeave).toHaveBeenCalledBefore(signOut);
+    });
+
+    it('does not happen when the teacher stays on the report', async () => {
+      confirmLeave.and.resolveTo(false);
+
+      await openAccount();
+      overlayButton('auth.signOut').click();
+      await settle();
+
+      expect(signOut).not.toHaveBeenCalled();
+      expect(router.url).toBe('/');
     });
 
     it('leaves the app even when it fails', async () => {
