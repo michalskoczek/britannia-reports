@@ -49,3 +49,14 @@ Existing production build warnings, not caused by the upgrade: five component SC
 "Before" PDFs: eight files in `C:\Users\Michał\AppData\Roaming\Claude\side-session-notes\local_bc52a186-55b0-4a70-9686-d84f828a2a17\angular-upgrade-before-pdfs\`, captured with `npm run test:capture` at c6c99eb. Phase 4 compares against them. The same files are still in the gitignored `docs/pdf-fidelity/captured/`, so that directory must be emptied before the next capture.
 
 On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, and `run-ci.sh` also leaves `ng serve` (port 4200). Stop both before the next run and before `npm ci`.
+
+### Phase 2 notes (2026-12-03)
+
+- `ng update` put `provideZoneChangeDetection()` in `main.ts`. It was moved to `app.config.ts`, as the plan requires; `main.ts` is unchanged.
+- The control-flow migration skipped `special-marks.component.html`: neither the app nor any spec imports `RatingScaleComponent` or `SpecialMarksComponent`. `angular-eslint` 21 rejects `*ngIf`/`*ngFor`, so the template was converted by hand.
+- `firebase` 12.19 types use `Temporal.Instant`, which TypeScript 5.9 does not have, and `@angular/fire` 21 requires `firebase ^12.18`. `src/temporal.d.ts` declares the type; `skipLibCheck` was not turned on.
+- Sass moved from 1.90.0 to 1.97.3. In `angular.json` the obsolete `mixed-decls` entry was replaced with `if-function` (Bootstrap's own sources). Compiled with both versions, all 30 stylesheets, Bootstrap included, give identical CSS.
+- The migration removed `lib` from `tsconfig.json`; the default for the `ES2022` target covers it.
+- Plan step 2.1: the project denies `rm -rf` to the agent. Plain `npm ci` was run, which deletes `node_modules` itself.
+- Results: lint and `tsc` pass, 267 of 267 unit tests, 7 of 7 hook tests, three builds, e2e 4 of 4. No spec changed. Initial total is 4.21 MB (1.12 MB transfer), up from 4.02 MB (1.07 MB).
+- `npm audit`: 35 findings instead of 61; production dependencies 6 instead of 16.

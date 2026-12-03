@@ -6,7 +6,6 @@ import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { MatError, MatFormField, MatHint, MatInput, MatLabel } from '@angular/material/input';
 import { TranslateModule } from '@ngx-translate/core';
-import { NgIf } from '@angular/common';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { MatButton } from '@angular/material/button';
 
@@ -25,7 +24,6 @@ pdfMake.vfs = pdfFonts.vfs;
     MatHint,
     MatError,
     MatInput,
-    NgIf,
     MatSelect,
     MatOption,
     MatButton,

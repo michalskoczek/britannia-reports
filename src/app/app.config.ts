@@ -1,4 +1,4 @@
-import { ApplicationConfig, LOCALE_ID } from '@angular/core';
+import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
@@ -50,6 +50,8 @@ export const MY_FORMATS = {
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    // Angular 21 is zoneless without this line, and the app relies on zone.js to refresh the screen.
+    provideZoneChangeDetection(),
     provideHttpClient(),
     provideTranslateService({
       fallbackLang: 'pl',

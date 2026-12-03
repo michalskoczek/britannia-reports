@@ -64,7 +64,7 @@
             "stylePreprocessorOptions": {
               "sass": {
                 "silenceDeprecations": [
-                  "mixed-decls",
+                  "if-function",
                   "color-functions",
                   "global-builtin",
                   "import"
