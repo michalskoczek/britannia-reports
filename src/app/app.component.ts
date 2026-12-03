@@ -1,7 +1,7 @@
 import { Component, computed, inject, Signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { HeaderComponent } from './shared/components/UI/header/header.component';
 import { SessionService } from './auth/session.service';
 
@@ -10,7 +10,7 @@ import { SessionService } from './auth/session.service';
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   standalone: true,
-  imports: [HeaderComponent, RouterOutlet, MatProgressSpinner, TranslateModule],
+  imports: [HeaderComponent, RouterOutlet, MatProgressSpinner, TranslatePipe],
 })
 export class AppComponent {
   private readonly session: SessionService = inject(SessionService);

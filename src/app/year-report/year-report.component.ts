@@ -23,7 +23,7 @@ import {
   parentDecisionValues, readinessToContinueOnNextLevelOptions,
   recommendationsInNextYear,
 } from '../shared/year-report/year-report-static-data';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatFormField } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 
@@ -66,7 +66,7 @@ pdfMake.vfs = pdfFonts.vfs;
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     MatFormField,
     MatInput,
     MatSelect,

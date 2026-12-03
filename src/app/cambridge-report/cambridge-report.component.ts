@@ -18,7 +18,7 @@ import { GenerateTableA1 } from '../helper/cambridge/static-function/generate-ta
 import { GenerateTableA2B1 } from '../helper/cambridge/static-function/generate-table-A2-B1';
 import { GenerateTableB2C1 } from '../helper/cambridge/static-function/generate-table-B2-C1';
 import { ExamTypes } from '../shared/enum/exam-type.enum';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import {
   MatAccordion,
   MatExpansionPanel,
@@ -42,7 +42,7 @@ pdfMake.vfs = pdfFonts.vfs;
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    TranslateModule,
+    TranslatePipe,
     MatAccordion,
     MatExpansionPanel,
     MatExpansionPanelHeader,

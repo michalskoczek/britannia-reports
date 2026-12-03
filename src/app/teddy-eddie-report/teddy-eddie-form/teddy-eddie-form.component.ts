@@ -3,14 +3,13 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 
 import { ageTE } from '../../shared/development-path';
-import { TranslateModule } from '@ngx-translate/core';
 import { InputTextComponent } from '../../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { DateComponent } from '../../shared/components/form/date/date.component';
 
 @Component({
   selector: 'app-teddy-eddie-form',
-  imports: [ReactiveFormsModule, TranslateModule, InputTextComponent, SelectComponent, DateComponent],
+  imports: [ReactiveFormsModule, InputTextComponent, SelectComponent, DateComponent],
   templateUrl: './teddy-eddie-form.component.html',
   styleUrl: './teddy-eddie-form.component.scss',
 })

@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { TeddyEddieFormComponent } from './teddy-eddie-form.component';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 
 describe('TeddyEddieFormComponent', () => {
   let component: TeddyEddieFormComponent;
@@ -12,8 +12,8 @@ describe('TeddyEddieFormComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TeddyEddieFormComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter()]
+      imports: [TeddyEddieFormComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()]
     })
     .compileComponents();
 

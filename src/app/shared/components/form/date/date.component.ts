@@ -6,7 +6,7 @@ import {
   MatDatepickerModule,
   MatDatepickerToggle,
 } from '@angular/material/datepicker';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
@@ -29,7 +29,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
     MatFormField,
     MatError,
     MatDatepickerToggle,
-    TranslateModule,
+    TranslatePipe,
     MatDatepickerInput,
     MatInput,
     ReactiveFormsModule,

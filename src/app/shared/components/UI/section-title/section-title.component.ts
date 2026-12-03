@@ -1,9 +1,9 @@
 import { Component, Input } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-section-title',
-  imports: [TranslateModule],
+  imports: [TranslatePipe],
   templateUrl: './section-title.component.html',
   styleUrl: './section-title.component.scss',
 })

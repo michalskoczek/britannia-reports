@@ -6,7 +6,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Student, StudentDraft, StudentIdentity } from '../../model/student.interface';
 import { Sex } from '../../shared/enum/sex.enum';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
@@ -92,7 +92,7 @@ describe('StudentRosterComponent', () => {
    * Picks an option the way a teacher does: open the panel, click the entry.
    *
    * `optionKey` is the option's translate key, because that is what an untranslated
-   * `mat-option` renders — `TranslateModule.forRoot()` loads no bundle. Going
+   * `mat-option` renders — `translateTestingProviders` loads no bundle. Going
    * through the overlay rather than setting the control directly is what proves
    * `app-select`'s value accessor is actually wired to this form; a `setValue`
    * would pass even if the control were never bound.
@@ -186,8 +186,9 @@ describe('StudentRosterComponent', () => {
     snackBar = { open: jasmine.createSpy('open') };
 
     await TestBed.configureTestingModule({
-      imports: [StudentRosterComponent, ...translateTestingImports],
+      imports: [StudentRosterComponent],
       providers: [
+        ...translateTestingProviders,
         provideNoopAnimations(),
         { provide: StudentsService, useValue: service },
         { provide: MatSnackBar, useValue: snackBar },

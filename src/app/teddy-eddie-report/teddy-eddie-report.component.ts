@@ -20,7 +20,7 @@ import {
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import { DevelopmentPathTeddyEddie } from '../model/development-path-teddy-eddie';
 import { TeddyEddieFormComponent } from './teddy-eddie-form/teddy-eddie-form.component';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { SectionTitleComponent } from '../shared/components/UI/section-title/section-title.component';
 import { TeddyEddieTableComponent } from './tables/teddy-eddie-table/teddy-eddie-table.component';
@@ -37,7 +37,7 @@ pdfMake.vfs = pdfFonts.vfs;
   standalone: true,
   imports: [
     TeddyEddieFormComponent,
-    TranslateModule,
+    TranslatePipe,
     ButtonComponent,
     SectionTitleComponent,
     ReactiveFormsModule,

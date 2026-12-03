@@ -4,7 +4,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray } from '@angular/forms';
 
 import { SemestrReportComponent } from './semestr-report.component';
-import { translateTestingImports } from '../shared/testing/translate-testing';
+import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { semestrFixtures } from '../shared/testing/pdf-fidelity/fixtures/semestr-report.fixture';
 import { semestrEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/semestr-report.edge.fixture';
@@ -43,8 +43,13 @@ describe('SemestrReportComponent — PDF fidelity smoke', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -96,8 +101,13 @@ describe('SemestrReportComponent — reachable edge states', () => {
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -145,8 +155,13 @@ describe('SemestrReportComponent — the submit gate', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -261,8 +276,13 @@ describe('SemestrReportComponent — form model contract', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -358,8 +378,13 @@ describe('SemestrReportComponent — template collect and apply', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -517,8 +542,13 @@ describe('SemestrReportComponent — student identity collect and apply', () => 
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);
@@ -659,8 +689,13 @@ describe('SemestrReportComponent — the sex-driven mark remap', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SemestrReportComponent, ...translateTestingImports],
-      providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SemestrReportComponent);

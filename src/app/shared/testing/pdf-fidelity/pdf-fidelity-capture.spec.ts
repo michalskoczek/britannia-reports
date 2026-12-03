@@ -4,7 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { semestrReportTestingProviders } from '../semestr-report-testing';
-import { translateTestingImports } from '../translate-testing';
+import { translateTestingProviders } from '../translate-testing';
 import { ReportFixture } from './report-fixture';
 import { capturePdfDefinition, downloadDefinition } from './render-pdf';
 
@@ -47,11 +47,16 @@ function captureSuite<TComponent>(
       jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
 
       await TestBed.configureTestingModule({
-        imports: [componentType, ...translateTestingImports],
+        imports: [componentType],
         // `SemestrReportComponent` mounts `app-template-panel` as of `S-02` and
         // `app-student-picker` as of `S-04`; the other three report types ignore
         // these providers.
-        providers: [provideNoopAnimations(), provideNativeDateAdapter(), ...semestrReportTestingProviders()],
+        providers: [
+          ...translateTestingProviders,
+          provideNoopAnimations(),
+          provideNativeDateAdapter(),
+          ...semestrReportTestingProviders(),
+        ],
       }).compileComponents();
 
       const testFixture = TestBed.createComponent(componentType);

@@ -46,7 +46,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 
 | ID   | Change ID                    | Outcome (user can …)                                                              | Prerequisites | PRD refs                              | Status   |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
-| F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | ready    |
+| F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | in-progress |
 | S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | proposed |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | proposed |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
@@ -73,7 +73,7 @@ The streams show reading order, not parallel work. The slices share styles, tran
 
 What is already in place in the codebase as of 2026-12-02.
 
-- **Frontend:** present — Angular 20 with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
+- **Frontend:** present — Angular 21 (20 until F-03, 2026-12-03) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
 - **Backend / API:** absent by design — client-only app.
 - **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); template updates are denied to everyone, the owner included.
 - **Auth:** present — Google sign-in, allowlist, route guards (`src/app/auth/`).
@@ -95,7 +95,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** it touches every screen at once. It comes first so that a regression cannot be confused with a redesign change. Reference PDFs must be captured before the first step.
-- **Status:** ready
+- **Status:** in-progress
 
 ## Slices
 

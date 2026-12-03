@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ELEMENT_DATA, TableElement } from './table-elements';
-import {TranslateModule} from '@ngx-translate/core';
+import {TranslatePipe} from '@ngx-translate/core';
 import {MatCell, MatColumnDef, MatHeaderCell, MatHeaderRow, MatRow, MatTable} from '@angular/material/table';
 import {SpecialMarksComponent} from './special-marks/special-marks.component';
 
@@ -10,7 +10,7 @@ import {SpecialMarksComponent} from './special-marks/special-marks.component';
   styleUrls: ['./rating-scale.component.scss'],
   standalone: true,
   imports: [
-    TranslateModule,
+    TranslatePipe,
     MatTable,
     MatColumnDef,
     MatHeaderCell,

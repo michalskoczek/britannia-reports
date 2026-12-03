@@ -25,7 +25,7 @@ the PDF fidelity check, the design language — are in [`docs/`](docs/).
 
 ## Stack
 
-Angular 20.3 (standalone, no `AppModule`), Angular Material + CDK, ngx-translate
+Angular 21.2 (standalone, no `AppModule`), Angular Material + CDK, ngx-translate
 (Polish / English), Bootstrap 5, moment, pdfmake, Firebase (Auth, Firestore, Hosting).
 
 ## Running it locally

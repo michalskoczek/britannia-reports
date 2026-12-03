@@ -5,7 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckboxModule } from '@angular/material/checkbox';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-teddy-eddie-table',
@@ -18,7 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
     MatInputModule,
     MatSelectModule,
     MatCheckboxModule,
-    TranslateModule,
+    TranslatePipe,
   ],
   templateUrl: './teddy-eddie-table.component.html',
   styleUrl: './teddy-eddie-table.component.scss',

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
 import { InputTextComponent } from './input-text.component';
-import { translateTestingImports } from '../../../testing/translate-testing';
+import { translateTestingProviders } from '../../../testing/translate-testing';
 
 describe('InputTextComponent', () => {
   let component: InputTextComponent;
@@ -11,7 +11,8 @@ describe('InputTextComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [InputTextComponent, ...translateTestingImports]
+      imports: [InputTextComponent],
+      providers: [...translateTestingProviders]
     })
     .compileComponents();
 
@@ -55,7 +56,8 @@ describe('InputTextComponent — value type by input type', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ValueTypeHostComponent, ...translateTestingImports],
+      imports: [ValueTypeHostComponent],
+      providers: [...translateTestingProviders],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ValueTypeHostComponent);

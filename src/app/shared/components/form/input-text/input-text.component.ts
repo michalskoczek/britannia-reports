@@ -3,7 +3,7 @@ import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, takeUntil } from 'rxjs';
 
 class ParentErrorStateMatcher implements ErrorStateMatcher {
@@ -17,7 +17,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
 
 @Component({
   selector: 'app-input-text',
-  imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslateModule, MatError],
+  imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslatePipe, MatError],
   templateUrl: './input-text.component.html',
   styleUrl: './input-text.component.scss',
 })

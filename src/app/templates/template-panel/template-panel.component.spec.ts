@@ -7,7 +7,7 @@ import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
 import { ReportTemplateFields } from '../../model/report-template.interface';
-import { translateTestingImports } from '../../shared/testing/translate-testing';
+import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { StoredTemplate, TemplatesGateway } from '../templates.gateway';
@@ -125,8 +125,9 @@ describe('TemplatePanelComponent', () => {
     snackBar = { open: jasmine.createSpy('open') };
 
     await TestBed.configureTestingModule({
-      imports: [TemplatePanelComponent, ...translateTestingImports],
+      imports: [TemplatePanelComponent],
       providers: [
+        ...translateTestingProviders,
         provideNoopAnimations(),
         { provide: TemplatesGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },

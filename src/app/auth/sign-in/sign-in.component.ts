@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SessionService } from '../session.service';
 import { SessionState } from '../../model/auth.interface';
@@ -30,7 +30,7 @@ const POPUP_BLOCKED: readonly string[] = ['auth/popup-blocked', 'auth/popup-bloc
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.scss',
   standalone: true,
-  imports: [ButtonComponent, TranslateModule],
+  imports: [ButtonComponent, TranslatePipe],
 })
 export class SignInComponent {
   private readonly session: SessionService = inject(SessionService);
