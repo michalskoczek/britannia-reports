@@ -262,12 +262,12 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 2.1 `rm -rf node_modules && npm ci` works without flags
-- [x] 2.2 `npm ls` shows no invalid peer dependency and one `firebase` version
-- [x] 2.3 `npm run lint`, `npx tsc --noEmit` and the unit tests pass
-- [x] 2.4 Production, development and staging builds pass
-- [x] 2.5 `pdfmake` is 0.3.9 and `pdfkit` 0.18.0 in the lock
-- [x] 2.6 `provideZoneChangeDetection()` is in `app.config.ts`
+- [x] 2.1 `rm -rf node_modules && npm ci` works without flags — c325d05
+- [x] 2.2 `npm ls` shows no invalid peer dependency and one `firebase` version — c325d05
+- [x] 2.3 `npm run lint`, `npx tsc --noEmit` and the unit tests pass — c325d05
+- [x] 2.4 Production, development and staging builds pass — c325d05
+- [x] 2.5 `pdfmake` is 0.3.9 and `pdfkit` 0.18.0 in the lock — c325d05
+- [x] 2.6 `provideZoneChangeDetection()` is in `app.config.ts` — c325d05
 
 ### Phase 3: ngx-translate 18
 
