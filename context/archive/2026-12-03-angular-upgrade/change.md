@@ -1,10 +1,10 @@
 ---
 change_id: angular-upgrade
 title: Upgrade Angular and its dependencies to the newest Angular 21
-status: impl_reviewed
+status: archived
 created: 2026-12-03
 updated: 2026-12-03
-archived_at: null
+archived_at: 2026-12-03T12:31:10Z
 ---
 
 ## Notes
