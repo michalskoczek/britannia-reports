@@ -307,12 +307,12 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 1.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [ ] 1.2 Segment specs cover selection, form value, disabled, required frame and re-click
+- [x] 1.1 Lint, `npx tsc --noEmit`, build and unit tests pass
+- [x] 1.2 Segment specs cover selection, form value, disabled, required frame and re-click
 
 #### Manual
 
-- [ ] 1.3 The four reports and the sign-in screen look right at 390, 700, 820 and 1280 px
+- [x] 1.3 The four reports and the sign-in screen look right at 390, 700, 820 and 1280 px
 
 ### Phase 2: Top bar, navigation and Templates screen
 

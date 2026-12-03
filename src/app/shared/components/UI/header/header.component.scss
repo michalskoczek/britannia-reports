@@ -54,7 +54,7 @@
   }
 }
 
-@include ds.breakpoint-tablet() {
+@include ds.breakpoint-desktop() {
   .header {
     position: relative;
     justify-content: center;

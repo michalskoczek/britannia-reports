@@ -1,7 +1,7 @@
 //VARIABLES
-$tablet: 768px;
-$desktop: 1200px;
-$xxl-desktop: 1600px;
+$tablet: 640px;
+// `DESKTOP_QUERY` in `src/app/shared/services/layout.service.ts` repeats this value.
+$desktop: 1024px;
 
 //MIXINS
 @mixin breakpoint-max-tablet() {
@@ -16,14 +16,14 @@ $xxl-desktop: 1600px;
   }
 }
 
-@mixin breakpoint-desktop() {
-  @media screen and (width > $desktop) {
+@mixin breakpoint-max-desktop() {
+  @media screen and (width < $desktop) {
     @content;
   }
 }
 
-@mixin breakpoint-desktop-xxl() {
-  @media screen and (width > $xxl-desktop) {
+@mixin breakpoint-desktop() {
+  @media screen and (width >= $desktop) {
     @content;
   }
 }

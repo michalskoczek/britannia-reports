@@ -12,6 +12,18 @@
   }
 }
 
+@include ds.breakpoint-max-desktop {
+  .wrapper {
+    flex-wrap: wrap;
+
+    app-input-text,
+    app-select,
+    app-date {
+      width: 48%;
+    }
+  }
+}
+
 @include ds.breakpoint-max-tablet {
   .wrapper {
     display: flex;

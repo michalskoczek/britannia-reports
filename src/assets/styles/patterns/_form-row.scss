@@ -24,11 +24,19 @@
 // `width: 50%` children plus a `16px` gap overflow their row, `calc((100% - 16px) / 2)` does not. Pass
 // the same `$gap` the row was given.
 //
-// Collapses to full width below the tablet breakpoint, which is what the Teddy Eddie form does by hand.
+// Rows of three or more columns drop to two on a tablet, and every row collapses to full width below the
+// tablet breakpoint, which is what the Teddy Eddie form does by hand.
 @mixin form-col($of: 1, $gap: ds.$distance-16) {
   flex: 0 1 auto;
   width: calc((100% - #{$of - 1} * #{$gap}) / #{$of});
 
+  @if $of > 2 {
+    @include ds.breakpoint-max-desktop() {
+      width: calc((100% - #{$gap}) / 2);
+    }
+  }
+
+  // Must stay below the tablet rule: same specificity, so source order decides.
   @include ds.breakpoint-max-tablet() {
     width: 100%;
   }
