@@ -1,13 +1,14 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   provideMissingTranslationHandler,
   provideTranslateService,
-  TranslateLoader,
   TranslatePipe,
-  TranslationObject,
+  TranslateService,
 } from '@ngx-translate/core';
-import { Subject } from 'rxjs';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { BlankUntilLoadedHandler } from './blank-until-loaded.handler';
 
 @Component({
@@ -17,7 +18,7 @@ import { BlankUntilLoadedHandler } from './blank-until-loaded.handler';
 class HostComponent {}
 
 describe('BlankUntilLoadedHandler', () => {
-  let file: Subject<TranslationObject>;
+  let http: HttpTestingController;
   let fixture: ComponentFixture<HostComponent>;
 
   const text = (): string => {
@@ -27,20 +28,21 @@ describe('BlankUntilLoadedHandler', () => {
   };
 
   beforeEach(() => {
-    file = new Subject<TranslationObject>();
-
     TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         provideTranslateService({
           lang: 'pl',
           fallbackLang: 'pl',
+          loader: provideTranslateHttpLoader({ prefix: '/i18n/', suffix: '.json' }),
           missingTranslationHandler: provideMissingTranslationHandler(BlankUntilLoadedHandler),
         }),
-        { provide: TranslateLoader, useValue: { getTranslation: () => file } },
       ],
     });
 
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(HostComponent);
   });
 
@@ -51,9 +53,28 @@ describe('BlankUntilLoadedHandler', () => {
   it('shows the translation, and an unknown key as itself, once the file arrives', () => {
     text();
 
-    file.next({ auth: { signInTitle: 'Zaloguj się' } });
-    file.complete();
+    http.expectOne('/i18n/pl.json').flush({ auth: { signInTitle: 'Zaloguj się' } });
 
     expect(text()).toBe('Zaloguj się|Jan Kowalski');
+  });
+
+  it('shows the keys, not a blank screen, when the first file fails to load', () => {
+    spyOn(console, 'warn');
+    text();
+
+    http.expectOne('/i18n/pl.json').error(new ProgressEvent('error'));
+
+    expect(text()).toBe('auth.signInTitle|Jan Kowalski');
+  });
+
+  it('keeps the current language while the next one is loading', () => {
+    text();
+    http.expectOne('/i18n/pl.json').flush({ auth: { signInTitle: 'Zaloguj się' } });
+
+    TestBed.inject(TranslateService).use('en');
+    expect(text()).toBe('Zaloguj się|Jan Kowalski');
+
+    http.expectOne('/i18n/en.json').flush({ auth: { signInTitle: 'Sign in' } });
+    expect(text()).toBe('Sign in|Jan Kowalski');
   });
 });
