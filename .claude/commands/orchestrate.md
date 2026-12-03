@@ -37,17 +37,20 @@ a number = take that issue if its prerequisites allow it).
      its `CLAUDE.md` first); if it is missing, stop and ask; never commit anything from there;
    - show the plan to the user and wait for approval; open the PR into `develop`; never merge.
 4. **Check the result yourself.** A session's report is not proof. Read the diff against the issue's
-   acceptance criteria and the plan, then check CI and the automatic review. Send problems back to
+   acceptance criteria and the plan, check that the PR body reports the browser check or a valid
+   reason for skipping it, then check CI and the automatic review. Send problems back to
    the same session. A message to a working session waits until its current work ends, so never
    send it twice. When the PR is open, move the card to In review.
 5. **After the user merges.** Confirm the staging deploy succeeded, then move the card to
    Na stagingu. Merging to `develop` does not close the issue, so leave it open. Remind the user
-   about a client demo after S-07, S-14 and S-16.
+   about a client demo after S-07, S-14 and S-16. Then stop: suggest running `/orchestrate` for the
+   next card in a new chat. The board, the PRs and the roadmap hold the whole state, so nothing is
+   lost.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
 
 Ask the user only for decisions: open questions of the slice, new dependencies, plan approval and
-merges. Never clear any session's context.
+merges. Never clear any session's context: only the user does that, at the clear points of `/task`.
 
 **Moving a card:** look up the ids with `gh project view 1 --owner michalskoczek --format json` and
 `gh project field-list 1 --owner michalskoczek --format json` (field `Status`), then run
