@@ -2,7 +2,7 @@ import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angul
 import { provideHttpClient } from '@angular/common/http';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { provideTranslateService } from '@ngx-translate/core';
+import { provideMissingTranslationHandler, provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { provideMomentDateAdapter } from '@angular/material-moment-adapter';
 import { provideRouter } from '@angular/router';
@@ -13,6 +13,7 @@ import { connectAuthEmulator, getAuth, provideAuth } from '@angular/fire/auth';
 import { connectFirestoreEmulator, getFirestore, provideFirestore } from '@angular/fire/firestore';
 import { environment } from '../environments/environment';
 import { appCheckProviderFor } from './app-check-provider';
+import { BlankUntilLoadedHandler } from './blank-until-loaded.handler';
 import 'moment/locale/pl';
 import moment from 'moment';
 
@@ -60,6 +61,7 @@ export const appConfig: ApplicationConfig = {
         prefix: './assets/i18n/',
         suffix: '.json',
       }),
+      missingTranslationHandler: provideMissingTranslationHandler(BlankUntilLoadedHandler),
     }),
     { provide: LOCALE_ID, useValue: 'pl-PL' },
     { provide: MAT_DATE_LOCALE, useValue: 'pl-PL' },

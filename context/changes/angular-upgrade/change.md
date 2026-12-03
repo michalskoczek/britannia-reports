@@ -15,14 +15,14 @@ Issue: https://github.com/michalskoczek/britannia-reports/issues/93. Roadmap: F-
 
 ### Acceptance criteria (from the issue)
 
-- [ ] All Angular packages (core, CLI, build, CDK, Material, moment adapter) are on the newest 21.x release, upgraded with `ng update`
-- [ ] Packages Angular depends on are on matching versions: TypeScript, zone.js, `@angular/fire`, `firebase`, `angular-eslint`, `typescript-eslint`, `@ngx-translate/*`
-- [ ] `npm ci` works without `--force` or `--legacy-peer-deps`
-- [ ] Node in CI and in the deploy workflows meets the Angular 21 requirement
-- [ ] Lint, type check, build, unit tests, rules tests and e2e are green
-- [ ] The PDFs of all four report types are visually identical to the ones before the upgrade
+- [x] All Angular packages (core, CLI, build, CDK, Material, moment adapter) are on the newest 21.x release, upgraded with `ng update`
+- [x] Packages Angular depends on are on matching versions: TypeScript, zone.js, `@angular/fire`, `firebase`, `angular-eslint`, `typescript-eslint`, `@ngx-translate/*`
+- [x] `npm ci` works without `--force` or `--legacy-peer-deps`
+- [x] Node in CI and in the deploy workflows meets the Angular 21 requirement
+- [x] Lint, type check, build, unit tests, rules tests and e2e are green
+- [x] The PDFs of all four report types are visually identical to the ones before the upgrade
 - [ ] Sign-in, the roster and templates work on staging with App Check enforced
-- [ ] Docs that name the Angular version are updated (`README.md`, `src/CLAUDE.md`)
+- [x] Docs that name the Angular version are updated (`README.md`, `src/CLAUDE.md`)
 
 ### State
 
@@ -83,3 +83,12 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 - `src/CLAUDE.md` now has the rule that `provideZoneChangeDetection()` must stay in `app.config.ts`. Beyond the plan's list, its "Global providers" paragraph was corrected too, because it named ngx-translate 17 and `TranslateModule`.
 - `infrastructure.md` still names `@angular/fire@20` in two dated history entries (F-01); both say that it was the version then.
 - Results: lint passes. No source file changed in this phase.
+
+### Checks and review before the PR (2026-12-03)
+
+- The `pr-reviewer` agent found a regression that phase 3 missed: ngx-translate 18 shows raw keys (`auth.signInTitle`) until `pl.json` arrives; 17 showed nothing. Reproduced with the file delayed by 3 s. Fixed with `src/app/blank-until-loaded.handler.ts` and a spec. So "No raw keys" in the phase 3 notes held only after the file had loaded.
+- If `pl.json` fails to load, the keys are still shown until a page reload. Left open, see F2 in `reviews/impl-review.md`.
+- Default browser support moved with `@angular/build` 21, as the review agent read it from the installed helper: Chrome/Edge 107 to 111, Firefox 104 to 112, Safari/iOS 16.0 to 16.4.
+- After the fix: lint, `tsc`, production build (4.22 MB), 269 of 269 unit tests, e2e 4 of 4. `test:rules` was last run in the implementation review (36 of 36); rules have not changed.
+- Browser check on emulators at 390, 820 and 1280 px, PL and EN: all four forms, roster, templates, sign-out. No raw keys, no mixed languages, no console errors.
+- Header problems seen while signed in: at 820 px the title and the account buttons overlap; at 390 px the page scrolls sideways. This branch changes no header markup or styles. Not compared side by side with Angular 20.
