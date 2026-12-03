@@ -1,0 +1,18 @@
+<div class="account">
+  <span class="avatar" aria-hidden="true">{{ initials }}</span>
+  <span class="email">{{ email }}</span>
+</div>
+
+<div class="language">
+  <span class="label">
+    <mat-icon class="material-symbols-outlined">translate</mat-icon>
+    {{ 'header.language' | translate }}
+  </span>
+
+  <app-language-switch size="touch" />
+</div>
+
+<button class="label sign-out" type="button" (click)="signOut()">
+  <mat-icon class="material-symbols-outlined">logout</mat-icon>
+  {{ 'auth.signOut' | translate }}
+</button>

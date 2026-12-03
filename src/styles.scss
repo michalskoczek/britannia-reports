@@ -9,6 +9,23 @@
       container-vertical-padding: 8px,
     )
   );
+  @include mat.menu-overrides(
+    (
+      container-shape: ds.$radius-20,
+    )
+  );
+}
+
+// Material rounds the sheet only on wider screens. The overlay class outranks its own rule there.
+.cdk-overlay-container .mat-bottom-sheet-container {
+  border-radius: ds.$radius-20 ds.$radius-20 0 0;
+}
+
+// Outcome messages stay above the bottom navigation, so it can be used while one is shown.
+.cdk-overlay-container .mat-mdc-snack-bar-container {
+  @include ds.breakpoint-max-desktop {
+    margin-bottom: ds.$bottom-nav-height;
+  }
 }
 
 body {

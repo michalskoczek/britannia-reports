@@ -3,3 +3,5 @@ $distance-16: 16px;
 $distance-24: 24px;
 $distance-32: 32px;
 $distance-40: 40px;
+// The fixed bottom navigation below `$desktop`. Anything else fixed to the bottom sits above it.
+$bottom-nav-height: 80px;

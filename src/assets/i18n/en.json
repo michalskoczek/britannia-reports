@@ -268,7 +268,20 @@
     "verificationFailed": "Access could not be checked. Check your internet connection and try again.",
     "popupBlocked": "The Google sign-in window did not open. Allow pop-ups for this page and try again."
   },
+  "header": {
+    "navigation": "Main navigation",
+    "reports": "Reports",
+    "students": "Students",
+    "templates": "Templates",
+    "language": "Language",
+    "languagePl": "PL",
+    "languageEn": "EN",
+    "account": "Account {{email}}"
+  },
   "templates": {
+    "listTitle": "My templates",
+    "listLead": "Templates saved in the semester report. You apply them in the same report.",
+    "listEmpty": "You have no templates yet. Save the first one in the semester report, in the \"Templates\" section.",
     "sectionTitle": "Templates",
     "lead": "Save the fields that repeat across a whole class — course, coursebook, teachers, material covered, signature, report type and date — and fill them in with one click next time. A template never carries a student's name or grades.",
     "nameLabel": "Template name",
@@ -319,8 +332,6 @@
     }
   },
   "students": {
-    "navLink": "Students",
-    "navReports": "Reports",
     "sectionTitle": "My students",
     "lead": "Save the students you write reports for — full name, the first name used in the report text, sex and class. Only you can see this list.",
     "studentNameLabel": "Full name",

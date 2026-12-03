@@ -1,11 +1,10 @@
 @use "../assets/styles/utils" as ds;
 @use "../assets/styles/mixins" as *;
 
-.wrapper {
-  .generate-btn {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
+// Room for the fixed bottom navigation, so it never covers the end of the page.
+.wrapper--with-nav {
+  @include ds.breakpoint-max-desktop() {
+    padding-bottom: ds.$bottom-nav-height;
   }
 }
 
@@ -22,14 +21,4 @@
   margin: 0;
   color: ds.$britannia-blue;
   font: 400 14px/1 ds.$font;
-}
-
-@include ds.breakpoint-tablet() {
-  .wrapper {
-    .generate-btn {
-      position: fixed;
-      bottom: 30px;
-      right: 30px;
-    }
-  }
 }

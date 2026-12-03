@@ -1,10 +1,144 @@
+@use '@angular/material' as mat;
 @use '../../../../../assets/styles/utils/index' as ds;
 @use '../../../../../assets/styles/mixins' as *;
 
 .header {
-  @include flex-center;
-  justify-content: flex-start;
-  margin: 0 auto ds.$distance-16;
+  @include card-surface(ds.$radius-20);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ds.$distance-8;
+  height: 56px;
+  margin: 0 0 ds.$distance-16;
+  padding: 0 6px 0 12px;
+}
+
+.brand,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.img {
+  width: 32px;
+  height: 32px;
+}
+
+.title {
+  margin: 0;
+  color: ds.$britannia-blue;
+  font: 600 17px/1 ds.$font;
+  white-space: nowrap;
+}
+
+.nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 100;
+  display: flex;
+  height: ds.$bottom-nav-height;
+  padding: ds.$distance-8;
+  border-radius: ds.$radius-20 ds.$radius-20 0 0;
+  background-color: ds.$white;
+  box-shadow: 0 -1px 3px ds.$black-12;
+}
+
+.nav-link {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-radius: ds.$radius-20;
+  color: ds.$britannia-blue;
+  font: 600 12px/1.2 ds.$font;
+  text-decoration: none;
+}
+
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 32px;
+  border-radius: ds.$radius-20;
+}
+
+.nav-link--active .nav-icon {
+  background-color: ds.$britannia-blue;
+  color: ds.$white;
+}
+
+.account-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: ds.$radius-20;
+  background: none;
+  color: ds.$britannia-blue;
+}
+
+.nav-link:focus-visible,
+.account-button:focus-visible {
+  outline: 2px solid ds.$main-color;
+  outline-offset: 2px;
+}
+
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: ds.$britannia-blue;
+  color: ds.$white;
+  font: 600 13px/1 ds.$font;
+}
+
+.account-email {
+  margin: 0;
+  padding: ds.$distance-8 ds.$distance-16 ds.$distance-16;
+  color: ds.$black-60;
+  font: 400 13px/1.4 ds.$font;
+  overflow-wrap: anywhere;
+}
+
+.sign-out {
+  @include mat.menu-overrides(
+    (
+      item-label-text-font: ds.$font,
+      item-label-text-size: 13px,
+      item-label-text-weight: 600,
+      item-label-text-color: ds.$britannia-red,
+      item-icon-color: ds.$britannia-red,
+    )
+  );
+}
+
+@include ds.breakpoint-desktop() {
+  .header {
+    height: 64px;
+    padding: 0 12px 0 ds.$distance-16;
+  }
+
+  // Equal sides keep the navigation in the middle of the bar.
+  .brand,
+  .actions {
+    flex: 1;
+    gap: 12px;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
 
   .img {
     width: 40px;
@@ -12,67 +146,38 @@
   }
 
   .title {
-    font: 600 20px/26px ds.$font;
-    color: ds.$britannia-blue;
-    margin: 0 ds.$distance-8;
+    font-size: 20px;
   }
 
-  .button-wrapper {
-    display: flex;
-    align-items: center;
+  .nav {
+    position: static;
+    gap: 4px;
+    height: auto;
+    padding: 4px;
+    border-radius: ds.$radius-20;
+    background-color: ds.$britannia-light-blue;
+    box-shadow: none;
+  }
+
+  .nav-link {
+    flex: none;
+    flex-direction: row;
     gap: ds.$distance-8;
-    margin: 0 0 0 auto;
+    height: 36px;
+    padding: 0 18px 0 14px;
+    font-size: 14px;
   }
 
-  .account-email {
-    color: ds.$britannia-blue;
-    font: 400 13px/1 ds.$font;
+  .nav-icon {
+    width: auto;
   }
 
-  .app-nav {
-    display: flex;
-    align-items: center;
-    gap: ds.$distance-8;
+  .nav-link--active {
+    background-color: ds.$britannia-blue;
+    color: ds.$white;
   }
 
-  .app-nav-link {
-    color: ds.$britannia-blue;
-    font: 600 13px/1 ds.$font;
-    text-decoration: none;
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-
-    // The current surface. Underlined rather than recoloured so it still reads
-    // as "you are here" without a second blue that means something else.
-    &--active {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-  }
-}
-
-@include ds.breakpoint-desktop() {
-  .header {
-    position: relative;
-    justify-content: center;
-
-    .img {
-      width: 50px;
-      height: 50px;
-    }
-
-    .title {
-      font: 600 24px/24px ds.$font;
-      margin: 0 0 0 20px;
-    }
-
-    .button-wrapper {
-      position: absolute;
-      right: 0;
-      margin: 0;
-    }
+  .account-button {
+    background-color: ds.$britannia-light-blue;
   }
 }

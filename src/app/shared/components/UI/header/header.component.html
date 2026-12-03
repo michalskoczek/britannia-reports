@@ -1,73 +1,68 @@
 <header class="header">
-  <img
-    class="img"
-    [ngSrc]="'./assets/images/logo-britannia-compressed.png'"
-    [width]="50"
-    [height]="50"
-    alt="britannia-logo"
-  />
+  <div class="brand">
+    <img
+      class="img"
+      [ngSrc]="'./assets/images/logo-britannia-compressed.png'"
+      [width]="50"
+      [height]="50"
+      alt="britannia-logo"
+    />
 
-  <h1 class="title">{{ title }}</h1>
-
-  <div class="button-wrapper">
-    @if (email(); as address) {
-      <!--
-        Both links live inside this block on purpose. FR-018 requires the
-        language toggle on every screen including sign-in, which is what makes
-        this boundary load-bearing: anything roster-related outside it would
-        appear on a screen where neither route can be activated.
-
-        `routerLinkActive` needs `[routerLinkActiveOptions]` on the reports link
-        because `/` is a prefix of every other route and would otherwise stay
-        marked as active from the roster.
-      -->
-      <nav class="app-nav">
-        <a
-          class="app-nav-link"
-          routerLink="/"
-          routerLinkActive="app-nav-link--active"
-          [routerLinkActiveOptions]="{ exact: true }"
-          >{{ 'students.navReports' | translate }}</a
-        >
-
-        <a
-          class="app-nav-link"
-          routerLink="/students"
-          routerLinkActive="app-nav-link--active"
-          >{{ 'students.navLink' | translate }}</a
-        >
-      </nav>
-
-      <span class="account-email">{{ address }}</span>
-
-      <app-button
-        [translateKey]="'auth.signOut'"
-        [icon]="'logout'"
-        (clicked)="signOut()"
-      ></app-button>
-    }
-
-    <!--    <svg-->
-    <!--      width="30"-->
-    <!--      height="20"-->
-    <!--      viewBox="0 0 60 40"-->
-    <!--      xmlns="http://www.w3.org/2000/svg"-->
-    <!--    >-->
-    <!--      <rect width="30" height="20" fill="#FFFFFF" />-->
-    <!--      <rect y="20" width="60" height="20" fill="#DC143C" />-->
-    <!--    </svg>-->
-    <mat-slide-toggle
-      (change)="switchLanguage()"
-      [hideIcon]="true"
-      [color]="'#1c4794'"
-    >
-      <svg width="30" height="20" viewBox="0 0 60 40">
-        <rect width="60" height="40" fill="#012169" />
-        <path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8" />
-        <path d="M0 0 L60 40 M60 0 L0 40" stroke="#C8102E" stroke-width="5" />
-        <path d="M30 0 v40 M0 20 h60" stroke="#fff" stroke-width="13.3" />
-        <path d="M30 0 v40 M0 20 h60" stroke="#C8102E" stroke-width="8" />
-      </svg>
-    </mat-slide-toggle>
+    <h1 class="title">{{ title }}</h1>
   </div>
+
+  @if (email(); as address) {
+    <!-- One list of links: a segment in the bar from 1024 px, a bar fixed to the bottom below. -->
+    <nav class="nav" [attr.aria-label]="'header.navigation' | translate">
+      @for (section of sections; track section.path) {
+        <a
+          class="nav-link"
+          [routerLink]="section.path"
+          routerLinkActive="nav-link--active"
+          ariaCurrentWhenActive="page"
+          [routerLinkActiveOptions]="{ exact: true }"
+        >
+          <span class="nav-icon"><mat-icon class="material-symbols-outlined">{{ section.icon }}</mat-icon></span>
+          {{ section.label | translate }}
+        </a>
+      }
+    </nav>
+
+    <div class="actions">
+      @if (isDesktop()) {
+        <app-language-switch />
+
+        <button
+          class="account-button"
+          type="button"
+          [matMenuTriggerFor]="accountMenu"
+          [attr.aria-label]="'header.account' | translate: { email: address }"
+        >
+          <span class="avatar">{{ initials() }}</span>
+          <mat-icon class="material-symbols-outlined">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #accountMenu="matMenu" xPosition="before">
+          <p class="account-email">{{ address }}</p>
+
+          <button mat-menu-item type="button" class="sign-out" (click)="signOut()">
+            <mat-icon class="material-symbols-outlined">logout</mat-icon>
+            {{ 'auth.signOut' | translate }}
+          </button>
+        </mat-menu>
+      } @else {
+        <button
+          class="account-button"
+          type="button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="'header.account' | translate: { email: address }"
+          (click)="openAccountSheet(address)"
+        >
+          <span class="avatar">{{ initials() }}</span>
+        </button>
+      }
+    </div>
+  } @else {
+    <app-language-switch [size]="isDesktop() ? 'compact' : 'touch'" />
+  }
 </header>

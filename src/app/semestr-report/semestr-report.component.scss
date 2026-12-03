@@ -134,6 +134,12 @@
   bottom: 30px;
   right: 30px;
   z-index: 99999;
+
+  // Clear of the bottom navigation, and under the account sheet and dialogs (overlays use 1000).
+  @include ds.breakpoint-max-desktop() {
+    bottom: calc(30px + #{ds.$bottom-nav-height});
+    z-index: 100;
+  }
 }
 
 ::ng-deep .mat-mdc-radio-button .mdc-radio {

@@ -307,26 +307,26 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 1.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [x] 1.2 Segment specs cover selection, form value, disabled, required frame and re-click
+- [x] 1.1 Lint, `npx tsc --noEmit`, build and unit tests pass — b00e359
+- [x] 1.2 Segment specs cover selection, form value, disabled, required frame and re-click — b00e359
 
 #### Manual
 
-- [x] 1.3 The four reports and the sign-in screen look right at 390, 700, 820 and 1280 px
+- [x] 1.3 The four reports and the sign-in screen look right at 390, 700, 820 and 1280 px — b00e359
 
 ### Phase 2: Top bar, navigation and Templates screen
 
 #### Automated
 
-- [ ] 2.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [ ] 2.2 `pl.json` and `en.json` have the same keys
-- [ ] 2.3 Header specs cover signed-in, signed-out, language switch and sign-out
-- [ ] 2.4 Template list specs cover list, empty, failure with retry, delete confirmed and cancelled
+- [x] 2.1 Lint, `npx tsc --noEmit`, build and unit tests pass
+- [x] 2.2 `pl.json` and `en.json` have the same keys
+- [x] 2.3 Header specs cover signed-in, signed-out, language switch and sign-out
+- [x] 2.4 Template list specs cover list, empty, failure with retry, delete confirmed and cancelled
 
 #### Manual
 
-- [ ] 2.5 The bar does not overlap or scroll sideways at 390, 820, 1024 and 1280 px, in Polish and English
-- [ ] 2.6 The PDF button is fully visible above the bottom navigation in all four reports
+- [x] 2.5 The bar does not overlap or scroll sideways at 390, 820, 1024 and 1280 px, in Polish and English
+- [x] 2.6 The PDF button is fully visible above the bottom navigation in all four reports
 
 ### Phase 3: Unsaved report prompt
 

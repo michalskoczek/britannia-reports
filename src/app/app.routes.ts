@@ -3,15 +3,16 @@ import { authGuard, signInGuard } from './auth/auth.guard';
 import { SignInComponent } from './auth/sign-in/sign-in.component';
 import { ShellComponent } from './shell/shell.component';
 import { StudentRosterComponent } from './students/student-roster/student-roster.component';
+import { TemplateListComponent } from './templates/template-list/template-list.component';
 
 /**
- * The whole routing surface: a sign-in address, the report shell, and the
- * student roster.
+ * The whole routing surface: a sign-in address, the report shell, the student
+ * roster, and the saved templates.
  *
  * Routing still stops short of the report types. Inside the shell they are
  * composed by `TabData.tabs` through `NgComponentOutlet` — a route per report
- * type would rewrite that registry for no gain. `/students` is not an exception
- * to that: a roster is neither a report nor a tab, so it gets the router's
+ * type would rewrite that registry for no gain. `/students` and `/templates`
+ * are no exception to that: neither is a report or a tab, so each gets the router's
  * answer to "which surface am I on" rather than the registry's answer to "which
  * report am I looking at".
  *
@@ -27,6 +28,7 @@ export const routes: Routes = [
   { path: 'sign-in', component: SignInComponent, canActivate: [signInGuard] },
   { path: '', pathMatch: 'full', component: ShellComponent, canActivate: [authGuard] },
   { path: 'students', component: StudentRosterComponent, canActivate: [authGuard] },
+  { path: 'templates', component: TemplateListComponent, canActivate: [authGuard] },
   // Must stay last: the wildcard swallows every route declared after it.
   { path: '**', redirectTo: '' },
 ];

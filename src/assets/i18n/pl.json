@@ -269,7 +269,20 @@
     "verificationFailed": "Nie udało się sprawdzić dostępu. Sprawdź połączenie z internetem i spróbuj ponownie.",
     "popupBlocked": "Okno logowania Google nie otworzyło się. Zezwól na wyskakujące okienka dla tej strony i spróbuj ponownie."
   },
+  "header": {
+    "navigation": "Główna nawigacja",
+    "reports": "Raporty",
+    "students": "Uczniowie",
+    "templates": "Szablony",
+    "language": "Język",
+    "languagePl": "PL",
+    "languageEn": "EN",
+    "account": "Konto {{email}}"
+  },
   "templates": {
+    "listTitle": "Moje szablony",
+    "listLead": "Szablony zapisane w raporcie semestralnym. Zastosujesz je w tym samym raporcie.",
+    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym, w sekcji „Szablony”.",
     "sectionTitle": "Szablony",
     "lead": "Zapisz pola, które powtarzają się w całej klasie — kurs, podręcznik, lektorów, zrealizowany materiał, podpis, typ raportu i datę — i wypełnij je jednym kliknięciem przy następnym raporcie. Szablon nigdy nie zawiera imienia ani ocen ucznia.",
     "nameLabel": "Nazwa szablonu",
@@ -320,8 +333,6 @@
     }
   },
   "students": {
-    "navLink": "Uczniowie",
-    "navReports": "Raporty",
     "sectionTitle": "Moi uczniowie",
     "lead": "Zapisz uczniów, dla których piszesz raporty — imię i nazwisko, imię do tekstu raportu, płeć i klasę. Listę widzisz tylko Ty.",
     "studentNameLabel": "Imię i nazwisko",

@@ -1,0 +1,39 @@
+<section class="template-list">
+  <h2 class="title">{{ 'templates.listTitle' | translate }}</h2>
+  <p class="lead">{{ 'templates.listLead' | translate }}</p>
+
+  @if (loading()) {
+    <p class="note" role="status">{{ 'templates.loading' | translate }}</p>
+  } @else if (loadFailureKey(); as key) {
+    <div class="failure" role="alert">
+      <p class="error">{{ key | translate }}</p>
+
+      <app-button
+        [translateKey]="'templates.retry'"
+        [icon]="'refresh'"
+        [type]="'button'"
+        [variant]="'secondary'"
+        (clicked)="reload()"
+      ></app-button>
+    </div>
+  } @else if (templates().length === 0) {
+    <p class="note">{{ 'templates.listEmpty' | translate }}</p>
+  } @else {
+    <ul class="items">
+      @for (template of templates(); track template.id) {
+        <li class="item" [class.item--deleting]="deletingId() === template.id">
+          <span class="name">{{ template.name }}</span>
+
+          <app-button
+            [translateKey]="'templates.delete'"
+            [icon]="'delete'"
+            [type]="'button'"
+            [variant]="'danger'"
+            [disabled]="deletingId() !== null"
+            (clicked)="remove(template)"
+          ></app-button>
+        </li>
+      }
+    </ul>
+  }
+</section>

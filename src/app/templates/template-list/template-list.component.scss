@@ -1,0 +1,67 @@
+@use '../../../assets/styles/utils/index' as ds;
+@use '../../../assets/styles/mixins' as *;
+
+.template-list {
+  max-width: 760px;
+  margin: ds.$distance-24 auto 0;
+}
+
+.title {
+  margin: 0;
+  color: ds.$britannia-blue;
+  font: 600 24px/1.2 ds.$font;
+}
+
+.lead,
+.note {
+  margin: ds.$distance-8 0 ds.$distance-16;
+  color: ds.$black-87;
+  font: 400 14px/1.5 ds.$font;
+}
+
+.note {
+  font-style: italic;
+}
+
+.failure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: ds.$distance-16;
+}
+
+.error {
+  margin: 0;
+  color: ds.$britannia-red;
+  font: 600 14px/1.5 ds.$font;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: ds.$distance-8;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  @include card-surface(ds.$radius-20);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ds.$distance-16;
+  padding: 12px ds.$distance-16;
+
+  &--deleting {
+    opacity: 0.5;
+  }
+}
+
+.name {
+  min-width: 0;
+  color: ds.$britannia-blue;
+  font: 600 15px/1.3 ds.$font;
+  overflow-wrap: anywhere;
+}

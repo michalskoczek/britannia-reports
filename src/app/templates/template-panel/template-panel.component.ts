@@ -21,34 +21,8 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 import { FormWrapperComponent } from '../../shared/components/form/form-wrapper/form-wrapper.component';
 import { InputTextComponent } from '../../shared/components/form/input-text/input-text.component';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
+import { FAILURE_KEYS, NAME_FAILURES } from '../template-failure-keys';
 import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
-
-/**
- * One message per failure the service can name.
- *
- * A total record rather than a lookup with a fallback: a new member of
- * `TemplatesFailure` fails to compile here instead of reaching a teacher as
- * "something went wrong".
- */
-const FAILURE_KEYS: Readonly<Record<TemplatesFailure, string>> = {
-  'not-signed-in': 'templates.errors.notSignedIn',
-  'name-required': 'templates.errors.nameRequired',
-  'name-too-long': 'templates.errors.nameTooLong',
-  'name-invalid': 'templates.errors.nameInvalid',
-  'name-taken': 'templates.errors.nameTaken',
-  'permission-denied': 'templates.errors.permissionDenied',
-  offline: 'templates.errors.offline',
-  unknown: 'templates.errors.unknown',
-};
-
-/**
- * Failures about what the teacher typed, as opposed to what the store did.
- *
- * These get an inline message next to the name field rather than a snackbar: a
- * message that disappears on its own is the wrong shape for one that has to stay
- * readable while the name is being fixed.
- */
-const NAME_FAILURES: readonly TemplatesFailure[] = ['name-required', 'name-too-long', 'name-invalid', 'name-taken'];
 
 /** The label a field is listed under in the confirmation dialog. */
 const fieldLabelKey = (field: TemplateField): string => `templates.fields.${field}`;
