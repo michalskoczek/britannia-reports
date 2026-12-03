@@ -281,12 +281,12 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 4.1 `npm run test:rules` passes
-- [x] 4.2 The e2e suite passes on emulators
+- [x] 4.1 `npm run test:rules` passes — f488c2d
+- [x] 4.2 The e2e suite passes on emulators — f488c2d
 
 #### Manual
 
-- [x] 4.3 All eight PDF pairs compared with the §6 checklist, no visible differences
+- [x] 4.3 All eight PDF pairs compared with the §6 checklist, no visible differences — f488c2d
 
 ### Phase 5: Documentation
 
