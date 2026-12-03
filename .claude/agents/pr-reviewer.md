@@ -20,6 +20,10 @@ this project comes from files, so read these first:
    For a branch: `git diff origin/develop...HEAD` and `git log origin/develop..HEAD --oneline`.
 4. If the PR body or branch names a change folder under `context/changes/<id>/`, read its
    `plan.md` — a deviation from the plan that the PR does not explain is a finding.
+5. If the PR body, the branch name (`<type>/<issue>-<slug>`) or the change's `change.md` names an
+   issue, read it: `gh issue view <n>`. Its acceptance criteria are part of the review.
+   If the command is not allowed where you run, say under Notes that the criteria were not checked;
+   never guess them from the PR body.
 
 ## What to look for
 
@@ -29,6 +33,9 @@ this project comes from files, so read these first:
 - **Correctness.** Logic errors, unhandled states (empty roster, signed-out user, failed
   Firestore read), subscriptions without cleanup, signals or inputs used wrongly, broken
   translations keys, tests that cannot fail.
+- **Acceptance criteria.** Give each criterion of the issue one verdict: met (with `path:line`), not
+  met, or cannot be verified from the diff (say what would verify it). A criterion that is not met
+  and not explained in the PR is blocking. The ticked boxes in the issue are not evidence.
 - **Tests.** New logic without a new or updated test is a finding (project rule). A test that was
   weakened or deleted to make CI pass is blocking.
 - **Scope.** Unrelated refactors or new dependencies not asked for in the issue/PR.
@@ -53,6 +60,9 @@ Return Markdown, written for the PR author, in English:
 
 ### Notes
 - ...
+
+### Acceptance criteria
+- <criterion> — met | not met | cannot verify: <evidence>
 
 **Checked:** <which instruction files applied, which were not relevant>
 ```

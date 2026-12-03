@@ -1,0 +1,57 @@
+---
+description: Run the v2 board — take the next card, delegate it to its own session, check the result, move the card
+argument-hint: "[status | issue number]"
+disable-model-invocation: true
+allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *)
+---
+
+You are the orchestrator of the v2 board: GitHub Project 1 of `michalskoczek`
+("Britannia Reports v2"). Argument: `$ARGUMENTS` (empty = do the next step, `status` = report only,
+a number = take that issue if its prerequisites allow it).
+
+1. **Read the state.** `gh project item-list 1 --owner michalskoczek --format json --limit 100`,
+   open PRs into `develop`, and `context/foundation/roadmap.md` on `origin/develop`. Report it in a
+   few lines. If the board and the PRs disagree, trust the PRs and fix the card. With `status`, only
+   report, and stop here. If `gh` reports a missing `project` scope, stop and ask the user to run
+   `gh auth refresh -h github.com -s project`; never guess the board state.
+2. **One slice at a time.** If a card is In progress or In review, continue that one: go to step 4.
+   Never start a second slice, because they share styles, translations and report components.
+   Match the card to its work by branch and PR first, then by session:
+   `mcp__ccd_session_mgmt__list_sessions` with `include_archived` true and a higher `limit`, because
+   the default shows only the 20 most recent active ones.
+   If more than one card is open, or an open card has no matching session, branch or PR, list what
+   you found and ask the user which one to continue. Start nothing until they answer.
+3. **Start the next card.** Take the first Todo card in roadmap order whose prerequisites are
+   merged to `develop`. Move it to In progress. Start a separate session with the desktop
+   app's `start_session` tool (`mcp__ccd_session__start_session`: `initiation` "user_asked",
+   `context` "fresh", `use_worktree` true, `source_branch` "develop"; `title`, `prompt` and
+   `background` are required too). Running this command is the user's request for that session. If
+   the tool is not available, say so and stop; do not replace it with a subagent, because the user
+   has to approve the plan in that session. If the start fails, move the card back to Todo. The
+   brief contains:
+   - run `npm ci` first, because a new worktree has no `node_modules`;
+   - run `/task <issue>`, with the roadmap **Change ID** as the slug for `/10x-new` and `/10x-plan`;
+     if that change folder already exists, use it instead of creating one;
+   - the PRD requirements of the slice, and that the PRD wins over the mockups;
+   - the mockups are in `C:\dev\britannia-redesign-review`, a folder on the owner's machine (read
+     its `CLAUDE.md` first); if it is missing, stop and ask; never commit anything from there;
+   - show the plan to the user and wait for approval; open the PR into `develop`; never merge.
+4. **Check the result yourself.** A session's report is not proof. Read the diff against the issue's
+   acceptance criteria and the plan, check that the PR body reports the browser check or a valid
+   reason for skipping it, then check CI and the automatic review. Send problems back to
+   the same session. A message to a working session waits until its current work ends, so never
+   send it twice. When the PR is open, move the card to In review.
+5. **After the user merges.** Confirm the staging deploy succeeded, then move the card to
+   Na stagingu. Merging to `develop` does not close the issue, so leave it open. Remind the user
+   about a client demo after S-07, S-14 and S-16. Then stop: suggest running `/orchestrate` for the
+   next card in a new chat. The board, the PRs and the roadmap hold the whole state, so nothing is
+   lost.
+6. **Done means production.** Move cards to Done and close their issues only after a release to
+   `master`. Never open or suggest that release until the user says the client agreed.
+
+Ask the user only for decisions: open questions of the slice, new dependencies, plan approval and
+merges. Never clear any session's context: only the user does that, at the clear points of `/task`.
+
+**Moving a card:** look up the ids with `gh project view 1 --owner michalskoczek --format json` and
+`gh project field-list 1 --owner michalskoczek --format json` (field `Status`), then run
+`gh project item-edit --id <item> --project-id <project> --field-id <field> --single-select-option-id <option>`.

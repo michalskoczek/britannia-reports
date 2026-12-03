@@ -65,8 +65,8 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
    wymianą tokenu App Check (logowanie odrzucone) i bez blokady (logowanie i zapis działają).
 2. **Po migracji produkcji na reCAPTCHA Enterprise:** gdy metryki App Check będą poprawne przez kilka
    dni, usunąć stary klucz v3 (konsola Firebase i reCAPTCHA) oraz gałąź `recaptcha-v3` z kodu.
-3. **Tablica GitHub Projects.** Wymaga `gh auth refresh -h github.com -s project` (token nie ma tego
-   uprawnienia), potem tablica ze statusami powiązana z repo.
+3. **Tablica GitHub Projects — zrobione 2026-12-02.** „Britannia Reports v2" (projekt nr 1, powiązany
+   z repo), statusy Todo, In progress, In review, Na stagingu, Done. Prowadzi ją `/orchestrate`.
 4. **Workload Identity Federation zamiast kluczy JSON** (opcjonalnie) — logowanie CI do Google bez
    długoterminowego klucza.
 5. **Claude Design `/design-sync`** — poza zakresem automatyzacji, przy pracy nad wyglądem.
