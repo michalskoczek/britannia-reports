@@ -76,3 +76,10 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 - PDF comparison: no visible differences in any of the eight pairs. The record is at the end of `plan.md`.
 - The old captures were moved out of `docs/pdf-fidelity/captured/` instead of deleted, because the project denies `rm -rf` to the agent. The listing after the capture had eight new files and no ` (1)`.
 - No source file changed in this phase.
+
+### Phase 5 notes (2026-12-03)
+
+- Updated: `README.md`, `src/CLAUDE.md`, and `infrastructure.md`, `prd.md`, `roadmap.md`, `test-plan.md` in `context/foundation/`.
+- `src/CLAUDE.md` now has the rule that `provideZoneChangeDetection()` must stay in `app.config.ts`. Beyond the plan's list, its "Global providers" paragraph was corrected too, because it named ngx-translate 17 and `TranslateModule`.
+- `infrastructure.md` still names `@angular/fire@20` in two dated history entries (F-01); both say that it was the version then.
+- Results: lint passes. No source file changed in this phase.

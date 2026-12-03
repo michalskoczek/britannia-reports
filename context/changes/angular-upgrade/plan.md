@@ -292,8 +292,8 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 5.1 No living document names Angular 20 or `TranslateModule` as current
-- [ ] 5.2 `npm run lint` passes
+- [x] 5.1 No living document names Angular 20 or `TranslateModule` as current
+- [x] 5.2 `npm run lint` passes
 
 ### PDF fidelity check
 
