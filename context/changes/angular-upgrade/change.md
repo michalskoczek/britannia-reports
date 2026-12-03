@@ -69,3 +69,10 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 - v18 HTTP loader: a missing translation file is now logged and replaced with an empty bundle instead of failing the load. The app keeps that default.
 - Results: `npm ci`, lint and `tsc` pass, 267 of 267 unit tests, three builds. Initial total is 4.22 MB (1.13 MB transfer).
 - Browser check on emulators, at the pane's own width: all four report forms and the roster, PL and EN and back. No raw keys, no mixed languages, no console errors after sign-in. The three widths are checked in `/task 93` step 6.
+
+### Phase 4 notes (2026-12-03)
+
+- `npm run test:rules`: 36 of 36 pass. E2e on emulators (`test/e2e/run-ci.sh`, empty seed): 4 of 4 pass.
+- PDF comparison: no visible differences in any of the eight pairs. The record is at the end of `plan.md`.
+- The old captures were moved out of `docs/pdf-fidelity/captured/` instead of deleted, because the project denies `rm -rf` to the agent. The listing after the capture had eight new files and no ` (1)`.
+- No source file changed in this phase.

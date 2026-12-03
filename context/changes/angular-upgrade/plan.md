@@ -281,12 +281,12 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 4.1 `npm run test:rules` passes
-- [ ] 4.2 The e2e suite passes on emulators
+- [x] 4.1 `npm run test:rules` passes
+- [x] 4.2 The e2e suite passes on emulators
 
 #### Manual
 
-- [ ] 4.3 All eight PDF pairs compared with the §6 checklist, no visible differences
+- [x] 4.3 All eight PDF pairs compared with the §6 checklist, no visible differences
 
 ### Phase 5: Documentation
 
@@ -294,3 +294,13 @@ No data changes. Rollback is a revert of the PR.
 
 - [ ] 5.1 No living document names Angular 20 or `TranslateModule` as current
 - [ ] 5.2 `npm run lint` passes
+
+### PDF fidelity check
+
+- Date: 2026-12-03
+- Report types compared: all four, both fixtures each (eight pairs, nine pages)
+- Before: captured at c6c99eb on Angular 20.3.26, same machine; the `semestr` pair also against the committed references
+- After: captured at 257c7e3 on Angular 21.2.27 and ngx-translate 18.1.0
+- Bytes: every pair has the same size; before and after differ only in the `CreationDate` value and the trailer `/ID`
+- Rendered at the same width with the Windows PDF renderer: before and after are pixel-identical on all nine pages
+- Verdict: no visible differences (checked by the agent against §6, confirmed by the user on 2026-12-03)
