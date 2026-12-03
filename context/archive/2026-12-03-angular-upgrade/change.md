@@ -1,10 +1,10 @@
 ---
 change_id: angular-upgrade
 title: Upgrade Angular and its dependencies to the newest Angular 21
-status: impl_reviewed
+status: archived
 created: 2026-12-03
 updated: 2026-12-03
-archived_at: null
+archived_at: 2026-12-03T12:31:10Z
 ---
 
 ## Notes
@@ -21,7 +21,7 @@ Issue: https://github.com/michalskoczek/britannia-reports/issues/93. Roadmap: F-
 - [x] Node in CI and in the deploy workflows meets the Angular 21 requirement
 - [x] Lint, type check, build, unit tests, rules tests and e2e are green
 - [x] The PDFs of all four report types are visually identical to the ones before the upgrade
-- [ ] Sign-in, the roster and templates work on staging with App Check enforced
+- [x] Sign-in, the roster and templates work on staging with App Check enforced
 - [x] Docs that name the Angular version are updated (`README.md`, `src/CLAUDE.md`)
 
 ### State
@@ -92,3 +92,8 @@ On Windows, `emulators:exec` leaves the Firestore emulator (port 8080) running, 
 - After the fix: lint, `tsc`, production build (4.22 MB), 269 of 269 unit tests, e2e 4 of 4. `test:rules` was last run in the implementation review (36 of 36); rules have not changed.
 - Browser check on emulators at 390, 820 and 1280 px, PL and EN: all four forms, roster, templates, sign-out. No raw keys, no mixed languages, no console errors.
 - Header problems seen while signed in: at 820 px the title and the account buttons overlap; at 390 px the page scrolls sideways. This branch changes no header markup or styles. Not compared side by side with Angular 20.
+
+### Staging (2026-12-03, after the merge)
+
+- The deploy of 3ffe51d passed and the site serves the new build. The sign-in screen works in PL and EN with a clean console (checked by the agent).
+- Sign-in, the roster and templates with App Check enforced: confirmed by the user.
