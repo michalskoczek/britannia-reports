@@ -1,0 +1,35 @@
+<label class="search">
+  <mat-icon class="material-symbols-outlined search-icon">search</mat-icon>
+
+  <input
+    class="search-input"
+    type="search"
+    autocomplete="off"
+    [attr.aria-label]="'students.search' | translate"
+    [placeholder]="'students.search' | translate"
+    [value]="search()"
+    (input)="onInput($event)"
+    (keydown.escape)="onEscape($event)"
+  />
+</label>
+
+@if (classes().length > 0) {
+  <div class="chips" role="group" [attr.aria-label]="'students.classLabel' | translate">
+    <button class="chip" type="button" [attr.aria-pressed]="studentClass() === null" (click)="studentClass.set(null)">
+      {{ 'students.allClasses' | translate }}
+      <span class="chip-count">{{ total() }}</span>
+    </button>
+
+    @for (item of classes(); track item.value) {
+      <button
+        class="chip"
+        type="button"
+        [attr.aria-pressed]="studentClass() === item.value"
+        (click)="studentClass.set(item.value)"
+      >
+        {{ item.labelKey | translate }}
+        <span class="chip-count">{{ item.count }}</span>
+      </button>
+    }
+  </div>
+}

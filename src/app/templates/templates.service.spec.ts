@@ -220,6 +220,36 @@ describe('TemplatesService', () => {
     });
   });
 
+  describe('hasFreshTemplates', () => {
+    it('is false before the first load and true after it, even when it found nothing', async () => {
+      const service: TemplatesService = createService();
+      expect(service.hasFreshTemplates()).toBeFalse();
+
+      await service.load();
+
+      expect(service.hasFreshTemplates()).toBeTrue();
+    });
+
+    it('stays false when the load failed', async () => {
+      spyOn(console, 'error');
+      gateway.list.and.rejectWith(firebaseError('unavailable'));
+
+      const service: TemplatesService = createService();
+      await service.load();
+
+      expect(service.hasFreshTemplates()).toBeFalse();
+    });
+
+    it('is false again once a different teacher is signed in', async () => {
+      const service: TemplatesService = createService();
+      await service.load();
+
+      sessionState.set({ status: 'authorized', uid: 'firebase-uid-tomasz', email: 't@britannia.pl', role: 'teacher' });
+
+      expect(service.hasFreshTemplates()).toBeFalse();
+    });
+  });
+
   describe('save', () => {
     it('writes the schema version, the normalized id and the trimmed name', async () => {
       const service: TemplatesService = createService();

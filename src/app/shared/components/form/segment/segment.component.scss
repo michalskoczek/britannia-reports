@@ -1,0 +1,112 @@
+@use "../../../../../assets/styles/utils/index" as ds;
+
+:host {
+  display: block;
+}
+
+.label {
+  display: block;
+  padding: 0 0 4px 4px;
+  color: ds.$black-60;
+  font: 400 12px/16px Roboto, sans-serif;
+}
+
+.asterisk,
+.label--error {
+  color: ds.$britannia-red;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  border: 1px solid ds.$britannia-background;
+  border-radius: ds.$radius-20;
+  overflow: hidden;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 ds.$distance-16;
+  color: ds.$britannia-blue;
+  font: 600 14px/1 ds.$font;
+  white-space: nowrap;
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid ds.$britannia-background;
+  }
+
+  &:hover {
+    background-color: ds.$britannia-light-blue;
+  }
+
+  &:has(:checked) {
+    background-color: ds.$britannia-blue;
+    color: ds.$white;
+  }
+
+  &:has(:focus-visible) {
+    border-radius: ds.$radius-20;
+    box-shadow: inset 0 0 0 2px ds.$main-color;
+  }
+
+  // The ring alone disappears on the filled option, so a white one sits inside it.
+  &:has(:checked:focus-visible) {
+    box-shadow:
+      inset 0 0 0 2px ds.$main-color,
+      inset 0 0 0 4px ds.$white;
+  }
+}
+
+// Covers the whole option instead of being hidden, so focus and clicks stay native.
+.radio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.track--form {
+  width: 100%;
+
+  .option {
+    flex: 1 1 0;
+  }
+}
+
+.track--compact .option {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+}
+
+.track--touch .option {
+  height: 40px;
+  font-size: 13px;
+}
+
+.track--error {
+  border-color: ds.$britannia-red;
+}
+
+.track--disabled {
+  border-color: ds.$black-12;
+
+  .option {
+    background-color: transparent;
+    color: ds.$black-38;
+    cursor: default;
+  }
+
+  .option:has(:checked) {
+    background-color: ds.$black-12;
+  }
+}

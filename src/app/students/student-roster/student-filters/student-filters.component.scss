@@ -1,0 +1,114 @@
+@use '../../../../assets/styles/utils/index' as ds;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  box-shadow: ds.$shadow-1;
+
+  &:focus-within {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.search-icon {
+  flex: none;
+  color: ds.$britannia-blue;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: ds.$black-87;
+  // 16px: iOS zooms the page into a field with smaller text.
+  font: 400 16px/1.4 ds.$font;
+}
+
+// One line that scrolls sideways inside itself, never the page. The padding leaves room for the
+// focus ring, which `overflow` would cut.
+.chips {
+  display: flex;
+  gap: ds.$distance-8;
+  margin: -4px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  color: ds.$britannia-blue;
+  font: 600 13px/1 ds.$font;
+  white-space: nowrap;
+
+  &[aria-pressed='true'] {
+    background-color: ds.$britannia-blue;
+    color: ds.$white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.chip-count {
+  font-weight: 400;
+}
+
+@include ds.breakpoint-desktop() {
+  :host {
+    flex-direction: row;
+    align-items: center;
+    gap: ds.$distance-16;
+    padding: 14px ds.$distance-16;
+    border: 6px solid ds.$white;
+    border-bottom: 0;
+    border-radius: ds.$radius-20 ds.$radius-20 0 0;
+    background-color: ds.$britannia-background;
+  }
+
+  .search {
+    flex: 0 0 304px;
+    height: 40px;
+    box-shadow: none;
+  }
+
+  .search-input {
+    font-size: 14px;
+  }
+
+  // A mouse has no sideways swipe, so the scrollbar shows when the classes do not fit.
+  .chips {
+    flex: 1;
+    min-width: 0;
+    scrollbar-width: thin;
+    scrollbar-color: ds.$britannia-blue transparent;
+  }
+
+  .chip {
+    height: 32px;
+  }
+}

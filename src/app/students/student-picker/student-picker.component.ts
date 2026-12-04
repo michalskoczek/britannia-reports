@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   InputSignal,
@@ -31,6 +32,7 @@ import {
   StudentFormComponent,
   StudentFormControls,
 } from '../student-form/student-form.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { diffIdentity, StudentIdentityDiff } from '../student-identity-diff';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
 
@@ -93,6 +95,8 @@ export class StudentPickerComponent implements OnInit {
   private readonly dialog: MatDialog = inject(MatDialog);
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
+  private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   /**
    * The picker needs a control of its own because `app-select` is a
@@ -185,6 +189,8 @@ export class StudentPickerComponent implements OnInit {
    */
   public ngOnInit(): void {
     if (this.studentsService.hasFreshRoster()) {
+      void this.applyHandoff();
+
       return;
     }
 
@@ -195,8 +201,12 @@ export class StudentPickerComponent implements OnInit {
     this.loading.set(true);
     this.loadFailureKey.set(null);
 
+    let loaded = false;
+
     try {
       const result: StudentsResult<readonly Student[]> = await this.studentsService.load();
+
+      loaded = result.ok;
 
       if (!result.ok) {
         this.loadFailureKey.set(FAILURE_KEYS[result.failure]);
@@ -204,6 +214,46 @@ export class StudentPickerComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+
+    // A failed load leaves the handed-over id waiting for the retry.
+    if (loaded) {
+      await this.applyHandoff();
+    }
+  }
+
+  /**
+   * Picks the student the roster's "Write a report" handed over, once.
+   *
+   * Runs only once the roster is on hand, and a microtask later than that: on the
+   * cached path this is still `ngOnInit`, and the emit below makes the parent
+   * report write its form and a signal input inside the pass that is checking
+   * this component. Through `pick()`, so only the four identity fields are
+   * written, exactly as a choice in the select would write them. An id that is
+   * not on this teacher's roster is dropped. A picker that is already destroyed
+   * does not take it.
+   */
+  private async applyHandoff(): Promise<void> {
+    if (this.handoff.studentId() === null) {
+      return;
+    }
+
+    await Promise.resolve();
+
+    // A picker removed while the roster loaded (a tab switch) leaves the id for the next one.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    const studentId: string | null = this.handoff.take();
+
+    if (studentId === null || !this.students().some((student: Student) => student.id === studentId)) {
+      return;
+    }
+
+    // `{ emitEvent: false }` for the reason `submitQuickAdd` gives: `pick()` is called directly.
+    this.studentControl.setValue(studentId, { emitEvent: false });
+
+    await this.pick(studentId);
   }
 
   /**
@@ -321,12 +371,13 @@ export class StudentPickerComponent implements OnInit {
    * Saves on Enter instead of letting the report's `<form>` submit.
    *
    * The panel is mounted inside `semestr-report.component.html`'s form, whose
-   * submit handler downloads a PDF — so an unhandled Enter in either quick-add
-   * text field generates a report instead of adding a student. The same trap
+   * submit handler downloads a PDF — so an unhandled Enter in a quick-add text
+   * field or on a sex radio generates a report instead of adding a student.
+   * Radios submit a form on Enter natively, so here they save too. The same trap
    * `TemplatePanelComponent.onNameEnter` documents at its own field.
    *
-   * Bound to the whole form element, so it has to filter: the two `app-select`s
-   * are inside it too, and `mat-select` opens its panel on Enter with a
+   * Bound to the whole form element, so it has to filter: the class
+   * `app-select` is inside it too, and `mat-select` opens its panel on Enter with a
    * `preventDefault()` but no `stopPropagation()`. Without the guard, Enter on
    * the closed `class` select would submit a student the teacher had not
    * finished — created, and applied to the report, while the dropdown opens on

@@ -1,0 +1,23 @@
+<div class="student">
+  <span class="avatar" aria-hidden="true">{{ initials }}</span>
+
+  <span class="identity">
+    <span class="name">{{ student.identity.studentName }}</span>
+    <span class="class">{{ classKey | translate }}</span>
+  </span>
+</div>
+
+<button class="action" type="button" (click)="choose('report')">
+  <mat-icon class="material-symbols-outlined">description</mat-icon>
+  {{ 'students.writeReport' | translate }}
+</button>
+
+<button class="action" type="button" (click)="choose('edit')">
+  <mat-icon class="material-symbols-outlined">edit</mat-icon>
+  {{ 'students.editTitle' | translate }}
+</button>
+
+<button class="action action--danger" type="button" (click)="choose('delete')">
+  <mat-icon class="material-symbols-outlined">delete</mat-icon>
+  {{ 'students.deleteTitle' | translate }}
+</button>

@@ -3,7 +3,7 @@
   <button
     class="tab"
     [id]="tab.id"
-    [ngClass]="{ active: tab.isActive }"
+    [ngClass]="{ active: tab.id === activeTabId() }"
     (click)="onClick(tab)"
   >
     <span>{{ tab.name | translate }}</span>

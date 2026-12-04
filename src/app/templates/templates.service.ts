@@ -136,6 +136,17 @@ export class TemplatesService {
     return null;
   }
 
+  /**
+   * Whether the cached list already describes the signed-in teacher, so a
+   * mounting surface can skip a read. "Loaded, and there are no templates yet"
+   * counts as fresh. Mirrors `StudentsService.hasFreshRoster()`.
+   */
+  public hasFreshTemplates(): boolean {
+    const uid: string | null = this.currentUid();
+
+    return uid !== null && uid === this.loadedFor();
+  }
+
   /** Replaces the cached list on success; leaves it untouched on failure. */
   public async load(): Promise<TemplatesResult<readonly ReportTemplate[]>> {
     const uid: string | null = this.currentUid();

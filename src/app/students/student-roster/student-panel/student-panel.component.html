@@ -1,0 +1,51 @@
+<form
+  class="panel"
+  aria-labelledby="student-panel-title"
+  [attr.role]="isDesktop() ? 'region' : 'dialog'"
+  [attr.aria-modal]="isDesktop() ? null : true"
+  [cdkTrapFocus]="!isDesktop()"
+  [formGroup]="form()"
+  (ngSubmit)="save.emit()"
+>
+  <div class="bar">
+    <h2 class="title" id="student-panel-title">
+      {{ (editing() ? 'students.editTitle' : 'students.add') | translate }}
+    </h2>
+
+    <button
+      mat-icon-button
+      class="close"
+      type="button"
+      [attr.aria-label]="'students.close' | translate"
+      [disabled]="busy()"
+      (click)="dismiss.emit()"
+    >
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+    </button>
+  </div>
+
+  <app-student-form class="fields" [form]="form()" [failureKey]="failureKey()"></app-student-form>
+
+  <!--
+    `[type]` is explicit because `app-button` defaults to a value HTML resolves to
+    *submit*, which is wrong for Cancel.
+  -->
+  <div class="actions">
+    <app-button
+      class="cancel"
+      [translateKey]="'students.cancel'"
+      [type]="'button'"
+      [variant]="'secondary'"
+      [disabled]="busy()"
+      (clicked)="dismiss.emit()"
+    ></app-button>
+
+    <app-button
+      class="submit"
+      [translateKey]="editing() ? 'students.saveChanges' : 'students.add'"
+      [icon]="editing() ? 'save' : 'person_add'"
+      [type]="'submit'"
+      [disabled]="busy()"
+    ></app-button>
+  </div>
+</form>

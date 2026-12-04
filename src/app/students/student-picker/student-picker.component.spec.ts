@@ -14,6 +14,7 @@ import { SelectComponent } from '../../shared/components/form/select/select.comp
 import { Sex } from '../../shared/enum/sex.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentFormComponent, StudentFormControls } from '../student-form/student-form.component';
 import { StoredStudent, StudentsGateway } from '../students.gateway';
@@ -272,6 +273,89 @@ describe('StudentPickerComponent', () => {
     });
   });
 
+  describe('a student handed over from the roster', () => {
+    let handoff: ReportStudentHandoffService;
+
+    beforeEach(() => {
+      handoff = TestBed.inject(ReportStudentHandoffService);
+      gateway.list.and.resolveTo([stored('jan', JAN), stored('zosia', ZOSIA)]);
+    });
+
+    it('is picked once, through the same path as a choice in the select', async () => {
+      handoff.request('zosia');
+
+      await render();
+
+      expect(applied).toEqual([ZOSIA]);
+      expect(selectedId()).toBe('zosia');
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(handoff.studentId()).toBeNull();
+
+      // A remount, as a tab switch causes, does not pick the student again.
+      await render();
+
+      expect(applied).toEqual([]);
+    });
+
+    it('is picked from a roster that was already cached', async () => {
+      await render();
+
+      handoff.request('jan');
+      await render();
+
+      expect(gateway.list).toHaveBeenCalledTimes(1);
+      expect(applied).toEqual([JAN]);
+    });
+
+    it('is dropped when the id is not on this teacher`s roster', async () => {
+      handoff.request('someone-else');
+
+      await render();
+
+      expect(applied).toEqual([]);
+      expect(selectedId()).toBeNull();
+      expect(handoff.studentId()).toBeNull();
+    });
+
+    it('waits for the retry when the roster fails to load', async () => {
+      spyOn(console, 'error');
+      gateway.list.and.rejectWith(firebaseError('unavailable'));
+      handoff.request('jan');
+
+      await render();
+
+      expect(applied).toEqual([]);
+      expect(handoff.studentId()).toBe('jan');
+
+      gateway.list.and.resolveTo([stored('jan', JAN)]);
+      (fixture.nativeElement.querySelector('.student-picker-failure button') as HTMLButtonElement).click();
+      await settle();
+
+      expect(applied).toEqual([JAN]);
+      expect(selectedId()).toBe('jan');
+      expect(handoff.studentId()).toBeNull();
+    });
+
+    it('is left for the next picker when this one is removed during the load', async () => {
+      let finishLoad: (students: StoredStudent[]) => void = () => undefined;
+      gateway.list.and.returnValue(new Promise<StoredStudent[]>((resolve) => (finishLoad = resolve)));
+      handoff.request('jan');
+
+      fixture = TestBed.createComponent(StudentPickerComponent);
+      fixture.componentRef.setInput('currentIdentity', identity());
+      applied = [];
+      fixture.componentInstance.apply.subscribe((payload: StudentIdentity) => applied.push(payload));
+      fixture.detectChanges();
+
+      fixture.destroy();
+      finishLoad([stored('jan', JAN)]);
+      await new Promise<void>((resolve) => setTimeout(resolve));
+
+      expect(applied).toEqual([]);
+      expect(handoff.studentId()).toBe('jan');
+    });
+  });
+
   describe('picking a student', () => {
     beforeEach(() => {
       gateway.list.and.resolveTo([stored('jan', JAN), stored('zosia', ZOSIA)]);
@@ -476,7 +560,7 @@ describe('StudentPickerComponent', () => {
       expect(selectedId()).toBe('new-id');
     });
 
-    it('ignores Enter from the selects, which open their panel on it', async () => {
+    it('ignores Enter from the class select, which opens its panel on it', async () => {
       await render();
 
       // `class` is optional, so this student would pass `validate` and be created
@@ -494,6 +578,22 @@ describe('StudentPickerComponent', () => {
       // handler.
       await enterOn('input');
 
+      expect(gateway.create).toHaveBeenCalledTimes(1);
+      expect(applied).toEqual([OLA]);
+    });
+
+    it('saves on Enter from a sex radio instead of submitting the report', async () => {
+      await render();
+      await openQuickAdd({ studentName: 'Ola Nowak', sex: Sex.FEMALE });
+
+      // A radio submits its form on Enter, and the form around this panel
+      // downloads a PDF. Only a prevented default stops that.
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+      fixture.nativeElement.querySelector('.student-picker-quick-add input[type="radio"]').dispatchEvent(enter);
+      await settle();
+
+      expect(enter.defaultPrevented).toBeTrue();
       expect(gateway.create).toHaveBeenCalledTimes(1);
       expect(applied).toEqual([OLA]);
     });

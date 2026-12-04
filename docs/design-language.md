@@ -64,6 +64,10 @@ two-consumer test — a scale would have been invented, not extracted.
 | `$distance-24` | `24px` | `styles.scss:20` |
 | `$distance-32` | `32px` | `sign-in.component.scss` (card padding) |
 | `$distance-40` | `40px` | `sign-in.component.scss` (card top margin), `app.component.scss` (boot indicator) |
+| `$bottom-nav-height` | `80px` | `header.component.scss` (the bottom navigation below 1024 px), `app.component.scss` and `styles.scss` (room under the page), the four `*-report.component.scss` (`.generate-btn` raised above it) |
+
+`$bottom-nav-height` is the one size token that names a thing rather than a step: anything fixed to the
+bottom of the screen below 1024 px adds it to its `bottom`, or the navigation covers it.
 
 ### Radius — `utils/_radius.scss`
 
@@ -81,15 +85,16 @@ two-consumer test — a scale would have been invented, not extracted.
 
 | Member | Threshold | Example call site |
 | --- | --- | --- |
-| `$tablet` / `breakpoint-max-tablet()` | `768px` | `button.component.scss:41`, `teddy-eddie-form.component.scss:15` |
-| `$tablet` / `breakpoint-tablet()` | `768px` | `styles.scss:19`, `header.component.scss:25` |
-| `$desktop` / `breakpoint-desktop()` | `1200px` | **No consumer** |
-| `$xxl-desktop` / `breakpoint-desktop-xxl()` | `1600px` | **No consumer** |
+| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `tab-group.component.scss`, `teddy-eddie-form.component.scss`, `patterns/_form-row.scss` |
+| `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss` |
+| `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (PDF button above it), `tab-group.component.scss`, `patterns/_form-row.scss`, `student-roster.component.scss` |
+| `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
 
-`breakpoint-desktop-xxl()` tested `$desktop` until 2026-07-27, making it a silent duplicate of
-`breakpoint-desktop()`. It was fixed in the same change that wrote this document. Since neither mixin has
-a call site, the fix changed no output — but the next surface to reach for it now gets the breakpoint the
-name promises.
+**Amended 2026-12-04 (`student-roster-redesign`, S-06).** The thresholds follow FR-019: phone below
+640 px, tablet from 640 to 1023 px, desktop from 1024 px. They were `768px`, `1200px` and `1600px`; the
+`$xxl-desktop` token and `breakpoint-desktop-xxl()` are gone, as nothing used them. Do not hardcode a
+width in component SCSS. `LayoutService.isDesktop` (`src/app/shared/services/layout.service.ts`) is the
+TypeScript side of `$desktop` and repeats its value, so change both together.
 
 ## 3. Published patterns
 
@@ -208,6 +213,7 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html:124`, `year-report.component.html:282` |
 | `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html:48` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
 | `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html:353` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
+| `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN) |
 
 ### Choosing a form-field component
 
@@ -219,6 +225,10 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   (`{ label, value }`) or a flat `string[]`, which it normalizes internally. `[multiple]` for a
   multi-select — it round-trips an array through the control. `(selectionChange)` fires on a *user*
   choice only, staying silent on `patchValue`, so it is the right hook for a side effect.
+- One of two to four short options, all visible at once → **`app-segment`**. Native radios in a
+  `radiogroup`, so the keyboard and screen readers get radio behaviour for free. The chosen option is
+  filled, with no check icon; a required segment with no value has a red frame; clicking the chosen option
+  does not clear it. Prefer `app-select` once the options no longer fit on one line at 390 px.
 - A date → **`app-date`**. `[hint]` renders a `<mat-hint>` when non-empty; `[readonly]` blocks typed
   input and opens the picker on click.
 - Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`

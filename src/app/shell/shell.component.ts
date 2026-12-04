@@ -1,15 +1,19 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { Tab } from '../model/tab.interface';
 import { TabData } from '../shared/static-data/tab-data';
 import { TabGroupComponent } from '../shared/components/UI/tab-group/tab-group.component';
+import { UnsavedReportService } from './unsaved-report.service';
+import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
+
+/** The tab whose picker takes a student handed over from the roster. */
+const SEMESTER_TAB_ID = 'semester-report';
 
 /**
- * The signed-in surface: the four report types, composed exactly as they were
- * before the gate existed.
+ * The signed-in surface: the four report types behind one tab bar.
  *
- * This is `AppComponent`'s former body, moved unchanged so that `AppComponent`
- * could become the router host. The tab registry is untouched.
+ * Owns which report is active. The tab bar only asks for a switch, so a teacher
+ * who decides to stay keeps both the report and the marked tab.
  */
 @Component({
   selector: 'app-shell',
@@ -17,10 +21,38 @@ import { TabGroupComponent } from '../shared/components/UI/tab-group/tab-group.c
   standalone: true,
   imports: [TabGroupComponent, NgComponentOutlet],
 })
-export class ShellComponent {
-  public activeTab: Tab | undefined = TabData.tabs.find((tab: Tab) => tab.defaultActive);
+export class ShellComponent implements OnInit, OnDestroy {
+  private readonly unsavedReport: UnsavedReportService = inject(UnsavedReportService);
+  private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
 
-  public emitTab(tab: Tab): void {
-    this.activeTab = tab;
+  /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
+  private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
+
+  /** The semester report when the roster handed a student over, the default tab otherwise. */
+  protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
+
+  public ngOnInit(): void {
+    this.unsavedReport.register(() => this.outlet()?.componentInstance?.form ?? null);
+  }
+
+  /** A student still waiting here was meant for this visit, not for the next one. */
+  public ngOnDestroy(): void {
+    this.unsavedReport.clear();
+    this.handoff.clear();
+  }
+
+  protected async requestTab(tab: Tab): Promise<void> {
+    if (await this.unsavedReport.confirmLeave()) {
+      this.activeTab.set(tab);
+    }
+  }
+
+  private initialTab(): Tab {
+    const preferred: Tab | undefined =
+      this.handoff.studentId() !== null
+        ? TabData.tabs.find((tab: Tab) => tab.id === SEMESTER_TAB_ID)
+        : TabData.tabs.find((tab: Tab) => tab.defaultActive);
+
+    return preferred ?? TabData.tabs[0];
   }
 }

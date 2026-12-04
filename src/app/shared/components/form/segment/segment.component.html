@@ -1,0 +1,36 @@
+@if (label(); as text) {
+  <span class="label" [class.label--error]="isMissing()" [id]="labelId">
+    {{ text | translate }}
+    @if (required()) {
+      <span class="asterisk" aria-hidden="true">*</span>
+    }
+  </span>
+}
+
+<div
+  class="track track--{{ size() }}"
+  role="radiogroup"
+  [class.track--error]="isMissing()"
+  [class.track--disabled]="disabled()"
+  [attr.aria-labelledby]="label() ? labelId : null"
+  [attr.aria-label]="!label() && ariaLabel() ? (ariaLabel() | translate) : null"
+  [attr.aria-required]="required() ? true : null"
+  [attr.aria-invalid]="isMissing() ? true : null"
+  [attr.aria-disabled]="disabled() ? true : null"
+  (focusout)="onFocusOut($event)"
+>
+  @for (option of options(); track option.value) {
+    <label class="option">
+      <input
+        class="radio"
+        type="radio"
+        [name]="name"
+        [value]="option.value"
+        [checked]="option.value === value()"
+        [disabled]="disabled()"
+        (change)="select(option.value)"
+      />
+      {{ option.label | translate }}
+    </label>
+  }
+</div>

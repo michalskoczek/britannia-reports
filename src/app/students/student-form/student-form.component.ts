@@ -3,6 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StudentIdentity } from '../../model/student.interface';
 import { InputTextComponent } from '../../shared/components/form/input-text/input-text.component';
+import { SegmentComponent } from '../../shared/components/form/segment/segment.component';
+import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { Sex } from '../../shared/enum/sex.enum';
 import { classes, sexes } from '../../shared/select-values';
@@ -66,7 +68,7 @@ export const resetStudentForm = (form: FormGroup<StudentFormControls>): void => 
   templateUrl: './student-form.component.html',
   styleUrl: './student-form.component.scss',
   standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, InputTextComponent, SelectComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, InputTextComponent, SegmentComponent, SelectComponent],
 })
 export class StudentFormComponent {
   /** Owned by the host, so it can read, patch and reset it around its own flow. */
@@ -75,6 +77,6 @@ export class StudentFormComponent {
   /** Why the form was refused, as a translate key. `null` renders nothing. */
   public readonly failureKey: InputSignal<string | null> = input<string | null>(null);
 
-  protected readonly sexes: string[] = sexes;
+  protected readonly sexes: SelectOptions<string>[] = sexes.map((sex: string) => ({ label: sex, value: sex }));
   protected readonly classes: { label: string; value: string }[] = classes;
 }

@@ -38,26 +38,6 @@ import { expect, test } from './fixtures/app';
  */
 
 /**
- * Opens a `mat-select` by its label and picks the option with this name.
- *
- * The default when the value matters: it says out loud which option the flow
- * depends on, and it fails if that option stops being offered.
- */
-async function selectOption(page: Page, label: string, optionName: string): Promise<void> {
-  const combobox = page.getByRole('combobox', { name: label });
-  await combobox.click();
-
-  const listbox = page.getByRole('listbox');
-  await listbox.getByRole('option', { name: optionName, exact: true }).click();
-
-  // The next select cannot be clicked through the open overlay. Waiting for the
-  // listbox to go away is the state that says "this choice is committed" —
-  // waiting on a duration would only say "some time passed".
-  await expect(listbox).toHaveCount(0);
-  await expect(combobox).toContainText(optionName);
-}
-
-/**
  * Opens a `mat-select` by its label and takes whichever option is offered
  * first, then asserts the control ended up holding it.
  *
@@ -69,8 +49,8 @@ async function selectOption(page: Page, label: string, optionName: string): Prom
  *
  * The read-back is what keeps the positional pick honest: a plain `.first()`
  * click is blind, and a reordered or emptied option list would quietly change
- * what this test filled in while still passing. Prefer `selectOption` anywhere
- * the value carries meaning.
+ * what this test filled in while still passing. Name the option anywhere the
+ * value carries meaning, as `selectOption` in `semester-download.spec.ts` does.
  */
 async function selectFirstOfferedOption(page: Page, label: string): Promise<void> {
   const combobox = page.getByRole('combobox', { name: label });
@@ -118,7 +98,9 @@ test('Risk #1: a teacher who fills the semester report for a roster student rece
     // Named, not positional: the six descriptive marks are re-mapped off this
     // control, and the test data is a girl — picking whatever sits first would
     // silently make the report about a boy called Zosia.
-    await selectOption(page, 'Uczeń / Uczennica', 'Uczennica');
+    const female = page.getByRole('radio', { name: 'Uczennica', exact: true });
+    await female.check();
+    await expect(female).toBeChecked();
     await page.getByRole('button', { name: 'Dodaj i wybierz' }).click();
   });
 

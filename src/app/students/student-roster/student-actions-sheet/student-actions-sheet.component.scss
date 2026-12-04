@@ -1,0 +1,68 @@
+@use '../../../../assets/styles/utils/index' as ds;
+
+:host {
+  display: block;
+  padding: ds.$distance-8 0 ds.$distance-16;
+}
+
+.student {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: ds.$distance-8;
+  padding-bottom: ds.$distance-16;
+  border-bottom: 1px solid ds.$britannia-light-blue;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: ds.$britannia-background;
+  color: ds.$britannia-blue;
+  font: 600 15px/1 ds.$font;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  color: ds.$britannia-blue;
+  font: 600 15px/1.3 ds.$font;
+  overflow-wrap: anywhere;
+}
+
+.class {
+  color: ds.$black-60;
+  font: 400 13px/1.3 ds.$font;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: ds.$radius-20;
+  background: none;
+  color: ds.$britannia-blue;
+  font: 600 14px/1 ds.$font;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+  }
+}
+
+.action--danger {
+  color: ds.$britannia-red;
+}

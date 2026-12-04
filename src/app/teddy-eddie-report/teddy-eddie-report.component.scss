@@ -9,6 +9,12 @@
     bottom: 30px;
     right: 30px;
     z-index: 99999;
+
+    // Clear of the bottom navigation, and under the account sheet and dialogs (overlays use 1000).
+    @include breakpoint-max-desktop() {
+      bottom: calc(30px + #{$bottom-nav-height});
+      z-index: 100;
+    }
   }
 
   .row-wrapper {

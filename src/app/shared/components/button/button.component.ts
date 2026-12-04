@@ -17,6 +17,9 @@ export class ButtonComponent {
   icon = input<string>();
   disabled = input<boolean>(false);
 
+  /** Only when the visible label alone is ambiguous, e.g. one "Delete" per row. Start it with that label. */
+  ariaLabel = input<string>();
+
   /**
    * `primary` is the page's main action (dark fill). `secondary` is a repeated in-form action such as
    * adding a row — deliberately lower emphasis so it does not compete with the submit button.

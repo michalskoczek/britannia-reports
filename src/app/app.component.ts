@@ -26,4 +26,9 @@ export class AppComponent {
   protected readonly isResolving: Signal<boolean> = computed(
     () => this.session.state().status === 'resolving',
   );
+
+  /** The header shows the navigation only to a signed-in teacher. */
+  protected readonly isSignedIn: Signal<boolean> = computed(
+    () => this.session.state().status === 'authorized',
+  );
 }

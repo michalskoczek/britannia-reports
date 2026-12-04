@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-04
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -47,7 +47,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | ID   | Change ID                    | Outcome (user can …)                                                              | Prerequisites | PRD refs                              | Status   |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
 | F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | done        |
-| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | proposed |
+| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | in-progress |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | proposed |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
@@ -111,7 +111,7 @@ Everything else the slices need is present, or enters with the first slice that 
   - What the Templates section shows before S-13. Proposed: the existing list with delete, without editing. — Owner: user. Block: no.
   - How to keep an unsaved report when the teacher changes section. — Owner: implementer, at planning. Block: no.
 - **Risk:** it absorbs the top bar, the segment control and the new breakpoints because it is the first slice that needs them. The breakpoint change reaches old screens too, so they need a visual check. New labels break end-to-end tests that find controls by name.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-07: Sign-in in the new layout
 
@@ -265,6 +265,8 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ## Parked
 
+- **Choose the report type from the roster's "Write a report".** The button would open a list of the four reports, and the chosen one would start with the student filled in. Why parked: user decision 2026-12-04, during S-06. Only the semester report can take a student today; the other three get the picker in S-10 to S-12 (FR-024). Revive once all three are done. S-06 ships one button that opens the semester report (`ReportStudentHandoffService`, `src/app/students/`).
+- **Ask before dropping a typed student form.** Leaving `/students` with the add/edit panel holding typed data (a header link, sign-out, or the row's "Write a report") drops it without a prompt; the unsaved prompt (`UnsavedReportService`) covers only report forms. Why parked: user decision 2026-12-04, after the S-06 implementation review (finding F4); S-06 scoped the prompt to reports. Revive by registering the panel's form with the same prompt.
 - **Angular 22.** Why parked: user decision 2026-12-03, planned in a few months. On that day the stable AngularFire accepted only Angular 21.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.
