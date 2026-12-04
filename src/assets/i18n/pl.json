@@ -422,5 +422,10 @@
       "offline": "Brak połączenia z serwerem. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "unknown": "Operacja nie udała się. Spróbuj ponownie."
     }
+  },
+  "formControls": {
+    "rating": {
+      "emptyHint": "Wybierz ocenę"
+    }
   }
 }

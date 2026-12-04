@@ -421,5 +421,10 @@
       "offline": "No connection to the server. Check your internet connection and try again.",
       "unknown": "The operation failed. Try again."
     }
+  },
+  "formControls": {
+    "rating": {
+      "emptyHint": "Choose a grade"
+    }
   }
 }

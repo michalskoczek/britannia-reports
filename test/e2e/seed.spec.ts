@@ -13,12 +13,11 @@ import { expect, test } from './fixtures/app';
  * - **Role-based locators.** Everything is reached by `getByRole` with the name
  *   a teacher reads on screen. No CSS class, no `formControlName`, no test id —
  *   a selector that survives a refactor of the markup but breaks when the label
- *   a user navigates by changes is the point, not a side effect. Where an
- *   option is taken by position rather than by name, the choice is read back
- *   and asserted — see `selectFirstOfferedOption`.
+ *   a user navigates by changes is the point, not a side effect. Every choice
+ *   is read back and asserted — see `chooseScore`.
  * - **Waiting on state, never on time.** There is no `waitForTimeout` in this
  *   file. Every wait is an assertion about a state the app reaches: the picker
- *   has written the name into the form, the mark list has closed, the download
+ *   has written the name into the form, the score is checked, the download
  *   control has become enabled because the form turned valid. The one
  *   assertion that leaves the browser polls, for the same reason.
  * - **Unique identifiers in the test data.** The student's name carries a
@@ -38,31 +37,21 @@ import { expect, test } from './fixtures/app';
  */
 
 /**
- * Opens a `mat-select` by its label and takes whichever option is offered
- * first, then asserts the control ended up holding it.
+ * Picks a score on one descriptive-mark rating (`app-rating`) and asserts it is
+ * the one chosen.
  *
- * **Only for controls where the test does not depend on the value chosen** —
- * here, the six descriptive marks, because the claim under test is that a PDF
- * is produced for a complete report, not that it carries a particular grade.
- * The option labels are full sentences that change with the student's sex, so
- * naming one would pin the test to prose it has no opinion about.
- *
- * The read-back is what keeps the positional pick honest: a plain `.first()`
- * click is blind, and a reordered or emptied option list would quietly change
- * what this test filled in while still passing. Name the option anywhere the
- * value carries meaning, as `selectOption` in `semester-download.spec.ts` does.
+ * The rating is a radio group named by the mark, one radio per score, so it is
+ * reached by role and name like everything else here. The score carries no
+ * meaning for this test — the claim under test is that a PDF is produced for a
+ * complete report, not that it carries a particular grade — but naming it is
+ * what keeps a reordered or emptied score list from quietly changing what this
+ * test filled in while still passing.
  */
-async function selectFirstOfferedOption(page: Page, label: string): Promise<void> {
-  const combobox = page.getByRole('combobox', { name: label });
-  await combobox.click();
+async function chooseScore(page: Page, mark: string, score: string): Promise<void> {
+  const radio = page.getByRole('radiogroup', { name: mark }).getByRole('radio', { name: score, exact: true });
+  await radio.check();
 
-  const listbox = page.getByRole('listbox');
-  const option = listbox.getByRole('option').first();
-  const chosen = (await option.innerText()).trim();
-  await option.click();
-
-  await expect(listbox).toHaveCount(0);
-  await expect(combobox).toContainText(chosen);
+  await expect(radio).toBeChecked();
 }
 
 /**
@@ -123,7 +112,7 @@ test('Risk #1: a teacher who fills the semester report for a roster student rece
       'Zaangażowanie',
       'Zachowanie',
     ]) {
-      await selectFirstOfferedOption(page, mark);
+      await chooseScore(page, mark, '5');
     }
   });
 
