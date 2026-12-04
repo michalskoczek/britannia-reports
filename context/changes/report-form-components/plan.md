@@ -219,6 +219,17 @@ Prove the PDF is unchanged and record the new controls.
 - Mockups: `C:\dev\britannia-redesign-review\Raport Semestralny.dc.html` (rating rows, book cards), `Britannia Redesign.dc.html` (chips, design notes)
 - Pattern: `src/app/shared/components/form/segment/`
 
+## Addendum 2026-12-04 (browser check before the PR)
+
+- The choice-cards input `disabled` is named `locked`. With `formControlName` on the same element, a
+  `[disabled]` binding also reached Angular's `FormControlName` and logged its dev-mode
+  "disabled attribute with a reactive form directive" warning. Wherever this plan says `disabled` for
+  choice cards, read `locked`.
+- Class names in the controls carry the control's name (`.choice`, `.choice-mark`, `.rating-row`).
+  Bootstrap 5 is loaded globally, and its `.card`, `.mark` and `.row` rules leaked into the
+  components: the card stacked its mark above the text, the unchecked mark was filled yellow and every
+  rating cell got a 12 px gutter. New shared controls must avoid Bootstrap class names.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles. See `references/progress-format.md`.

@@ -88,14 +88,6 @@ const MARK_CONTROLS: readonly { control: string; list: Marks[] }[] = [
 ];
 
 /**
- * The two `mat-radio-button` values the book selector binds
- * (`semestr-report.component.html:82-90`).
- *
- * The third option — own training materials — deliberately binds no `value`, so
- * selecting it leaves the control `undefined`. That is what
- * `toStoredMaterial` / `toControlMaterial` translate around.
- */
-/**
  * The score each descriptive-mark button shows, by position. Every sex-aware list in `shared/marks.ts`
  * runs Five, Four, Three, Two; a spec asserts it, so a reordered list fails a test instead of
  * mislabelling the buttons.
@@ -105,6 +97,14 @@ const MARK_SCORES: readonly string[] = ['5', '4', '3', '2'];
 /** The exam-recommendation value whose choice opens the exam select (`onCheckboxChange`). */
 const RECOMMEND_EXAM = '3';
 
+/**
+ * The two `mat-radio-button` values the book selector binds
+ * (`semestr-report.component.html:82-90`).
+ *
+ * The third option — own training materials — deliberately binds no `value`, so
+ * selecting it leaves the control `undefined`. That is what
+ * `toStoredMaterial` / `toControlMaterial` translate around.
+ */
 const BOOK_FROM_LIST = '1';
 const OWN_BOOK_TITLE = '2';
 
