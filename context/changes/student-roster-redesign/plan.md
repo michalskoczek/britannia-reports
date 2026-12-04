@@ -358,11 +358,11 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 5.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [x] 5.2 Hand-off specs cover one-time use, an unknown id, a failed load with retry, and the semester tab being active
-- [x] 5.3 End-to-end tests pass
+- [x] 5.1 Lint, `npx tsc --noEmit`, build and unit tests pass — 97a641a
+- [x] 5.2 Hand-off specs cover one-time use, an unknown id, a failed load with retry, and the semester tab being active — 97a641a
+- [x] 5.3 End-to-end tests pass — 97a641a
 
 #### Manual
 
-- [x] 5.4 "Write a report" fills the four student fields at 390 and 1280 px, and the other fields stay empty
-- [x] 5.5 The documents agree with the code
+- [x] 5.4 "Write a report" fills the four student fields at 390 and 1280 px, and the other fields stay empty — 97a641a
+- [x] 5.5 The documents agree with the code — 97a641a
