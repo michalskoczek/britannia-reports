@@ -1,10 +1,10 @@
 ---
 change_id: student-roster-redesign
 title: New top bar and student roster on desktop, tablet and phone
-status: impl_reviewed
+status: archived
 created: 2026-12-03
 updated: 2026-12-04
-archived_at: null
+archived_at: 2026-12-04T10:22:31Z
 ---
 
 ## Notes

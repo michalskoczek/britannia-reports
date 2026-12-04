@@ -47,7 +47,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | ID   | Change ID                    | Outcome (user can …)                                                              | Prerequisites | PRD refs                              | Status   |
 | ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
 | F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | done        |
-| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | in-progress |
+| S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | done        |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | proposed |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
@@ -111,7 +111,7 @@ Everything else the slices need is present, or enters with the first slice that 
   - What the Templates section shows before S-13. Proposed: the existing list with delete, without editing. — Owner: user. Block: no.
   - How to keep an unsaved report when the teacher changes section. — Owner: implementer, at planning. Block: no.
 - **Risk:** it absorbs the top bar, the segment control and the new breakpoints because it is the first slice that needs them. The breakpoint change reaches old screens too, so they need a visual check. New labels break end-to-end tests that find controls by name.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-07: Sign-in in the new layout
 
@@ -286,3 +286,4 @@ Everything else the slices need is present, or enters with the first slice that 
 ## Done
 
 - **F-03: (foundation) the app runs on the newest Angular 21 with matching dependencies; teachers see no difference.** — Archived 2026-12-03 → `context/archive/2026-12-03-angular-upgrade/`. Lesson: —.
+- **S-06: user can move between Reports, Students and Templates in the new top bar and manage their roster on a phone, a tablet and a desktop.** — Archived 2026-12-04 → `context/archive/2026-12-03-student-roster-redesign/`. Lesson: —.
