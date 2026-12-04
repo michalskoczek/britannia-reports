@@ -176,15 +176,29 @@ export class SessionService {
    * left to itself it may silently reuse the account it just refused, and the
    * teacher would be refused again without a chance to pick another. Read
    * before the denial is cleared — afterwards there is nothing left to read.
+   *
+   * A popup that is closed or blocked changes no account, so the refusal it
+   * interrupted comes back: the screen keeps naming the address, and the next
+   * attempt still asks for the chooser.
    */
   public async signIn(): Promise<void> {
+    const previous: Denial | null = this.denial();
     const current: SessionState = this.state();
     const selectAccount: boolean =
       current.status === 'denied' && current.reason === 'not-allowlisted';
 
     this.denial.set(null);
 
-    await this.authGateway.signInWithGoogle({ selectAccount });
+    try {
+      await this.authGateway.signInWithGoogle({ selectAccount });
+    } catch (error: unknown) {
+      if (this.state().status === 'anonymous') {
+        this.denial.set(previous);
+      }
+
+      throw error;
+    }
+
     await this.settledOnce((state: SessionState) => state.status !== 'anonymous');
   }
 

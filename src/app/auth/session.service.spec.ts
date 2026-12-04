@@ -276,6 +276,36 @@ describe('SessionService', () => {
     settleSignIn();
   }));
 
+  it('keeps a not-allowlisted refusal when the chooser is closed, so the next attempt asks again', fakeAsync(() => {
+    allowlistGateway.lookup.and.resolveTo(null);
+
+    const service: SessionService = createService();
+
+    authGateway.user$.next(allowlistedUser);
+    tick();
+
+    const closed = Object.assign(new Error('closed'), { code: 'auth/popup-closed-by-user' });
+    authGateway.signInWithGoogle.and.rejectWith(closed);
+
+    let rejected: unknown;
+    service.signIn().catch((error: unknown) => (rejected = error));
+    tick();
+
+    // Closing the popup changes no account: the screen keeps naming the
+    // address, and Google is not left to re-pick the refused one.
+    expect(rejected).toBe(closed);
+    expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted', email });
+
+    authGateway.signInWithGoogle.calls.reset();
+    authGateway.signInWithGoogle.and.resolveTo();
+    void service.signIn();
+    tick();
+
+    expect(authGateway.signInWithGoogle).toHaveBeenCalledOnceWith({ selectAccount: true });
+
+    settleSignIn();
+  }));
+
   it('does not ask for the account chooser on a first sign-in', fakeAsync(() => {
     const service: SessionService = createService();
 

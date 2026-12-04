@@ -15,6 +15,10 @@
 
 // Sits where the icon would, so it takes the icon's gap to the label. `currentColor` keeps it the
 // label's colour on every variant, including a disabled button.
+//
+// `MatButton` projects only icons into its icon slot; the spinner lands inside the label span, and
+// Material makes it `display: block`, which would stack it above the text. Inline keeps it on the
+// label's line.
 .button-spinner {
   @include mat.progress-spinner-overrides(
     (
@@ -22,6 +26,8 @@
     )
   );
 
+  display: inline-block;
+  vertical-align: middle;
   margin-right: ds.$distance-8;
 }
 

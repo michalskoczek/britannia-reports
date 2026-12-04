@@ -33,8 +33,11 @@ export type SignInNotice =
   | { kind: 'denied'; email: string | null }
   | { kind: 'failed'; titleKey: string; bodyKey: string };
 
+/** The bodies a failed attempt can show. */
+type FailureKey = 'auth.popupBlocked' | 'auth.verificationFailed';
+
 /** Each retryable failure body has its own title, so the box headline matches what went wrong. */
-const FAILURE_TITLES: Readonly<Record<string, string>> = {
+const FAILURE_TITLES: Readonly<Record<FailureKey, string>> = {
   'auth.popupBlocked': 'auth.popupBlockedTitle',
   'auth.verificationFailed': 'auth.verificationFailedTitle',
 };
@@ -56,7 +59,7 @@ export class SignInComponent {
    * Distinct from a session denial: that is the allowlist refusing an
    * established session, this is the sign-in never completing in the first place.
    */
-  private readonly attemptFailure: WritableSignal<string | null> = signal(null);
+  private readonly attemptFailure: WritableSignal<FailureKey | null> = signal(null);
 
   /**
    * The one state box the screen shows, or `null` for none.
@@ -70,7 +73,7 @@ export class SignInComponent {
    * the newer news, and the denial it replaces was cleared by that attempt.
    */
   protected readonly notice: Signal<SignInNotice | null> = computed(() => {
-    const failureKey: string | null = this.attemptFailure();
+    const failureKey: FailureKey | null = this.attemptFailure();
 
     if (failureKey !== null) {
       return { kind: 'failed', titleKey: FAILURE_TITLES[failureKey], bodyKey: failureKey };

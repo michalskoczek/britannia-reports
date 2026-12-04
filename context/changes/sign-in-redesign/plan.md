@@ -175,6 +175,10 @@ The screen follows the mockup on every width, with three distinguishable states 
 
 ---
 
+## Amendments
+
+- 2026-12-04, review: `signIn()` restores the previous denial when the popup is closed or blocked and the session is still anonymous, so the refused address stays on screen and the next attempt still asks for the account chooser (Phase 1 contract). The button spinner is inline so it sits beside the label (Phase 2). See `reviews/impl-review.md`.
+
 ## Testing Strategy
 
 ### Unit Tests:
