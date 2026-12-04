@@ -9,6 +9,10 @@ Work on GitHub issue #$ARGUMENTS of this repository.
 start over: switch to the branch, read `change.md` and `plan.md`, and continue from the first step
 that is not done. A `plan.md` without "Plan approved" in `change.md` still needs my approval.
 
+**No routine questions.** Follow "Owner's standing answers in the 10x flow" in the root
+`CLAUDE.md`: no commit-message approvals, no question about the review or the archive, and
+every question to me in Polish. Manual verification still waits for me.
+
 **Context.** Never clear the context yourself. At the points marked **Clear point**, save the state
 to the change folder, give me the exact command to paste, and stop until I answer.
 
@@ -26,7 +30,7 @@ to the change folder, give me the exact command to paste, and stop until I answe
      <date>" and "After the last phase continue with `/task $ARGUMENTS` from step 5". Commit the
      change folder, then ask me to clear the context and paste `/10x-implement <slug> phase 1`.
    - **Clear point, between phases:** when `/10x-implement` asks how to proceed, recommend "Clear
-     context first".
+     context first". Do not offer a phase review; the full review runs at step 7.
    - **Clear point, after the last phase:** ask me to clear the context and paste
      `/task $ARGUMENTS`, so the checks and the review do not run in the context that wrote the code.
 5. **Verify locally** with the same gates CI runs: `npm run lint`, `npx tsc --noEmit`,
@@ -38,10 +42,14 @@ to the change folder, give me the exact command to paste, and stop until I answe
    this check. Skip this step only when nothing on screen can change (for example documents only),
    and say why. A dependency or framework upgrade does not qualify for skipping. If the browser pane
    is not available, say that the check was not done; never report it as passed.
-7. **Review before the PR.** Run `/10x-impl-review <slug>` (implementation against the plan), then
-   the `pr-reviewer` agent on the branch against `origin/develop`. Fix every **Blocking** finding
-   and re-run the gates; list **Should fix** items you leave open in the PR body with a reason.
+7. **Review before the PR.** Without asking, run `/10x-impl-review <slug>` (implementation against
+   the plan), then the `pr-reviewer` agent on the branch against `origin/develop`. Fix every
+   **Blocking** finding and re-run the gates; list **Should fix** items you leave open in the PR body with a reason.
 8. **Open the PR into `develop`.** Conventional Commits title; body with a short summary, how it
    was verified, the browser check result with everything that was not checked, the review outcome,
    and `Closes #$ARGUMENTS`. CI and the automatic
    `Claude review` workflow then run on the PR. Stop there: merging is mine.
+9. **Archive after the merge.** When I say the PR is merged, do not ask: switch to
+   `chore/$ARGUMENTS-archive-<slug>` from `origin/develop`, run `/10x-archive <slug>`, and open
+   its PR into `develop` (Conventional Commits title, `Refs #$ARGUMENTS`, any archive warnings).
+   Stop there: merging is mine.

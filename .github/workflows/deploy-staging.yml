@@ -1,6 +1,8 @@
 # Deploy develop to staging (britannia-reports-staging) — the client's testbed.
 #
-# Runs on every push to develop, i.e. after a PR has passed the required CI checks and been merged.
+# Runs on every push to develop, i.e. after a PR has passed the required CI checks and been merged,
+# unless the push changes only context/** or docs/** (nothing the build or the rules use). To deploy
+# anyway, run the workflow by hand (workflow_dispatch).
 # Order matters: Firestore rules first, then hosting, so a client that depends on a new rule never
 # goes live ahead of it. Then a smoke test proves the new build is what the site serves.
 #
@@ -11,6 +13,9 @@ name: Deploy staging
 on:
   push:
     branches: [develop]
+    paths-ignore:
+      - 'context/**'
+      - 'docs/**'
   workflow_dispatch:
 
 concurrency:

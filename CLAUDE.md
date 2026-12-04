@@ -1,5 +1,22 @@
 Project conventions live in `src/CLAUDE.md`. Claude Code loads it automatically when working under `src/`. See also `@AGENTS.md` (if present) for tools that follow that filename.
 
+## Owner's standing answers in the 10x flow
+
+These replace questions the 10x skills would otherwise ask. They win over the skill text.
+
+- **Commit messages:** never ask me to approve or edit one. Use the Conventional Commits message
+  you propose ("Approve as proposed" in `/10x-implement`, including the epilogue commit).
+- **Manual verification stays:** the manual check gate of `/10x-implement` still stops and waits
+  for me, as before.
+- **Implementation review:** never ask whether to run `/10x-impl-review`. Between phases, do not
+  offer a phase review. After the last phase, the full review runs without a question: under
+  `/task` at its step 7, right after the clear point; outside `/task`, at once.
+- **Archive:** never ask whether to archive. After I merge a change's PR, run `/10x-archive` at
+  once, on its own branch and PR (`/task` step 9). If its gate shows warnings, continue and list
+  them in the PR body. Only its hard block (uncommitted files in the change folder) stops it.
+- **Language:** every question or decision you put to me in the chat, including `AskUserQuestion`
+  questions and options, is in Polish. Files, code and commits stay in English.
+
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
 ## 10xDevs AI Toolkit - Module 3, Lesson 4 (E2E Tests)

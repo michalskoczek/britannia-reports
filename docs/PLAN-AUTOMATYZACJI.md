@@ -24,7 +24,7 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 |---|---|---|
 | Ruleset `protect-master-develop` | GitHub → Settings → Rules | `master` i `develop`: tylko przez PR, 4 wymagane checki CI, tylko merge commit, zakaz force-push i usuwania, bez wyjątków |
 | CI | `.github/workflows/ci.yml` | na każdy PR do `develop`/`master`: lint, `tsc`, buildy prod/dev/staging, kontrola, że bundle stagingu nie zawiera produkcji, testy hooka, unit (Karma), reguły (emulator), e2e (emulatory + sesja tworzona automatycznie przez `test/e2e/ci-session.mjs`) |
-| Deploy staging | `.github/workflows/deploy-staging.yml` | push do `develop` → build `staging` → `test:rules` → reguły → hosting → smoke test |
+| Deploy staging | `.github/workflows/deploy-staging.yml` | push do `develop` (bez zmian tylko w `context/**` i `docs/**`; ręcznie: `workflow_dispatch`) → build `staging` → `test:rules` → reguły → hosting → smoke test |
 | Deploy produkcji | `.github/workflows/deploy-production.yml` | push do `master` → to samo dla `britannia-reports`, w pełni automatycznie |
 | Środowiska GitHub | `staging` (tylko z `develop`), `production` (tylko z `master`) | każde ma własny sekret `FIREBASE_SERVICE_ACCOUNT` (konto `github-deploy` z 5 rolami, bez Owner/Editor) |
 | `@claude` | `.github/workflows/claude.yml` | komentarz z `@claude` w issue/PR — **tylko właściciel repo** (repo publiczne) |
