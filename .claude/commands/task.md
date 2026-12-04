@@ -44,7 +44,8 @@ to the change folder, give me the exact command to paste, and stop until I answe
    is not available, say that the check was not done; never report it as passed.
 7. **Review before the PR.** Without asking, run `/10x-impl-review <slug>` (implementation against
    the plan), then the `pr-reviewer` agent on the branch against `origin/develop`. Fix every
-   **Blocking** finding and re-run the gates; list **Should fix** items you leave open in the PR body with a reason.
+   **Blocking** finding and re-run the gates; list **Should fix** items you leave open in the PR
+   body with a reason.
 8. **Open the PR into `develop`.** Conventional Commits title; body with a short summary, how it
    was verified, the browser check result with everything that was not checked, the review outcome,
    and `Closes #$ARGUMENTS`. CI and the automatic
