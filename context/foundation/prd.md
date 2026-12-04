@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: draft
 created: 2026-05-23
-updated: 2026-12-03
+updated: 2026-12-04
 context_type: brownfield
 product_type: web-app
 target_scale:
@@ -151,6 +151,7 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
   > The four stored fields are exactly the four student-identity controls FR-013 pre-fills, and a spec asserts that equality (`src/app/students/student-domain.spec.ts`), so the two cannot drift. See `## Non-Goals` → "No over-detailed student or teacher records" for the matching amendment, and `context/foundation/archive/2026-12-02-roadmap-mvp.md` → S-03 Outcome for the full record.
 - [new] **FR-006** — Teacher can view a list of their own students. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
+  > **Amended 2026-12-04 by `S-06` (`student-roster-redesign`) — the list can be searched and filtered by class.** A search field matches the full name and the display first name, ignoring case and Polish diacritics. Class chips show "all" plus only the classes present on the roster, each with a count. Both run on the list already loaded, so they cost no Firestore read. "No student matches" is shown apart from "no students yet".
 - [new] **FR-007** — Teacher can edit a student's information. Priority: must-have.
   > Socrates: No counter-argument; stands as written.
 - [new] **FR-008** — Teacher can delete a student. Priority: must-have.
@@ -175,6 +176,7 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
 
 - [new] **FR-013** — Teacher can pick a student from their roster when starting a trimester/semester report; the student-identity fields (name, free-text class label — amended 2026-07-31: four fields, `class` a select; see FR-005) pre-fill from the picked student. The picker owns student-identity fields; templates (FR-011) own boilerplate fields — disjoint domains. Usual flow is picker-first then template, but the order is not enforced. Priority: must-have.
   > Socrates: Counter-argument considered: "Picker overlaps with template-apply — two pre-fill mechanisms hitting the same form risk order-dependent confusion." Resolution: revised; explicit disjoint-domain rule now baked into the FR — picker → student fields, template → boilerplate, no field overlap.
+  > **Amended 2026-12-04 by `S-06` (`student-roster-redesign`) — a report can also be started from the roster.** Each student on the roster has a "Write a report" action. It opens the trimester/semester report with that student already picked, through the picker's ordinary pick, so only the four identity fields are filled and every other field stays empty. The student is handed over in memory, not in the address: a reload does not repeat it, and a student no longer on the roster is ignored. The disjoint-domain rule above is unchanged.
   > **Amended 2026-08-03 by `S-04` (`student-picker-in-report`) — the picker still writes only the four identity fields, and a separate rule rewrites six assessment fields whenever `sex` changes.** The disjoint-domain rule above holds exactly as written: `applyStudentIdentity()` patches `studentName`, `name`, `sex` and `class` and nothing else, and a spec asserts the other 44 controls of the trimester/semester form are left at their prior values. What this FR did not anticipate is a **consequence** of pre-filling `sex`:
   > - **The six descriptive-mark selects have sex-dependent option lists.** Each builds its options from the masculine or feminine variant of the same sentence depending on the value of `sex`. A mark chosen for a boy matches no option once `sex` becomes female — the select renders blank, the `required` validator still passes because the control holds a value, and the wrong-gender sentence is what reaches the PDF.
   > - **So a `sex` change, from any source, now re-maps those six fields to the matching variant of the same sentence.** It is keyed on `sex`, not on the picker, which means a teacher changing the sex select by hand gets the same correction. The picker's own domain is unchanged; this rewrites *values* inside per-student assessment fields without moving any field between domains.

@@ -6,7 +6,7 @@ import { classLabelKey } from '../../../helper/students/filter-students';
 import { studentInitials } from '../../../helper/students/student-initials';
 import { Student } from '../../../model/student.interface';
 
-export type StudentAction = 'edit' | 'delete';
+export type StudentAction = 'report' | 'edit' | 'delete';
 
 /** The row actions below 1024 px. Closes with the chosen action; the roster carries it out. */
 @Component({

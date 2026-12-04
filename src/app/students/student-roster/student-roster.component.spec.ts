@@ -3,13 +3,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Student, StudentDraft, StudentIdentity } from '../../model/student.interface';
 import { Sex } from '../../shared/enum/sex.enum';
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
 import { StudentAction, StudentActionsSheetComponent } from './student-actions-sheet/student-actions-sheet.component';
@@ -44,6 +48,7 @@ describe('StudentRosterComponent', () => {
   };
   let snackBar: { open: jasmine.Spy };
   let dialogOpen: jasmine.Spy;
+  let navigate: jasmine.Spy;
   let isDesktop: WritableSignal<boolean>;
   let fixture: ComponentFixture<StudentRosterComponent>;
 
@@ -176,7 +181,7 @@ describe('StudentRosterComponent', () => {
 
   const listedNames = (): string[] => rows().map((row) => row.querySelector('.name')!.textContent!.trim());
 
-  const rowButton = (index: number, action: 'edit' | 'delete' | 'more'): HTMLButtonElement =>
+  const rowButton = (index: number, action: 'report' | 'edit' | 'delete' | 'more'): HTMLButtonElement =>
     rows()[index].querySelector<HTMLButtonElement>(`.${action}`)!;
 
   const text = (selector: string): string | null => {
@@ -238,6 +243,61 @@ describe('StudentRosterComponent', () => {
     }).compileComponents();
 
     dialogOpen = spyOn(TestBed.inject(MatDialog), 'open').and.returnValue(dialogClosingWith(true));
+    navigate = spyOn(TestBed.inject(Router), 'navigateByUrl').and.resolveTo(true);
+  });
+
+  describe('the row actions from 1024 px', () => {
+    beforeEach(async () => {
+      listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
+      await render();
+    });
+
+    const tooltips = (): MatTooltip[] =>
+      fixture.debugElement
+        .queryAll(By.directive(MatTooltip))
+        .map((element) => element.injector.get(MatTooltip));
+
+    it('name each icon in a tooltip, and leave the student to the accessible name', () => {
+      expect(tooltips().map((tooltip) => tooltip.message)).toEqual([
+        'students.writeReport',
+        'students.editTitle',
+        'students.deleteTitle',
+      ]);
+      expect(tooltips().some((tooltip) => tooltip.disabled)).toBeFalse();
+      expect(rowButton(0, 'report').getAttribute('aria-label')).toBe('students.writeReportFor');
+    });
+
+    it('carry no native title next to the tooltip', () => {
+      expect(rows()[0].querySelectorAll('[title]').length).toBe(0);
+    });
+  });
+
+  describe('write a report', () => {
+    const handoff = (): ReportStudentHandoffService => TestBed.inject(ReportStudentHandoffService);
+
+    beforeEach(() => {
+      listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
+    });
+
+    it('hands the student over and opens the reports', async () => {
+      await render();
+
+      rowButton(0, 'report').click();
+      await settle();
+
+      expect(handoff().studentId()).toBe('a');
+      expect(navigate).toHaveBeenCalledWith('/');
+    });
+
+    it('leaves nothing waiting when the navigation is refused', async () => {
+      navigate.and.resolveTo(false);
+      await render();
+
+      rowButton(0, 'report').click();
+      await settle();
+
+      expect(handoff().studentId()).toBeNull();
+    });
   });
 
   describe('the list', () => {
@@ -790,6 +850,13 @@ describe('StudentRosterComponent', () => {
       expect(dialogOpen).not.toHaveBeenCalled();
     });
 
+    it('explains the icon-only button with a tooltip', () => {
+      const tooltip: MatTooltip = fixture.debugElement.query(By.directive(MatTooltip)).injector.get(MatTooltip);
+
+      expect(tooltip.message).toBe('students.moreActions');
+      expect(rowButton(0, 'more').hasAttribute('title')).toBeFalse();
+    });
+
     it('opens the form on edit', async () => {
       closeSheetWith('edit');
 
@@ -797,6 +864,16 @@ describe('StudentRosterComponent', () => {
       await settle();
 
       expect(field('studentName').value).toBe('Anna Nowak');
+    });
+
+    it('writes a report from the sheet', async () => {
+      closeSheetWith('report');
+
+      rowButton(0, 'more').click();
+      await settle();
+
+      expect(TestBed.inject(ReportStudentHandoffService).studentId()).toBe('a');
+      expect(navigate).toHaveBeenCalledWith('/');
     });
 
     it('asks before a delete, as on desktop', async () => {

@@ -31,6 +31,7 @@ import {
   StudentFormComponent,
   StudentFormControls,
 } from '../student-form/student-form.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { diffIdentity, StudentIdentityDiff } from '../student-identity-diff';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
 
@@ -93,6 +94,7 @@ export class StudentPickerComponent implements OnInit {
   private readonly dialog: MatDialog = inject(MatDialog);
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
+  private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
 
   /**
    * The picker needs a control of its own because `app-select` is a
@@ -185,6 +187,8 @@ export class StudentPickerComponent implements OnInit {
    */
   public ngOnInit(): void {
     if (this.studentsService.hasFreshRoster()) {
+      void this.applyHandoff();
+
       return;
     }
 
@@ -195,8 +199,12 @@ export class StudentPickerComponent implements OnInit {
     this.loading.set(true);
     this.loadFailureKey.set(null);
 
+    let loaded = false;
+
     try {
       const result: StudentsResult<readonly Student[]> = await this.studentsService.load();
+
+      loaded = result.ok;
 
       if (!result.ok) {
         this.loadFailureKey.set(FAILURE_KEYS[result.failure]);
@@ -204,6 +212,40 @@ export class StudentPickerComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+
+    // A failed load leaves the handed-over id waiting for the retry.
+    if (loaded) {
+      await this.applyHandoff();
+    }
+  }
+
+  /**
+   * Picks the student the roster's "Write a report" handed over, once.
+   *
+   * Runs only once the roster is on hand, and a microtask later than that: on the
+   * cached path this is still `ngOnInit`, and the emit below makes the parent
+   * report write its form and a signal input inside the pass that is checking
+   * this component. Through `pick()`, so only the four identity fields are
+   * written, exactly as a choice in the select would write them. An id that is
+   * not on this teacher's roster is dropped.
+   */
+  private async applyHandoff(): Promise<void> {
+    if (this.handoff.studentId() === null) {
+      return;
+    }
+
+    await Promise.resolve();
+
+    const studentId: string | null = this.handoff.take();
+
+    if (studentId === null || !this.students().some((student: Student) => student.id === studentId)) {
+      return;
+    }
+
+    // `{ emitEvent: false }` for the reason `submitQuickAdd` gives: `pick()` is called directly.
+    this.studentControl.setValue(studentId, { emitEvent: false });
+
+    await this.pick(studentId);
   }
 
   /**

@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-03
+updated: 2026-12-04
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -265,6 +265,7 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ## Parked
 
+- **Choose the report type from the roster's "Write a report".** The button would open a list of the four reports, and the chosen one would start with the student filled in. Why parked: user decision 2026-12-04, during S-06. Only the semester report can take a student today; the other three get the picker in S-10 to S-12 (FR-024). Revive once all three are done. S-06 ships one button that opens the semester report (`ReportStudentHandoffService`, `src/app/students/`).
 - **Angular 22.** Why parked: user decision 2026-12-03, planned in a few months. On that day the stable AngularFire accepted only Angular 21.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.

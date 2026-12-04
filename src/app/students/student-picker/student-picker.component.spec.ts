@@ -14,6 +14,7 @@ import { SelectComponent } from '../../shared/components/form/select/select.comp
 import { Sex } from '../../shared/enum/sex.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentFormComponent, StudentFormControls } from '../student-form/student-form.component';
 import { StoredStudent, StudentsGateway } from '../students.gateway';
@@ -269,6 +270,70 @@ describe('StudentPickerComponent', () => {
       expect(gateway.list).toHaveBeenCalledTimes(1);
       // Still on screen, served from the cache rather than from a second read.
       expect(optionLabels()).toEqual(['Jan Kowalski']);
+    });
+  });
+
+  describe('a student handed over from the roster', () => {
+    let handoff: ReportStudentHandoffService;
+
+    beforeEach(() => {
+      handoff = TestBed.inject(ReportStudentHandoffService);
+      gateway.list.and.resolveTo([stored('jan', JAN), stored('zosia', ZOSIA)]);
+    });
+
+    it('is picked once, through the same path as a choice in the select', async () => {
+      handoff.request('zosia');
+
+      await render();
+
+      expect(applied).toEqual([ZOSIA]);
+      expect(selectedId()).toBe('zosia');
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(handoff.studentId()).toBeNull();
+
+      // A remount, as a tab switch causes, does not pick the student again.
+      await render();
+
+      expect(applied).toEqual([]);
+    });
+
+    it('is picked from a roster that was already cached', async () => {
+      await render();
+
+      handoff.request('jan');
+      await render();
+
+      expect(gateway.list).toHaveBeenCalledTimes(1);
+      expect(applied).toEqual([JAN]);
+    });
+
+    it('is dropped when the id is not on this teacher`s roster', async () => {
+      handoff.request('someone-else');
+
+      await render();
+
+      expect(applied).toEqual([]);
+      expect(selectedId()).toBeNull();
+      expect(handoff.studentId()).toBeNull();
+    });
+
+    it('waits for the retry when the roster fails to load', async () => {
+      spyOn(console, 'error');
+      gateway.list.and.rejectWith(firebaseError('unavailable'));
+      handoff.request('jan');
+
+      await render();
+
+      expect(applied).toEqual([]);
+      expect(handoff.studentId()).toBe('jan');
+
+      gateway.list.and.resolveTo([stored('jan', JAN)]);
+      (fixture.nativeElement.querySelector('.student-picker-failure button') as HTMLButtonElement).click();
+      await settle();
+
+      expect(applied).toEqual([JAN]);
+      expect(selectedId()).toBe('jan');
+      expect(handoff.studentId()).toBeNull();
     });
   });
 

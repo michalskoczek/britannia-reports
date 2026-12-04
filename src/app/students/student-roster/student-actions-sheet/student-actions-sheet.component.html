@@ -7,6 +7,11 @@
   </span>
 </div>
 
+<button class="action" type="button" (click)="choose('report')">
+  <mat-icon class="material-symbols-outlined">description</mat-icon>
+  {{ 'students.writeReport' | translate }}
+</button>
+
 <button class="action" type="button" (click)="choose('edit')">
   <mat-icon class="material-symbols-outlined">edit</mat-icon>
   {{ 'students.editTitle' | translate }}

@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TabData } from '../shared/static-data/tab-data';
+import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { ShellComponent } from './shell.component';
@@ -125,6 +126,40 @@ describe('ShellComponent', () => {
     expect(dialog()).not.toBeNull();
 
     await answer('cancel');
+  });
+
+  describe('a student handed over from the roster', () => {
+    let handoff: ReportStudentHandoffService;
+
+    /** The roster's side: the id is written, then the shell is mounted by the navigation. */
+    const arriveWith = async (studentId: string): Promise<void> => {
+      fixture.destroy();
+      handoff.request(studentId);
+      fixture = TestBed.createComponent(ShellComponent);
+      await settle();
+    };
+
+    beforeEach(() => {
+      handoff = TestBed.inject(ReportStudentHandoffService);
+    });
+
+    it('opens the semester report, whose picker takes the student', async () => {
+      await arriveWith('jan');
+
+      expect(activeIds()).toEqual(['semester-report']);
+      expect(element().querySelector('app-student-picker')).not.toBeNull();
+    });
+
+    it('is dropped when the teacher leaves the shell before it is taken', async () => {
+      // The spec session is anonymous, so the picker never loads a roster to take the id from.
+      await arriveWith('jan');
+
+      expect(handoff.studentId()).toBe('jan');
+
+      fixture.destroy();
+
+      expect(handoff.studentId()).toBeNull();
+    });
   });
 
   it('forgets the report when it is destroyed', async () => {

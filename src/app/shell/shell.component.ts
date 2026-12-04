@@ -4,6 +4,10 @@ import { Tab } from '../model/tab.interface';
 import { TabData } from '../shared/static-data/tab-data';
 import { TabGroupComponent } from '../shared/components/UI/tab-group/tab-group.component';
 import { UnsavedReportService } from './unsaved-report.service';
+import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
+
+/** The tab whose picker takes a student handed over from the roster. */
+const SEMESTER_TAB_ID = 'semester-report';
 
 /**
  * The signed-in surface: the four report types behind one tab bar.
@@ -19,25 +23,36 @@ import { UnsavedReportService } from './unsaved-report.service';
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsavedReport: UnsavedReportService = inject(UnsavedReportService);
+  private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
 
   /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
 
-  protected readonly activeTab: WritableSignal<Tab> = signal(
-    TabData.tabs.find((tab: Tab) => tab.defaultActive) ?? TabData.tabs[0],
-  );
+  /** The semester report when the roster handed a student over, the default tab otherwise. */
+  protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
 
   public ngOnInit(): void {
     this.unsavedReport.register(() => this.outlet()?.componentInstance?.form ?? null);
   }
 
+  /** A student still waiting here was meant for this visit, not for the next one. */
   public ngOnDestroy(): void {
     this.unsavedReport.clear();
+    this.handoff.clear();
   }
 
   protected async requestTab(tab: Tab): Promise<void> {
     if (await this.unsavedReport.confirmLeave()) {
       this.activeTab.set(tab);
     }
+  }
+
+  private initialTab(): Tab {
+    const preferred: Tab | undefined =
+      this.handoff.studentId() !== null
+        ? TabData.tabs.find((tab: Tab) => tab.id === SEMESTER_TAB_ID)
+        : TabData.tabs.find((tab: Tab) => tab.defaultActive);
+
+    return preferred ?? TabData.tabs[0];
   }
 }

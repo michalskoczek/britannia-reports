@@ -135,6 +135,7 @@
   color: ds.$britannia-blue;
 }
 
+.report,
 .edit,
 .more {
   color: ds.$britannia-blue;
@@ -207,7 +208,8 @@
   .columns,
   .item {
     display: grid;
-    grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1fr) 80px minmax(0, 1.5fr) 80px;
+    // Three 48px icon buttons.
+    grid-template-columns: 36px minmax(0, 2.5fr) minmax(0, 1fr) 80px minmax(0, 1.5fr) 144px;
     column-gap: 12px;
     padding: ds.$distance-8;
   }

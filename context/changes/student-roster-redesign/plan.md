@@ -345,24 +345,24 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 4.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [x] 4.2 Roster specs cover the earlier behaviour plus search, chips, both empty states and opening and closing the form
-- [x] 4.3 End-to-end tests pass
+- [x] 4.1 Lint, `npx tsc --noEmit`, build and unit tests pass — 54e5df4
+- [x] 4.2 Roster specs cover the earlier behaviour plus search, chips, both empty states and opening and closing the form — 54e5df4
+- [x] 4.3 End-to-end tests pass — 54e5df4
 
 #### Manual
 
-- [x] 4.4 Add, edit and delete work at 390, 820 and 1280 px, in Polish and English
-- [x] 4.5 The form and the sheets work with the keyboard
+- [x] 4.4 Add, edit and delete work at 390, 820 and 1280 px, in Polish and English — 54e5df4
+- [x] 4.5 The form and the sheets work with the keyboard — 54e5df4
 
 ### Phase 5: Write a report from the roster, and documents
 
 #### Automated
 
-- [ ] 5.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [ ] 5.2 Hand-off specs cover one-time use, an unknown id, a failed load with retry, and the semester tab being active
-- [ ] 5.3 End-to-end tests pass
+- [x] 5.1 Lint, `npx tsc --noEmit`, build and unit tests pass
+- [x] 5.2 Hand-off specs cover one-time use, an unknown id, a failed load with retry, and the semester tab being active
+- [x] 5.3 End-to-end tests pass
 
 #### Manual
 
-- [ ] 5.4 "Write a report" fills the four student fields at 390 and 1280 px, and the other fields stay empty
-- [ ] 5.5 The documents agree with the code
+- [x] 5.4 "Write a report" fills the four student fields at 390 and 1280 px, and the other fields stay empty
+- [x] 5.5 The documents agree with the code

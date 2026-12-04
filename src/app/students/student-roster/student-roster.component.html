@@ -76,12 +76,25 @@
 
                 <span class="actions">
                   @if (isDesktop()) {
+                    <!-- The tooltip names the action; the accessible name adds the student. -->
+                    <button
+                      mat-icon-button
+                      class="report"
+                      type="button"
+                      [attr.aria-label]="'students.writeReportFor' | translate: nameParams(student)"
+                      [matTooltip]="'students.writeReport' | translate"
+                      [disabled]="busy()"
+                      (click)="writeReport(student)"
+                    >
+                      <mat-icon class="material-symbols-outlined">description</mat-icon>
+                    </button>
+
                     <button
                       mat-icon-button
                       class="edit"
                       type="button"
                       [attr.aria-label]="'students.editStudent' | translate: nameParams(student)"
-                      [title]="'students.editTitle' | translate"
+                      [matTooltip]="'students.editTitle' | translate"
                       [disabled]="busy()"
                       (click)="edit(student)"
                     >
@@ -93,7 +106,7 @@
                       class="delete"
                       type="button"
                       [attr.aria-label]="'students.deleteStudent' | translate: nameParams(student)"
-                      [title]="'students.deleteTitle' | translate"
+                      [matTooltip]="'students.deleteTitle' | translate"
                       [disabled]="busy()"
                       (click)="remove(student)"
                     >
@@ -106,6 +119,7 @@
                       type="button"
                       aria-haspopup="dialog"
                       [attr.aria-label]="'students.actionsFor' | translate: nameParams(student)"
+                      [matTooltip]="'students.moreActions' | translate"
                       [disabled]="busy()"
                       (click)="openActions(student)"
                     >

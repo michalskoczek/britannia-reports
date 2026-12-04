@@ -19,6 +19,8 @@ import { MatIconButton } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { classCounts, ClassCount, classLabelKey, filterStudents } from '../../helper/students/filter-students';
@@ -27,6 +29,7 @@ import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { LayoutService } from '../../shared/services/layout.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
+import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { FAILURE_KEYS, FORM_FAILURES } from '../student-failure-keys';
 import {
   createStudentForm,
@@ -57,7 +60,15 @@ const SNACKBAR_DURATION_MS = 4000;
   selector: 'app-student-roster',
   templateUrl: './student-roster.component.html',
   styleUrl: './student-roster.component.scss',
-  imports: [MatIcon, MatIconButton, TranslatePipe, ButtonComponent, StudentFiltersComponent, StudentPanelComponent],
+  imports: [
+    MatIcon,
+    MatIconButton,
+    MatTooltip,
+    TranslatePipe,
+    ButtonComponent,
+    StudentFiltersComponent,
+    StudentPanelComponent,
+  ],
 })
 export class StudentRosterComponent implements OnInit {
   private readonly studentsService: StudentsService = inject(StudentsService);
@@ -66,6 +77,8 @@ export class StudentRosterComponent implements OnInit {
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
   private readonly injector: Injector = inject(Injector);
+  private readonly router: Router = inject(Router);
+  private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
 
@@ -284,6 +297,23 @@ export class StudentRosterComponent implements OnInit {
       this.edit(student);
     } else if (action === 'delete') {
       await this.remove(student);
+    } else if (action === 'report') {
+      await this.writeReport(student);
+    }
+  }
+
+  /**
+   * Opens the semester report with this student already picked.
+   *
+   * The id travels through an in-memory service rather than the address, so a
+   * reload does not pick the student a second time and no id reaches the history.
+   * A navigation the shell refuses leaves nothing waiting.
+   */
+  protected async writeReport(student: Student): Promise<void> {
+    this.handoff.request(student.id);
+
+    if (!(await this.router.navigateByUrl('/'))) {
+      this.handoff.clear();
     }
   }
 
