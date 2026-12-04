@@ -248,11 +248,11 @@ Prove the PDF is unchanged and record the new controls.
 
 #### Automated
 
-- [x] 3.1 test:capture produces eight PDFs
+- [x] 3.1 test:capture produces eight PDFs — 70e0d2d
 
 #### Manual
 
-- [x] 3.2 PDF comparison shows no difference
+- [x] 3.2 PDF comparison shows no difference — 70e0d2d
 
 ### PDF fidelity check
 
