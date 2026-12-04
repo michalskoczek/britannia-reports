@@ -16,6 +16,12 @@ import { AllowlistEntry, DenialReason, SessionState, UserRole } from '../model/a
 import { AllowlistGateway } from './allowlist.gateway';
 import { AuthGateway } from './auth.gateway';
 
+/** Why access was refused, and — for `not-allowlisted` — which address. */
+interface Denial {
+  reason: DenialReason;
+  email?: string;
+}
+
 interface AuthorizedAccount {
   /**
    * The Firebase Auth user id. Distinct from `email`: the allowlist is keyed on
@@ -62,8 +68,11 @@ export class SessionService {
    * reason folded into the account state would be discarded by the very act of
    * enforcing it, and the user would be returned to a blank sign-in screen with
    * no explanation.
+   *
+   * The refused address is kept here for the same reason: by the time the
+   * screen reads the state, the `User` that carried it is gone.
    */
-  private readonly denial = signal<DenialReason | null>(null);
+  private readonly denial = signal<Denial | null>(null);
 
   /**
    * `undefined` means "not known yet" — before the first auth emission, and
@@ -88,7 +97,7 @@ export class SessionService {
       switchMap((user: User | null | typeof TIMED_OUT) => {
         if (user === TIMED_OUT) {
           console.error(`No auth emission within ${FIRST_EMISSION_TIMEOUT_MS}ms`);
-          this.denial.set('lookup-failed');
+          this.denial.set({ reason: 'lookup-failed' });
 
           return of(null);
         }
@@ -108,7 +117,7 @@ export class SessionService {
                 // alive so the next sign-in still emits.
                 catchError((error: unknown) => {
                   console.error('Resolving the session failed', error);
-                  this.denial.set('lookup-failed');
+                  this.denial.set({ reason: 'lookup-failed' });
 
                   return of(null);
                 }),
@@ -135,9 +144,15 @@ export class SessionService {
       };
     }
 
-    const denial: DenialReason | null = this.denial();
+    const denial: Denial | null = this.denial();
 
-    return denial === null ? { status: 'anonymous' } : { status: 'denied', reason: denial };
+    if (denial === null) {
+      return { status: 'anonymous' };
+    }
+
+    return denial.email === undefined
+      ? { status: 'denied', reason: denial.reason }
+      : { status: 'denied', reason: denial.reason, email: denial.email };
   });
 
   /**
@@ -156,11 +171,20 @@ export class SessionService {
    * Opens the Google sign-in popup. Rejects when the popup is blocked or
    * dismissed — the caller renders that; it is not a denial of access and must
    * not be folded into `DenialReason`.
+   *
+   * After a `not-allowlisted` refusal Google is asked for its account chooser:
+   * left to itself it may silently reuse the account it just refused, and the
+   * teacher would be refused again without a chance to pick another. Read
+   * before the denial is cleared — afterwards there is nothing left to read.
    */
   public async signIn(): Promise<void> {
+    const current: SessionState = this.state();
+    const selectAccount: boolean =
+      current.status === 'denied' && current.reason === 'not-allowlisted';
+
     this.denial.set(null);
 
-    await this.authGateway.signInWithGoogle();
+    await this.authGateway.signInWithGoogle({ selectAccount });
     await this.settledOnce((state: SessionState) => state.status !== 'anonymous');
   }
 
@@ -208,7 +232,7 @@ export class SessionService {
     }
 
     if (entry === null) {
-      return this.refuse('not-allowlisted');
+      return this.refuse('not-allowlisted', email);
     }
 
     this.denial.set(null);
@@ -219,8 +243,12 @@ export class SessionService {
     return { uid: user.uid, email, role: entry.role };
   }
 
-  private async refuse(reason: DenialReason): Promise<null> {
-    this.denial.set(reason);
+  /**
+   * `email` is taken here, before `signOut()` drops the `User` that carries
+   * it. Pass it only for `not-allowlisted`.
+   */
+  private async refuse(reason: DenialReason, email?: string): Promise<null> {
+    this.denial.set(email === undefined ? { reason } : { reason, email });
 
     // A failed sign-out must still yield the denial. Letting this reject would
     // error the stream above and latch `state()` into a permanent throw — see

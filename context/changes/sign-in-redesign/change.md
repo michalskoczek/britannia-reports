@@ -1,7 +1,7 @@
 ---
 change_id: sign-in-redesign
 title: New sign-in screen that works on any device
-status: planned
+status: implementing
 created: 2026-12-04
 updated: 2026-12-04
 archived_at: null

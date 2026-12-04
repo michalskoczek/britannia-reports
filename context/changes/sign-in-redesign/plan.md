@@ -216,13 +216,13 @@ None. No data or rules change.
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass
-- [ ] 1.2 Type checking passes
-- [ ] 1.3 Linting passes
+- [x] 1.1 Unit tests pass
+- [x] 1.2 Type checking passes
+- [x] 1.3 Linting passes
 
 #### Manual
 
-- [ ] 1.4 Code review of the diff: the gateway holds no decision, the flag is read before the denial is cleared
+- [x] 1.4 Code review of the diff: the gateway holds no decision, the flag is read before the denial is cleared
 
 ### Phase 2: Sign-in screen in the new layout
 

@@ -48,7 +48,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | ---- | ---------------------------- | --------------------------------------------------------------------------------- | ------------- | ------------------------------------- | -------- |
 | F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | done        |
 | S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | done        |
-| S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | planning |
+| S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | in-progress |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | proposed |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a live preview and a picked student | S-09          | FR-015, FR-019, FR-022, FR-023, FR-024 | proposed |
@@ -123,7 +123,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** small, but every user passes through it. The access-denied and failed-check states must stay distinct. First client demo follows.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-08: Shared report controls
 

@@ -36,9 +36,14 @@ export type DenialReason = 'not-allowlisted' | 'lookup-failed';
  * addresses the caller's own data under `users/{uid}/...`. Reaching for `email`
  * where a rule expects `uid` produces a path no rule will ever match — see the
  * warning in `firestore.rules`.
+ *
+ * `denied` carries `email` only for `not-allowlisted`, and only when Firebase
+ * supplied one: it is the address that was refused, so the sign-in screen can
+ * name it. It is never set for `lookup-failed` — that refusal says nothing
+ * about the account.
  */
 export type SessionState =
   | { status: 'resolving' }
   | { status: 'anonymous' }
   | { status: 'authorized'; uid: string; email: string; role: UserRole }
-  | { status: 'denied'; reason: DenialReason };
+  | { status: 'denied'; reason: DenialReason; email?: string };
