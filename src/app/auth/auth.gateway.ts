@@ -40,14 +40,21 @@ export class AuthGateway {
    * zone-wrapped export list; `browserLocalPersistence` is not, and reaches us
    * through its `export * from 'firebase/auth'` instead. Do not "restore" the
    * call for explicitness — it configured the default and broke sign-in.
+   *
+   * `selectAccount` asks Google for its account chooser instead of letting it
+   * reuse the account it last saw. When to ask is the caller's decision.
    */
-  public async signInWithGoogle(): Promise<void> {
+  public async signInWithGoogle(options?: { selectAccount?: boolean }): Promise<void> {
+    const provider: GoogleAuthProvider = new GoogleAuthProvider();
+
+    if (options?.selectAccount) {
+      provider.setCustomParameters({ prompt: 'select_account' });
+    }
+
     // `@angular/fire` zone-wraps the SDK functions and warns when they are
     // called outside an injection context; field initializers run inside one,
     // method bodies do not.
-    await runInInjectionContext(this.injector, () =>
-      signInWithPopup(this.auth, new GoogleAuthProvider()),
-    );
+    await runInInjectionContext(this.injector, () => signInWithPopup(this.auth, provider));
   }
 
   public async signOut(): Promise<void> {

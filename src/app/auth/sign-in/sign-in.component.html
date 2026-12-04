@@ -1,20 +1,48 @@
 <section class="sign-in">
-  <h2 class="sign-in-title">{{ 'auth.signInTitle' | translate }}</h2>
+  <span class="sign-in-icon material-symbols-outlined" aria-hidden="true">lock_person</span>
 
-  <p class="sign-in-lead">{{ 'auth.signInLead' | translate }}</p>
+  <div class="sign-in-heading">
+    <h2 class="sign-in-title">{{ 'auth.signInTitle' | translate }}</h2>
+
+    <p class="sign-in-lead">{{ 'auth.signInLead' | translate }}</p>
+  </div>
+
+  @if (notice(); as notice) {
+    @if (notice.kind === 'denied') {
+      <div class="sign-in-notice sign-in-notice--denied" role="alert">
+        <span class="sign-in-notice-icon material-symbols-outlined" aria-hidden="true">block</span>
+
+        <div class="sign-in-notice-text">
+          <strong class="sign-in-notice-title">{{ 'auth.noAccessTitle' | translate }}</strong>
+
+          <span class="sign-in-notice-body">
+            @if (notice.email; as email) {
+              {{ 'auth.noAccessWithEmail' | translate: { email } }}
+            } @else {
+              {{ 'auth.noAccess' | translate }}
+            }
+          </span>
+        </div>
+      </div>
+    } @else {
+      <div class="sign-in-notice sign-in-notice--failed" role="alert">
+        <span class="sign-in-notice-icon material-symbols-outlined" aria-hidden="true">warning</span>
+
+        <div class="sign-in-notice-text">
+          <strong class="sign-in-notice-title">{{ notice.titleKey | translate }}</strong>
+
+          <span class="sign-in-notice-body">{{ notice.bodyKey | translate }}</span>
+        </div>
+      </div>
+    }
+  }
 
   <app-button
-    [translateKey]="'auth.signInWithGoogle'"
+    class="sign-in-action"
+    [translateKey]="buttonKey()"
     [icon]="'login'"
+    [loading]="pending()"
     [disabled]="pending()"
     (clicked)="signIn()"
   ></app-button>
-
-  @if (denialKey(); as key) {
-    <p class="sign-in-error" role="alert">{{ key | translate }}</p>
-  }
-
-  @if (attemptFailureKey(); as key) {
-    <p class="sign-in-error" role="alert">{{ key | translate }}</p>
-  }
 </section>

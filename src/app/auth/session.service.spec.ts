@@ -137,6 +137,16 @@ describe('SessionService', () => {
     tick();
 
     expect(authGateway.signOut).toHaveBeenCalled();
+    expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted', email });
+  }));
+
+  it('denies without an address when the account carries no email', fakeAsync(() => {
+    const service: SessionService = createService();
+
+    authGateway.user$.next({ uid: 'firebase-uid-no-email', email: null } as User);
+    tick();
+
+    expect(allowlistGateway.lookup).not.toHaveBeenCalled();
     expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted' });
   }));
 
@@ -151,6 +161,7 @@ describe('SessionService', () => {
 
     expect(authGateway.signOut).toHaveBeenCalled();
     expect(console.error).toHaveBeenCalled();
+    // A failed lookup says nothing about the account, so no address is named.
     expect(service.state()).toEqual({ status: 'denied', reason: 'lookup-failed' });
   }));
 
@@ -165,7 +176,7 @@ describe('SessionService', () => {
     // separate denial signal the state would collapse to plain anonymous here.
     tick();
 
-    expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted' });
+    expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted', email });
   }));
 
   it('does not finish signing out until the state stops saying authorized', fakeAsync(() => {
@@ -234,5 +245,97 @@ describe('SessionService', () => {
     tick();
 
     expect(service.state()).toEqual({ status: 'anonymous' });
+  }));
+  /**
+   * Settles a pending `signIn()` so its `firstValueFrom` does not reject during
+   * TestBed teardown — see the note in 'clears the denial reason when a new
+   * sign-in attempt starts'.
+   */
+  const settleSignIn = (): void => {
+    allowlistGateway.lookup.and.resolveTo({ role: 'teacher' });
+    authGateway.user$.next(allowlistedUser);
+    tick();
+  };
+
+  it('asks Google for the account chooser on the sign-in after a not-allowlisted refusal', fakeAsync(() => {
+    allowlistGateway.lookup.and.resolveTo(null);
+
+    const service: SessionService = createService();
+
+    authGateway.user$.next(allowlistedUser);
+    tick();
+    expect(service.state().status).toBe('denied');
+
+    void service.signIn();
+    tick();
+
+    // Read before the denial is cleared: had `signIn()` cleared it first, this
+    // would always be false and Google would re-pick the refused account.
+    expect(authGateway.signInWithGoogle).toHaveBeenCalledOnceWith({ selectAccount: true });
+
+    settleSignIn();
+  }));
+
+  it('keeps a not-allowlisted refusal when the chooser is closed, so the next attempt asks again', fakeAsync(() => {
+    allowlistGateway.lookup.and.resolveTo(null);
+
+    const service: SessionService = createService();
+
+    authGateway.user$.next(allowlistedUser);
+    tick();
+
+    const closed = Object.assign(new Error('closed'), { code: 'auth/popup-closed-by-user' });
+    authGateway.signInWithGoogle.and.rejectWith(closed);
+
+    let rejected: unknown;
+    service.signIn().catch((error: unknown) => (rejected = error));
+    tick();
+
+    // Closing the popup changes no account: the screen keeps naming the
+    // address, and Google is not left to re-pick the refused one.
+    expect(rejected).toBe(closed);
+    expect(service.state()).toEqual({ status: 'denied', reason: 'not-allowlisted', email });
+
+    authGateway.signInWithGoogle.calls.reset();
+    authGateway.signInWithGoogle.and.resolveTo();
+    void service.signIn();
+    tick();
+
+    expect(authGateway.signInWithGoogle).toHaveBeenCalledOnceWith({ selectAccount: true });
+
+    settleSignIn();
+  }));
+
+  it('does not ask for the account chooser on a first sign-in', fakeAsync(() => {
+    const service: SessionService = createService();
+
+    authGateway.user$.next(null);
+    tick();
+
+    void service.signIn();
+    tick();
+
+    expect(authGateway.signInWithGoogle).toHaveBeenCalledOnceWith({ selectAccount: false });
+
+    settleSignIn();
+  }));
+
+  it('does not ask for the account chooser after a lookup failure', fakeAsync(() => {
+    spyOn(console, 'error');
+    allowlistGateway.lookup.and.rejectWith(new Error('offline'));
+
+    const service: SessionService = createService();
+
+    authGateway.user$.next(allowlistedUser);
+    tick();
+    expect(service.state()).toEqual({ status: 'denied', reason: 'lookup-failed' });
+
+    void service.signIn();
+    tick();
+
+    // The account was never judged, so retrying with it is the right move.
+    expect(authGateway.signInWithGoogle).toHaveBeenCalledOnceWith({ selectAccount: false });
+
+    settleSignIn();
   }));
 });

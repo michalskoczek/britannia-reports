@@ -13,6 +13,24 @@
   letter-spacing: 0.1px;
 }
 
+// Sits where the icon would, so it takes the icon's gap to the label. `currentColor` keeps it the
+// label's colour on every variant, including a disabled button.
+//
+// `MatButton` projects only icons into its icon slot; the spinner lands inside the label span, and
+// Material makes it `display: block`, which would stack it above the text. Inline keeps it on the
+// label's line.
+.button-spinner {
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: currentColor,
+    )
+  );
+
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: ds.$distance-8;
+}
+
 // Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis than the
 // primary variant so they do not compete with the form's submit button. The fill is the same token
 // the `app-section-title` bar uses, so the two read as one family.
