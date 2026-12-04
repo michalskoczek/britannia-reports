@@ -1,107 +1,134 @@
-<section class="student-roster">
-  <!--
-    `#rosterForm` is what `revealForm()` scrolls to and focuses into: the form
-    sits above the list, so pressing Edit on a row far down otherwise looks like
-    it did nothing.
-  -->
-  <form #rosterForm [formGroup]="form" (ngSubmit)="submit()">
-    <app-form-wrapper [sectionTitle]="'students.sectionTitle'">
-      <p class="student-roster-lead">{{ 'students.lead' | translate }}</p>
+<section class="student-roster" [class.student-roster--form-open]="formOpen()">
+  <div class="heading">
+    <h2 class="title">{{ 'students.sectionTitle' | translate }}</h2>
 
-      <app-student-form [form]="form" [failureKey]="formFailureKey()"></app-student-form>
+    @if (!loading() && loadFailureKey() === null) {
+      <span class="count" role="img" [attr.aria-label]="'students.count' | translate: { count: students().length }">
+        {{ students().length }}
+      </span>
+    }
 
-      <div class="student-roster-actions">
-        <!--
-          `[type]` is explicit because `app-button` defaults to a value HTML
-          resolves to *submit* — which is right for this one and wrong for
-          Cancel, which must not submit the form it sits in.
-        -->
+    <app-button
+      #addButton
+      class="add"
+      [translateKey]="'students.add'"
+      [icon]="'person_add'"
+      [type]="'button'"
+      [disabled]="busy()"
+      (clicked)="add()"
+    ></app-button>
+  </div>
+
+  <div class="content">
+    @if (loading()) {
+      <p class="note" role="status">{{ 'students.loading' | translate }}</p>
+    } @else if (loadFailureKey(); as key) {
+      <div class="failure" role="alert">
+        <p class="error">{{ key | translate }}</p>
+
         <app-button
-          class="student-roster-submit"
-          [translateKey]="editingId() === null ? 'students.add' : 'students.saveChanges'"
-          [icon]="editingId() === null ? 'person_add' : 'save'"
-          [type]="'submit'"
-          [disabled]="busy()"
+          [translateKey]="'students.retry'"
+          [icon]="'refresh'"
+          [type]="'button'"
+          [variant]="'secondary'"
+          (clicked)="reload()"
         ></app-button>
+      </div>
+    } @else if (students().length === 0) {
+      <p class="note">{{ 'students.empty' | translate }}</p>
+    } @else {
+      <app-student-filters
+        [classes]="classes()"
+        [total]="students().length"
+        [(search)]="search"
+        [(studentClass)]="studentClass"
+      />
 
-        @if (editingId() !== null) {
-          <app-button
-            class="student-roster-cancel"
-            [translateKey]="'students.cancel'"
-            [icon]="'close'"
-            [type]="'button'"
-            [variant]="'secondary'"
-            [disabled]="busy()"
-            (clicked)="cancelEdit()"
-          ></app-button>
+      <div class="card">
+        @if (visibleStudents().length === 0) {
+          <p class="no-matches" role="status">{{ 'students.noMatches' | translate }}</p>
+        } @else {
+          <!-- Only a visual aid from 1024 px. Every value in a row reads well without it. -->
+          <div class="columns" aria-hidden="true">
+            <span>{{ 'students.columnStudent' | translate }}</span>
+            <span>{{ 'students.columnName' | translate }}</span>
+            <span>{{ 'students.columnSex' | translate }}</span>
+            <span>{{ 'students.classLabel' | translate }}</span>
+            <span class="columns-actions">{{ 'students.columnActions' | translate }}</span>
+          </div>
+
+          <ul class="list">
+            @for (student of visibleStudents(); track student.id) {
+              <li
+                class="item"
+                [class.item--editing]="editingId() === student.id"
+                [class.item--deleting]="deletingId() === student.id"
+              >
+                <span class="avatar" aria-hidden="true">{{ initials(student) }}</span>
+                <span class="name">{{ student.identity.studentName }}</span>
+
+                <!-- A missing value keeps its empty cell, so the columns stay aligned. -->
+                <span class="details">
+                  <span class="detail">{{ student.identity.name }}</span>
+                  <span class="detail">{{ student.identity.sex ?? '' | translate }}</span>
+                  <span class="detail">{{ classLabelKey(student) | translate }}</span>
+                </span>
+
+                <span class="actions">
+                  @if (isDesktop()) {
+                    <button
+                      mat-icon-button
+                      class="edit"
+                      type="button"
+                      [attr.aria-label]="'students.editStudent' | translate: nameParams(student)"
+                      [title]="'students.editTitle' | translate"
+                      [disabled]="busy()"
+                      (click)="edit(student)"
+                    >
+                      <mat-icon class="material-symbols-outlined">edit</mat-icon>
+                    </button>
+
+                    <button
+                      mat-icon-button
+                      class="delete"
+                      type="button"
+                      [attr.aria-label]="'students.deleteStudent' | translate: nameParams(student)"
+                      [title]="'students.deleteTitle' | translate"
+                      [disabled]="busy()"
+                      (click)="remove(student)"
+                    >
+                      <mat-icon class="material-symbols-outlined">delete</mat-icon>
+                    </button>
+                  } @else {
+                    <button
+                      mat-icon-button
+                      class="more"
+                      type="button"
+                      aria-haspopup="dialog"
+                      [attr.aria-label]="'students.actionsFor' | translate: nameParams(student)"
+                      [disabled]="busy()"
+                      (click)="openActions(student)"
+                    >
+                      <mat-icon class="material-symbols-outlined">more_vert</mat-icon>
+                    </button>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
         }
       </div>
-    </app-form-wrapper>
-  </form>
+    }
+  </div>
 
-  @if (loading()) {
-    <p class="student-roster-note">{{ 'students.loading' | translate }}</p>
-  } @else if (loadFailureKey(); as key) {
-    <div class="student-roster-failure" role="alert">
-      <p class="student-roster-error">{{ key | translate }}</p>
-
-      <app-button
-        [translateKey]="'students.retry'"
-        [icon]="'refresh'"
-        [type]="'button'"
-        [variant]="'secondary'"
-        (clicked)="reload()"
-      ></app-button>
-    </div>
-  } @else if (students().length === 0) {
-    <p class="student-roster-note">{{ 'students.empty' | translate }}</p>
-  } @else {
-    <ul class="student-roster-list">
-      @for (student of students(); track student.id) {
-        <li
-          class="student-roster-item"
-          [class.student-roster-item--editing]="editingId() === student.id"
-          [class.student-roster-item--deleting]="deletingId() === student.id"
-        >
-          <span class="student-roster-item-identity">
-            <span class="student-roster-item-name">{{ student.identity.studentName }}</span>
-
-            <span class="student-roster-item-details">
-              @if (student.identity.name) {
-                <span class="student-roster-item-detail">{{ student.identity.name }}</span>
-              }
-
-              @if (student.identity.sex; as sex) {
-                <span class="student-roster-item-detail">{{ sex | translate }}</span>
-              }
-
-              @if (student.identity.class; as studentClass) {
-                <span class="student-roster-item-detail">{{ classLabelKey(studentClass) | translate }}</span>
-              }
-            </span>
-          </span>
-
-          <span class="student-roster-item-actions">
-            <app-button
-              [translateKey]="'students.edit'"
-              [icon]="'edit'"
-              [type]="'button'"
-              [variant]="'secondary'"
-              [disabled]="busy()"
-              (clicked)="edit(student)"
-            ></app-button>
-
-            <app-button
-              [translateKey]="'students.delete'"
-              [icon]="'delete'"
-              [type]="'button'"
-              [variant]="'danger'"
-              [disabled]="busy()"
-              (clicked)="remove(student)"
-            ></app-button>
-          </span>
-        </li>
-      }
-    </ul>
+  @if (formOpen()) {
+    <app-student-panel
+      [form]="form"
+      [editing]="editingId() !== null"
+      [busy]="busy()"
+      [failureKey]="formFailureKey()"
+      (save)="submit()"
+      (dismiss)="closeForm()"
+    />
   }
 </section>

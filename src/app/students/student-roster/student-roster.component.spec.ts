@@ -1,15 +1,18 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { Student, StudentDraft, StudentIdentity } from '../../model/student.interface';
 import { Sex } from '../../shared/enum/sex.enum';
+import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
+import { StudentAction, StudentActionsSheetComponent } from './student-actions-sheet/student-actions-sheet.component';
 import { StudentRosterComponent } from './student-roster.component';
 
 /**
@@ -41,6 +44,7 @@ describe('StudentRosterComponent', () => {
   };
   let snackBar: { open: jasmine.Spy };
   let dialogOpen: jasmine.Spy;
+  let isDesktop: WritableSignal<boolean>;
   let fixture: ComponentFixture<StudentRosterComponent>;
 
   const identity = (overrides: Partial<StudentIdentity> = {}): StudentIdentity => ({
@@ -88,6 +92,12 @@ describe('StudentRosterComponent', () => {
     fixture.detectChanges();
   };
 
+  /** Through the radio rather than the control: it proves the segment is wired to this form. */
+  const chooseSex = async (sex: Sex): Promise<void> => {
+    (fixture.nativeElement.querySelector(`app-segment input[value="${sex}"]`) as HTMLInputElement).click();
+    await settle();
+  };
+
   /**
    * Picks an option the way a teacher does: open the panel, click the entry.
    *
@@ -97,9 +107,9 @@ describe('StudentRosterComponent', () => {
    * `app-select`'s value accessor is actually wired to this form; a `setValue`
    * would pass even if the control were never bound.
    */
-  const choose = async (control: 'sex' | 'class', optionKey: string): Promise<void> => {
+  const chooseClass = async (optionKey: string): Promise<void> => {
     const trigger: HTMLElement = fixture.nativeElement.querySelector(
-      `app-select[formControlName="${control}"] .mat-mdc-select-trigger`,
+      'app-select[formControlName="class"] .mat-mdc-select-trigger'
     ) as HTMLElement;
 
     trigger.click();
@@ -108,11 +118,11 @@ describe('StudentRosterComponent', () => {
     // The panel renders into the overlay container, outside the fixture.
     const options: HTMLElement[] = Array.from(document.querySelectorAll('mat-option'));
     const option: HTMLElement | undefined = options.find(
-      (entry: HTMLElement) => entry.textContent!.trim() === optionKey,
+      (entry: HTMLElement) => entry.textContent!.trim() === optionKey
     );
 
     if (option === undefined) {
-      throw new Error(`No option "${optionKey}" in the ${control} select`);
+      throw new Error(`No option "${optionKey}" in the class select`);
     }
 
     option.click();
@@ -121,23 +131,53 @@ describe('StudentRosterComponent', () => {
 
   const submit = (): void => {
     (fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(
-      new Event('submit', { cancelable: true }),
+      new Event('submit', { cancelable: true })
     );
   };
 
-  const submitLabel = (): string =>
-    (fixture.nativeElement.querySelector('.student-roster-submit button') as HTMLButtonElement).textContent!.trim();
+  const query = <T extends HTMLElement>(selector: string): T | null => fixture.nativeElement.querySelector(selector);
 
-  const rows = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.student-roster-item'));
-
-  const listedNames = (): string[] =>
-    rows().map((row) => row.querySelector('.student-roster-item-name')!.textContent!.trim());
-
-  const rowButton = (index: number, action: 'edit' | 'delete'): HTMLButtonElement => {
-    const buttons: NodeListOf<HTMLButtonElement> = rows()[index].querySelectorAll('button');
-
-    return buttons[action === 'edit' ? 0 : 1];
+  const click = async (selector: string): Promise<void> => {
+    query<HTMLButtonElement>(selector)!.click();
+    await settle();
   };
+
+  const openAdd = (): Promise<void> => click('.add button');
+
+  const panel = (): HTMLElement | null => query('app-student-panel');
+
+  const submitLabel = (): string => query('.submit button')!.textContent!.trim();
+
+  const escape = async (target: HTMLElement): Promise<void> => {
+    // The CDK overlay still reads `keyCode`.
+    target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+    await settle();
+  };
+
+  const search = (value: string): void => {
+    const input: HTMLInputElement = query<HTMLInputElement>('.search-input')!;
+
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+
+  const chips = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('.chip'));
+
+  const chipTexts = (): string[] => chips().map((chip) => chip.textContent!.trim().replace(/\s+/g, ' '));
+
+  const pressedChip = (): string =>
+    chips()
+      .find((chip) => chip.getAttribute('aria-pressed') === 'true')!
+      .textContent!.trim()
+      .replace(/\s+/g, ' ');
+
+  const rows = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.item'));
+
+  const listedNames = (): string[] => rows().map((row) => row.querySelector('.name')!.textContent!.trim());
+
+  const rowButton = (index: number, action: 'edit' | 'delete' | 'more'): HTMLButtonElement =>
+    rows()[index].querySelector<HTMLButtonElement>(`.${action}`)!;
 
   const text = (selector: string): string | null => {
     const element: HTMLElement | null = fixture.nativeElement.querySelector(selector);
@@ -184,6 +224,7 @@ describe('StudentRosterComponent', () => {
     };
 
     snackBar = { open: jasmine.createSpy('open') };
+    isDesktop = signal(true);
 
     await TestBed.configureTestingModule({
       imports: [StudentRosterComponent],
@@ -192,6 +233,7 @@ describe('StudentRosterComponent', () => {
         provideNoopAnimations(),
         { provide: StudentsService, useValue: service },
         { provide: MatSnackBar, useValue: snackBar },
+        { provide: LayoutService, useValue: { isDesktop } },
       ],
     }).compileComponents();
 
@@ -202,7 +244,7 @@ describe('StudentRosterComponent', () => {
     it('explains an empty list instead of leaving a blank area', async () => {
       await render();
 
-      expect(text('.student-roster-note')).toBe('students.empty');
+      expect(text('.note')).toBe('students.empty');
       expect(rows()).toEqual([]);
     });
 
@@ -221,7 +263,7 @@ describe('StudentRosterComponent', () => {
 
       await render();
 
-      const details: string = rows()[0].querySelector('.student-roster-item-details')!.textContent!;
+      const details: string = rows()[0].querySelector('.details')!.textContent!;
 
       expect(details).toContain('Ania');
       expect(details).toContain('female');
@@ -236,7 +278,7 @@ describe('StudentRosterComponent', () => {
       await render();
 
       // A snackbar disappears; the area it was explaining stays empty.
-      expect(text('.student-roster-failure')).toContain('students.errors.offline');
+      expect(text('.failure')).toContain('students.errors.offline');
       expect(snackBar.open).not.toHaveBeenCalled();
     });
 
@@ -248,10 +290,10 @@ describe('StudentRosterComponent', () => {
       listed.set([student('a', { studentName: 'Anna Nowak' })]);
       service.load.and.callFake(async () => ok(listed()));
 
-      (fixture.nativeElement.querySelector('.student-roster-failure button') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.failure button') as HTMLButtonElement).click();
       await settle();
 
-      expect(fixture.nativeElement.querySelector('.student-roster-failure')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.failure')).toBeNull();
       expect(listedNames()).toEqual(['Anna Nowak']);
     });
 
@@ -280,19 +322,20 @@ describe('StudentRosterComponent', () => {
 
       await render();
 
-      // The form sits above the failure block and stays usable, so the teacher
-      // can save into a roster that is not being displayed.
-      expect(text('.student-roster-failure')).toContain('students.errors.offline');
+      // Adding stays available next to the failure block, so the teacher can
+      // save into a roster that is not being displayed.
+      expect(text('.failure')).toContain('students.errors.offline');
 
       service.load.and.callFake(async () => ok(listed()));
 
+      await openAdd();
       type('studentName', 'Jan Kowalski');
-      await choose('sex', Sex.MALE);
+      await chooseSex(Sex.MALE);
       submit();
       await settle();
 
       expect(service.create).toHaveBeenCalled();
-      expect(fixture.nativeElement.querySelector('.student-roster-failure')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.failure')).toBeNull();
       expect(listedNames()).toEqual(['Jan Kowalski']);
     });
 
@@ -301,8 +344,9 @@ describe('StudentRosterComponent', () => {
 
       expect(service.load).toHaveBeenCalledTimes(1);
 
+      await openAdd();
       type('studentName', 'Jan Kowalski');
-      await choose('sex', Sex.MALE);
+      await chooseSex(Sex.MALE);
       submit();
       await settle();
 
@@ -316,8 +360,9 @@ describe('StudentRosterComponent', () => {
     it('never reaches the store with a student that has no name', async () => {
       await render();
 
+      await openAdd();
       type('studentName', '   ');
-      await choose('sex', Sex.MALE);
+      await chooseSex(Sex.MALE);
       submit();
       await settle();
 
@@ -328,6 +373,7 @@ describe('StudentRosterComponent', () => {
     it('never reaches the store with a student that has no sex', async () => {
       await render();
 
+      await openAdd();
       type('studentName', 'Jan Kowalski');
       submit();
       await settle();
@@ -339,7 +385,8 @@ describe('StudentRosterComponent', () => {
     it('drops the rejection message as soon as the teacher fixes the field', async () => {
       await render();
 
-      await choose('sex', Sex.MALE);
+      await openAdd();
+      await chooseSex(Sex.MALE);
       submit();
       await settle();
 
@@ -352,13 +399,14 @@ describe('StudentRosterComponent', () => {
       expect(fixture.nativeElement.querySelector('.student-form-error')).toBeNull();
     });
 
-    it('adds the student and clears the form', async () => {
+    it('adds the student, closes the form and leaves it blank', async () => {
       await render();
 
+      await openAdd();
       type('studentName', 'Jan Kowalski');
       type('name', 'Jaś');
-      await choose('sex', Sex.MALE);
-      await choose('class', 'grade5PrimarySchool');
+      await chooseSex(Sex.MALE);
+      await chooseClass('grade5PrimarySchool');
       submit();
       await settle();
 
@@ -371,9 +419,13 @@ describe('StudentRosterComponent', () => {
         },
       });
       expect(snackBarMessages()).toEqual(['students.saved']);
+      expect(panel()).toBeNull();
+      expect(listedNames()).toEqual(['Jan Kowalski']);
+
+      await openAdd();
+
       expect(field('studentName').value).toBe('');
       expect(field('name').value).toBe('');
-      expect(listedNames()).toEqual(['Jan Kowalski']);
     });
 
     it('reports a rejected add in the snackbar and keeps what was typed', async () => {
@@ -381,8 +433,9 @@ describe('StudentRosterComponent', () => {
 
       await render();
 
+      await openAdd();
       type('studentName', 'Jan Kowalski');
-      await choose('sex', Sex.MALE);
+      await chooseSex(Sex.MALE);
       submit();
       await settle();
 
@@ -396,6 +449,7 @@ describe('StudentRosterComponent', () => {
       listed.set([student('a', { studentName: 'Anna Nowak', name: 'Ania', sex: Sex.FEMALE })]);
 
       await render();
+      await openAdd();
 
       expect(submitLabel()).toContain('students.add');
 
@@ -425,10 +479,10 @@ describe('StudentRosterComponent', () => {
       });
       expect(snackBarMessages()).toEqual(['students.updated']);
       expect(listedNames()).toEqual(['Anna Nowak-Kowalska']);
-      expect(submitLabel()).toContain('students.add');
+      expect(panel()).toBeNull();
     });
 
-    it('returns to add mode on cancel without writing anything', async () => {
+    it('closes on cancel and opens blank for the next add without writing anything', async () => {
       listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
 
       await render();
@@ -436,13 +490,16 @@ describe('StudentRosterComponent', () => {
       rowButton(0, 'edit').click();
       await settle();
 
-      (fixture.nativeElement.querySelector('.student-roster-cancel button') as HTMLButtonElement).click();
+      (fixture.nativeElement.querySelector('.cancel button') as HTMLButtonElement).click();
       await settle();
 
       expect(service.update).not.toHaveBeenCalled();
+      expect(panel()).toBeNull();
+
+      await openAdd();
+
       expect(field('studentName').value).toBe('');
       expect(submitLabel()).toContain('students.add');
-      expect(fixture.nativeElement.querySelector('.student-roster-cancel')).toBeNull();
     });
   });
 
@@ -489,7 +546,7 @@ describe('StudentRosterComponent', () => {
       expect(listedNames()).toEqual(['Anna Nowak']);
     });
 
-    it('leaves edit mode when the student being edited is deleted', async () => {
+    it('closes the form when the student being edited is deleted', async () => {
       // Otherwise the form still points at a document that no longer exists and
       // the next save is an update against nothing.
       listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
@@ -503,8 +560,7 @@ describe('StudentRosterComponent', () => {
       await settle();
 
       expect(service.remove).toHaveBeenCalledWith('a');
-      expect(field('studentName').value).toBe('');
-      expect(submitLabel()).toContain('students.add');
+      expect(panel()).toBeNull();
     });
 
     it('reports a rejected delete and keeps the row', async () => {
@@ -518,6 +574,239 @@ describe('StudentRosterComponent', () => {
 
       expect(snackBarMessages()).toEqual(['students.errors.offline']);
       expect(listedNames()).toEqual(['Anna Nowak']);
+    });
+  });
+
+  describe('search and class chips', () => {
+    const CLASS_4 = 'Klasa 4 szkoły podstawowej';
+    const CLASS_5 = 'Klasa 5 szkoły podstawowej';
+
+    beforeEach(() => {
+      listed.set([
+        student('a', { studentName: 'Anna Nowak', class: CLASS_5 }),
+        student('b', { studentName: 'Łucja Wójcik', class: CLASS_4 }),
+        student('c', { studentName: 'Piotr Zych', class: CLASS_5 }),
+      ]);
+    });
+
+    it('counts the whole roster next to the heading, whatever the filter', async () => {
+      await render();
+      search('lucja');
+
+      expect(text('.count')).toBe('3');
+      expect(listedNames()).toEqual(['Łucja Wójcik']);
+    });
+
+    it('offers "all" and only the classes on the roster, with counts', async () => {
+      await render();
+
+      expect(chipTexts()).toEqual(['students.allClasses 3', 'grade4PrimarySchool 1', 'grade5PrimarySchool 2']);
+      expect(pressedChip()).toBe('students.allClasses 3');
+    });
+
+    it('narrows the list to the chosen class and back', async () => {
+      await render();
+
+      chips()[2].click();
+      await settle();
+
+      expect(listedNames()).toEqual(['Anna Nowak', 'Piotr Zych']);
+      expect(pressedChip()).toBe('grade5PrimarySchool 2');
+
+      chips()[0].click();
+      await settle();
+
+      expect(listedNames().length).toBe(3);
+    });
+
+    it('says "no matches" without pretending the roster is empty', async () => {
+      await render();
+      search('nobody');
+
+      expect(text('.no-matches')).toBe('students.noMatches');
+      expect(text('.note')).toBeNull();
+      // The filters stay, or there would be no way back.
+      expect(query('app-student-filters')).not.toBeNull();
+    });
+
+    it('falls back to "all" when the last student of the chosen class goes', async () => {
+      await render();
+
+      chips()[1].click();
+      await settle();
+
+      rowButton(0, 'delete').click();
+      await settle();
+
+      expect(pressedChip()).toBe('students.allClasses 2');
+      expect(listedNames()).toEqual(['Anna Nowak', 'Piotr Zych']);
+    });
+
+    it('shows a new student that the current filter would hide', async () => {
+      await render();
+      search('anna');
+
+      await openAdd();
+      type('studentName', 'Jan Kowalski');
+      await chooseSex(Sex.MALE);
+      submit();
+      await settle();
+
+      expect(query<HTMLInputElement>('.search-input')!.value).toBe('');
+      expect(listedNames()).toContain('Jan Kowalski');
+    });
+
+    it('keeps the filter after an edit', async () => {
+      await render();
+      search('anna');
+
+      rowButton(0, 'edit').click();
+      await settle();
+      type('studentName', 'Hanna Nowak');
+      submit();
+      await settle();
+
+      expect(query<HTMLInputElement>('.search-input')!.value).toBe('anna');
+    });
+  });
+
+  describe('the form panel', () => {
+    beforeEach(() => listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]));
+
+    it('is closed until asked for and starts in its first field', async () => {
+      await render();
+      expect(panel()).toBeNull();
+
+      await openAdd();
+
+      expect(document.activeElement).toBe(field('studentName'));
+    });
+
+    it('closes on Escape and gives the focus back', async () => {
+      await render();
+
+      const edit: HTMLButtonElement = rowButton(0, 'edit');
+      edit.focus();
+      edit.click();
+      await settle();
+
+      await escape(field('studentName'));
+
+      expect(panel()).toBeNull();
+      expect(document.activeElement).toBe(edit);
+    });
+
+    it('stays open when Escape only closes the class list', async () => {
+      await render();
+      await openAdd();
+      await click('.mat-mdc-select-trigger');
+
+      await escape(query('mat-select')!);
+
+      expect(document.querySelector('mat-option')).toBeNull();
+      expect(panel()).not.toBeNull();
+    });
+
+    it('stays open when Escape clears the search', async () => {
+      await render();
+      await openAdd();
+      search('anna');
+
+      await escape(query('.search-input')!);
+
+      expect(query<HTMLInputElement>('.search-input')!.value).toBe('');
+      expect(panel()).not.toBeNull();
+    });
+
+    it('cannot be closed or switched to another student during a save', async () => {
+      let release!: (result: StudentsResult<Student>) => void;
+      service.create.and.returnValue(new Promise((resolve) => (release = resolve)));
+
+      await render();
+      await openAdd();
+      type('studentName', 'Jan Kowalski');
+      await chooseSex(Sex.MALE);
+      submit();
+      submit();
+      fixture.detectChanges();
+
+      await escape(field('studentName'));
+
+      expect(panel()).not.toBeNull();
+      expect(rowButton(0, 'edit').disabled).toBeTrue();
+      expect(rowButton(0, 'delete').disabled).toBeTrue();
+      expect(query<HTMLButtonElement>('.add button')!.disabled).toBeTrue();
+      expect(service.create).toHaveBeenCalledTimes(1);
+
+      release(failed('offline'));
+      await settle();
+
+      expect(rowButton(0, 'edit').disabled).toBeFalse();
+    });
+
+    it('is a region next to the list on desktop and a modal dialog below', async () => {
+      await render();
+      await openAdd();
+
+      const form: HTMLElement = query('app-student-panel form')!;
+      expect(form.getAttribute('role')).toBe('region');
+
+      isDesktop.set(false);
+      fixture.detectChanges();
+
+      expect(form.getAttribute('role')).toBe('dialog');
+      expect(form.getAttribute('aria-modal')).toBe('true');
+    });
+  });
+
+  describe('the actions below 1024 px', () => {
+    let sheetOpen: jasmine.Spy;
+
+    const closeSheetWith = (action: StudentAction | undefined): void => {
+      sheetOpen.and.returnValue({ afterDismissed: () => of(action) } as MatBottomSheetRef<
+        StudentActionsSheetComponent,
+        StudentAction
+      >);
+    };
+
+    beforeEach(async () => {
+      isDesktop.set(false);
+      listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
+      sheetOpen = spyOn(TestBed.inject(MatBottomSheet), 'open');
+
+      await render();
+    });
+
+    it('replaces the row buttons with one that opens the sheet for that student', async () => {
+      closeSheetWith(undefined);
+
+      expect(rowButton(0, 'edit')).toBeNull();
+
+      rowButton(0, 'more').click();
+      await settle();
+
+      expect(sheetOpen.calls.mostRecent().args[1].data).toEqual(listed()[0]);
+      expect(panel()).toBeNull();
+      expect(dialogOpen).not.toHaveBeenCalled();
+    });
+
+    it('opens the form on edit', async () => {
+      closeSheetWith('edit');
+
+      rowButton(0, 'more').click();
+      await settle();
+
+      expect(field('studentName').value).toBe('Anna Nowak');
+    });
+
+    it('asks before a delete, as on desktop', async () => {
+      closeSheetWith('delete');
+
+      rowButton(0, 'more').click();
+      await settle();
+
+      expect(dialogOpen).toHaveBeenCalled();
+      expect(service.remove).toHaveBeenCalledWith('a');
     });
   });
 });

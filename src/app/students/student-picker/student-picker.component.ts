@@ -321,12 +321,13 @@ export class StudentPickerComponent implements OnInit {
    * Saves on Enter instead of letting the report's `<form>` submit.
    *
    * The panel is mounted inside `semestr-report.component.html`'s form, whose
-   * submit handler downloads a PDF — so an unhandled Enter in either quick-add
-   * text field generates a report instead of adding a student. The same trap
+   * submit handler downloads a PDF — so an unhandled Enter in a quick-add text
+   * field or on a sex radio generates a report instead of adding a student.
+   * Radios submit a form on Enter natively, so here they save too. The same trap
    * `TemplatePanelComponent.onNameEnter` documents at its own field.
    *
-   * Bound to the whole form element, so it has to filter: the two `app-select`s
-   * are inside it too, and `mat-select` opens its panel on Enter with a
+   * Bound to the whole form element, so it has to filter: the class
+   * `app-select` is inside it too, and `mat-select` opens its panel on Enter with a
    * `preventDefault()` but no `stopPropagation()`. Without the guard, Enter on
    * the closed `class` select would submit a student the teacher had not
    * finished — created, and applied to the report, while the dropdown opens on

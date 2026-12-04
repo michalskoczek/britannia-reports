@@ -1,8 +1,11 @@
 import {
+  afterNextRender,
   Component,
   computed,
   ElementRef,
   inject,
+  Injector,
+  linkedSignal,
   OnInit,
   Signal,
   signal,
@@ -10,69 +13,91 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatIconButton } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
+import { classCounts, ClassCount, classLabelKey, filterStudents } from '../../helper/students/filter-students';
+import { studentInitials } from '../../helper/students/student-initials';
 import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
-import { FormWrapperComponent } from '../../shared/components/form/form-wrapper/form-wrapper.component';
-import { classes } from '../../shared/select-values';
+import { LayoutService } from '../../shared/services/layout.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { FAILURE_KEYS, FORM_FAILURES } from '../student-failure-keys';
 import {
   createStudentForm,
   readStudentForm,
   resetStudentForm,
-  StudentFormComponent,
   StudentFormControls,
 } from '../student-form/student-form.component';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
+import { StudentAction, StudentActionsSheetComponent } from './student-actions-sheet/student-actions-sheet.component';
+import { StudentFiltersComponent } from './student-filters/student-filters.component';
+import { StudentPanelComponent } from './student-panel/student-panel.component';
 
-/** Long enough to read one sentence, short enough not to sit on the form. */
+/** Long enough to read one sentence, short enough not to sit on the list. */
 const SNACKBAR_DURATION_MS = 4000;
 
 /**
  * The teacher-facing student roster (FR-005…FR-008), mounted at `/students`.
  *
- * One form above one list, and the form does double duty: `editingId` is `null`
- * while it adds and holds a student id while it edits. A second, separate edit
- * form would mean two copies of the same four controls and two places to keep
- * the validation messages in agreement.
+ * One form does double duty: `editingId` is `null` while it adds and holds a
+ * student id while it edits. A second edit form would mean two copies of the same
+ * four controls and two places to keep the validation messages in agreement. The
+ * form lives in `StudentPanelComponent` and is on screen only while `formOpen`.
  *
- * A plain list rather than a `mat-table`: four values per student read fine as a
- * two-line row, and a Material table would drag in the `data-table-cells` mixin
- * and its row-height caveats for no gain.
+ * A plain list rather than a `mat-table`: the same rows are aligned columns from
+ * 1024 px and compact two-line entries below, which is CSS on one DOM.
  */
 @Component({
   selector: 'app-student-roster',
   templateUrl: './student-roster.component.html',
   styleUrl: './student-roster.component.scss',
-  standalone: true,
-  imports: [ReactiveFormsModule, TranslatePipe, FormWrapperComponent, StudentFormComponent, ButtonComponent],
+  imports: [MatIcon, MatIconButton, TranslatePipe, ButtonComponent, StudentFiltersComponent, StudentPanelComponent],
 })
 export class StudentRosterComponent implements OnInit {
   private readonly studentsService: StudentsService = inject(StudentsService);
   private readonly dialog: MatDialog = inject(MatDialog);
+  private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
+  private readonly injector: Injector = inject(Injector);
 
-  /**
-   * Owned here, mounted by `app-student-form`. The child renders the four
-   * controls; add/edit mode, the buttons and every service call stay here.
-   */
+  protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** Owned here, rendered by the panel. Add/edit mode and every service call stay here. */
   protected readonly form: FormGroup<StudentFormControls> = createStudentForm();
 
   protected readonly students: Signal<readonly Student[]> = this.studentsService.students;
 
+  protected readonly search: WritableSignal<string> = signal('');
+
+  protected readonly classes: Signal<readonly ClassCount[]> = computed(() => classCounts(this.students()));
+
+  /** The chosen class chip; `null` is "all", and so is a class nobody is in any more. */
+  protected readonly studentClass: WritableSignal<string | null> = linkedSignal<readonly ClassCount[], string | null>({
+    source: this.classes,
+    computation: (classes: readonly ClassCount[], previous): string | null =>
+      classes.find(({ value }: ClassCount) => value === previous?.value)?.value ?? null,
+  });
+
+  protected readonly visibleStudents: Signal<readonly Student[]> = computed(() =>
+    filterStudents(this.students(), this.search(), this.studentClass())
+  );
+
   protected readonly loading: WritableSignal<boolean> = signal(false);
   protected readonly saving: WritableSignal<boolean> = signal(false);
 
+  protected readonly formOpen: WritableSignal<boolean> = signal(false);
+
   /**
    * `null` while the form adds a student; the id of the student being edited
-   * otherwise. Everything the form says about itself — its submit label, whether
-   * Cancel is offered, which row is highlighted — reads off this one signal.
+   * otherwise. The form's title, its submit label and the highlighted row all
+   * read off this one signal.
    */
   protected readonly editingId: WritableSignal<string | null> = signal<string | null>(null);
 
@@ -84,7 +109,7 @@ export class StudentRosterComponent implements OnInit {
    *
    * The form and the rows guard on each other rather than only on their own
    * write. Pressing Edit during a save used to patch the form and then have it
-   * wiped by that save's `resetToAddMode()`, with nothing on screen to say why;
+   * wiped by that save's `closeForm()`, with nothing on screen to say why;
    * Delete stayed live in the same window. One signal, so the two can't drift
    * apart again.
    *
@@ -94,9 +119,7 @@ export class StudentRosterComponent implements OnInit {
    * `finally` would clear the second's flag. Which row is going is said by the
    * row itself, below.
    */
-  protected readonly busy: Signal<boolean> = computed(
-    () => this.saving() || this.deletingId() !== null,
-  );
+  protected readonly busy: Signal<boolean> = computed(() => this.saving() || this.deletingId() !== null);
 
   /**
    * Why the list is not on screen, as a translate key.
@@ -109,14 +132,12 @@ export class StudentRosterComponent implements OnInit {
   /** Why the form was refused, as a translate key. Cleared as soon as it changes. */
   protected readonly formFailureKey: WritableSignal<string | null> = signal<string | null>(null);
 
-  /**
-   * The form's own element, so entering edit mode can bring it into view.
-   *
-   * The form sits above the list, so pressing Edit on a row far down the page
-   * otherwise looks like it did nothing at all.
-   */
-  private readonly formElement: Signal<ElementRef<HTMLElement> | undefined> =
-    viewChild<ElementRef<HTMLElement>>('rosterForm');
+  private readonly panel: Signal<StudentPanelComponent | undefined> = viewChild(StudentPanelComponent);
+
+  private readonly addButton: Signal<ElementRef<HTMLElement>> = viewChild.required('addButton', { read: ElementRef });
+
+  /** What had the focus when the form opened, so closing it can give the focus back. */
+  private openedFrom: HTMLElement | null = null;
 
   constructor() {
     // The message goes when its cause goes, not when the teacher presses Add
@@ -202,12 +223,17 @@ export class StudentRosterComponent implements OnInit {
         return;
       }
 
-      this.resetToAddMode();
+      this.closeForm();
       this.notify(studentId === null ? 'students.saved' : 'students.updated');
 
-      // A save is reachable while the list is not: the form sits above the
-      // failure block, not inside it, and the failure branch wins over the list
-      // in the template. In that state the roster is still showing its retry and
+      // A new student hidden by the current filter would look like a failed save.
+      if (studentId === null && !this.visibleStudents().some(({ id }: Student) => id === result.value.id)) {
+        this.search.set('');
+        this.studentClass.set(null);
+      }
+
+      // A save is reachable while the list is not: adding stays available after
+      // a failed load, and the failure branch wins over the list in the template. In that state the roster is still showing its retry and
       // the just-saved student is listed nowhere — the teacher is told the save
       // worked and shown a screen that contradicts it.
       //
@@ -223,6 +249,14 @@ export class StudentRosterComponent implements OnInit {
     }
   }
 
+  protected add(): void {
+    this.editingId.set(null);
+    this.formFailureKey.set(null);
+    resetStudentForm(this.form);
+
+    this.openForm();
+  }
+
   protected edit(student: Student): void {
     this.editingId.set(student.id);
     this.formFailureKey.set(null);
@@ -234,35 +268,63 @@ export class StudentRosterComponent implements OnInit {
       class: student.identity.class,
     });
 
-    this.revealForm();
+    this.openForm();
   }
 
-  protected cancelEdit(): void {
-    this.resetToAddMode();
+  /** The row actions below 1024 px, where there is no room for a button each. */
+  protected async openActions(student: Student): Promise<void> {
+    const sheetRef = this.bottomSheet.open<StudentActionsSheetComponent, Student, StudentAction>(
+      StudentActionsSheetComponent,
+      { data: student, ariaLabel: this.translate.instant('students.actionsFor', this.nameParams(student)) }
+    );
+
+    const action: StudentAction | undefined = await firstValueFrom(sheetRef.afterDismissed());
+
+    if (action === 'edit') {
+      this.edit(student);
+    } else if (action === 'delete') {
+      await this.remove(student);
+    }
   }
 
-  /**
-   * The translate key a stored `class` value is listed under.
-   *
-   * The select stores the Polish value (`"Klasa 5 szkoły podstawowej"`) because
-   * that is what the report form's control holds and what `S-04` has to patch
-   * back into it. Rendering that value directly would leave one option — `"Osoba
-   * dorosła"`, whose key is lower-cased — untranslated, and would print Polish
-   * on the English roster for all thirteen. Looking the label up is what keeps
-   * the row bilingual without changing what is stored.
-   *
-   * A value with no matching option renders as itself: a document written
-   * against an older option list is still readable, just not translated.
-   */
-  protected classLabelKey(value: string): string {
-    return classes.find((option: { label: string; value: string }) => option.value === value)?.label ?? value;
+  protected closeForm(): void {
+    this.formOpen.set(false);
+    this.editingId.set(null);
+    this.formFailureKey.set(null);
+    resetStudentForm(this.form);
+
+    // After the render: the row may have moved, and its button was disabled
+    // during the save. A row that is gone leaves the Add button.
+    afterNextRender(
+      () => {
+        const target: HTMLElement | null = this.openedFrom?.isConnected
+          ? this.openedFrom
+          : this.addButton().nativeElement.querySelector('button');
+
+        this.openedFrom = null;
+        target?.focus();
+      },
+      { injector: this.injector }
+    );
+  }
+
+  protected initials(student: Student): string {
+    return studentInitials(student.identity.studentName);
+  }
+
+  protected classLabelKey(student: Student): string {
+    return classLabelKey(student.identity.class ?? '');
+  }
+
+  protected nameParams(student: Student): { name: string } {
+    return { name: student.identity.studentName };
   }
 
   protected async remove(student: Student): Promise<void> {
     const confirmed: boolean = await this.confirm({
       titleKey: 'students.confirmDelete.title',
       messageKey: 'students.confirmDelete.message',
-      messageParams: { name: student.identity.studentName },
+      messageParams: this.nameParams(student),
       confirmKey: 'students.confirmDelete.confirm',
       cancelKey: 'students.cancel',
       confirmVariant: 'danger',
@@ -281,7 +343,7 @@ export class StudentRosterComponent implements OnInit {
       // a student that no longer exists, and the next save would be an update
       // against a missing document.
       if (result.ok && this.editingId() === student.id) {
-        this.resetToAddMode();
+        this.closeForm();
       }
 
       this.notify(result.ok ? 'students.deleted' : FAILURE_KEYS[result.failure]);
@@ -290,28 +352,12 @@ export class StudentRosterComponent implements OnInit {
     }
   }
 
-  private resetToAddMode(): void {
-    this.editingId.set(null);
-    this.formFailureKey.set(null);
-    resetStudentForm(this.form);
-  }
+  /** Also moves an already open form to another student, so the cursor goes to the first field each time. */
+  private openForm(): void {
+    this.openedFrom = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    this.formOpen.set(true);
 
-  /**
-   * Brings the form into view and puts the cursor in its first field.
-   *
-   * `block: 'nearest'` rather than `'start'`: when the form is already on screen
-   * — the common case for the first few rows — `'start'` would scroll the page
-   * for no reason.
-   */
-  private revealForm(): void {
-    const element: HTMLElement | undefined = this.formElement()?.nativeElement;
-
-    if (element === undefined) {
-      return;
-    }
-
-    element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    element.querySelector('input')?.focus();
+    afterNextRender(() => this.panel()?.focusFirstField(), { injector: this.injector });
   }
 
   private async confirm(data: ConfirmDialogData): Promise<boolean> {

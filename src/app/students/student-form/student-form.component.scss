@@ -17,6 +17,13 @@
   min-width: 0;
 }
 
+// The other fields bring their own room for an error line underneath; a segment has none.
+// Its label is 20px tall, so the pull up puts the options level with the field beside them.
+.student-form-segment {
+  margin-top: -20px;
+  padding-bottom: ds.$distance-16;
+}
+
 .student-form-error {
   margin: 0;
   color: ds.$britannia-red;

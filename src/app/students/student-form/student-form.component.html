@@ -15,13 +15,13 @@
       [placeholder]="'students.namePlaceholder'"
     ></app-input-text>
 
-    <app-select
-      class="student-form-field"
+    <app-segment
+      class="student-form-field student-form-segment"
       formControlName="sex"
       [label]="'students.sexLabel'"
-      [itemList]="sexes"
+      [options]="sexes"
       [required]="true"
-    ></app-select>
+    ></app-segment>
 
     <app-select
       class="student-form-field"

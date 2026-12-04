@@ -476,7 +476,7 @@ describe('StudentPickerComponent', () => {
       expect(selectedId()).toBe('new-id');
     });
 
-    it('ignores Enter from the selects, which open their panel on it', async () => {
+    it('ignores Enter from the class select, which opens its panel on it', async () => {
       await render();
 
       // `class` is optional, so this student would pass `validate` and be created
@@ -494,6 +494,22 @@ describe('StudentPickerComponent', () => {
       // handler.
       await enterOn('input');
 
+      expect(gateway.create).toHaveBeenCalledTimes(1);
+      expect(applied).toEqual([OLA]);
+    });
+
+    it('saves on Enter from a sex radio instead of submitting the report', async () => {
+      await render();
+      await openQuickAdd({ studentName: 'Ola Nowak', sex: Sex.FEMALE });
+
+      // A radio submits its form on Enter, and the form around this panel
+      // downloads a PDF. Only a prevented default stops that.
+      const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+
+      fixture.nativeElement.querySelector('.student-picker-quick-add input[type="radio"]').dispatchEvent(enter);
+      await settle();
+
+      expect(enter.defaultPrevented).toBeTrue();
       expect(gateway.create).toHaveBeenCalledTimes(1);
       expect(applied).toEqual([OLA]);
     });

@@ -332,27 +332,27 @@ No stored data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 3.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [x] 3.2 Specs: pristine leaves without a prompt, dirty asks, cancel and Escape stay, confirm leaves and does not ask twice, a lost session passes
-- [x] 3.3 A spec per report type shows that a value typed through its own controls makes the form dirty
+- [x] 3.1 Lint, `npx tsc --noEmit`, build and unit tests pass — df1e01b
+- [x] 3.2 Specs: pristine leaves without a prompt, dirty asks, cancel and Escape stay, confirm leaves and does not ask twice, a lost session passes — df1e01b
+- [x] 3.3 A spec per report type shows that a value typed through its own controls makes the form dirty — df1e01b
 
 #### Manual
 
-- [x] 3.4 Staying keeps every typed value and the active tab and section in the bar
-- [x] 3.5 The browser Back button asks too, and the address stays correct after choosing to stay
+- [x] 3.4 Staying keeps every typed value and the active tab and section in the bar — df1e01b
+- [x] 3.5 The browser Back button asks too, and the address stays correct after choosing to stay — df1e01b
 
 ### Phase 4: Roster in the new layout
 
 #### Automated
 
-- [ ] 4.1 Lint, `npx tsc --noEmit`, build and unit tests pass
-- [ ] 4.2 Roster specs cover the earlier behaviour plus search, chips, both empty states and opening and closing the form
-- [ ] 4.3 End-to-end tests pass
+- [x] 4.1 Lint, `npx tsc --noEmit`, build and unit tests pass
+- [x] 4.2 Roster specs cover the earlier behaviour plus search, chips, both empty states and opening and closing the form
+- [x] 4.3 End-to-end tests pass
 
 #### Manual
 
-- [ ] 4.4 Add, edit and delete work at 390, 820 and 1280 px, in Polish and English
-- [ ] 4.5 The form and the sheets work with the keyboard
+- [x] 4.4 Add, edit and delete work at 390, 820 and 1280 px, in Polish and English
+- [x] 4.5 The form and the sheets work with the keyboard
 
 ### Phase 5: Write a report from the roster, and documents
 
