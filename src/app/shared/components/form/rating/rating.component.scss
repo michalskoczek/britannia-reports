@@ -5,7 +5,7 @@
 }
 
 // Stacked below `$desktop`; label, buttons and sentence on one line from it.
-.row {
+.rating-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: ds.$distance-8;
@@ -24,7 +24,7 @@
 }
 
 .asterisk,
-.row--error .label {
+.rating-row--error .label {
   color: ds.$britannia-red;
 }
 
@@ -68,7 +68,7 @@
   }
 }
 
-.row--error .score {
+.rating-row--error .score {
   border-color: ds.$britannia-red;
 }
 

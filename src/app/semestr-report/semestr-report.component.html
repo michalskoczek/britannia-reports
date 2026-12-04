@@ -297,7 +297,7 @@
             formControlName="examRecommendationOptions"
             [ariaLabel]="'examRecommendations'"
             [options]="examRecommendationCards"
-            [disabled]="!form.controls['isExamRecommendation'].value"
+            [locked]="!form.controls['isExamRecommendation'].value"
             (selectionChange)="onRecommendationChoice($event)"
           ></app-choice-cards>
         </div>

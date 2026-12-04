@@ -33,7 +33,7 @@ describe('RatingComponent', () => {
   const radios = (index = 0): HTMLInputElement[] => Array.from(rating(index).querySelectorAll('input'));
   const checked = (index = 0): boolean[] => radios(index).map((radio: HTMLInputElement) => radio.checked);
   const sentence = (index = 0): string => rating(index).querySelector('.sentence')!.textContent!.trim();
-  const hasError = (index = 0): boolean => rating(index).querySelector('.row')!.classList.contains('row--error');
+  const hasError = (index = 0): boolean => rating(index).querySelector('.rating-row')!.classList.contains('rating-row--error');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({

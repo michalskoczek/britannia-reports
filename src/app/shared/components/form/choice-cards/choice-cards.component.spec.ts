@@ -12,7 +12,7 @@ import { ChoiceCardsComponent } from './choice-cards.component';
       [formControl]="control"
       [options]="options"
       label="Recommendation"
-      [disabled]="off"
+      [locked]="off"
       (selectionChange)="chosen.push($event)"
     />
     <app-choice-cards [formControl]="other" [options]="options" ariaLabel="Other" />
@@ -69,7 +69,7 @@ describe('ChoiceCardsComponent', () => {
     expect(host.control.dirty).toBeFalse();
   });
 
-  it('disables every card through the disabled input', () => {
+  it('disables every card through the locked input', () => {
     host.off = true;
     fixture.detectChanges();
 

@@ -22,7 +22,7 @@
   }
 }
 
-.card {
+.choice {
   position: relative;
   display: flex;
   align-items: flex-start;
@@ -48,7 +48,7 @@
   }
 }
 
-.mark {
+.choice-mark {
   flex: none;
   width: 18px;
   height: 18px;
@@ -56,14 +56,14 @@
   border: 2px solid ds.$black-38;
   border-radius: 50%;
 
-  .card:has(:checked) & {
+  .choice:has(:checked) & {
     border-color: ds.$britannia-blue;
     box-shadow: inset 0 0 0 3px ds.$white;
     background-color: ds.$britannia-blue;
   }
 }
 
-.card--disabled {
+.choice--disabled {
   border-color: ds.$black-12;
   color: ds.$black-38;
   cursor: default;
@@ -77,13 +77,13 @@
     border-color: ds.$black-12;
   }
 
-  .mark,
-  &:has(:checked) .mark {
+  .choice-mark,
+  &:has(:checked) .choice-mark {
     border-color: ds.$black-12;
     background-color: transparent;
   }
 
-  &:has(:checked) .mark {
+  &:has(:checked) .choice-mark {
     background-color: ds.$black-38;
   }
 }

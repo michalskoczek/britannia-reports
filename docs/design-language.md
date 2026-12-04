@@ -214,7 +214,7 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html:48` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
 | `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html:353` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
 | `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN) |
-| `app-choice-cards` | `formControlName`, `[options]` (`SelectOptions<string>[]`), `[label]`, `[ariaLabel]`, `[disabled]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation) |
+| `app-choice-cards` | `formControlName`, `[options]` (`SelectOptions<string>[]`), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation) |
 | `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`) |
 | `app-rating` | `formControlName`, `[options]` (`RatingOption[]` — `{ score, label, value }`), `[label]`, `[required]`, `[errorMessage]` | `semestr-report.component.html` (the six descriptive marks) |
 

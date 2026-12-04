@@ -18,7 +18,7 @@ export class ChoiceCardsComponent implements ControlValueAccessor {
   /** The accessible name when there is no visible `label`. */
   public readonly ariaLabel = input<string>('');
   /** ORed with the form control's own disabled state. */
-  public readonly disabled = input<boolean>(false);
+  public readonly locked = input<boolean>(false);
 
   /**
    * Emits the chosen value on a user choice only, never on `writeValue` — like `app-select`'s
@@ -31,7 +31,7 @@ export class ChoiceCardsComponent implements ControlValueAccessor {
 
   protected readonly value = signal<string | null>(null);
   private readonly controlDisabled = signal<boolean>(false);
-  protected readonly isDisabled: Signal<boolean> = computed(() => this.disabled() || this.controlDisabled());
+  protected readonly isDisabled: Signal<boolean> = computed(() => this.locked() || this.controlDisabled());
 
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
 
