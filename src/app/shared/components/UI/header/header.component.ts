@@ -95,8 +95,11 @@ export class HeaderComponent {
     // Navigate whatever happens. By the time this rejects the local session is
     // already gone or unreadable, so leaving the user parked inside the shell
     // is the worse outcome — `authGuard` re-checks on the way back in.
+    // Released only once the session is really gone: if it is still here, the
+    // guard brings the teacher back to a report that still counts as unsaved.
     try {
       await this.session.signOut();
+      this.unsavedReport.release();
     } catch (error: unknown) {
       console.error('Sign-out did not complete cleanly', error);
     }

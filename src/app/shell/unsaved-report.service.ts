@@ -29,7 +29,11 @@ export class UnsavedReportService {
     this.formSource = () => null;
   }
 
-  /** `true` when the report may be dropped. A confirmed leave is not asked about twice. */
+  /**
+   * `true` when the report may be dropped. It only answers: the report stays
+   * unsaved until the caller's leave has really happened, so a navigation that
+   * is superseded or a sign-out that fails still asks next time.
+   */
   public async confirmLeave(): Promise<boolean> {
     const form: AbstractControl | null = this.formSource();
 
@@ -53,12 +57,15 @@ export class UnsavedReportService {
     });
 
     // Escape, a backdrop click and the browser Back button all close with `undefined`.
-    if ((await firstValueFrom(dialogRef.afterClosed())) !== true) {
-      return false;
-    }
+    return (await firstValueFrom(dialogRef.afterClosed())) === true;
+  }
 
-    form.markAsPristine();
-
-    return true;
+  /**
+   * Marks the report as given up, after a leave that has really happened but
+   * keeps the report on screen for a moment, so the guard on the way out does
+   * not ask a second time. Sign-out is the one caller.
+   */
+  public release(): void {
+    this.formSource()?.markAsPristine();
   }
 }

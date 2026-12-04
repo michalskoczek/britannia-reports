@@ -26,6 +26,7 @@
 
           <app-button
             [translateKey]="'templates.delete'"
+            [ariaLabel]="'templates.deleteNamed' | translate: { name: template.name }"
             [icon]="'delete'"
             [type]="'button'"
             [variant]="'danger'"

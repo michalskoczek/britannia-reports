@@ -70,6 +70,15 @@ describe('TemplateListComponent', () => {
     expect(names()).toEqual(['Template a', 'Template b']);
   });
 
+  it('names the template in each Delete button for screen readers', async () => {
+    await render();
+
+    expect(buttons().map((button: HTMLButtonElement) => button.getAttribute('aria-label'))).toEqual([
+      'templates.deleteNamed',
+      'templates.deleteNamed',
+    ]);
+  });
+
   it('does not read again when the list is already loaded', async () => {
     service.hasFreshTemplates.and.returnValue(true);
 

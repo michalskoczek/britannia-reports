@@ -48,11 +48,24 @@ describe('UnsavedReportService', () => {
     expect(open).toHaveBeenCalledTimes(2);
   });
 
-  it('leaves on a confirm and does not ask twice', async () => {
+  it('leaves on a confirm but keeps the report unsaved until the leave happens', async () => {
     form.markAsDirty();
     answer(true);
 
     expect(await service.confirmLeave()).toBeTrue();
+    expect(form.dirty).toBeTrue();
+
+    expect(await service.confirmLeave()).toBeTrue();
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not ask again once the leave is released', async () => {
+    form.markAsDirty();
+    answer(true);
+
+    expect(await service.confirmLeave()).toBeTrue();
+    service.release();
+
     expect(await service.confirmLeave()).toBeTrue();
     expect(open).toHaveBeenCalledTimes(1);
   });

@@ -295,6 +295,7 @@
     "save": "Save as template",
     "apply": "Apply",
     "delete": "Delete",
+    "deleteNamed": "Delete template: {{name}}",
     "retry": "Try again",
     "cancel": "Cancel",
     "loading": "Loading templates…",

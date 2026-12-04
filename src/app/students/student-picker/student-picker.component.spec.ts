@@ -335,6 +335,25 @@ describe('StudentPickerComponent', () => {
       expect(selectedId()).toBe('jan');
       expect(handoff.studentId()).toBeNull();
     });
+
+    it('is left for the next picker when this one is removed during the load', async () => {
+      let finishLoad: (students: StoredStudent[]) => void = () => undefined;
+      gateway.list.and.returnValue(new Promise<StoredStudent[]>((resolve) => (finishLoad = resolve)));
+      handoff.request('jan');
+
+      fixture = TestBed.createComponent(StudentPickerComponent);
+      fixture.componentRef.setInput('currentIdentity', identity());
+      applied = [];
+      fixture.componentInstance.apply.subscribe((payload: StudentIdentity) => applied.push(payload));
+      fixture.detectChanges();
+
+      fixture.destroy();
+      finishLoad([stored('jan', JAN)]);
+      await new Promise<void>((resolve) => setTimeout(resolve));
+
+      expect(applied).toEqual([]);
+      expect(handoff.studentId()).toBe('jan');
+    });
   });
 
   describe('picking a student', () => {

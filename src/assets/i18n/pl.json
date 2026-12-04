@@ -296,6 +296,7 @@
     "save": "Zapisz jako szablon",
     "apply": "Zastosuj",
     "delete": "Usuń",
+    "deleteNamed": "Usuń szablon: {{name}}",
     "retry": "Spróbuj ponownie",
     "cancel": "Anuluj",
     "loading": "Wczytywanie szablonów…",

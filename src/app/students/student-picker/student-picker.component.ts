@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   InputSignal,
@@ -95,6 +96,7 @@ export class StudentPickerComponent implements OnInit {
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   /**
    * The picker needs a control of its own because `app-select` is a
@@ -227,7 +229,8 @@ export class StudentPickerComponent implements OnInit {
    * report write its form and a signal input inside the pass that is checking
    * this component. Through `pick()`, so only the four identity fields are
    * written, exactly as a choice in the select would write them. An id that is
-   * not on this teacher's roster is dropped.
+   * not on this teacher's roster is dropped. A picker that is already destroyed
+   * does not take it.
    */
   private async applyHandoff(): Promise<void> {
     if (this.handoff.studentId() === null) {
@@ -235,6 +238,11 @@ export class StudentPickerComponent implements OnInit {
     }
 
     await Promise.resolve();
+
+    // A picker removed while the roster loaded (a tab switch) leaves the id for the next one.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
 
     const studentId: string | null = this.handoff.take();
 

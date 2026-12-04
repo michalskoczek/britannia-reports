@@ -266,6 +266,7 @@ Everything else the slices need is present, or enters with the first slice that 
 ## Parked
 
 - **Choose the report type from the roster's "Write a report".** The button would open a list of the four reports, and the chosen one would start with the student filled in. Why parked: user decision 2026-12-04, during S-06. Only the semester report can take a student today; the other three get the picker in S-10 to S-12 (FR-024). Revive once all three are done. S-06 ships one button that opens the semester report (`ReportStudentHandoffService`, `src/app/students/`).
+- **Ask before dropping a typed student form.** Leaving `/students` with the add/edit panel holding typed data (a header link, sign-out, or the row's "Write a report") drops it without a prompt; the unsaved prompt (`UnsavedReportService`) covers only report forms. Why parked: user decision 2026-12-04, after the S-06 implementation review (finding F4); S-06 scoped the prompt to reports. Revive by registering the panel's form with the same prompt.
 - **Angular 22.** Why parked: user decision 2026-12-03, planned in a few months. On that day the stable AngularFire accepted only Angular 21.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.

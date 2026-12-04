@@ -298,6 +298,20 @@ describe('StudentRosterComponent', () => {
 
       expect(handoff().studentId()).toBeNull();
     });
+
+    it('keeps the student of a later click when an earlier navigation is superseded', async () => {
+      listed.set([student('a', { studentName: 'Anna Nowak' }), student('b', { studentName: 'Jan Kowalski' })]);
+      let supersede: (ok: boolean) => void = () => undefined;
+      navigate.and.returnValues(new Promise<boolean>((resolve) => (supersede = resolve)), Promise.resolve(true));
+      await render();
+
+      rowButton(0, 'report').click();
+      rowButton(1, 'report').click();
+      supersede(false);
+      await settle();
+
+      expect(handoff().studentId()).toBe('b');
+    });
   });
 
   describe('the list', () => {

@@ -307,12 +307,14 @@ export class StudentRosterComponent implements OnInit {
    *
    * The id travels through an in-memory service rather than the address, so a
    * reload does not pick the student a second time and no id reaches the history.
-   * A navigation the shell refuses leaves nothing waiting.
+   * A navigation the shell refuses leaves nothing waiting. A superseded one
+   * also resolves `false`, so only this call's own student is cleared: a second
+   * click on another student must keep its id.
    */
   protected async writeReport(student: Student): Promise<void> {
     this.handoff.request(student.id);
 
-    if (!(await this.router.navigateByUrl('/'))) {
+    if (!(await this.router.navigateByUrl('/')) && this.handoff.studentId() === student.id) {
       this.handoff.clear();
     }
   }

@@ -26,6 +26,7 @@ describe('HeaderComponent', () => {
   let isDesktop: WritableSignal<boolean>;
   let signOut: jasmine.Spy;
   let confirmLeave: jasmine.Spy;
+  let release: jasmine.Spy;
   let router: Router;
   let fixture: ComponentFixture<HeaderComponent>;
 
@@ -57,6 +58,7 @@ describe('HeaderComponent', () => {
     isDesktop = signal(true);
     signOut = jasmine.createSpy('signOut').and.resolveTo();
     confirmLeave = jasmine.createSpy('confirmLeave').and.resolveTo(true);
+    release = jasmine.createSpy('release');
 
     TestBed.configureTestingModule({
       imports: [HeaderComponent],
@@ -66,7 +68,7 @@ describe('HeaderComponent', () => {
         provideRouter([{ path: '**', component: BlankComponent }]),
         { provide: SessionService, useValue: { state, signOut } },
         { provide: LayoutService, useValue: { isDesktop } },
-        { provide: UnsavedReportService, useValue: { confirmLeave } },
+        { provide: UnsavedReportService, useValue: { confirmLeave, release } },
       ],
     });
 
@@ -180,6 +182,7 @@ describe('HeaderComponent', () => {
       await settle();
 
       expect(confirmLeave).toHaveBeenCalledBefore(signOut);
+      expect(signOut).toHaveBeenCalledBefore(release);
     });
 
     it('does not happen when the teacher stays on the report', async () => {
@@ -202,6 +205,17 @@ describe('HeaderComponent', () => {
       await settle();
 
       expect(router.url).toBe('/sign-in');
+    });
+
+    it('keeps the report unsaved when the session did not go', async () => {
+      spyOn(console, 'error');
+      signOut.and.rejectWith(new Error('offline'));
+
+      await openAccount();
+      overlayButton('auth.signOut').click();
+      await settle();
+
+      expect(release).not.toHaveBeenCalled();
     });
   });
 });

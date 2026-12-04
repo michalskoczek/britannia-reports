@@ -5,6 +5,7 @@
   [class.button--danger]="variant() === 'danger'"
   [type]="type()"
   [disabled]="disabled()"
+  [attr.aria-label]="ariaLabel() ?? null"
   (click)="emitClicked()"
 >
   @if (icon()) {
