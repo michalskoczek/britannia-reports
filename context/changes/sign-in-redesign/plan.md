@@ -216,26 +216,26 @@ None. No data or rules change.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass
-- [x] 1.2 Type checking passes
-- [x] 1.3 Linting passes
+- [x] 1.1 Unit tests pass — 43e3896
+- [x] 1.2 Type checking passes — 43e3896
+- [x] 1.3 Linting passes — 43e3896
 
 #### Manual
 
-- [x] 1.4 Code review of the diff: the gateway holds no decision, the flag is read before the denial is cleared
+- [x] 1.4 Code review of the diff: the gateway holds no decision, the flag is read before the denial is cleared — 43e3896
 
 ### Phase 2: Sign-in screen in the new layout
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Type checking passes
-- [ ] 2.3 Linting passes
-- [ ] 2.4 Production build passes
+- [x] 2.1 Unit tests pass
+- [x] 2.2 Type checking passes
+- [x] 2.3 Linting passes
+- [x] 2.4 Production build passes
 
 #### Manual
 
-- [ ] 2.5 Layout at 390, 820 and 1280 px in PL and EN matches the mockup; bar shows only logo, name and PL/EN
-- [ ] 2.6 Denied state shows the red box with the address; the button opens the account chooser
-- [ ] 2.7 Failed check shows the blue box and "Try again"
-- [ ] 2.8 An allowlisted account lands on the reports shell
+- [x] 2.5 Layout at 390, 820 and 1280 px in PL and EN matches the mockup; bar shows only logo, name and PL/EN
+- [x] 2.6 Denied state shows the red box with the address; the button opens the account chooser
+- [x] 2.7 Failed check shows the blue box and "Try again"
+- [x] 2.8 An allowlisted account lands on the reports shell

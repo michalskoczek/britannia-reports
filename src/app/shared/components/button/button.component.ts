@@ -2,12 +2,13 @@ import { Component, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 
 @Component({
   selector: 'app-button',
-  imports: [MatButton, TranslatePipe, MatIcon],
+  imports: [MatButton, TranslatePipe, MatIcon, MatProgressSpinner],
   templateUrl: './button.component.html',
   styleUrl: './button.component.scss',
 })
@@ -16,6 +17,12 @@ export class ButtonComponent {
   type = input<string>('text');
   icon = input<string>();
   disabled = input<boolean>(false);
+
+  /**
+   * Shows a spinner in place of the icon and marks the button `aria-busy`. The caller still owns
+   * `disabled` and the label, so a running action reads e.g. "Connecting…" and cannot be re-clicked.
+   */
+  loading = input<boolean>(false);
 
   /** Only when the visible label alone is ambiguous, e.g. one "Delete" per row. Start it with that label. */
   ariaLabel = input<string>();

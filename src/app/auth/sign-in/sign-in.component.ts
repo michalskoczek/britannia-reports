@@ -25,6 +25,20 @@ const CANCELLED_BY_USER: readonly string[] = [
  */
 const POPUP_BLOCKED: readonly string[] = ['auth/popup-blocked', 'auth/popup-blocked-by-browser'];
 
+/**
+ * What the state box says. `denied` is the allowlist refusing the account —
+ * switch accounts; `failed` is anything the teacher can simply retry.
+ */
+export type SignInNotice =
+  | { kind: 'denied'; email: string | null }
+  | { kind: 'failed'; titleKey: string; bodyKey: string };
+
+/** Each retryable failure body has its own title, so the box headline matches what went wrong. */
+const FAILURE_TITLES: Readonly<Record<string, string>> = {
+  'auth.popupBlocked': 'auth.popupBlockedTitle',
+  'auth.verificationFailed': 'auth.verificationFailedTitle',
+};
+
 @Component({
   selector: 'app-sign-in',
   templateUrl: './sign-in.component.html',
@@ -39,29 +53,56 @@ export class SignInComponent {
   /**
    * Why the last sign-in *attempt* failed, as a translate key, or `null`.
    *
-   * Distinct from `denialKey`: that is the allowlist refusing an established
-   * session, this is the sign-in never completing in the first place.
+   * Distinct from a session denial: that is the allowlist refusing an
+   * established session, this is the sign-in never completing in the first place.
    */
   private readonly attemptFailure: WritableSignal<string | null> = signal(null);
 
   /**
-   * The translate key for why the last attempt was refused, or `null`.
+   * The one state box the screen shows, or `null` for none.
    *
    * Computed here rather than branched in the template: narrowing a
    * discriminated union across `@if` blocks is exactly the kind of thing that
-   * compiles today and stops compiling after someone adds a state.
+   * compiles today and stops compiling after someone adds a state. Folding both
+   * sources into one value also means the two boxes cannot render together.
+   *
+   * A failure of the attempt just made wins over the session's denial — it is
+   * the newer news, and the denial it replaces was cleared by that attempt.
    */
-  protected readonly denialKey: Signal<string | null> = computed(() => {
+  protected readonly notice: Signal<SignInNotice | null> = computed(() => {
+    const failureKey: string | null = this.attemptFailure();
+
+    if (failureKey !== null) {
+      return { kind: 'failed', titleKey: FAILURE_TITLES[failureKey], bodyKey: failureKey };
+    }
+
     const state: SessionState = this.session.state();
 
     if (state.status !== 'denied') {
       return null;
     }
 
-    return state.reason === 'not-allowlisted' ? 'auth.noAccess' : 'auth.verificationFailed';
+    return state.reason === 'not-allowlisted'
+      ? { kind: 'denied', email: state.email ?? null }
+      : {
+          kind: 'failed',
+          titleKey: 'auth.verificationFailedTitle',
+          bodyKey: 'auth.verificationFailed',
+        };
   });
 
-  protected readonly attemptFailureKey: Signal<string | null> = this.attemptFailure.asReadonly();
+  /**
+   * After a refusal the label stays "Sign in with Google": the session asks
+   * Google for the account chooser on that attempt, so the same button already
+   * offers another account. Only a failure the teacher can retry says so.
+   */
+  protected readonly buttonKey: Signal<string> = computed(() => {
+    if (this.pending()) {
+      return 'auth.connecting';
+    }
+
+    return this.notice()?.kind === 'failed' ? 'auth.tryAgain' : 'auth.signInWithGoogle';
+  });
 
   /**
    * True while an attempt is in flight.

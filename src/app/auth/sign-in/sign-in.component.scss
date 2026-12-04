@@ -1,35 +1,114 @@
-@use "../../../assets/styles/utils/index" as ds;
-@use "../../../assets/styles/mixins" as *;
+@use 'sass:color';
+@use '../../../assets/styles/utils/index' as ds;
 
+// No card: the mockup puts the column straight on the page background.
 .sign-in {
-  // A standalone card, so it takes a full radius — the mixin's default rounds
-  // the bottom corners only, for cards that sit under a section-title bar.
-  @include card-surface(ds.$radius-20);
-
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ds.$distance-16;
-  max-width: 480px;
-  margin: ds.$distance-40 auto 0;
-  padding: ds.$distance-32 ds.$distance-24;
+  gap: ds.$distance-24;
+  max-width: 440px;
+  margin: 0 auto;
+  padding: ds.$distance-32 ds.$distance-16 ds.$distance-40;
   text-align: center;
+
+  @include ds.breakpoint-tablet() {
+    padding: ds.$distance-40 ds.$distance-32 ds.$distance-40;
+  }
+}
+
+.sign-in-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.sign-in-heading {
+  display: flex;
+  flex-direction: column;
+  gap: ds.$distance-8;
 }
 
 .sign-in-title {
   margin: 0;
   color: ds.$britannia-blue;
   font: 600 24px/1.2 ds.$font;
+
+  @include ds.breakpoint-tablet() {
+    font-size: 26px;
+  }
 }
 
 .sign-in-lead {
   margin: 0;
   color: ds.$black-87;
-  font: 400 14px/1.5 ds.$font;
+  font:
+    400 15px/1.55 Roboto,
+    sans-serif;
+  text-wrap: pretty;
 }
 
-.sign-in-error {
-  margin: 0;
+.sign-in-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: ds.$distance-16;
+  width: 100%;
+  padding: ds.$distance-16;
+  border-radius: ds.$radius-20;
+  text-align: left;
+}
+
+// "Switch accounts": the allowlist refused this one. Tinted from the red token, not a new colour.
+.sign-in-notice--denied {
+  background: color.mix(ds.$britannia-red, ds.$white, 10%);
   color: ds.$britannia-red;
-  font: 600 14px/1.5 ds.$font;
+}
+
+// "Retry": the check or the popup failed; nothing is wrong with the account.
+.sign-in-notice--failed {
+  background: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+}
+
+.sign-in-notice-icon {
+  flex: none;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.sign-in-notice-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sign-in-notice-title {
+  font: 600 14px/1.35 ds.$font;
+}
+
+.sign-in-notice-body {
+  color: ds.$black-87;
+  font:
+    400 14px/1.45 Roboto,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+// Full width, mockup height. `app-button` owns the inner `<button>`, so reach it through the host.
+.sign-in-action {
+  display: block;
+  width: 100%;
+
+  ::ng-deep .button {
+    width: 100%;
+    height: 48px;
+    font-size: 15px;
+  }
 }

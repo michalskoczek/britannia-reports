@@ -13,10 +13,24 @@ describe('SignInComponent', () => {
   let navigate: jasmine.Spy;
   let fixture: ComponentFixture<SignInComponent>;
 
-  const errorTexts = (): string[] =>
-    Array.from(fixture.nativeElement.querySelectorAll('.sign-in-error')).map((element) =>
-      (element as HTMLElement).textContent!.trim(),
-    );
+  // The test translate service has no loader, so `translate` renders each key as itself and a
+  // key's appearance in the DOM is what these assertions check.
+  const notices = (): HTMLElement[] =>
+    Array.from(fixture.nativeElement.querySelectorAll('[role="alert"]'));
+
+  const noticeBodies = (): string[] =>
+    notices().map((notice) => notice.querySelector('.sign-in-notice-body')!.textContent!.trim());
+
+  const button = (): HTMLButtonElement => fixture.nativeElement.querySelector('button');
+
+  // Material projects a `mat-icon` outside the label span, so this reads the label alone.
+  const buttonLabel = (): string => button().querySelector('.mdc-button__label')!.textContent!.trim();
+
+  const pressAndSettle = async (): Promise<void> => {
+    button().click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
 
   beforeEach(async () => {
     state = signal<SessionState>({ status: 'anonymous' });
@@ -38,19 +52,19 @@ describe('SignInComponent', () => {
     fixture.detectChanges();
   });
 
-  it('renders with no error message for an anonymous visitor', () => {
-    expect(fixture.nativeElement.querySelector('button')).toBeTruthy();
-    expect(errorTexts()).toEqual([]);
+  it('shows no box and the plain label to an anonymous visitor', () => {
+    expect(notices()).toEqual([]);
+    expect(buttonLabel()).toBe('auth.signInWithGoogle');
   });
 
   it('starts a sign-in when the button is pressed', () => {
-    fixture.nativeElement.querySelector('button').click();
+    button().click();
 
     expect(signIn).toHaveBeenCalled();
   });
 
   it('leaves the sign-in route once the sign-in completes', async () => {
-    fixture.nativeElement.querySelector('button').click();
+    button().click();
     await fixture.whenStable();
 
     // Guards only run on activation, so without this navigation a successful
@@ -62,35 +76,74 @@ describe('SignInComponent', () => {
     signIn.and.rejectWith({ code: 'auth/popup-blocked' });
     spyOn(console, 'error');
 
-    fixture.nativeElement.querySelector('button').click();
+    button().click();
     await fixture.whenStable();
 
     expect(navigate).not.toHaveBeenCalled();
   });
 
-  it('shows the no-access message for an account that is not on the allowlist', () => {
+  it('shows a busy, disabled button while the attempt is in flight', () => {
+    signIn.and.returnValue(new Promise<void>(() => undefined));
+
+    button().click();
+    fixture.detectChanges();
+
+    expect(buttonLabel()).toBe('auth.connecting');
+    expect(button().disabled).toBeTrue();
+    expect(button().querySelector('mat-progress-spinner')).not.toBeNull();
+  });
+
+  it('names the refused address in the no-access box and keeps the label', () => {
+    state.set({ status: 'denied', reason: 'not-allowlisted', email: 'jan@example.com' });
+    fixture.detectChanges();
+
+    expect(notices().length).toBe(1);
+    expect(notices()[0].classList).toContain('sign-in-notice--denied');
+    expect(notices()[0].textContent).toContain('auth.noAccessTitle');
+    expect(noticeBodies()).toEqual(['auth.noAccessWithEmail']);
+    expect(buttonLabel()).toBe('auth.signInWithGoogle');
+  });
+
+  it('falls back to the generic no-access text when no address is known', () => {
     state.set({ status: 'denied', reason: 'not-allowlisted' });
     fixture.detectChanges();
 
-    expect(errorTexts()).toEqual(['auth.noAccess']);
+    expect(noticeBodies()).toEqual(['auth.noAccess']);
   });
 
-  it('shows the verification-failed message when the lookup itself failed', () => {
+  it('shows the retry box, not the no-access box, when the lookup itself failed', () => {
     state.set({ status: 'denied', reason: 'lookup-failed' });
     fixture.detectChanges();
 
-    expect(errorTexts()).toEqual(['auth.verificationFailed']);
+    expect(notices().length).toBe(1);
+    expect(notices()[0].classList).toContain('sign-in-notice--failed');
+    expect(notices()[0].textContent).toContain('auth.verificationFailedTitle');
+    expect(noticeBodies()).toEqual(['auth.verificationFailed']);
+    expect(buttonLabel()).toBe('auth.tryAgain');
   });
 
-  it('shows the blocked-popup message when the popup never opened', async () => {
+  it('shows the retry box with the blocked-popup message when the popup never opened', async () => {
     signIn.and.rejectWith({ code: 'auth/popup-blocked' });
     spyOn(console, 'error');
 
-    fixture.nativeElement.querySelector('button').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await pressAndSettle();
 
-    expect(errorTexts()).toEqual(['auth.popupBlocked']);
+    expect(notices()[0].classList).toContain('sign-in-notice--failed');
+    expect(notices()[0].textContent).toContain('auth.popupBlockedTitle');
+    expect(noticeBodies()).toEqual(['auth.popupBlocked']);
+    expect(buttonLabel()).toBe('auth.tryAgain');
+  });
+
+  it('never shows the two boxes together', async () => {
+    state.set({ status: 'denied', reason: 'not-allowlisted', email: 'jan@example.com' });
+    signIn.and.rejectWith({ code: 'auth/popup-blocked' });
+    spyOn(console, 'error');
+
+    await pressAndSettle();
+
+    // The failed attempt is the newer news, so it replaces the denial.
+    expect(notices().length).toBe(1);
+    expect(noticeBodies()).toEqual(['auth.popupBlocked']);
   });
 
   it('does not blame the pop-up blocker for a configuration failure', async () => {
@@ -99,20 +152,17 @@ describe('SignInComponent', () => {
     signIn.and.rejectWith({ code: 'auth/unauthorized-domain' });
     spyOn(console, 'error');
 
-    fixture.nativeElement.querySelector('button').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await pressAndSettle();
 
-    expect(errorTexts()).toEqual(['auth.verificationFailed']);
+    expect(noticeBodies()).toEqual(['auth.verificationFailed']);
   });
 
   it('stays silent when the user simply closes the popup', async () => {
     signIn.and.rejectWith({ code: 'auth/popup-closed-by-user' });
 
-    fixture.nativeElement.querySelector('button').click();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    await pressAndSettle();
 
-    expect(errorTexts()).toEqual([]);
+    expect(notices()).toEqual([]);
+    expect(buttonLabel()).toBe('auth.signInWithGoogle');
   });
 });

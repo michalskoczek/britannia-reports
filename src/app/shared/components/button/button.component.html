@@ -6,9 +6,17 @@
   [type]="type()"
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-busy]="loading() ? 'true' : null"
   (click)="emitClicked()"
 >
-  @if (icon()) {
+  @if (loading()) {
+  <mat-progress-spinner
+    class="button-spinner"
+    mode="indeterminate"
+    [diameter]="18"
+    [strokeWidth]="2"
+  ></mat-progress-spinner>
+  } @else if (icon()) {
   <mat-icon class="material-symbols-outlined">{{ icon() }}</mat-icon>
   }
 

@@ -13,6 +13,18 @@
   letter-spacing: 0.1px;
 }
 
+// Sits where the icon would, so it takes the icon's gap to the label. `currentColor` keeps it the
+// label's colour on every variant, including a disabled button.
+.button-spinner {
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: currentColor,
+    )
+  );
+
+  margin-right: ds.$distance-8;
+}
+
 // Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis than the
 // primary variant so they do not compete with the form's submit button. The fill is the same token
 // the `app-section-title` bar uses, so the two read as one family.
