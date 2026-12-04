@@ -227,8 +227,8 @@ Prove the PDF is unchanged and record the new controls.
 
 #### Automated
 
-- [ ] 1.1 Specs for the three controls pass
-- [ ] 1.2 Lint and types pass
+- [x] 1.1 Specs for the three controls pass
+- [x] 1.2 Lint and types pass
 
 ### Phase 2: Adopt the controls in the semester form
 

@@ -1,0 +1,34 @@
+@if (label(); as text) {
+  <span class="label" [id]="labelId">
+    {{ text | translate }}
+    @if (required()) {
+      <span class="asterisk" aria-hidden="true">*</span>
+    }
+  </span>
+}
+
+<div
+  class="chips"
+  [attr.role]="multiple() ? 'group' : 'radiogroup'"
+  [attr.aria-labelledby]="label() ? labelId : null"
+  [attr.aria-label]="!label() && ariaLabel() ? (ariaLabel() | translate) : null"
+  [attr.aria-required]="!multiple() && required() ? true : null"
+  [attr.aria-disabled]="disabled() ? true : null"
+  (focusout)="onFocusOut($event)"
+>
+  @for (item of items(); track item.value) {
+    <label class="chip" [class.chip--disabled]="disabled()">
+      <input
+        #box
+        class="input"
+        [type]="multiple() ? 'checkbox' : 'radio'"
+        [attr.name]="multiple() ? null : name"
+        [value]="item.value"
+        [checked]="isSelected(item.value)"
+        [disabled]="disabled()"
+        (change)="multiple() ? toggle(item.value, box.checked) : choose(item.value)"
+      />
+      {{ item.label | translate }}
+    </label>
+  }
+</div>

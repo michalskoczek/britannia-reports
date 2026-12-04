@@ -1,0 +1,48 @@
+<div class="row" [class.row--error]="isError()">
+  @if (label(); as text) {
+    <span class="label" [id]="labelId">
+      {{ text | translate }}
+      @if (required()) {
+        <span class="asterisk" aria-hidden="true">*</span>
+      }
+    </span>
+  }
+
+  <div
+    class="scores"
+    role="radiogroup"
+    [attr.aria-labelledby]="label() ? labelId : null"
+    [attr.aria-describedby]="sentenceId"
+    [attr.aria-required]="required() ? true : null"
+    [attr.aria-invalid]="isError() ? true : null"
+    [attr.aria-disabled]="disabled() ? true : null"
+    (focusout)="onFocusOut($event)"
+  >
+    @for (option of options(); track option.value) {
+      <label class="score" [class.score--disabled]="disabled()">
+        <input
+          class="radio"
+          type="radio"
+          [name]="name"
+          [value]="option.value"
+          [checked]="option.value === value()"
+          [disabled]="disabled()"
+          (change)="select(option.value)"
+        />
+        {{ option.score }}
+      </label>
+    }
+  </div>
+
+  <p class="sentence" [class.sentence--empty]="!selected()" [id]="sentenceId">
+    @if (selected(); as option) {
+      {{ stripScorePrefix(option.label | translate) }}
+    } @else {
+      {{ 'formControls.rating.emptyHint' | translate }}
+    }
+  </p>
+
+  @if (isError()) {
+    <p class="error" role="alert">{{ errorMessage() | translate }}</p>
+  }
+</div>
