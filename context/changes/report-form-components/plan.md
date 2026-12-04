@@ -234,22 +234,33 @@ Prove the PDF is unchanged and record the new controls.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass
-- [x] 2.2 Lint, types and build pass
+- [x] 2.1 Unit tests pass — b499d73
+- [x] 2.2 Lint, types and build pass — b499d73
 - [ ] 2.3 E2E spec still finds its controls
 
 #### Manual
 
-- [x] 2.4 Three widths, PL and EN, mouse and keyboard, no console errors
-- [x] 2.5 Sex switch keeps the chosen score
-- [x] 2.6 Template teachers show as selected chips
+- [x] 2.4 Three widths, PL and EN, mouse and keyboard, no console errors — b499d73
+- [x] 2.5 Sex switch keeps the chosen score — b499d73
+- [x] 2.6 Template teachers show as selected chips — b499d73
 
 ### Phase 3: PDF fidelity and documentation
 
 #### Automated
 
-- [ ] 3.1 test:capture produces eight PDFs
+- [x] 3.1 test:capture produces eight PDFs
 
 #### Manual
 
-- [ ] 3.2 PDF comparison shows no difference
+- [x] 3.2 PDF comparison shows no difference
+
+### PDF fidelity check
+
+- Date: 2026-12-04
+- Report types compared: all four, all eight fixtures
+- Before: trimester/semester — committed references; all eight — capture from `src/` at 528c358
+  (checked out in this worktree, same machine and dependencies, then restored to HEAD)
+- Byte check (§7, `cmp -l`): every pair has identical size; every differing byte lies in the
+  creation-date string or the trailer `/ID` — content streams byte-identical, including against the references
+- Visual check (§6): owner's side-by-side review, 2026-12-04
+- Verdict: no visible differences
