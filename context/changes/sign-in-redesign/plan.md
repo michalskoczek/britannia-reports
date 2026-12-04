@@ -228,14 +228,14 @@ None. No data or rules change.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass
-- [x] 2.2 Type checking passes
-- [x] 2.3 Linting passes
-- [x] 2.4 Production build passes
+- [x] 2.1 Unit tests pass — daa6843
+- [x] 2.2 Type checking passes — daa6843
+- [x] 2.3 Linting passes — daa6843
+- [x] 2.4 Production build passes — daa6843
 
 #### Manual
 
-- [x] 2.5 Layout at 390, 820 and 1280 px in PL and EN matches the mockup; bar shows only logo, name and PL/EN
-- [x] 2.6 Denied state shows the red box with the address; the button opens the account chooser
-- [x] 2.7 Failed check shows the blue box and "Try again"
-- [x] 2.8 An allowlisted account lands on the reports shell
+- [x] 2.5 Layout at 390, 820 and 1280 px in PL and EN matches the mockup; bar shows only logo, name and PL/EN — daa6843
+- [x] 2.6 Denied state shows the red box with the address; the button opens the account chooser — daa6843
+- [x] 2.7 Failed check shows the blue box and "Try again" — daa6843
+- [x] 2.8 An allowlisted account lands on the reports shell — daa6843
