@@ -815,3 +815,154 @@ describe('SemestrReportComponent — the sex-driven mark remap', () => {
     expect(component.form.get('pronunciation')!.value).toBe('X zdanie z poprzedniej wersji listy');
   });
 });
+
+/**
+ * `S-08` replaced the six mark selects, the teachers multi-select and the three recommendation radios with
+ * `app-rating`, `app-chips` and `app-choice-cards`. The PDF builder and stored templates read the same
+ * control names, so the claim is that a choice made through the new controls leaves exactly the value the
+ * old one left: the mark sentence (not its label), the teachers in option order, the radio's string.
+ */
+describe('SemestrReportComponent — shared report controls keep the form values', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+
+  const host = (control: string): HTMLElement =>
+    fixture.nativeElement.querySelector(`[formControlName="${control}"]`) as HTMLElement;
+  const inputs = (control: string): HTMLInputElement[] => Array.from(host(control).querySelectorAll('input'));
+
+  const sexAwareLists: Record<string, Marks[]> = {
+    pronunciation: pronunciationMarks,
+    vocabulary: vocabularyMarks,
+    prepareToLecture: prepareToLectureMarks,
+    homeworks: homeworksMarks,
+    involvement: involvementMarks,
+    behaviour: behaviourMarks,
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('keeps every descriptive list in Five, Four, Three, Two order — the rating buttons are labelled by position', () => {
+    Object.entries(sexAwareLists).forEach(([control, list]: [string, Marks[]]) => {
+      const order: string[] = list.map((mark: Marks) => mark.viewValue.match(/Mark(Five|Four|Three|Two)ViewValue/)?.[1] ?? '?');
+      const orderFemale: string[] = list.map(
+        (mark: Marks) => (mark.viewValueFemale ?? '').match(/Mark(Five|Four|Three|Two)ViewValue/)?.[1] ?? '?',
+      );
+
+      expect(order).withContext(control).toEqual(['Five', 'Four', 'Three', 'Two']);
+      expect(orderFemale).withContext(`${control} (female)`).toEqual(['Five', 'Four', 'Three', 'Two']);
+    });
+  });
+
+  it('shows the scores 5, 4, 3, 2 on every mark', () => {
+    Object.keys(sexAwareLists).forEach((control: string) => {
+      const scores: string[] = Array.from(host(control).querySelectorAll('.score')).map(
+        (label: Element) => label.textContent!.trim(),
+      );
+
+      expect(scores).withContext(control).toEqual(['5', '4', '3', '2']);
+    });
+  });
+
+  it('writes the sentence of the clicked score in the form`s gender, as the select did', () => {
+    component.form.get('sex')!.setValue(Sex.MALE);
+    fixture.detectChanges();
+
+    Object.entries(sexAwareLists).forEach(([control, list]: [string, Marks[]]) => {
+      inputs(control)[1].click();
+
+      expect(component.form.get(control)!.value).withContext(control).toBe(list[1].value);
+    });
+
+    component.form.get('sex')!.setValue(Sex.FEMALE);
+    fixture.detectChanges();
+
+    Object.entries(sexAwareLists).forEach(([control, list]: [string, Marks[]]) => {
+      expect(component.form.get(control)!.value).withContext(control).toBe(list[1].valueFemale as string);
+      expect(inputs(control)[1].checked).withContext(`${control} still on 4`).toBeTrue();
+
+      inputs(control)[3].click();
+
+      expect(component.form.get(control)!.value).withContext(control).toBe(list[3].valueFemale as string);
+    });
+  });
+
+  it('writes the chosen teachers in list order, whatever order they were clicked in', () => {
+    inputs('teachers')[3].click();
+    inputs('teachers')[0].click();
+
+    expect(component.form.get('teachers')!.value).toEqual([component.teachers[0], component.teachers[3]]);
+
+    inputs('teachers')[0].click();
+    inputs('teachers')[3].click();
+
+    expect(component.form.get('teachers')!.value).toEqual([]);
+  });
+
+  it('shows a template`s teachers as chosen chips', () => {
+    component.applyTemplateFields({
+      ...TEMPLATE_DOMAIN_DEFAULTS,
+      teachers: [component.teachers[1], component.teachers[4]],
+    });
+    fixture.detectChanges();
+
+    const checked: number[] = inputs('teachers')
+      .map((input: HTMLInputElement, index: number) => (input.checked ? index : -1))
+      .filter((index: number) => index >= 0);
+
+    expect(checked).toEqual([1, 4]);
+  });
+
+  it('keeps the recommendation cards disabled until a recommendation is added', () => {
+    expect(inputs('examRecommendationOptions').every((input: HTMLInputElement) => input.disabled)).toBeTrue();
+
+    component.form.get('isExamRecommendation')!.setValue(true);
+    fixture.detectChanges();
+
+    expect(inputs('examRecommendationOptions').some((input: HTMLInputElement) => input.disabled)).toBeFalse();
+  });
+
+  it('writes the radio values and runs the same side effects as the radios did', () => {
+    component.form.get('isExamRecommendation')!.setValue(true);
+    fixture.detectChanges();
+
+    inputs('examRecommendationOptions')[2].click();
+    fixture.detectChanges();
+
+    expect(component.form.get('examRecommendationOptions')!.value).toBe('3');
+    expect(component.isChecked).toBeTrue();
+
+    component.form.get('examRecommendationResult')!.setValue('A2 Flyers');
+    inputs('examRecommendationOptions')[0].click();
+    fixture.detectChanges();
+
+    expect(component.form.get('examRecommendationOptions')!.value).toBe('1');
+    expect(component.isChecked).toBeFalse();
+    expect(component.form.get('examRecommendationResult')!.value).toBeNull();
+
+    inputs('examRecommendationOptions')[1].click();
+
+    expect(component.form.get('examRecommendationOptions')!.value).toBe('2');
+  });
+
+  it('runs no recommendation side effect on a form write', () => {
+    component.form.patchValue({ isExamRecommendation: true, examRecommendationOptions: '3' });
+    fixture.detectChanges();
+
+    expect(inputs('examRecommendationOptions')[2].checked).toBeTrue();
+    expect(component.isChecked).toBeFalse();
+  });
+});

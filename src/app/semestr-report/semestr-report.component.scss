@@ -94,6 +94,16 @@
   }
 }
 
+// The six descriptive marks, one `app-rating` per row, separated by a hairline so a teacher scanning
+// down the scores can tell which sentence belongs to which mark.
+.mark-list {
+  margin-bottom: ds.$distance-16;
+
+  > app-rating + app-rating {
+    border-top: 1px solid ds.$black-08;
+  }
+}
+
 // `mat-radio-group` lays its buttons out inline. Stacking is for options that are
 // whole sentences, or that sit in a column too narrow to hold two of them.
 .radio-stack {

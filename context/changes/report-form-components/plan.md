@@ -227,22 +227,22 @@ Prove the PDF is unchanged and record the new controls.
 
 #### Automated
 
-- [x] 1.1 Specs for the three controls pass
-- [x] 1.2 Lint and types pass
+- [x] 1.1 Specs for the three controls pass — 983fc46
+- [x] 1.2 Lint and types pass — 983fc46
 
 ### Phase 2: Adopt the controls in the semester form
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Lint, types and build pass
+- [x] 2.1 Unit tests pass
+- [x] 2.2 Lint, types and build pass
 - [ ] 2.3 E2E spec still finds its controls
 
 #### Manual
 
-- [ ] 2.4 Three widths, PL and EN, mouse and keyboard, no console errors
-- [ ] 2.5 Sex switch keeps the chosen score
-- [ ] 2.6 Template teachers show as selected chips
+- [x] 2.4 Three widths, PL and EN, mouse and keyboard, no console errors
+- [x] 2.5 Sex switch keeps the chosen score
+- [x] 2.6 Template teachers show as selected chips
 
 ### Phase 3: PDF fidelity and documentation
 

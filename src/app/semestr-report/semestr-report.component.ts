@@ -59,6 +59,10 @@ import { TemplatePanelComponent } from '../templates/template-panel/template-pan
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { counterpartValue } from '../helper/marks/sex-variant';
+import { RatingComponent } from '../shared/components/form/rating/rating.component';
+import { RatingOption } from '../shared/components/form/rating/rating-option';
+import { ChipsComponent } from '../shared/components/form/chips/chips.component';
+import { ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -91,6 +95,16 @@ const MARK_CONTROLS: readonly { control: string; list: Marks[] }[] = [
  * selecting it leaves the control `undefined`. That is what
  * `toStoredMaterial` / `toControlMaterial` translate around.
  */
+/**
+ * The score each descriptive-mark button shows, by position. Every sex-aware list in `shared/marks.ts`
+ * runs Five, Four, Three, Two; a spec asserts it, so a reordered list fails a test instead of
+ * mislabelling the buttons.
+ */
+const MARK_SCORES: readonly string[] = ['5', '4', '3', '2'];
+
+/** The exam-recommendation value whose choice opens the exam select (`onCheckboxChange`). */
+const RECOMMEND_EXAM = '3';
+
 const BOOK_FROM_LIST = '1';
 const OWN_BOOK_TITLE = '2';
 
@@ -195,6 +209,9 @@ const toControlDate = (value: unknown): Date | null =>
     ButtonComponent,
     TemplatePanelComponent,
     StudentPickerComponent,
+    RatingComponent,
+    ChipsComponent,
+    ChoiceCardsComponent,
   ],
 })
 export class SemestrReportComponent implements OnInit {
@@ -290,19 +307,38 @@ export class SemestrReportComponent implements OnInit {
     value: mark.value,
   }));
 
-  private readonly markOptionsCache = new Map<Marks[], { isMale: boolean; options: SelectOptions<string>[] }>();
+  /**
+   * The three exam-recommendation cards. Values and labels are exactly the ones the radio buttons
+   * carried, so `examRecommendationOptions` and the PDF see no change.
+   */
+  protected readonly examRecommendationCards: SelectOptions<string>[] = [
+    {
+      label: 'Rekomendacje egzaminacyjne zostaną przekazane po kolejnym próbnym teście Cambridge.',
+      value: '1',
+    },
+    {
+      label: 'Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: '2',
+    },
+    {
+      label: 'Rekomenduję wzięcie udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: RECOMMEND_EXAM,
+    },
+  ];
+
+  private readonly markOptionsCache = new Map<Marks[], { isMale: boolean; options: RatingOption[] }>();
 
   /**
-   * The descriptive-mark selects used to flip both label and value inline
-   * (`sex === MALE ? mark.value : mark.valueFemale`). `app-select` binds `item.value`, so the
+   * The descriptive marks used to flip both label and value inline
+   * (`sex === MALE ? mark.value : mark.valueFemale`). `app-rating` binds `option.value`, so the
    * sex-awareness moves from the binding into the option list — the value written into the control is
    * unchanged for identical user input.
    *
    * Results are cached per source list and invalidated when `sex` flips, so the template gets the same
    * array reference on every change-detection pass. Returning a fresh array each pass would make the
-   * signal input dirty forever.
+   * signal input dirty forever. `score` is the button label, taken from the position (`MARK_SCORES`).
    */
-  protected markOptions(list: Marks[]): SelectOptions<string>[] {
+  protected markOptions(list: Marks[]): RatingOption[] {
     const isMale = this.form.controls['sex'].value === Sex.MALE;
     const cached = this.markOptionsCache.get(list);
 
@@ -310,7 +346,8 @@ export class SemestrReportComponent implements OnInit {
       return cached.options;
     }
 
-    const options: SelectOptions<string>[] = list.map((mark) => ({
+    const options: RatingOption[] = list.map((mark: Marks, index: number) => ({
+      score: MARK_SCORES[index],
       label: (isMale ? mark.viewValue : mark.viewValueFemale) as string,
       value: (isMale ? mark.value : mark.valueFemale) as string,
     }));
@@ -604,6 +641,18 @@ export class SemestrReportComponent implements OnInit {
 
   public onCheckboxChange(): void {
     this.isChecked = !this.isChecked;
+  }
+
+  /**
+   * The cards call the same handlers the three radio buttons did, chosen by value. Like a radio's
+   * `change`, `selectionChange` fires only when a card becomes chosen, never on a form write.
+   */
+  protected onRecommendationChoice(value: string): void {
+    if (value === RECOMMEND_EXAM) {
+      this.onCheckboxChange();
+    } else {
+      this.onCheckboxChangeRecommendation();
+    }
   }
 
   public onCheckboxChangeRecommendation(): void {
