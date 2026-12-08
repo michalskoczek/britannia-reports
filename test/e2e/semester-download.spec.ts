@@ -46,26 +46,18 @@ async function selectOption(page: Page, label: string, optionName: string): Prom
 }
 
 /**
- * Opens a `mat-select` by its label, takes whichever option is offered first,
- * and asserts the control ended up holding it.
+ * Picks a score on one descriptive-mark rating (`app-rating`) and asserts it is the one chosen.
  *
- * Only for controls whose value this test has no opinion about — here the six
- * descriptive marks, because the claim is that a complete report yields a file,
- * not that it carries a particular grade. The read-back keeps the positional
- * pick honest: a blind `.first()` click would let a reordered or emptied option
- * list quietly change what was filled while still passing.
+ * The rating is a radio group named by the mark, with one radio per score, so it is reached by role and
+ * accessible name rather than by position. The score itself carries no meaning here — the claim is that a
+ * complete report yields a file, not that it carries a particular grade — but naming it keeps a
+ * reordered or emptied score list from quietly changing what was filled while still passing.
  */
-async function selectFirstOfferedOption(page: Page, label: string): Promise<void> {
-  const combobox = page.getByRole('combobox', { name: label });
-  await combobox.click();
+async function chooseScore(page: Page, mark: string, score: string): Promise<void> {
+  const radio = page.getByRole('radiogroup', { name: mark }).getByRole('radio', { name: score, exact: true });
+  await radio.check();
 
-  const listbox = page.getByRole('listbox');
-  const option = listbox.getByRole('option').first();
-  const chosen = (await option.innerText()).trim();
-  await option.click();
-
-  await expect(listbox).toHaveCount(0);
-  await expect(combobox).toContainText(chosen);
+  await expect(radio).toBeChecked();
 }
 
 test('Risk #1 delivery: the semester report download click ends in a PDF file', async ({
@@ -82,9 +74,8 @@ test('Risk #1 delivery: the semester report download click ends in a PDF file', 
     await page.getByRole('textbox', { name: 'Imię i nazwisko ucznia' }).fill(studentName);
 
     // Named, not positional, and set before the marks: `markOptions()` builds
-    // each mark's option list from the current `sex`
-    // (`semestr-report.component.ts:305-321`), so changing it afterwards
-    // rewrites all six controls.
+    // each mark's option list from the current `sex`, so changing it
+    // afterwards rewrites all six controls.
     // `Uczeń/Uczennica` — no spaces around the slash. `pl.json:19` (`maleFemale`)
     // is the report form's own label; the seed's spaced variant belongs to the
     // picker quick-add, which this spec does not open.
@@ -98,7 +89,7 @@ test('Risk #1 delivery: the semester report download click ends in a PDF file', 
       'Zaangażowanie',
       'Zachowanie',
     ]) {
-      await selectFirstOfferedOption(page, mark);
+      await chooseScore(page, mark, '5');
     }
   });
 

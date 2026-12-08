@@ -95,14 +95,16 @@
             [itemList]="classes"
             [errorMessage]="'fieldIsRequired'"
           ></app-select>
+        </div>
 
-          <app-select
-            class="field-half"
+        <div class="field-row">
+          <app-chips
+            class="field-full"
             formControlName="teachers"
             [label]="'teachers'"
             [multiple]="true"
-            [itemList]="teachers"
-          ></app-select>
+            [options]="teachers"
+          ></app-chips>
         </div>
 
         <div class="field-row">
@@ -167,7 +169,7 @@
     <!--
       The grade scale is a reference the teacher reads while filling the
       descriptive marks beside it, so the two belong on one line. Deliberately
-      unequal: the scale is a narrow two-column table and the six mark selects
+      unequal: the scale is a narrow two-column table and the six mark ratings
       need the room.
     -->
     <div class="section-row section-row--grades">
@@ -196,64 +198,49 @@
 
       <section class="form-section section-col-wide">
         <app-form-wrapper [sectionTitle]="'descriptiveGrade'">
-          <div class="field-row">
-            <app-select
-              class="field-half"
+          <div class="mark-list">
+            <app-rating
               formControlName="pronunciation"
               [label]="'pronunciation'"
               [required]="true"
-              [itemList]="markOptions(pronunciationMarks)"
+              [options]="markOptions(pronunciationMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
-
-            <app-select
-              class="field-half"
+            ></app-rating>
+            <app-rating
               formControlName="vocabulary"
               [label]="'vocabulary'"
               [required]="true"
-              [itemList]="markOptions(vocabularyMarks)"
+              [options]="markOptions(vocabularyMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
-          </div>
-
-          <div class="field-row">
-            <app-select
-              class="field-half"
+            ></app-rating>
+            <app-rating
               formControlName="prepareToLecture"
               [label]="'preparationForClasses'"
               [required]="true"
-              [itemList]="markOptions(prepareToLectureMarks)"
+              [options]="markOptions(prepareToLectureMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
-
-            <app-select
-              class="field-half"
+            ></app-rating>
+            <app-rating
               formControlName="homeworks"
               [label]="'homework'"
               [required]="true"
-              [itemList]="markOptions(homeworksMarks)"
+              [options]="markOptions(homeworksMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
-          </div>
-
-          <div class="field-row">
-            <app-select
-              class="field-half"
+            ></app-rating>
+            <app-rating
               formControlName="involvement"
               [label]="'engagement'"
               [required]="true"
-              [itemList]="markOptions(involvementMarks)"
+              [options]="markOptions(involvementMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
-
-            <app-select
-              class="field-half"
+            ></app-rating>
+            <app-rating
               formControlName="behaviour"
               [label]="'behaviourInClass'"
               [required]="true"
-              [itemList]="markOptions(behaviourMarks)"
+              [options]="markOptions(behaviourMarks)"
               [errorMessage]="'fieldIsRequired'"
-            ></app-select>
+            ></app-rating>
           </div>
 
           <div class="field-row">
@@ -305,44 +292,14 @@
         </div>
 
         <div class="field-row">
-          <!--
-            One option per line. These three are whole sentences, and side by
-            side they read as one run-on paragraph with radio buttons in it —
-            the teacher has to parse where each option ends before they can
-            choose one.
-          -->
-          <mat-radio-group class="radio-stack" formControlName="examRecommendationOptions">
-            <mat-radio-button
-              value="1"
-              [disabled]="!form.controls['isExamRecommendation'].value"
-              (change)="onCheckboxChangeRecommendation()"
-            >
-              {{
-                "Rekomendacje egzaminacyjne zostaną przekazane po kolejnym próbnym teście Cambridge."
-                  | translate
-              }}
-            </mat-radio-button>
-            <mat-radio-button
-              value="2"
-              [disabled]="!form.controls['isExamRecommendation'].value"
-              (change)="onCheckboxChangeRecommendation()"
-            >
-              {{
-                "Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym."
-                  | translate
-              }}
-            </mat-radio-button>
-            <mat-radio-button
-              value="3"
-              [disabled]="!form.controls['isExamRecommendation'].value"
-              (change)="onCheckboxChange()"
-            >
-              {{
-                "Rekomenduję wzięcie udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym."
-                  | translate
-              }}
-            </mat-radio-button>
-          </mat-radio-group>
+          <app-choice-cards
+            class="field-full"
+            formControlName="examRecommendationOptions"
+            [ariaLabel]="'examRecommendations'"
+            [options]="examRecommendationCards"
+            [locked]="!form.controls['isExamRecommendation'].value"
+            (selectionChange)="onRecommendationChoice($event)"
+          ></app-choice-cards>
         </div>
 
         @if (isChecked) {

@@ -1,0 +1,28 @@
+@if (label(); as text) {
+  <span class="label" [id]="labelId">{{ text | translate }}</span>
+}
+
+<div
+  class="cards"
+  role="radiogroup"
+  [attr.aria-labelledby]="label() ? labelId : null"
+  [attr.aria-label]="!label() && ariaLabel() ? (ariaLabel() | translate) : null"
+  [attr.aria-disabled]="isDisabled() ? true : null"
+  (focusout)="onFocusOut($event)"
+>
+  @for (option of options(); track option.value) {
+    <label class="choice" [class.choice--disabled]="isDisabled()">
+      <input
+        class="radio"
+        type="radio"
+        [name]="name"
+        [value]="option.value"
+        [checked]="option.value === value()"
+        [disabled]="isDisabled()"
+        (change)="select(option.value)"
+      />
+      <span class="choice-mark" aria-hidden="true"></span>
+      <span class="text">{{ option.label | translate }}</span>
+    </label>
+  }
+</div>

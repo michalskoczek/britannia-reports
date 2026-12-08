@@ -209,11 +209,14 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | `app-form-wrapper` | `[sectionTitle]`, content projected | `teddy-eddie-report.component.html:4`, `semestr-report.component.html:4`, `year-report.component.html:4`, `cambridge-report.component.html:4` |
 | `app-section-title` | `[sectionTitle]` (translate key) | `teddy-eddie-report.component.html:11`, `semestr-report.component.html:135`, `year-report.component.html:114` |
 | `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-form.component.html:2`, `semestr-report.component.html:22`, `exam-term-rows.component.html:26` (`[type]="'number'"`) |
-| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-form.component.html:9`, `semestr-report.component.html:70` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
+| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-form.component.html:9`, `year-report.component.html:33` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html:124`, `year-report.component.html:282` |
 | `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html:48` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
 | `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html:353` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
 | `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN) |
+| `app-choice-cards` | `formControlName`, `[options]` (`SelectOptions<string>[]`), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation) |
+| `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`) |
+| `app-rating` | `formControlName`, `[options]` (`RatingOption[]` — `{ score, label, value }`), `[label]`, `[required]`, `[errorMessage]` | `semestr-report.component.html` (the six descriptive marks) |
 
 ### Choosing a form-field component
 
@@ -229,6 +232,20 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   `radiogroup`, so the keyboard and screen readers get radio behaviour for free. The chosen option is
   filled, with no check icon; a required segment with no value has a red frame; clicking the chosen option
   does not clear it. Prefer `app-select` once the options no longer fit on one line at 390 px.
+- One of a few options too long for a segment, each worth reading in full → **`app-choice-cards`**.
+  Native radios, one card per option with a radio mark, in a grid that drops to one column below 640 px.
+  `(selectionChange)` fires on a user choice only, like `app-select`'s, so hang side effects on it.
+- Several short options to tick, or one short option out of a list that wraps → **`app-chips`**.
+  `[multiple]` uses native checkboxes and emits the chosen values **in option order**, `[]` when all are
+  cleared — the same array `mat-select` multiple produced, so a value read with `join()` does not change.
+  Without `[multiple]` it is native radios over `string | null`.
+- A graded mark whose value is a sentence → **`app-rating`**. Score buttons (5 / 4 / 3 / 2) plus the
+  chosen option's translated label, with its leading `"5 – "` prefix removed, under them; a hint when
+  empty. It writes `option.value`, never the label. The red frame appears only once the control is
+  touched or dirty, like `app-select` and unlike `app-segment`. Re-clicking the chosen score does not
+  clear it.
+- A long list, or one that none of these fits → **`app-select`** still. Frequency, signature, class, course,
+  book and exam stay selects in the semester form on purpose.
 - A date → **`app-date`**. `[hint]` renders a `<mat-hint>` when non-empty; `[readonly]` blocks typed
   input and opens the picker on click.
 - Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`
