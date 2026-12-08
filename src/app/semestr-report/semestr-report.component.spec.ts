@@ -1191,3 +1191,94 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
     });
   });
 });
+
+/**
+ * The four identity fields sit behind "Edytuj dane ucznia" under the context strip. Open on a blank
+ * form; open by themselves when a required one becomes invalid; never closed by typing; closed after a
+ * pick that leaves nothing missing.
+ */
+describe('SemestrReportComponent — the identity toggle', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+
+  const toggle = (): HTMLButtonElement => fixture.nativeElement.querySelector('button.identity-toggle');
+  const fields = (): HTMLElement => fixture.nativeElement.querySelector('#semester-identity-fields');
+  const isOpen = (): boolean => !fields().hidden;
+
+  const JAN: StudentIdentity = {
+    studentName: 'Jan Kowalski',
+    name: 'Jaś',
+    sex: Sex.MALE,
+    class: 'Klasa 5 szkoły podstawowej',
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('starts open on a blank form, with a button that names the fields it controls', () => {
+    expect(isOpen()).toBeTrue();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().getAttribute('aria-controls')).toBe(fields().id);
+  });
+
+  it('closes after a pick that fills both required fields', () => {
+    component.applyStudentIdentity(JAN);
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeFalse();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('stays open after a pick that leaves a required field missing', () => {
+    component.applyStudentIdentity({ ...JAN, sex: null });
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('does not close while the teacher types the fields in by hand', () => {
+    component.form.controls['studentName'].setValue('Jan Kowalski');
+    component.form.controls['sex'].setValue(Sex.MALE);
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('opens by itself when a required field becomes invalid', () => {
+    component.applyStudentIdentity(JAN);
+    fixture.detectChanges();
+
+    component.form.controls['studentName'].setValue('');
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('opens and closes on the toggle, keeping the fields in the DOM', () => {
+    const input: HTMLElement = fields().querySelector('[formControlName="studentName"]')!;
+
+    toggle().click();
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeFalse();
+    expect(fields().querySelector('[formControlName="studentName"]')).toBe(input);
+
+    toggle().click();
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+});

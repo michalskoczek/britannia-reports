@@ -1,0 +1,148 @@
+@use "../../../../../assets/styles/utils/index" as ds;
+@use "../../../../../assets/styles/mixins" as mx;
+
+:host {
+  display: block;
+}
+
+.context-card {
+  @include mx.card-surface(ds.$radius-20);
+  display: flex;
+  align-items: flex-start;
+  gap: ds.$distance-16;
+  padding: ds.$distance-16 12px ds.$distance-16 20px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  // Below 1024 px the columns stack, as in the mobile mockup, and take the whole width of the card: the
+  // collapse button leaves the row and sits over its top right corner, so the fields are not narrowed
+  // by its column. The first column keeps clear of it (see `.context-column--student` in the report).
+  @include ds.breakpoint-max-desktop() {
+    position: relative;
+    display: block;
+    padding: ds.$distance-8 14px ds.$distance-16;
+
+    .collapse-button {
+      position: absolute;
+      top: ds.$distance-8;
+      right: ds.$distance-8;
+    }
+  }
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.collapse-button,
+.line {
+  border: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.collapse-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+}
+
+// The collapsed card: one line that says who, which class, which template and which period.
+.line {
+  @include mx.card-surface(ds.$radius-20);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  width: 100%;
+  padding: ds.$distance-8 14px ds.$distance-8 ds.$distance-8;
+  text-align: left;
+}
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: ds.$britannia-blue;
+  color: ds.$white;
+  font: 600 12px ds.$font;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.avatar--empty {
+  background-color: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+}
+
+.name {
+  color: ds.$britannia-blue;
+  font: 600 14px ds.$font;
+}
+
+.name--empty {
+  color: ds.$black-60;
+}
+
+.meta {
+  color: ds.$black-60;
+  font: 400 13px ds.$font;
+}
+
+.divider {
+  width: 1px;
+  height: 20px;
+  background-color: ds.$britannia-background;
+}
+
+.template,
+.change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: ds.$britannia-blue;
+  font: 600 13px ds.$font;
+}
+
+.template-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+
+.missing {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: ds.$britannia-red;
+  color: ds.$white;
+  font: 600 11px/16px ds.$font;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.spacer {
+  flex: 1;
+}

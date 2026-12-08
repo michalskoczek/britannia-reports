@@ -7,69 +7,93 @@
       flow without enforcing one.
     -->
     @let context = contextSummary();
-    <app-report-section
+    <app-report-context
       class="form-section"
-      [title]="'semesterForm.context'"
-      [summary]="joinSummary([context.studentName, context.classKey | translate, context.periodKey | translate])"
+      [studentName]="context.studentName"
+      [classLabel]="context.classKey | translate"
+      [templateName]="appliedTemplateName()"
+      [periodLabel]="context.periodKey | translate"
       [form]="form"
       [requiredControls]="contextControls"
     >
-      <app-student-picker
-        [currentIdentity]="studentIdentity()"
-        (apply)="applyStudentIdentity($event)"
-      ></app-student-picker>
+      <div class="context-strip">
+        <app-student-picker
+          class="context-column context-column--student"
+          [currentIdentity]="studentIdentity()"
+          (apply)="applyStudentIdentity($event)"
+        ></app-student-picker>
 
-      <div class="field-row identity">
-        <app-input-text
-          class="field-name"
-          formControlName="studentName"
-          [label]="'nameAndLastNameStudent'"
-          [required]="true"
-          [errorMessage]="'fieldIsRequired'"
-        ></app-input-text>
+        <app-template-panel
+          class="context-column context-column--template"
+          [currentFields]="templateFields()"
+          (apply)="applyTemplateFields($event)"
+          (appliedName)="appliedTemplateName.set($event)"
+        ></app-template-panel>
 
-        <app-input-text
-          class="field-name"
-          formControlName="name"
-          [label]="'Imię ucznia do wyświetlenia w tekście (np. Jaś)'"
-          [errorMessage]="'fieldIsRequired'"
-        ></app-input-text>
+        <div class="context-column context-column--period">
+          <span class="context-label">{{ 'semesterForm.period' | translate }}</span>
+          <app-segment
+            formControlName="reportType"
+            [ariaLabel]="'semesterForm.period'"
+            [required]="true"
+            [options]="reportTypeOptions"
+            [size]="'compact'"
+          ></app-segment>
+        </div>
       </div>
 
-      <div class="field-row">
-        <app-segment
-          class="field-half"
-          formControlName="sex"
-          [label]="'maleFemale'"
-          [required]="true"
-          [options]="sexOptions"
-        ></app-segment>
+      <!--
+        The four identity fields, hidden (not destroyed) behind a toggle: open while a required one is
+        missing, closed after a pick that fills them. See `identityOpen`.
+      -->
+      <button
+        class="identity-toggle"
+        type="button"
+        [attr.aria-expanded]="identityOpen()"
+        aria-controls="semester-identity-fields"
+        (click)="toggleIdentity()"
+      >
+        <mat-icon aria-hidden="true">{{ identityOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+        {{ 'semesterForm.editIdentity' | translate }}
+      </button>
 
-        <app-select
-          class="field-half"
-          formControlName="class"
-          [label]="'Klasa'"
-          [itemList]="classes"
-          [errorMessage]="'fieldIsRequired'"
-        ></app-select>
+      <div class="identity-fields" id="semester-identity-fields" [hidden]="!identityOpen()">
+        <div class="field-row">
+          <app-input-text
+            class="field-name"
+            formControlName="studentName"
+            [label]="'nameAndLastNameStudent'"
+            [required]="true"
+            [errorMessage]="'fieldIsRequired'"
+          ></app-input-text>
+
+          <app-input-text
+            class="field-name"
+            formControlName="name"
+            [label]="'Imię ucznia do wyświetlenia w tekście (np. Jaś)'"
+            [errorMessage]="'fieldIsRequired'"
+          ></app-input-text>
+        </div>
+
+        <div class="field-row field-row--sex-class">
+          <app-segment
+            class="field-half"
+            formControlName="sex"
+            [label]="'maleFemale'"
+            [required]="true"
+            [options]="sexOptions"
+          ></app-segment>
+
+          <app-select
+            class="field-half"
+            formControlName="class"
+            [label]="'Klasa'"
+            [itemList]="classes"
+            [errorMessage]="'fieldIsRequired'"
+          ></app-select>
+        </div>
       </div>
-
-      <app-template-panel
-        class="context-block"
-        [currentFields]="templateFields()"
-        (apply)="applyTemplateFields($event)"
-      ></app-template-panel>
-
-      <div class="field-row context-block">
-        <app-segment
-          class="field-full"
-          formControlName="reportType"
-          [label]="'semesterForm.period'"
-          [required]="true"
-          [options]="reportTypeOptions"
-        ></app-segment>
-      </div>
-    </app-report-section>
+    </app-report-context>
 
     <app-report-section
       class="form-section"
@@ -259,7 +283,6 @@
       [summary]="recommendationSummaryKey() | translate"
       [form]="form"
       [requiredControls]="recommendationControls"
-      [optional]="true"
     >
       <div class="field-row">
         <mat-checkbox formControlName="isExamRecommendation">

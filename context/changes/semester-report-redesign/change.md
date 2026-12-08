@@ -48,9 +48,31 @@ The grade scale is not a button to a dialog on desktop: in the expanded side pan
   - `app-rating` takes an optional `studentName`; the shown sentence reads it in place of the leading "X" (e.g. "Jaś posługuje się…"). Display only — the control keeps the "X" and `generatePDF` substitutes the name as before. The semester form passes the `name` control.
   - `app-report-section` shows its state as a flat tag right after the title ("✓ Uzupełnione" / "2 brak" / "opcja") instead of a leading circle icon and a meta text on the right: the circles read as radio buttons, a place to click.
 
+### Adaptation (Phase 5, 2026-12-08)
+
+- The strip's dropdowns are `app-select` with a new `appearance="plain"` input (a bare `mat-select`: value in bold with the arrow, no outline; its accessible name is `label`), with specs. The outlined default is unchanged. Chosen over a raw `mat-select` so the picker and panel keep going through the shared wrapper and their specs keep reaching it as `SelectComponent`.
+- "Zapisz jako szablon" sits in the template column (right of the dropdown), not after "Okres" as in the desktop mockup: it belongs to the panel. Icon-only below 1024 px, as in the mobile mockup.
+- The save dialog shows every save failure under the field (not only name failures); the panel no longer uses the snackbar for a failed save. `NAME_FAILURES` became unused and was removed.
+- Removed translation keys that nothing renders any more: `templates.lead`, `templates.apply`, `students.picker.lead`. `templates.sectionTitle` is now "Szablon" / "Template"; `templates.empty`, `templates.listEmpty` and `students.picker.empty` were shortened or reworded so they no longer point at the old "Szablony" section.
+- `app-report-context` uses `.context-card` / `.collapse-button`, not `.card` / `.collapse`: Bootstrap's global classes of those names changed its layout.
+- Required identity controls for the toggle: `studentName` and `sex` (the only required ones of the four).
+- After the owner's first look (owner-requested): "Okres" sits on a line of its own at every width; "Zapisz jako szablon" is an icon-only button with a `matTooltip` (and the same aria-label); from 1024 px the sex segment and the class select share a bottom edge (the segment is lifted by Material's 22 px subscript line).
+- `app-report-section` shows its status tag only when one of its controls carries `Validators.required` (owner's call: "Uzupełnione" on a section of optional fields read as if they were filled in). The `optional` input, the "opcja" tag and `reportSection.optional` are gone; in the semester form only "Ocena opisowa" shows a tag. This changes the Phase 3 contract (`optional` input) and the Desired End State line about the status tag.
+- Below 1024 px the context card's collapse button sits over the card's top right corner instead of in a column of its own, so the strip and the identity fields take the card's full width (owner: fields on a phone span the screen). The student column keeps 44 px clear of the button.
+
 ### Re-plan (2026-12-08, owner-requested)
 
 After the Phase 4 manual check the owner asked for the top of the report to match the mockup's context strip. A new Phase 5 "Context card as in the mockup" was added; the old Phase 5 (fidelity, e2e, docs) is now Phase 6. Owner decisions: the four identity fields go behind an "Edytuj dane ucznia" toggle (open while required fields are missing); the template panel becomes a dropdown with a save dialog, and deleting a template stays only on `/templates`.
+
+### Phase 5 hand-off notes (2026-12-08)
+
+Read before starting Phase 5 (worked out while reading the code, nothing built yet):
+
+- Picker: the logic in `student-picker.component.ts` stays (`studentControl`, `pick()`, confirm, quick-add, hand-off); only markup and styles change. The quick-add form lives inside the picker, so in a three-column strip it would be one column wide: let the strip be a CSS grid and span the picker across all columns while the quick-add is open (`.strip:has(.student-picker-quick-add) app-student-picker { grid-column: 1 / -1 }`), no API change.
+- Template panel: a `templateControl` (template id) bound to `app-select` with `(selectionChange)`; `applyTemplate` returns whether it emitted, so a dismissed confirmation or an empty template reverts the control (`emitEvent: false`) and only a real apply sets the applied id and emits `appliedName`. Save goes into a new `template-name-dialog` that receives a `save(name) => Promise<failureKey | null>` callback and stays open on a refusal; on success the panel notifies, reloads only after a failed list (existing rule), and marks the new template as applied. `remove()`, `deletingId` and the delete tests leave the panel; check that the `/templates` list does not depend on anything removed. `nameControl` and `onNameEnter` move into the dialog (Enter must not submit the report form).
+- Specs to rework: `template-panel.component.spec.ts` (list, save, apply, delete blocks) and `student-picker.component.spec.ts` (DOM access only).
+- The phase 4 SHA write-back in `plan.md` is uncommitted on purpose; it lands with the Phase 5 commit.
+- Phase 3 manual row 3.3 (keyboard collapse/expand) is still open.
 
 ### Status
 

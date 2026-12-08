@@ -1,0 +1,38 @@
+<form class="template-name-dialog" (submit)="onSubmit($event)">
+  <h2 mat-dialog-title class="template-name-dialog-title">{{ 'templates.saveDialog.title' | translate }}</h2>
+
+  <mat-dialog-content class="template-name-dialog-content">
+    <p class="template-name-dialog-lead">{{ 'templates.saveDialog.lead' | translate }}</p>
+
+    <app-input-text
+      class="template-name-dialog-name"
+      [formControl]="nameControl"
+      [label]="'templates.nameLabel'"
+      [placeholder]="'templates.namePlaceholder'"
+    ></app-input-text>
+
+    @if (failureKey(); as key) {
+      <p class="template-name-dialog-error" role="alert">{{ key | translate }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="template-name-dialog-actions">
+    <app-button
+      class="template-name-dialog-cancel"
+      [translateKey]="'templates.cancel'"
+      [type]="'button'"
+      [variant]="'secondary'"
+      [disabled]="saving()"
+      (clicked)="cancel()"
+    ></app-button>
+
+    <app-button
+      class="template-name-dialog-save"
+      [translateKey]="'templates.saveDialog.save'"
+      [icon]="'bookmark_add'"
+      [type]="'submit'"
+      [disabled]="saving()"
+      [loading]="saving()"
+    ></app-button>
+  </mat-dialog-actions>
+</form>

@@ -48,6 +48,9 @@ import { ChipsComponent } from '../shared/components/form/chips/chips.component'
 import { ChoiceCardOption, ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
 import { SegmentComponent } from '../shared/components/form/segment/segment.component';
 import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { MatIcon } from '@angular/material/icon';
+import { merge } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -156,6 +159,9 @@ const RECOMMENDATION_CONTROLS: string[] = [
 ];
 const SIGNATURE_CONTROLS: string[] = ['signature'];
 
+/** The identity fields a report cannot be generated without; while one is invalid, the fields show. */
+const REQUIRED_IDENTITY_CONTROLS: readonly string[] = ['studentName', 'sex'];
+
 /** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
 const joinSummary = (parts: (string | null | undefined)[]): string =>
   parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
@@ -251,6 +257,8 @@ const toControlDate = (value: unknown): Date | null =>
     ChoiceCardsComponent,
     SegmentComponent,
     ReportSectionComponent,
+    ReportContextComponent,
+    MatIcon,
   ],
 })
 export class SemestrReportComponent implements OnInit {
@@ -445,6 +453,24 @@ export class SemestrReportComponent implements OnInit {
 
   protected readonly joinSummary = joinSummary;
 
+  /** The template the report follows, as the panel names it; shown in the collapsed context line. */
+  protected readonly appliedTemplateName: WritableSignal<string> = signal('');
+
+  /**
+   * Whether the four identity fields under the context strip are on screen. Open on a blank form;
+   * opens by itself whenever a required one becomes invalid; never closes by itself while the teacher
+   * types; closes after a pick that leaves nothing missing (`applyStudentIdentity`).
+   */
+  protected readonly identityOpen: WritableSignal<boolean> = signal(true);
+
+  protected toggleIdentity(): void {
+    this.identityOpen.update((open: boolean) => !open);
+  }
+
+  private identityMissing(): boolean {
+    return REQUIRED_IDENTITY_CONTROLS.some((name: string) => this.form.controls[name].invalid);
+  }
+
   private readonly markOptionsCache = new Map<Marks[], { isMale: boolean; options: RatingOption[] }>();
 
   /**
@@ -494,6 +520,15 @@ export class SemestrReportComponent implements OnInit {
     this.wasMale = this.form.controls['sex'].value === Sex.MALE;
     this.formValue.set(this.form.value);
     this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
+    this.identityOpen.set(this.identityMissing());
+
+    merge(...REQUIRED_IDENTITY_CONTROLS.map((name: string) => this.form.controls[name].statusChanges))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.identityMissing()) {
+          this.identityOpen.set(true);
+        }
+      });
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.domainFields.set(this.collectTemplateFields());
@@ -633,6 +668,11 @@ export class SemestrReportComponent implements OnInit {
     }
 
     this.form.patchValue(patch);
+
+    // A pick that fills both required fields has nothing left to edit by hand.
+    if (!this.identityMissing()) {
+      this.identityOpen.set(false);
+    }
   }
 
   /** One domain value on its way out of `form`. */

@@ -2,14 +2,19 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatTooltip } from '@angular/material/tooltip';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
 import { ReportTemplateFields } from '../../model/report-template.interface';
+import { SelectOptions } from '../../shared/components/form/select/select-options';
+import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
+import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
 import { StoredTemplate, TemplatesGateway } from '../templates.gateway';
 import { TemplatePanelComponent } from './template-panel.component';
 
@@ -34,6 +39,7 @@ describe('TemplatePanelComponent', () => {
   let snackBar: { open: jasmine.Spy };
   let dialogOpen: jasmine.Spy;
   let applied: ReportTemplateFields[];
+  let appliedNames: string[];
   let fixture: ComponentFixture<TemplatePanelComponent>;
 
   const fields = (overrides: Partial<ReportTemplateFields> = {}): ReportTemplateFields => ({
@@ -57,7 +63,9 @@ describe('TemplatePanelComponent', () => {
     fixture.componentRef.setInput('currentFields', currentFields);
 
     applied = [];
+    appliedNames = [];
     fixture.componentInstance.apply.subscribe((payload: ReportTemplateFields) => applied.push(payload));
+    fixture.componentInstance.appliedName.subscribe((name: string) => appliedNames.push(name));
 
     fixture.detectChanges();
 
@@ -72,30 +80,44 @@ describe('TemplatePanelComponent', () => {
     fixture.detectChanges();
   };
 
-  const nameInput = (): HTMLInputElement =>
-    fixture.nativeElement.querySelector('.template-panel-name input') as HTMLInputElement;
-
-  const typeName = (value: string): void => {
-    const input: HTMLInputElement = nameInput();
-
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-  };
-
-  const pressSave = (): void => {
-    (fixture.nativeElement.querySelector('.template-panel-save-button button') as HTMLButtonElement).click();
-  };
-
-  const rows = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.template-panel-item'));
+  const select = (): SelectComponent | null =>
+    fixture.debugElement.query(By.directive(SelectComponent))?.componentInstance ?? null;
 
   const listedNames = (): string[] =>
-    rows().map((row) => row.querySelector('.template-panel-item-name')!.textContent!.trim());
+    ((select()?.itemList() ?? []) as SelectOptions<string>[]).map((option: SelectOptions<string>) => option.label);
 
-  const rowButton = (index: number, action: 'apply' | 'delete'): HTMLButtonElement => {
-    const buttons: NodeListOf<HTMLButtonElement> = rows()[index].querySelectorAll('button');
+  /** What the dropdown holds, through the outer control the panel owns. */
+  const chosenId = (): string | null => (select()!.ngControl?.value ?? null) as string | null;
 
-    return buttons[action === 'apply' ? 0 : 1];
+  /**
+   * One choice, as `mat-select` performs it: the id is written back through the
+   * `ControlValueAccessor` first, and only then does `selectionChange` fire — the
+   * picker spec's `pick` and for the same reason.
+   */
+  const choose = async (templateId: string): Promise<void> => {
+    select()!.ngControl!.control!.setValue(templateId);
+    select()!.selectionChange.emit(templateId);
+
+    await settle();
+  };
+
+  /**
+   * "Save as template", then the dialog's save with `name`. The dialog itself is
+   * spied, not rendered (`template-name-dialog.component.spec.ts` owns it): what
+   * matters here is what the save it is handed does and answers.
+   */
+  const saveAs = async (name: string): Promise<string | null> => {
+    (fixture.nativeElement.querySelector('button.template-panel-save') as HTMLButtonElement).click();
+
+    const call = dialogOpen.calls.mostRecent();
+
+    expect(call.args[0]).toBe(TemplateNameDialogComponent);
+
+    const answer: string | null = await (call.args[1].data as TemplateNameDialogData).save(name);
+
+    await settle();
+
+    return answer;
   };
 
   const text = (selector: string): string | null => {
@@ -139,14 +161,14 @@ describe('TemplatePanelComponent', () => {
   });
 
   describe('the list', () => {
-    it('explains an empty list instead of leaving a blank area', async () => {
+    it('explains an empty list instead of offering an empty dropdown', async () => {
       await render();
 
       expect(text('.template-panel-note')).toBe('templates.empty');
-      expect(rows()).toEqual([]);
+      expect(select()).toBeNull();
     });
 
-    it('lists the teacher`s templates', async () => {
+    it('offers the teacher`s templates in the dropdown', async () => {
       gateway.list.and.resolveTo([
         stored('klasa 6', 'Klasa 6', fields({ course: 'B1' })),
         stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
@@ -155,6 +177,14 @@ describe('TemplatePanelComponent', () => {
       await render();
 
       expect(listedNames()).toEqual(['Klasa 5', 'Klasa 6']);
+    });
+
+    it('offers no delete: deleting a template lives on /templates', async () => {
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+
+      await render();
+
+      expect(fixture.nativeElement.textContent).not.toContain('templates.delete');
     });
 
     it('reports a failed load inline with a retry, not in a snackbar', async () => {
@@ -183,24 +213,34 @@ describe('TemplatePanelComponent', () => {
     });
   });
 
-  describe('save', () => {
-    it('never reaches the store with an unusable name', async () => {
+  describe('save as template', () => {
+    it('is an icon that opens the name dialog, named by its tooltip and aria-label', async () => {
       await render();
 
-      typeName('   ');
-      pressSave();
-      await settle();
+      const button: HTMLButtonElement = fixture.nativeElement.querySelector('button.template-panel-save');
 
-      expect(gateway.create).not.toHaveBeenCalled();
-      expect(text('.template-panel-error')).toBe('templates.errors.nameRequired');
+      expect(button.getAttribute('aria-label')).toBe('templates.save');
+      expect(fixture.debugElement.query(By.css('button.template-panel-save')).injector.get(MatTooltip).message).toBe(
+        'templates.save',
+      );
+      expect(button.textContent!.trim()).toBe('bookmark_add');
+
+      button.click();
+
+      expect(dialogOpen).toHaveBeenCalledWith(TemplateNameDialogComponent, jasmine.anything());
     });
 
-    it('saves the fields the report currently holds and confirms it', async () => {
+    it('never reaches the store with an unusable name, and tells the dialog why', async () => {
+      await render();
+
+      expect(await saveAs('   ')).toBe('templates.errors.nameRequired');
+      expect(gateway.create).not.toHaveBeenCalled();
+    });
+
+    it('saves the fields the report currently holds, confirms it and marks it as applied', async () => {
       await render(fields({ course: 'A2', realizedMaterial: 'Units 1-8' }));
 
-      typeName('  Klasa 5   Semestr  ');
-      pressSave();
-      await settle();
+      expect(await saveAs('  Klasa 5   Semestr  ')).toBeNull();
 
       expect(gateway.create).toHaveBeenCalledWith(
         UID,
@@ -212,28 +252,25 @@ describe('TemplatePanelComponent', () => {
       );
       expect(snackBarMessages()).toEqual(['templates.saved']);
       expect(listedNames()).toEqual(['Klasa 5   Semestr']);
-      expect(nameInput().value).toBe('');
+      expect(chosenId()).toBe('klasa 5 semestr');
+      expect(appliedNames).toEqual(['Klasa 5   Semestr']);
     });
 
-    it('rejects a duplicate name that differs only in case and spacing', async () => {
+    it('refuses a duplicate name that differs only in case and spacing', async () => {
       gateway.list.and.resolveTo([stored('klasa 5 semestr', 'Klasa 5 semestr', fields({ course: 'A2' }))]);
 
       await render();
 
-      typeName('KLASA  5   Semestr');
-      pressSave();
-      await settle();
-
+      expect(await saveAs('KLASA  5   Semestr')).toBe('templates.errors.nameTaken');
       expect(gateway.create).not.toHaveBeenCalled();
-      expect(text('.template-panel-error')).toBe('templates.errors.nameTaken');
       expect(listedNames()).toEqual(['Klasa 5 semestr']);
+      expect(appliedNames).toEqual([]);
     });
 
     it('recovers the list after saving while it was failed', async () => {
-      // Save sits above the failure block, so it is reachable while the list is
-      // not. Leaving the panel in that state hides the new template AND leaves
-      // the duplicate-name check running against an empty list — a collision
-      // would then reach the store and come back as `permission-denied`.
+      // "Save as template" sits beside the failure block, so it is reachable while
+      // the list is not. Leaving the panel in that state hides the new template
+      // AND leaves the duplicate-name check running against an empty list.
       spyOn(console, 'error');
       gateway.list.and.rejectWith(firebaseError('unavailable'));
 
@@ -242,10 +279,8 @@ describe('TemplatePanelComponent', () => {
       expect(text('.template-panel-failure')).toContain('templates.errors.offline');
 
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      typeName('Klasa 5');
-      pressSave();
-      await settle();
 
+      expect(await saveAs('Klasa 5')).toBeNull();
       expect(gateway.create).toHaveBeenCalled();
       expect(fixture.nativeElement.querySelector('.template-panel-failure')).toBeNull();
       expect(listedNames()).toEqual(['Klasa 5']);
@@ -254,85 +289,61 @@ describe('TemplatePanelComponent', () => {
     it('does not spend a read reloading when the list was already good', async () => {
       // The service appends the saved template to its cache, so an unconditional
       // reload would cost one Firestore read per save against the Spark budget.
-      gateway.list.and.resolveTo([]);
-
       await render();
 
       expect(gateway.list).toHaveBeenCalledTimes(1);
-
-      typeName('Klasa 5');
-      pressSave();
-      await settle();
-
+      expect(await saveAs('Klasa 5')).toBeNull();
       expect(gateway.create).toHaveBeenCalled();
       expect(gateway.list).toHaveBeenCalledTimes(1);
       expect(listedNames()).toEqual(['Klasa 5']);
     });
 
-    it('clears the name message as soon as the name changes', async () => {
-      await render();
-
-      typeName('a/b');
-      pressSave();
-      await settle();
-      expect(text('.template-panel-error')).toBe('templates.errors.nameInvalid');
-
-      typeName('Klasa 5');
-
-      expect(fixture.nativeElement.querySelector('.template-panel-error')).toBeNull();
-    });
-
-    it('shows a rejected save in the snackbar and leaves the list unchanged', async () => {
+    it('tells the dialog about a rejected save and leaves the list unchanged', async () => {
       spyOn(console, 'error');
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
       gateway.create.and.rejectWith(firebaseError('permission-denied'));
 
       await render();
 
-      typeName('Klasa 6');
-      pressSave();
-      await settle();
-
-      expect(snackBarMessages()).toEqual(['templates.errors.permissionDenied']);
+      expect(await saveAs('Klasa 6')).toBe('templates.errors.permissionDenied');
+      expect(snackBar.open).not.toHaveBeenCalled();
       expect(listedNames()).toEqual(['Klasa 5']);
     });
   });
 
-  describe('apply', () => {
-    it('emits nothing for an all-defaults template and says why', async () => {
+  describe('apply through the dropdown', () => {
+    it('emits nothing for an all-defaults template, says why and puts the dropdown back', async () => {
       // US-01: an empty template applies as a no-op — and no dialog is opened,
       // because there is nothing to ask about.
       gateway.list.and.resolveTo([stored('pusty', 'Pusty', fields())]);
 
       await render(fields({ course: 'B1' }));
-
-      rowButton(0, 'apply').click();
-      await settle();
+      await choose('pusty');
 
       expect(applied).toEqual([]);
       expect(dialogOpen).not.toHaveBeenCalled();
       expect(snackBarMessages()).toEqual(['templates.nothingToApply']);
+      expect(chosenId()).toBeNull();
+      expect(appliedNames).toEqual([]);
     });
 
-    it('emits without asking when nothing the teacher typed is at stake', async () => {
+    it('emits without asking when nothing the teacher typed is at stake, and names the template', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
 
       await render();
-
-      rowButton(0, 'apply').click();
-      await settle();
+      await choose('klasa 5');
 
       expect(dialogOpen).not.toHaveBeenCalled();
       expect(applied).toEqual([fields({ course: 'A2' })]);
+      expect(chosenId()).toBe('klasa 5');
+      expect(appliedNames).toEqual(['Klasa 5']);
     });
 
     it('lists overwritten and cleared fields separately before emitting', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2', realizedMaterial: null }))]);
 
       await render(fields({ course: 'B1', realizedMaterial: 'Units 1-8' }));
-
-      rowButton(0, 'apply').click();
-      await settle();
+      await choose('klasa 5');
 
       expect(dialogOpen).toHaveBeenCalled();
       expect(dialogData().itemGroups).toEqual([
@@ -340,18 +351,26 @@ describe('TemplatePanelComponent', () => {
         { titleKey: 'templates.confirmApply.cleared', items: ['templates.fields.realizedMaterial'] },
       ]);
       expect(applied).toEqual([fields({ course: 'A2', realizedMaterial: null })]);
+      expect(appliedNames).toEqual(['Klasa 5']);
     });
 
-    it('emits nothing when the prompt is cancelled', async () => {
+    it('emits nothing and puts the dropdown back on the applied template when the prompt is cancelled', async () => {
+      gateway.list.and.resolveTo([
+        stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
+        stored('klasa 6', 'Klasa 6', fields({ course: 'B1' })),
+      ]);
+
+      await render();
+      await choose('klasa 5');
+
+      // The report now holds Klasa 5's course, so Klasa 6 would overwrite it.
+      fixture.componentRef.setInput('currentFields', fields({ course: 'A2' }));
       dialogOpen.and.returnValue(dialogClosingWith(false));
-      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+      await choose('klasa 6');
 
-      await render(fields({ course: 'B1' }));
-
-      rowButton(0, 'apply').click();
-      await settle();
-
-      expect(applied).toEqual([]);
+      expect(applied).toEqual([fields({ course: 'A2' })]);
+      expect(chosenId()).toBe('klasa 5');
+      expect(appliedNames).toEqual(['Klasa 5']);
     });
 
     it('emits nothing when the prompt is dismissed rather than answered', async () => {
@@ -360,57 +379,10 @@ describe('TemplatePanelComponent', () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
 
       await render(fields({ course: 'B1' }));
-
-      rowButton(0, 'apply').click();
-      await settle();
+      await choose('klasa 5');
 
       expect(applied).toEqual([]);
-    });
-  });
-
-  describe('delete', () => {
-    it('deletes only after the prompt is confirmed', async () => {
-      gateway.list.and.resolveTo([
-        stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
-        stored('klasa 6', 'Klasa 6', fields({ course: 'B1' })),
-      ]);
-
-      await render();
-
-      rowButton(0, 'delete').click();
-      await settle();
-
-      expect(dialogData().confirmVariant).toBe('danger');
-      expect(gateway.remove).toHaveBeenCalledWith(UID, 'klasa 5');
-      expect(snackBarMessages()).toEqual(['templates.deleted']);
-      expect(listedNames()).toEqual(['Klasa 6']);
-    });
-
-    it('keeps the template when the prompt is cancelled', async () => {
-      dialogOpen.and.returnValue(dialogClosingWith(false));
-      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-
-      await render();
-
-      rowButton(0, 'delete').click();
-      await settle();
-
-      expect(gateway.remove).not.toHaveBeenCalled();
-      expect(listedNames()).toEqual(['Klasa 5']);
-    });
-
-    it('reports a rejected delete and keeps the row', async () => {
-      spyOn(console, 'error');
-      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      gateway.remove.and.rejectWith(firebaseError('unavailable'));
-
-      await render();
-
-      rowButton(0, 'delete').click();
-      await settle();
-
-      expect(snackBarMessages()).toEqual(['templates.errors.offline']);
-      expect(listedNames()).toEqual(['Klasa 5']);
+      expect(chosenId()).toBeNull();
     });
   });
 });

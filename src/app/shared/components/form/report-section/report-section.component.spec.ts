@@ -21,7 +21,6 @@ import { ReportSectionComponent } from './report-section.component';
       title="Rekomendacje"
       [form]="form"
       [requiredControls]="['recommend', 'exam']"
-      [optional]="true"
       [expanded]="false"
     >
       <p class="inside">Recommendations</p>
@@ -46,10 +45,10 @@ describe('ReportSectionComponent', () => {
   const content = (index = 0): HTMLElement => section(index).querySelector('.content')!;
   const summary = (index = 0): HTMLElement | null => section(index).querySelector('.summary');
   /** The tag after the title: its state modifier and its text. */
-  const tag = (index = 0): HTMLElement => section(index).querySelector('.tag')!;
-  const meta = (index = 0): string => tag(index).textContent!.replace('check', '').trim();
+  const tag = (index = 0): HTMLElement | null => section(index).querySelector('.tag');
+  const meta = (index = 0): string => tag(index)!.textContent!.replace('check', '').trim();
   const state = (index = 0): string =>
-    ['missing', 'empty', 'complete'].find((state: string) => tag(index).classList.contains(`tag--${state}`))!;
+    ['missing', 'complete'].find((state: string) => tag(index)!.classList.contains(`tag--${state}`))!;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -137,19 +136,13 @@ describe('ReportSectionComponent', () => {
     expect(state()).toBe('missing');
   });
 
-  it('shows "optional" for an optional section until one of its controls holds a value', () => {
-    expect(state(1)).toBe('empty');
-    expect(meta(1)).toBe('reportSection.optional');
+  it('shows no status for a section without a required control, filled or not', () => {
+    expect(tag(1)).toBeNull();
 
     host.form.controls.recommend.setValue(true);
+    host.form.controls.exam.setValue('KET');
     fixture.detectChanges();
 
-    expect(state(1)).toBe('complete');
-    expect(meta(1)).toBe('reportSection.complete');
-
-    host.form.controls.recommend.setValue(false);
-    fixture.detectChanges();
-
-    expect(state(1)).toBe('empty');
+    expect(tag(1)).toBeNull();
   });
 });

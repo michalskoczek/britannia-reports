@@ -13,20 +13,16 @@
         The status sits right after the title as a flat tag: text, a square-ish corner and no
         circle, so it reads as information and not as one more control to click.
       -->
-      <span class="tag tag--{{ status() }}">
-        @switch (status()) {
-          @case ('missing') {
+      @if (status() !== 'none') {
+        <span class="tag tag--{{ status() }}">
+          @if (status() === 'missing') {
             {{ 'reportSection.missing' | translate: { count: missing() } }}
-          }
-          @case ('empty') {
-            {{ 'reportSection.optional' | translate }}
-          }
-          @default {
+          } @else {
             <mat-icon class="tag-icon" aria-hidden="true">check</mat-icon>
             {{ 'reportSection.complete' | translate }}
           }
-        }
-      </span>
+        </span>
+      }
 
       @if (!isExpanded() && summary()) {
         <span class="summary" [class.summary--missing]="status() === 'missing'">{{ summary() }}</span>

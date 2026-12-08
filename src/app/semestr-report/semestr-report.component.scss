@@ -1,6 +1,9 @@
 @use "../../assets/styles/utils/index" as ds;
 @use "../../assets/styles/mixins" as *;
 
+// The height of the line Material keeps under a form field for its hint or error.
+$mat-subscript-height: 22px;
+
 // The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
 .report {
@@ -51,16 +54,110 @@
   margin-bottom: ds.$distance-24;
 }
 
-// Inside the context card the picker and the template panel keep their own cards; these give the
-// identity fields and the period room around them.
-// Only spacing here: `.identity` and the period row are `.field-row`s and must stay flex rows.
-.identity,
-.context-block {
-  margin-top: ds.$distance-16;
+// The context strip (mockup "Uczeń · Szablon · Okres"): columns that wrap from 1024 px and stack below,
+// each stacked one set off by a hairline as in the mobile mockup.
+.context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ds.$distance-16 ds.$distance-24;
+
+  @include ds.breakpoint-max-desktop() {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    // Stacked, a column's flex basis would become its height.
+    > .context-column {
+      flex: none;
+    }
+  }
 }
 
-app-template-panel.context-block {
-  display: block;
+.context-column {
+  min-width: 0;
+
+  @include ds.breakpoint-max-desktop() {
+    padding: 12px 0;
+
+    & + & {
+      border-top: 1px solid ds.$black-06;
+    }
+  }
+}
+
+.context-column--student {
+  flex: 1 1 260px;
+
+  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
+  @include ds.breakpoint-max-desktop() {
+    padding-right: 44px;
+  }
+}
+
+.context-column--template {
+  flex: 1 1 300px;
+}
+
+.context-column--period {
+  display: flex;
+  // Always on a line of its own under the student and the template (owner's call, 2026-12-08).
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
+.context-strip:has(.student-picker-quick-add) .context-column--student {
+  flex-basis: 100%;
+}
+
+.context-label {
+  color: ds.$black-60;
+  font: 600 11px ds.$font;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// "Edytuj dane ucznia": a text toggle under the strip, over the four identity fields.
+.identity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: ds.$distance-16;
+  padding: 4px 8px 4px 2px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: ds.$britannia-blue;
+  font: 600 13px ds.$font;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+// Sex and class side by side: their bottom edges line up. The select's outline ends above Material's
+// subscript line (the room for its error), so the segment sits that much higher at the row's end.
+.field-row--sex-class {
+  // Only side by side: below 1024 px the two stack and there is nothing to line up.
+  @include ds.breakpoint-desktop() {
+    align-items: flex-end;
+
+    app-segment {
+      margin-bottom: $mat-subscript-height;
+    }
+  }
+}
+
+.identity-fields {
+  margin-top: ds.$distance-16;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 // The six descriptive marks, one `app-rating` per row, separated by a hairline so a teacher scanning

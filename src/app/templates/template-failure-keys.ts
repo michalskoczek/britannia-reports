@@ -22,12 +22,3 @@ export const FAILURE_KEYS: Readonly<Record<TemplatesFailure, string>> = {
   offline: 'templates.errors.offline',
   unknown: 'templates.errors.unknown',
 };
-
-/**
- * Failures about what the teacher typed, as opposed to what the store did.
- *
- * These get an inline message next to the name field rather than a snackbar: a
- * message that disappears on its own is the wrong shape for one that has to stay
- * readable while the name is being fixed.
- */
-export const NAME_FAILURES: readonly TemplatesFailure[] = ['name-required', 'name-too-long', 'name-invalid', 'name-taken'];

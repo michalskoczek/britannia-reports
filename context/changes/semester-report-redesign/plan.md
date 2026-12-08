@@ -381,29 +381,29 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 4.1 Characterization specs pass with only DOM access changed
-- [x] 4.2 Partition, picker, template-apply and sex-remap specs pass unchanged
-- [x] 4.3 Lint, tsc, build and unit tests pass
+- [x] 4.1 Characterization specs pass with only DOM access changed — 1ea50d0
+- [x] 4.2 Partition, picker, template-apply and sex-remap specs pass unchanged — 1ea50d0
+- [x] 4.3 Lint, tsc, build and unit tests pass — 1ea50d0
 
 #### Manual
 
-- [x] 4.4 Mockup order at 390, 820 and 1280/1600 px, no sideways scroll
-- [x] 4.5 Picker, template apply and sex switch work as today
-- [x] 4.6 PL/EN shows no raw keys
+- [x] 4.4 Mockup order at 390, 820 and 1280/1600 px, no sideways scroll — 1ea50d0
+- [x] 4.5 Picker, template apply and sex switch work as today — 1ea50d0
+- [x] 4.6 PL/EN shows no raw keys — 1ea50d0
 
 ### Phase 5: Context card as in the mockup
 
 #### Automated
 
-- [ ] 5.1 ReportContext, picker, template panel and identity toggle specs pass
-- [ ] 5.2 Characterization, partition, template-apply and sex-remap specs still pass
-- [ ] 5.3 Lint, tsc, build and unit tests pass
+- [x] 5.1 ReportContext, picker, template panel and identity toggle specs pass
+- [x] 5.2 Characterization, partition, template-apply and sex-remap specs still pass
+- [x] 5.3 Lint, tsc, build and unit tests pass
 
 #### Manual
 
-- [ ] 5.4 Top of the report matches the mockup at 390, 820 and 1280/1600 px, no sideways scroll
-- [ ] 5.5 Pick, quick-add, apply and save a template, student not on the list
-- [ ] 5.6 PL/EN shows no raw keys
+- [x] 5.4 Top of the report matches the mockup at 390, 820 and 1280/1600 px, no sideways scroll
+- [x] 5.5 Pick, quick-add, apply and save a template, student not on the list
+- [x] 5.6 PL/EN shows no raw keys
 
 ### Phase 6: Fidelity, e2e and documentation
 
