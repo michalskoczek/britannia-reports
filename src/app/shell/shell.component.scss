@@ -1,0 +1,53 @@
+@use '../../assets/styles/utils/index' as ds;
+
+// Below 1024 px one column: the type bar, then the report. A tablet keeps that layout
+// with the content centred, as the mockups decide; a phone uses the whole width.
+.shell {
+  display: grid;
+  grid-template-areas:
+    'nav'
+    'report';
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: ds.$distance-16;
+
+  @include ds.breakpoint-tablet {
+    max-width: 760px;
+    margin-inline: auto;
+  }
+
+  // The nav sizes its own column (256 px expanded, 60 px collapsed). The preview column
+  // is zero wide, so its gap is spent by the nav's margin instead of `column-gap`.
+  @include ds.breakpoint-desktop {
+    grid-template-areas: 'nav report preview';
+    grid-template-columns: auto minmax(0, 1fr) 0;
+    align-items: start;
+    column-gap: 0;
+    max-width: none;
+    margin-top: 20px;
+  }
+}
+
+.nav {
+  grid-area: nav;
+
+  @include ds.breakpoint-desktop {
+    position: sticky;
+    top: ds.$distance-16;
+    margin-inline-end: 20px;
+  }
+}
+
+.report {
+  grid-area: report;
+  min-width: 0;
+}
+
+.preview {
+  grid-area: preview;
+  display: none;
+
+  @include ds.breakpoint-desktop {
+    display: block;
+  }
+}

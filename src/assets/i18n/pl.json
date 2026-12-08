@@ -427,5 +427,15 @@
     "rating": {
       "emptyHint": "Wybierz ocenę"
     }
+  },
+  "reportNav": {
+    "title": "Typ raportu",
+    "collapse": "Zwiń panel",
+    "expand": "Rozwiń panel",
+    "changeType": "{{name}} — zmień typ raportu"
+  },
+  "gradeScale": {
+    "title": "Skala ocen",
+    "close": "Zamknij"
   }
 }

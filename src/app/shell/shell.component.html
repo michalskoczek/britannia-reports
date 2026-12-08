@@ -1,5 +1,10 @@
-<main class="main-wrapper">
-  <app-tab-group [activeTabId]="activeTab().id" (clickTabEvent)="requestTab($event)"></app-tab-group>
+<main class="shell">
+  <app-report-nav class="nav" [activeTabId]="activeTab().id" (requestTab)="requestTab($event)"></app-report-nav>
 
-  <ng-container *ngComponentOutlet="activeTab().component"></ng-container>
+  <div class="report">
+    <ng-container *ngComponentOutlet="activeTab().component"></ng-container>
+  </div>
+
+  <!-- Reserved for the live PDF preview (S-17): an area of the grid, empty and zero wide until then. -->
+  <aside class="preview" aria-hidden="true"></aside>
 </main>

@@ -32,6 +32,10 @@ The own-materials book radio leaves `ownEducationMaterial` at `null`, not `undef
 
 "Before" PDFs for Phase 5: `C:\Users\Michał\Documents\Projects_Front_Github\br-before-pdfs-84` (captured from `d28e368`), instead of `../br-before-pdfs`, which from a worktree would land inside the main checkout.
 
+### Adaptation (Phase 2, 2026-12-08, owner-requested)
+
+The grade scale is not a button to a dialog on desktop: in the expanded side panel the table itself sits under the report types, always visible. Where the panel has no room for it — collapsed to icons (1024–1499 px by default) and below 1024 px — a button opens it in a `MatDialog`. The plan and Progress row 2.4 said "a dialog on desktop and a sheet on a phone"; there is no bottom sheet for the scale.
+
 ### Status
 
 - Plan approved 2026-12-08.

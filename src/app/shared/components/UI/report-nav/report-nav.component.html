@@ -1,0 +1,98 @@
+@if (isDesktop()) {
+  <nav
+    class="panel"
+    [class.panel--collapsed]="!expanded()"
+    [attr.aria-label]="'reportNav.title' | translate"
+  >
+    <div class="types">
+      <div class="types-head">
+        @if (expanded()) {
+          <span class="types-title">{{ 'reportNav.title' | translate }}</span>
+        }
+
+        <button
+          class="icon-button"
+          type="button"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-label]="(expanded() ? 'reportNav.collapse' : 'reportNav.expand') | translate"
+          [matTooltip]="(expanded() ? 'reportNav.collapse' : 'reportNav.expand') | translate"
+          [matTooltipPosition]="expanded() ? 'above' : 'right'"
+          (click)="toggle()"
+        >
+          <mat-icon class="material-symbols-outlined">{{ expanded() ? 'left_panel_close' : 'left_panel_open' }}</mat-icon>
+        </button>
+      </div>
+
+      @if (!expanded()) {
+        <span class="divider" aria-hidden="true"></span>
+      }
+
+      @for (tab of tabs; track tab.id) {
+        <!-- Collapsed, the icon is all that shows: the name stays the button's accessible name and comes up as a tooltip. -->
+        <button
+          class="type"
+          type="button"
+          [id]="tab.id"
+          [class.type--active]="tab.id === activeTabId()"
+          [attr.aria-current]="tab.id === activeTabId() ? 'page' : null"
+          [attr.aria-label]="expanded() ? null : (tab.name | translate)"
+          [matTooltip]="tab.name | translate"
+          [matTooltipDisabled]="expanded()"
+          matTooltipPosition="right"
+          (click)="choose(tab)"
+        >
+          <mat-icon class="material-symbols-outlined" aria-hidden="true">{{ tab.icon }}</mat-icon>
+          @if (expanded()) {
+            <span>{{ tab.name | translate }}</span>
+          }
+        </button>
+      }
+
+      @if (!expanded()) {
+        <span class="divider" aria-hidden="true"></span>
+
+        <button
+          class="icon-button scale-icon"
+          type="button"
+          aria-haspopup="dialog"
+          [attr.aria-label]="'gradeScale.title' | translate"
+          [matTooltip]="'gradeScale.title' | translate"
+          matTooltipPosition="right"
+          (click)="openScale()"
+        >
+          <mat-icon class="material-symbols-outlined">percent</mat-icon>
+        </button>
+      }
+    </div>
+
+    <!-- Expanded, the scale stays on screen; collapsed, the icon above opens it in a dialog. -->
+    @if (expanded()) {
+      <app-grade-scale [inline]="true"></app-grade-scale>
+    }
+  </nav>
+} @else {
+  <div class="bar">
+    <button
+      class="bar-type"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'reportNav.changeType' | translate: { name: (activeTab()?.name ?? '' | translate) }"
+      (click)="openTypes()"
+    >
+      <span class="bar-name">{{ activeTab()?.name ?? '' | translate }}</span>
+      <mat-icon class="material-symbols-outlined" aria-hidden="true">arrow_drop_down</mat-icon>
+    </button>
+
+    <button
+      class="icon-button bar-scale"
+      type="button"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'gradeScale.title' | translate"
+      [matTooltip]="'gradeScale.title' | translate"
+      matTooltipPosition="below"
+      (click)="openScale()"
+    >
+      <mat-icon class="material-symbols-outlined">percent</mat-icon>
+    </button>
+  </div>
+}

@@ -426,5 +426,15 @@
     "rating": {
       "emptyHint": "Choose a grade"
     }
+  },
+  "reportNav": {
+    "title": "Report type",
+    "collapse": "Collapse panel",
+    "expand": "Expand panel",
+    "changeType": "{{name}} — change report type"
+  },
+  "gradeScale": {
+    "title": "Grading scale",
+    "close": "Close"
   }
 }

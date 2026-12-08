@@ -6,6 +6,9 @@ import { map } from 'rxjs';
 /** Must equal `$desktop` in `src/assets/styles/utils/_breakpoints.scss`. */
 export const DESKTOP_QUERY = '(min-width: 1024px)';
 
+/** From here the report side panel starts expanded; below it, collapsed to icons. No SCSS twin: only the start state depends on it. */
+export const WIDE_QUERY = '(min-width: 1500px)';
+
 @Injectable({ providedIn: 'root' })
 export class LayoutService {
   private readonly breakpoints: BreakpointObserver = inject(BreakpointObserver);

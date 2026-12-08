@@ -1,0 +1,29 @@
+<div class="title-bar">
+  <!-- The id names the dialog; inline the heading is named by its own text. -->
+  <h2 class="title" [attr.id]="inline() ? null : 'grade-scale-title'">{{ 'gradeScale.title' | translate }}</h2>
+
+  @if (!inline()) {
+    <button class="close" type="button" [attr.aria-label]="'gradeScale.close' | translate" (click)="close()">
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+    </button>
+  }
+</div>
+
+<table class="scale">
+  <thead>
+    <tr>
+      <th scope="col">{{ 'Procent' | translate }}</th>
+      <th scope="col">{{ 'Ocena' | translate }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows; track row.mark) {
+      <tr>
+        <td>{{ row.percent }}</td>
+        <td class="grade">{{ row.mark }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<p class="note">{{ '* Ocena celująca' | translate }}</p>

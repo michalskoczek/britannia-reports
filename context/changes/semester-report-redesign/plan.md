@@ -287,24 +287,24 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 1.1 New characterization specs pass on unchanged code
-- [x] 1.2 Lint passes
+- [x] 1.1 New characterization specs pass on unchanged code — b6fa9f7
+- [x] 1.2 Lint passes — b6fa9f7
 
 #### Manual
 
-- [x] 1.3 Eight "before" PDFs exist outside the repo, none named (1)
+- [x] 1.3 Eight "before" PDFs exist outside the repo, none named (1) — b6fa9f7
 
 ### Phase 2: Shell side panel and grade scale
 
 #### Automated
 
-- [ ] 2.1 ReportNav and shell specs pass
-- [ ] 2.2 Lint, tsc and build pass
+- [x] 2.1 ReportNav and shell specs pass
+- [x] 2.2 Lint, tsc and build pass
 
 #### Manual
 
-- [ ] 2.3 All four reports open from the panel at 1500+, 1280 and 390 px; unsaved prompt on switch
-- [ ] 2.4 Skala ocen opens a dialog on desktop and a sheet on a phone
+- [x] 2.3 All four reports open from the panel at 1500+, 1280 and 390 px; unsaved prompt on switch
+- [x] 2.4 Skala ocen opens a dialog on desktop and a sheet on a phone
 
 ### Phase 3: Collapsible report section
 

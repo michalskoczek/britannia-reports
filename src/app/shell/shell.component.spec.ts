@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { LayoutService } from '../shared/services/layout.service';
 import { TabData } from '../shared/static-data/tab-data';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
@@ -17,7 +19,7 @@ describe('ShellComponent', () => {
   const nameInput = (): HTMLInputElement =>
     element().querySelector<HTMLInputElement>('app-input-text[formControlName="studentName"] input')!;
   const activeIds = (): string[] =>
-    Array.from(element().querySelectorAll('.tab.active')).map((tab: Element) => tab.id);
+    Array.from(element().querySelectorAll('app-report-nav button[aria-current="page"]')).map((tab: Element) => tab.id);
 
   const settle = async (): Promise<void> => {
     fixture.detectChanges();
@@ -54,6 +56,8 @@ describe('ShellComponent', () => {
         provideNoopAnimations(),
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
+        // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.
+        { provide: LayoutService, useValue: { isDesktop: signal(true) } },
       ],
     });
 
