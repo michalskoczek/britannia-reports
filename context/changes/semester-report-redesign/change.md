@@ -36,6 +36,22 @@ The own-materials book radio leaves `ownEducationMaterial` at `null`, not `undef
 
 The grade scale is not a button to a dialog on desktop: in the expanded side panel the table itself sits under the report types, always visible. Where the panel has no room for it — collapsed to icons (1024–1499 px by default) and below 1024 px — a button opens it in a `MatDialog`. The plan and Progress row 2.4 said "a dialog on desktop and a sheet on a phone"; there is no bottom sheet for the scale.
 
+### Adaptation (Phase 4, 2026-12-08)
+
+- The collapsed context card says "student · class · period" without the template name: `TemplatePanelComponent` emits only the fields, not which template was applied, and the plan keeps the panel unchanged.
+- The book card sub-labels needed a second line on a card: `app-choice-cards` options gained an optional `hint` (a translate key), with a spec. Nothing else in the shared control changed.
+- The book cards bind a component-local `bookChoice` control (outside `form`, so the partition is untouched); `onBookChoice` runs the old radio handler, writes `'1'` / `'2'` / `null` and marks `ownEducationMaterial` dirty, so the unsaved-report prompt still fires.
+- `app-report-section`'s title now wraps instead of staying on one line: at 390 px "Examination recommendations" plus "optional" pushed the chevron off the screen.
+- The root `::ng-deep .mat-mdc-radio-button .mdc-radio` block stays although this form has no radios left: the Cambridge and year-end forms still render them.
+- After the owner's first manual check (owner-requested):
+  - A row of choice cards gets 24 px below it, so the floating label of the next field does not touch the cards.
+  - `app-rating` takes an optional `studentName`; the shown sentence reads it in place of the leading "X" (e.g. "Jaś posługuje się…"). Display only — the control keeps the "X" and `generatePDF` substitutes the name as before. The semester form passes the `name` control.
+  - `app-report-section` shows its state as a flat tag right after the title ("✓ Uzupełnione" / "2 brak" / "opcja") instead of a leading circle icon and a meta text on the right: the circles read as radio buttons, a place to click.
+
+### Re-plan (2026-12-08, owner-requested)
+
+After the Phase 4 manual check the owner asked for the top of the report to match the mockup's context strip. A new Phase 5 "Context card as in the mockup" was added; the old Phase 5 (fidelity, e2e, docs) is now Phase 6. Owner decisions: the four identity fields go behind an "Edytuj dane ucznia" toggle (open while required fields are missing); the template panel becomes a dropdown with a save dialog, and deleting a template stays only on `/templates`.
+
 ### Status
 
 - Plan approved 2026-12-08.

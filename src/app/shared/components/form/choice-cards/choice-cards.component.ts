@@ -3,6 +3,11 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOptions } from '../select/select-options';
 
+/** A card's option; `hint` is an optional second line under the label, a translate key like the label. */
+export interface ChoiceCardOption extends SelectOptions<string> {
+  hint?: string;
+}
+
 let nextId = 0;
 
 /** One choice among a few longer options, each a card with a radio mark. Short options belong in `app-segment`. */
@@ -13,7 +18,7 @@ let nextId = 0;
   styleUrl: './choice-cards.component.scss',
 })
 export class ChoiceCardsComponent implements ControlValueAccessor {
-  public readonly options = input.required<SelectOptions<string>[]>();
+  public readonly options = input.required<ChoiceCardOption[]>();
   public readonly label = input<string>('');
   /** The accessible name when there is no visible `label`. */
   public readonly ariaLabel = input<string>('');

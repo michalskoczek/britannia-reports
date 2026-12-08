@@ -442,5 +442,25 @@
     "complete": "Uzupełnione",
     "missing": "{{count}} brak",
     "optional": "opcja"
+  },
+  "semesterForm": {
+    "context": "Uczeń i okres",
+    "period": "Okres",
+    "book": {
+      "listHint": "Wybierz tytuł z katalogu szkoły",
+      "titleHint": "Podręcznik spoza listy",
+      "ownHint": "Bez podręcznika w raporcie"
+    },
+    "summary": {
+      "marks": "{{count}} z 6 ocen",
+      "avgMark": "ocena: {{mark}}",
+      "notAdded": "Nie dodano",
+      "notChosen": "Nie wybrano opcji",
+      "recommendation": {
+        "afterMock": "Po kolejnym teście próbnym",
+        "notRecommended": "Nie rekomenduję udziału",
+        "recommended": "Rekomenduję udział w sesji czerwcowej"
+      }
+    }
   }
 }

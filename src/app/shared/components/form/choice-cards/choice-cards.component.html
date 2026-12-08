@@ -22,7 +22,12 @@
         (change)="select(option.value)"
       />
       <span class="choice-mark" aria-hidden="true"></span>
-      <span class="text">{{ option.label | translate }}</span>
+      <span class="text">
+        {{ option.label | translate }}
+        @if (option.hint) {
+          <span class="hint">{{ option.hint | translate }}</span>
+        }
+      </span>
     </label>
   }
 </div>

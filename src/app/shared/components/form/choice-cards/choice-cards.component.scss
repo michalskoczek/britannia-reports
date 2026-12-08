@@ -88,6 +88,17 @@
   }
 }
 
+// The optional second line, on its own row under the label.
+.hint {
+  display: block;
+  color: ds.$black-60;
+  font: 400 12px/16px ds.$font;
+
+  .choice--disabled & {
+    color: ds.$black-38;
+  }
+}
+
 // Covers the whole card instead of being hidden, so focus and clicks stay native.
 .radio {
   position: absolute;

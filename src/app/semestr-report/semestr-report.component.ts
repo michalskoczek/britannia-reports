@@ -1,11 +1,10 @@
-import { Component, DestroyRef, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
 // @ts-expect-error pdfFonts
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-import { ELEMENT_DATA, TableElement } from '../rating-scale/table-elements';
 import { sexes, classes, teachers, books, courses } from '../shared/select-values';
 import {
   behaviourMarks,
@@ -23,29 +22,13 @@ import { image } from '../shared/images-base64';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ReportType } from '../shared/enum/report-type.enum';
 import { Sex } from '../shared/enum/sex.enum';
-import { MatError } from '@angular/material/input';
 import {
   MatAccordion,
   MatExpansionPanel,
   MatExpansionPanelHeader,
   MatExpansionPanelTitle,
 } from '@angular/material/expansion';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow,
-  MatRowDef,
-  MatTable,
-} from '@angular/material/table';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
-import { SectionTitleComponent } from '../shared/components/UI/section-title/section-title.component';
 import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../shared/components/form/select/select.component';
 import { DateComponent } from '../shared/components/form/date/date.component';
@@ -62,7 +45,9 @@ import { counterpartValue } from '../helper/marks/sex-variant';
 import { RatingComponent } from '../shared/components/form/rating/rating.component';
 import { RatingOption } from '../shared/components/form/rating/rating-option';
 import { ChipsComponent } from '../shared/components/form/chips/chips.component';
-import { ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
+import { ChoiceCardOption, ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
+import { SegmentComponent } from '../shared/components/form/segment/segment.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -98,15 +83,82 @@ const MARK_SCORES: readonly string[] = ['5', '4', '3', '2'];
 const RECOMMEND_EXAM = '3';
 
 /**
- * The two `mat-radio-button` values the book selector binds
- * (`semestr-report.component.html:82-90`).
+ * The two values the book selector writes into `ownEducationMaterial` — the ones
+ * its `mat-radio-button`s bound before the book cards replaced them.
  *
- * The third option — own training materials — deliberately binds no `value`, so
- * selecting it leaves the control `undefined`. That is what
- * `toStoredMaterial` / `toControlMaterial` translate around.
+ * The third option — own training materials — bound no `value`, so the radio
+ * left the control `null`; `onBookChoice` writes the same. `toStored` /
+ * `toControl` translate around the old `undefined` / `true` forms.
  */
 const BOOK_FROM_LIST = '1';
 const OWN_BOOK_TITLE = '2';
+
+/**
+ * The values of the three book cards. They are the cards' own and never reach `form`: a choice is
+ * turned into the value the old radio group left in `ownEducationMaterial` (`onBookChoice`).
+ */
+const BOOK_CARD_LIST = 'list';
+const BOOK_CARD_TITLE = 'title';
+const BOOK_CARD_OWN = 'own';
+
+/**
+ * The card that shows `ownEducationMaterial`, so a template apply or a form write shows the right
+ * one. The own-materials radio left `null`, a template stores it as `null` (or `true` in older
+ * documents, which `toControl` turns into `undefined`); `false` is the untouched form.
+ */
+const toBookCard = (value: unknown): string | null => {
+  switch (value) {
+    case BOOK_FROM_LIST:
+      return BOOK_CARD_LIST;
+    case OWN_BOOK_TITLE:
+      return BOOK_CARD_TITLE;
+    case null:
+    case undefined:
+    case true:
+      return BOOK_CARD_OWN;
+    default:
+      return null;
+  }
+};
+
+/** The short line a collapsed recommendation section shows, by `examRecommendationOptions` value. */
+const RECOMMENDATION_SUMMARY_KEYS: Readonly<Record<string, string>> = {
+  '1': 'semesterForm.summary.recommendation.afterMock',
+  '2': 'semesterForm.summary.recommendation.notRecommended',
+  [RECOMMEND_EXAM]: 'semesterForm.summary.recommendation.recommended',
+};
+
+/**
+ * The controls each section holds, for its status icon. Only `reportType`, `studentName`, `sex` and
+ * the six marks are required, so only the context and the descriptive marks can show a count.
+ */
+const CONTEXT_CONTROLS: string[] = ['studentName', 'name', 'sex', 'class', 'reportType'];
+const BASIC_CONTROLS: string[] = [
+  'date',
+  'course',
+  'teachers',
+  'ownEducationMaterial',
+  'studentBookTitle',
+  'ownTitleStudentBook',
+  'realizedMaterial',
+];
+const RATING_CONTROLS: string[] = [
+  ...MARK_CONTROLS.map(({ control }) => control),
+  'frequency',
+  'avgMark',
+  'recommendationToCambridgeExam',
+  'additionalComment',
+];
+const RECOMMENDATION_CONTROLS: string[] = [
+  'isExamRecommendation',
+  'examRecommendationOptions',
+  'examRecommendationResult',
+];
+const SIGNATURE_CONTROLS: string[] = ['signature'];
+
+/** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
+const joinSummary = (parts: (string | null | undefined)[]): string =>
+  parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
 
 /** `YYYY-MM-DD`, the shape `ReportTemplateFields.date` is stored in. */
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -182,26 +234,11 @@ const toControlDate = (value: unknown): Date | null =>
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    MatError,
     MatAccordion,
     MatExpansionPanel,
     MatExpansionPanelHeader,
     MatExpansionPanelTitle,
-    MatRadioGroup,
-    MatRadioButton,
-    MatTable,
-    MatColumnDef,
-    MatCell,
-    MatHeaderCell,
-    MatHeaderRow,
-    MatRow,
     MatCheckbox,
-    MatHeaderCellDef,
-    MatCellDef,
-    MatHeaderRowDef,
-    MatRowDef,
-    FormWrapperComponent,
-    SectionTitleComponent,
     InputTextComponent,
     SelectComponent,
     DateComponent,
@@ -212,6 +249,8 @@ const toControlDate = (value: unknown): Date | null =>
     RatingComponent,
     ChipsComponent,
     ChoiceCardsComponent,
+    SegmentComponent,
+    ReportSectionComponent,
   ],
 })
 export class SemestrReportComponent implements OnInit {
@@ -260,9 +299,6 @@ export class SemestrReportComponent implements OnInit {
   public readonly teachers: string[] = teachers;
   public readonly books: string[] = books;
   public readonly courses: string[] = courses;
-
-  public readonly displayedColumns: string[] = ['percent', 'mark'];
-  public readonly dataSource: TableElement[] = ELEMENT_DATA;
 
   public readonly marks: Marks[] = marks;
 
@@ -326,6 +362,89 @@ export class SemestrReportComponent implements OnInit {
     },
   ];
 
+  /** `reportType` as a segment; the labels are the ones its radio buttons carried. */
+  protected readonly reportTypeOptions: SelectOptions<string>[] = [
+    { label: 'semester', value: ReportType.SEMESTER },
+    { label: 'firstTrimesterReport', value: ReportType.TRIMESTER },
+  ];
+
+  /** `sex` as a segment, in `sexes` order; the labels are the keys `app-select` translated. */
+  protected readonly sexOptions: SelectOptions<string>[] = sexes.map((sex: string) => ({ label: sex, value: sex }));
+
+  /** The three book cards, in the old radio order. */
+  protected readonly bookCards: ChoiceCardOption[] = [
+    { label: 'Podręcznik z listy', hint: 'semesterForm.book.listHint', value: BOOK_CARD_LIST },
+    { label: 'Wpisz tytuł i wydawnictwo', hint: 'semesterForm.book.titleHint', value: BOOK_CARD_TITLE },
+    { label: 'Własne materiały szkoleniowe', hint: 'semesterForm.book.ownHint', value: BOOK_CARD_OWN },
+  ];
+
+  /**
+   * The chosen book card. Deliberately outside `form`: `app-choice-cards` holds a `string | null` and
+   * the own-materials choice has to leave `ownEducationMaterial` at the radio's `null`, so the cards
+   * cannot bind the control. Kept in step with it by `ngOnInit`.
+   */
+  protected readonly bookChoice: FormControl<string | null> = new FormControl<string | null>(null);
+
+  protected readonly contextControls: string[] = CONTEXT_CONTROLS;
+  protected readonly basicControls: string[] = BASIC_CONTROLS;
+  protected readonly ratingControls: string[] = RATING_CONTROLS;
+  protected readonly recommendationControls: string[] = RECOMMENDATION_CONTROLS;
+  protected readonly signatureControls: string[] = SIGNATURE_CONTROLS;
+
+  /** `form.value`, kept current by the same `valueChanges` subscription that feeds the panels. */
+  private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>({});
+
+  /**
+   * What each collapsed section says. Translate keys stay keys here and go through the `translate`
+   * pipe in the template, so a language switch updates them.
+   */
+  protected readonly contextSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      studentName: (value['studentName'] as string | null) ?? '',
+      classKey: classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
+      periodKey: value['reportType'] === ReportType.SEMESTER ? 'semester' : 'firstTrimesterReport',
+    };
+  });
+
+  protected readonly basicSummary: Signal<string> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+    const date: Date | null = toNativeDate(value['date']);
+    const teachers: string[] = Array.isArray(value['teachers']) ? value['teachers'] : [];
+
+    return joinSummary([
+      date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pl-PL') : null,
+      value['course'] as string | null,
+      teachers.join(', '),
+    ]);
+  });
+
+  protected readonly ratingSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      count: MARK_CONTROLS.filter(({ control }) => !!value[control]).length,
+      avgMark: (value['avgMark'] as string | null) ?? '',
+    };
+  });
+
+  protected readonly recommendationSummaryKey: Signal<string> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    if (!value['isExamRecommendation']) {
+      return 'semesterForm.summary.notAdded';
+    }
+
+    return RECOMMENDATION_SUMMARY_KEYS[value['examRecommendationOptions'] as string] ?? 'semesterForm.summary.notChosen';
+  });
+
+  protected readonly signatureSummary: Signal<string> = computed(
+    () => (this.formValue()['signature'] as string | null) ?? '',
+  );
+
+  protected readonly joinSummary = joinSummary;
+
   private readonly markOptionsCache = new Map<Marks[], { isMale: boolean; options: RatingOption[] }>();
 
   /**
@@ -373,11 +492,19 @@ export class SemestrReportComponent implements OnInit {
     this.domainFields.set(this.collectTemplateFields());
     this.identityFields.set(this.collectStudentIdentity());
     this.wasMale = this.form.controls['sex'].value === Sex.MALE;
+    this.formValue.set(this.form.value);
+    this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.domainFields.set(this.collectTemplateFields());
       this.identityFields.set(this.collectStudentIdentity());
+      this.formValue.set(this.form.value);
     });
+
+    // Every write of the control — a card choice, a template apply, a handler — moves the cards.
+    this.form.controls['ownEducationMaterial'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((material: unknown) => this.bookChoice.setValue(toBookCard(material), { emitEvent: false }));
 
     // The *child* stream, not the group's. `FormGroup.patchValue` writes each
     // child with `onlySelf: true`, so `sex` emits in the middle of a picker's
@@ -637,6 +764,32 @@ export class SemestrReportComponent implements OnInit {
     this.form.get('ownEducationMaterial')?.setValue(true);
     this.form.get('studentBookTitle')?.setValue(null);
     this.form.get('ownTitleStudentBook')?.setValue(null);
+  }
+
+  /**
+   * A book card choice, turned into what the radio group did: the same handler as the radio's
+   * `change`, then the value the group's writeback left — `'1'`, `'2'`, or `null` for own materials,
+   * whose radio bound no `value`. Marked dirty because the cards write a control outside `form`,
+   * and the unsaved-report prompt reads `form.dirty`.
+   */
+  protected onBookChoice(card: string): void {
+    const material = this.form.controls['ownEducationMaterial'];
+
+    switch (card) {
+      case BOOK_CARD_LIST:
+        this.onCheckboxChangeBook();
+        material.setValue(BOOK_FROM_LIST);
+        break;
+      case BOOK_CARD_TITLE:
+        this.onCheckboxChangeOwnTitle();
+        material.setValue(OWN_BOOK_TITLE);
+        break;
+      default:
+        this.onCheckboxChangeOwnMaterialEducation();
+        material.setValue(null);
+    }
+
+    material.markAsDirty();
   }
 
   public onCheckboxChange(): void {

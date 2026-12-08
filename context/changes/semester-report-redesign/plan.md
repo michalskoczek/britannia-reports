@@ -21,13 +21,13 @@ Rebuild the on-screen layout of the trimester/semester report to the v2 mockup (
 - **Shell:** a grid with a report-type side panel and the active report. From 1500 px the panel is expanded (256 px: "Typ raportu", the four report types, a "Skala ocen" button); 1024–1499 px it starts collapsed to icons and can be expanded; below 1024 px it is replaced by a bar above the report with the active type ("Raport semestralny ▾", opening a bottom sheet with the four types) and a "Skala ocen" icon button. A third grid area for the future preview exists and is empty. Switching type still goes through `confirmLeave()`.
 - **Skala ocen:** the percent → mark table opens in a `MatDialog` on desktop and a `MatBottomSheet` below 1024 px. It is gone from the semester form.
 - **Semester form:**
-  1. **Context card** (collapsible; collapsed shows "Jan Kowalski · Klasa 5 · <template> · <period>"): the student picker, the four identity fields (`studentName`, `name`, `sex` as `app-segment`, `class`), the template panel, and "Okres" (`reportType` as `app-segment`).
+  1. **Context card** (Phase 5, as in the mockup; collapsible; collapsed it is one line "JK Jan Kowalski · Klasa 5 SP · 🔖 <template> · <period> · Zmień"): a strip of three columns — "Uczeń" (the picker as a dropdown with initials and a "Jaś · Uczeń · Klasa 5…" line), "Szablon" (the templates as a dropdown, plus "Zapisz jako szablon"), "Okres" (`reportType` as `app-segment`). The four identity fields (`studentName`, `name`, `sex` as `app-segment`, `class`) sit behind an "Edytuj dane ucznia" toggle under the strip. Phase 4 placed the unchanged picker, fields and panel in an `app-report-section` as an intermediate step.
   2. **Podstawowe informacje** — date, course, teachers (chips), book as three choice cards with the matching title field, realized material.
   3. **Ocena opisowa** — six `app-rating` rows, frequency, avg mark, the Cambridge recommendation checkbox (semester only), additional comment.
   4. **Rekomendacje egzaminacyjne** — the switch-like checkbox, the three cards, the exam select.
   5. The read-only **Cambridge information accordion**, in the same place as today (after the recommendations), collapsed by default.
   6. **Podpis** — the signature select.
-  - Sections 1–4 and 6 are `app-report-section` cards: collapsible, with a status icon (✓ / count of missing required fields / "opcja" for an empty optional section) and a one-line summary when collapsed.
+  - Sections 2–4 and 6 are `app-report-section` cards: collapsible, with a status tag after the title (✓ / count of missing required fields / "opcja" for an empty optional section) and a one-line summary when collapsed. Section 1 is `app-report-context` (Phase 5).
   - "Generuj PDF" behaves exactly as today (fixed, `disabled` on `form.invalid`).
 - Works below 640 px, 640–1023 px (mobile layout, content centred, max 760 px) and from 1024 px; every new label in `pl.json` and `en.json`.
 - For identical user input, every control holds the value it held before, and the PDF is visually identical (`docs/pdf-fidelity-check.md`).
@@ -45,7 +45,7 @@ Rebuild the on-screen layout of the trimester/semester report to the v2 mockup (
 - No live PDF preview and no change to when "Generuj PDF" shows (S-17…S-20, #104–#107). Only an empty grid area is reserved.
 - No change to `generatePDF()`, its helpers, the document definition, or any other report's builder.
 - No new form controls, no new validators, no change to control names or values; the partition in `template-domain.ts` stays as is.
-- No internal redesign of `StudentPickerComponent` or `TemplatePanelComponent` — they are placed in the context card unchanged in behaviour; only spacing around them changes.
+- No change to what the picker and the template panel *do* (pick, confirm-before-overwrite, quick-add, the handed-over student, template apply with its diff, save, name validation). Phase 5 redesigns their markup to the mockup's context strip (owner decision 2026-12-08); the one behaviour that leaves the panel is deleting a template, which stays on the `/templates` route.
 - No layout change inside the year-end, Cambridge and Teddy Eddie forms; they only move into the new shell grid.
 - No change to the header (`AppComponent`), so the known header issues at 820/390 px stay as they are.
 - No new e2e scenario; existing e2e specs change only where a locator changes.
@@ -79,7 +79,7 @@ Pin what must not change before any markup moves.
 
 #### 2. "Before" PDF capture
 
-**Intent**: Run `npm run test:capture` on the unmodified branch and copy all eight PDFs outside the repo (`../br-before-pdfs`), so the comparison in Phase 5 can include the `cmp -l` signal for every report type.
+**Intent**: Run `npm run test:capture` on the unmodified branch and copy all eight PDFs outside the repo (`../br-before-pdfs`), so the comparison in Phase 6 can include the `cmp -l` signal for every report type.
 
 ### Success Criteria:
 
@@ -217,7 +217,67 @@ Recompose `semestr-report.component.html` / `.scss` into the context card and se
 
 ---
 
-## Phase 5: Fidelity, e2e and documentation
+## Phase 5: Context card as in the mockup
+
+### Overview
+
+Added 2026-12-08 at the owner's request, after the Phase 4 manual check: the top of the report must look like the mockup's context strip, not like the picker and template panel cards placed side by side. Two owner decisions shape it: the identity fields go behind an "Edytuj dane ucznia" toggle, and the template panel becomes a dropdown plus a save dialog, with deleting left to `/templates`.
+
+### Changes Required:
+
+#### 1. `app-report-context`
+
+**File**: `src/app/shared/components/form/report-context/` (new)
+
+**Intent**: The context card shell the S-10…S-12 forms can reuse. Expanded: a white card whose projected content is the strip, and a collapse button (`unfold_less`). Collapsed: one button-line with the student's initials, name, class, the template (bookmark icon) and the period, and "Zmień" (`unfold_more`); a red count instead when required identity fields are missing. Content hidden, not destroyed, when collapsed (same rule as `app-report-section`). Below 1024 px the columns stack, as in the mobile mockup.
+
+**Contract**: inputs `studentName`, `classLabel`, `templateName`, `periodLabel` (already translated strings), `form`, `requiredControls`, `expanded` (default true); content projection for the strip.
+
+#### 2. Student picker as the "Uczeń" column
+
+**File**: `src/app/students/student-picker/student-picker.component.html`, `.scss`, `.ts`
+
+**Intent**: Drop the `app-form-wrapper`, title and lead. The column shows a small "UCZEŃ" label, the dropdown with the initials avatar (`studentInitials`), and under it one line from `currentIdentity` ("Jaś · Uczeń · Klasa 5 szkoły podstawowej"). "Dodaj ucznia" stays as a small secondary action; the quick-add form opens under the strip. Loading, empty and failure states keep their messages, shortened to fit the column. `pick()`, the confirm dialog, quick-add and the hand-off are untouched.
+
+#### 3. Template panel as the "Szablon" column
+
+**File**: `src/app/templates/template-panel/`, new `src/app/templates/template-name-dialog/`
+
+**Intent**: A dropdown of the teacher's templates (bookmark icon); choosing one runs today's `applyTemplate` (with its overwrite confirmation) and, when applied, shows that name; a dismissed confirmation reverts the dropdown. Under it the line "Wypełnia: datę, kurs, podręcznik, lektorów, materiał i podpis". "Zapisz jako szablon" (`bookmark_add`; icon-only below 1024 px) opens a small dialog with the name field; the dialog stays open on a refused name (empty, duplicate, failed save) and shows the reason, closes on success with today's snackbar. The delete button and `remove()` leave the panel; `/templates` keeps list and delete.
+
+**Contract**: the panel gains `output appliedName: string` (the applied template's name), so the report can show it in the collapsed line. `currentFields` / `apply` unchanged.
+
+#### 4. Identity fields behind "Edytuj dane ucznia"
+
+**File**: `src/app/semestr-report/semestr-report.component.html`, `.ts`, `.scss`
+
+**Intent**: Under the strip, a toggle button (`aria-expanded`, `aria-controls`) "Edytuj dane ucznia" over the four identity fields, hidden not destroyed. Open on a blank form (required fields missing); opens by itself whenever a required identity field becomes invalid; never closes by itself while the teacher types; closes after a pick that leaves nothing missing. The Phase 4 `app-report-section` for the context is replaced by `app-report-context`.
+
+#### 5. Translations
+
+**File**: `src/assets/i18n/pl.json`, `en.json`
+
+**Intent**: Column labels, "Zmień", "Edytuj dane ucznia", the template subline, the save dialog (title, field, save, cancel), the shortened picker states.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- Specs: `ReportContextComponent` (collapse/expand, collapsed line, missing count, content kept in the DOM); picker (pick, confirm, quick-add, hand-off — DOM access changed only); template panel (apply through the dropdown with confirm and revert, `appliedName`, save through the dialog incl. a refused name); the identity toggle rules
+- Phase 1 characterization, partition, template-apply and sex-remap specs still pass
+- Lint, `npx tsc --noEmit`, `npm run build`, `npm test -- --watch=false --browsers=ChromeHeadless` pass
+
+#### Manual Verification:
+
+- At 390, 820 and 1280/1600 px the top of the report matches the mockup (expanded and collapsed), no sideways scroll
+- Pick a student, quick-add a student, apply a template, save a template, write a report for a student not on the list
+- PL/EN shows no raw keys
+
+**Implementation Note**: pause for manual confirmation after this phase.
+
+---
+
+## Phase 6: Fidelity, e2e and documentation
 
 ### Overview
 
@@ -233,13 +293,13 @@ Prove nothing reached the PDF, keep e2e green, and make the conventions file tru
 
 **File**: `test/e2e/semester-download.spec.ts`, `test/e2e/seed.spec.ts` (and others only if a shell locator changed)
 
-**Intent**: Sex through the segment instead of the select; anything else the new markup renamed. Assertions unchanged.
+**Intent**: Sex through the segment instead of the select; the picker and quick-add through the context strip; anything else the new markup renamed. Assertions unchanged.
 
 #### 3. Documentation
 
 **File**: `src/CLAUDE.md`, `docs/design-language.md`
 
-**Intent**: Replace the tab-bar description (navigation, folder map: `report-nav`, `report-section`, `grade-scale`; `Tab.icon`); note the reserved preview area; note that the book cards write the radio's old values.
+**Intent**: Replace the tab-bar description (navigation, folder map: `report-nav`, `report-section`, `report-context`, `grade-scale`, `template-name-dialog`; `Tab.icon`); note the reserved preview area; note that the book cards write the radio's old values; the picker and template panel as context columns, deleting templates only on `/templates`.
 
 ### Success Criteria:
 
@@ -257,7 +317,7 @@ Prove nothing reached the PDF, keep e2e green, and make the conventions file tru
 ### Unit Tests:
 
 - Characterization of widget-written values (Phase 1), kept as the contract
-- `ReportNavComponent`, shell switching, `ReportSectionComponent`, grade-scale opener (dialog vs sheet by `isDesktop`)
+- `ReportNavComponent`, shell switching, `ReportSectionComponent`, `ReportContextComponent`, grade-scale opener (dialog vs sheet by `isDesktop`), template name dialog
 
 ### Integration Tests:
 
@@ -310,8 +370,8 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 3.1 ReportSection specs pass
-- [x] 3.2 Lint and build pass
+- [x] 3.1 ReportSection specs pass — c2d02b1
+- [x] 3.2 Lint and build pass — c2d02b1
 
 #### Manual
 
@@ -321,23 +381,37 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [ ] 4.1 Characterization specs pass with only DOM access changed
-- [ ] 4.2 Partition, picker, template-apply and sex-remap specs pass unchanged
-- [ ] 4.3 Lint, tsc, build and unit tests pass
+- [x] 4.1 Characterization specs pass with only DOM access changed
+- [x] 4.2 Partition, picker, template-apply and sex-remap specs pass unchanged
+- [x] 4.3 Lint, tsc, build and unit tests pass
 
 #### Manual
 
-- [ ] 4.4 Mockup order at 390, 820 and 1280/1600 px, no sideways scroll
-- [ ] 4.5 Picker, template apply and sex switch work as today
-- [ ] 4.6 PL/EN shows no raw keys
+- [x] 4.4 Mockup order at 390, 820 and 1280/1600 px, no sideways scroll
+- [x] 4.5 Picker, template apply and sex switch work as today
+- [x] 4.6 PL/EN shows no raw keys
 
-### Phase 5: Fidelity, e2e and documentation
+### Phase 5: Context card as in the mockup
 
 #### Automated
 
-- [ ] 5.1 Lint, tsc, build and unit tests pass
-- [ ] 5.2 e2e passes in CI
+- [ ] 5.1 ReportContext, picker, template panel and identity toggle specs pass
+- [ ] 5.2 Characterization, partition, template-apply and sex-remap specs still pass
+- [ ] 5.3 Lint, tsc, build and unit tests pass
 
 #### Manual
 
-- [ ] 5.3 PDF fidelity: no visible difference in all eight pairs
+- [ ] 5.4 Top of the report matches the mockup at 390, 820 and 1280/1600 px, no sideways scroll
+- [ ] 5.5 Pick, quick-add, apply and save a template, student not on the list
+- [ ] 5.6 PL/EN shows no raw keys
+
+### Phase 6: Fidelity, e2e and documentation
+
+#### Automated
+
+- [ ] 6.1 Lint, tsc, build and unit tests pass
+- [ ] 6.2 e2e passes in CI
+
+#### Manual
+
+- [ ] 6.3 PDF fidelity: no visible difference in all eight pairs

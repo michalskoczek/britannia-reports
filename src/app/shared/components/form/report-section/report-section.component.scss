@@ -36,25 +36,11 @@
   }
 }
 
-.status {
-  flex: none;
-}
-
-.status--complete {
-  color: ds.$britannia-blue;
-}
-
-.status--missing {
-  color: ds.$britannia-red;
-}
-
-.status--empty {
-  color: ds.$black-60;
-}
-
+// Wraps rather than pushing the status and the chevron off a phone screen ("Examination
+// recommendations" plus "optional" is wider than 390 px).
 .title {
+  min-width: 0;
   font: 600 18px/1.4 ds.$font;
-  white-space: nowrap;
 }
 
 .summary,
@@ -72,16 +58,43 @@
   text-overflow: ellipsis;
 }
 
-.summary--missing,
-.meta--missing {
+.summary--missing {
   color: ds.$britannia-red;
 }
 
-.meta {
+// The section's state, right after the title: a flat label, not a control.
+.tag {
+  display: inline-flex;
   flex: none;
-  color: ds.$black-60;
-  font: 500 12px ds.$font;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font: 600 11px/16px ds.$font;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   white-space: nowrap;
+}
+
+.tag--complete {
+  background-color: ds.$white;
+  color: ds.$britannia-blue;
+}
+
+.tag--missing {
+  background-color: ds.$britannia-red;
+  color: ds.$white;
+}
+
+.tag--empty {
+  background-color: ds.$black-08;
+  color: ds.$black-60;
+}
+
+.tag-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
 }
 
 .chevron {
@@ -95,13 +108,4 @@
   &[hidden] {
     display: none;
   }
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

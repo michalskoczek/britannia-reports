@@ -441,5 +441,25 @@
     "complete": "Complete",
     "missing": "{{count}} missing",
     "optional": "optional"
+  },
+  "semesterForm": {
+    "context": "Student and period",
+    "period": "Period",
+    "book": {
+      "listHint": "Choose a title from the school's list",
+      "titleHint": "A coursebook not on the list",
+      "ownHint": "No coursebook in the report"
+    },
+    "summary": {
+      "marks": "{{count}} of 6 marks",
+      "avgMark": "mark: {{mark}}",
+      "notAdded": "Not added",
+      "notChosen": "No option chosen",
+      "recommendation": {
+        "afterMock": "After the next mock test",
+        "notRecommended": "Not recommended",
+        "recommended": "Recommended for the June session"
+      }
+    }
   }
 }

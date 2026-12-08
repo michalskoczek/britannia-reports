@@ -45,8 +45,11 @@ describe('ReportSectionComponent', () => {
   const toggle = (index = 0): HTMLButtonElement => section(index).querySelector('button.toggle')!;
   const content = (index = 0): HTMLElement => section(index).querySelector('.content')!;
   const summary = (index = 0): HTMLElement | null => section(index).querySelector('.summary');
-  const meta = (index = 0): string => section(index).querySelector('.meta')?.textContent?.trim() ?? '';
-  const statusIcon = (index = 0): string => section(index).querySelector('.status')!.textContent!.trim();
+  /** The tag after the title: its state modifier and its text. */
+  const tag = (index = 0): HTMLElement => section(index).querySelector('.tag')!;
+  const meta = (index = 0): string => tag(index).textContent!.replace('check', '').trim();
+  const state = (index = 0): string =>
+    ['missing', 'empty', 'complete'].find((state: string) => tag(index).classList.contains(`tag--${state}`))!;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -107,7 +110,7 @@ describe('ReportSectionComponent', () => {
   });
 
   it('counts the invalid controls among the given ones and follows their validity', () => {
-    expect(statusIcon()).toBe('error');
+    expect(state()).toBe('missing');
     expect(meta()).toBe('reportSection.missing');
 
     const component: ReportSectionComponent = fixture.debugElement.children[0].componentInstance;
@@ -124,29 +127,29 @@ describe('ReportSectionComponent', () => {
     fixture.detectChanges();
 
     expect(missing()).toBe(0);
-    expect(statusIcon()).toBe('check_circle');
-    expect(meta()).toBe('');
+    expect(state()).toBe('complete');
+    expect(meta()).toBe('reportSection.complete');
 
     host.form.controls.name.setValue('');
     fixture.detectChanges();
 
     expect(missing()).toBe(1);
-    expect(statusIcon()).toBe('error');
+    expect(state()).toBe('missing');
   });
 
   it('shows "optional" for an optional section until one of its controls holds a value', () => {
-    expect(statusIcon(1)).toBe('radio_button_unchecked');
+    expect(state(1)).toBe('empty');
     expect(meta(1)).toBe('reportSection.optional');
 
     host.form.controls.recommend.setValue(true);
     fixture.detectChanges();
 
-    expect(statusIcon(1)).toBe('check_circle');
-    expect(meta(1)).toBe('');
+    expect(state(1)).toBe('complete');
+    expect(meta(1)).toBe('reportSection.complete');
 
     host.form.controls.recommend.setValue(false);
     fixture.detectChanges();
 
-    expect(statusIcon(1)).toBe('radio_button_unchecked');
+    expect(state(1)).toBe('empty');
   });
 });

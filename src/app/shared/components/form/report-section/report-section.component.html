@@ -7,36 +7,31 @@
       [attr.aria-controls]="contentId"
       (click)="toggle()"
     >
-      @switch (status()) {
-        @case ('missing') {
-          <mat-icon class="status status--missing" aria-hidden="true">error</mat-icon>
-        }
-        @case ('empty') {
-          <mat-icon class="status status--empty" aria-hidden="true">radio_button_unchecked</mat-icon>
-        }
-        @default {
-          <mat-icon class="status status--complete" aria-hidden="true">check_circle</mat-icon>
-        }
-      }
-
       <span class="title">{{ title() | translate }}</span>
+
+      <!--
+        The status sits right after the title as a flat tag: text, a square-ish corner and no
+        circle, so it reads as information and not as one more control to click.
+      -->
+      <span class="tag tag--{{ status() }}">
+        @switch (status()) {
+          @case ('missing') {
+            {{ 'reportSection.missing' | translate: { count: missing() } }}
+          }
+          @case ('empty') {
+            {{ 'reportSection.optional' | translate }}
+          }
+          @default {
+            <mat-icon class="tag-icon" aria-hidden="true">check</mat-icon>
+            {{ 'reportSection.complete' | translate }}
+          }
+        }
+      </span>
 
       @if (!isExpanded() && summary()) {
         <span class="summary" [class.summary--missing]="status() === 'missing'">{{ summary() }}</span>
       } @else {
         <span class="spacer"></span>
-      }
-
-      @switch (status()) {
-        @case ('missing') {
-          <span class="meta meta--missing">{{ 'reportSection.missing' | translate: { count: missing() } }}</span>
-        }
-        @case ('empty') {
-          <span class="meta">{{ 'reportSection.optional' | translate }}</span>
-        }
-        @default {
-          <span class="visually-hidden">{{ 'reportSection.complete' | translate }}</span>
-        }
       }
 
       <mat-icon class="chevron" aria-hidden="true">{{ isExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>

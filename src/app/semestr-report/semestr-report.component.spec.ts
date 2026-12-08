@@ -2,9 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray } from '@angular/forms';
-import { HarnessLoader } from '@angular/cdk/testing';
-import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
-import { MatSelectHarness } from '@angular/material/select/testing';
 
 import { SemestrReportComponent } from './semestr-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
@@ -995,15 +992,17 @@ describe('SemestrReportComponent — shared report controls keep the form values
 describe('SemestrReportComponent — old widgets write these exact values', () => {
   let component: SemestrReportComponent;
   let fixture: ComponentFixture<SemestrReportComponent>;
-  let loader: HarnessLoader;
 
   const host = (control: string): HTMLElement =>
     fixture.nativeElement.querySelector(`[formControlName="${control}"]`) as HTMLElement;
   const value = (control: string): unknown => component.form.get(control)!.value;
 
+  /** The book cards bind a component-local control, not `ownEducationMaterial`. */
+  const bookCards = (): HTMLElement => fixture.nativeElement.querySelector('app-choice-cards.book-cards') as HTMLElement;
+
   /** 0: book from the list, 1: own title and publisher, 2: own training materials. */
   const chooseBook = (index: number): void => {
-    (host('ownEducationMaterial').querySelectorAll('input[type="radio"]')[index] as HTMLInputElement).click();
+    (bookCards().querySelectorAll('input[type="radio"]')[index] as HTMLInputElement).click();
     fixture.detectChanges();
   };
 
@@ -1016,14 +1015,9 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
 
   /** Chooses by position in `sexes`, the list the widget renders. */
   const chooseSex = async (sex: Sex): Promise<void> => {
-    const select: MatSelectHarness = await loader.getHarness(
-      MatSelectHarness.with({ ancestor: '[formControlName="sex"]' }),
-    );
-
-    await select.open();
-    const options = await select.getOptions();
-    await options[sexes.indexOf(sex)].click();
+    (host('sex').querySelectorAll('input[type="radio"]')[sexes.indexOf(sex)] as HTMLInputElement).click();
     fixture.detectChanges();
+    await fixture.whenStable();
   };
 
   beforeEach(async () => {
@@ -1039,7 +1033,6 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
 
     fixture = TestBed.createComponent(SemestrReportComponent);
     component = fixture.componentInstance;
-    loader = TestbedHarnessEnvironment.documentRootLoader(fixture);
     fixture.detectChanges();
   });
 
@@ -1102,12 +1095,47 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
       fixture.detectChanges();
 
       const checked: boolean[] = Array.from(
-        host('ownEducationMaterial').querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>,
+        bookCards().querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>,
       ).map((input: HTMLInputElement) => input.checked);
 
       expect(checked).toEqual([false, false, true]);
       expect(component.isCheckedBook).toBeFalse();
       expect(component.isCheckedOwnTitle).toBeFalse();
+    });
+  });
+
+  describe('the book cards (new layout)', () => {
+    const checkedCards = (): boolean[] =>
+      Array.from(bookCards().querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>).map(
+        (input: HTMLInputElement) => input.checked,
+      );
+
+    it('mark the form dirty, as the radio did, so leaving the report still asks', () => {
+      expect(component.form.dirty).toBeFalse();
+
+      chooseBook(1);
+
+      expect(component.form.dirty).toBeTrue();
+    });
+
+    it('follow a template apply and a programmatic write of the control', () => {
+      expect(checkedCards()).toEqual([false, false, false]);
+
+      component.applyTemplateFields({ ...TEMPLATE_DOMAIN_DEFAULTS, ownEducationMaterial: '2', ownTitleStudentBook: 'X' });
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, true, false]);
+
+      component.applyTemplateFields({ ...TEMPLATE_DOMAIN_DEFAULTS, ownEducationMaterial: true });
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, false, true]);
+
+      component.form.get('ownEducationMaterial')!.setValue(false);
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, false, false]);
+    });
+
+    it('never add a control to the form', () => {
+      expect(Object.keys(component.form.controls)).not.toContain('bookChoice');
     });
   });
 
