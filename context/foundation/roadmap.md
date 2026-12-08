@@ -28,7 +28,7 @@ milestone_status: open
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
   - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular 21 (user request and decision, 2026-12-03).
 
-**Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16.
+**Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
 ## Vision recap
 
@@ -38,7 +38,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 
 ## North star
 
-**S-09: Teacher writes a semester report in the new layout with a live PDF preview** — it is the most-used and largest form, so it shows the client earliest whether the new way of working is better.
+**S-09: Teacher writes a semester report in the new layout** — it is the most-used and largest form, so it shows the client earliest whether the new way of working is better. Its live PDF preview comes last, in S-17 (user decision 2026-12-08).
 
 > "North star" here means the smallest end-to-end slice whose delivery would prove the main idea of the milestone. It comes as early as its prerequisites allow.
 
@@ -50,14 +50,18 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | done        |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | done        |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
-| S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | in-progress |
-| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a live preview and a picked student | S-09          | FR-015, FR-019, FR-022, FR-023, FR-024 | proposed |
-| S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a live preview and a picked student | S-09       | FR-017, FR-019, FR-022, FR-023, FR-024 | proposed |
-| S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-022, FR-023, FR-024, FR-027, FR-028 | proposed |
+| S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | in-progress |
+| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09          | FR-015, FR-019, FR-024                | proposed |
+| S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | proposed |
+| S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | proposed |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | proposed |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
+| S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | proposed |
+| S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | proposed |
+| S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | proposed |
+| S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | proposed |
 
 ## Streams
 
@@ -65,7 +69,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | ------ | --------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
 | A      | Frame and simple screens | `F-03` → `S-06` → `S-07`                  | First client demo.                                               |
 | B      | Reports and templates | `S-08` → `S-09` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
-| C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo and the production decision. |
+| C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
+| D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. The production decision follows `S-20`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
 
@@ -139,21 +144,21 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ### S-09: Semester report in the new layout — north star
 
-- **Outcome:** user can write a semester report in the new layout with a live PDF preview, and sees "Generate PDF" only when the download will work.
+- **Outcome:** user can write a semester report in the new layout on any device.
 - **Change ID:** `semester-report-redesign`
-- **PRD refs:** FR-014, FR-019, FR-022, FR-023
+- **PRD refs:** FR-014, FR-019
 - **Prerequisites:** S-08
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** the hardest slice; split it into phases when planning, not into more slices. The preview runs on incomplete forms, so rendering must survive empty fields, and that work is the likeliest way to change a PDF by accident. Run the fidelity procedure.
+- **Risk:** the largest form; split it into phases when planning, not into more slices. The PDF must stay identical, so run the fidelity procedure. The desktop layout leaves room for the preview column of S-17 but does not build it.
 - **Status:** in-progress
 
 ### S-10: Year-end report in the new layout
 
-- **Outcome:** user can write a year-end report in the new layout with a live preview and a student picked from the roster.
+- **Outcome:** user can write a year-end report in the new layout with a student picked from the roster.
 - **Change ID:** `year-report-redesign`
-- **PRD refs:** FR-015, FR-019, FR-022, FR-023, FR-024
+- **PRD refs:** FR-015, FR-019, FR-024
 - **Prerequisites:** S-09
 - **Parallel with:** —
 - **Blockers:** —
@@ -163,21 +168,21 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ### S-11: Teddy Eddie report in the new layout
 
-- **Outcome:** user can write a Teddy Eddie report in the new layout with a live preview and a student picked from the roster.
+- **Outcome:** user can write a Teddy Eddie report in the new layout with a student picked from the roster.
 - **Change ID:** `teddy-eddie-report-redesign`
-- **PRD refs:** FR-017, FR-019, FR-022, FR-023, FR-024
+- **PRD refs:** FR-017, FR-019, FR-024
 - **Prerequisites:** S-09
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** it also fixes the download button label (`context/changes/teddy-eddie-pdf-button-label/`); the end-to-end test that looks for "PDF" changes in the same commit.
+- **Risk:** the PDF must stay identical; run the fidelity procedure. The download button label moved to S-19.
 - **Status:** proposed
 
 ### S-12: Cambridge report in the new layout
 
 - **Outcome:** user can write a Cambridge report in the new layout, with tests pre-added for the exam type and the decision proposed from the score.
 - **Change ID:** `cambridge-report-redesign`
-- **PRD refs:** FR-016, FR-019, FR-022, FR-023, FR-024, FR-027, FR-028
+- **PRD refs:** FR-016, FR-019, FR-024, FR-027, FR-028
 - **Prerequisites:** S-09
 - **Parallel with:** —
 - **Blockers:** —
@@ -236,7 +241,55 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:**
   - Which ZIP library to add; a new dependency needs approval. — Owner: user. Block: no, it is decided at planning.
-- **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo and the production decision follow.
+- **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo follows; the production decision waits for S-20.
+- **Status:** proposed
+
+### S-17: Semester report PDF preview
+
+- **Outcome:** user sees the semester report as a PDF while typing, and sees "Generate PDF" only when the download will work.
+- **Change ID:** `semester-pdf-preview`
+- **PRD refs:** FR-022, FR-023
+- **Prerequisites:** S-16
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** builds the shared preview that S-18 to S-20 reuse. The preview runs on incomplete forms, so rendering must survive empty fields, and that work is the likeliest way to change a PDF by accident. Run the fidelity procedure. Moved to the end of the milestone by user decision 2026-12-08.
+- **Status:** proposed
+
+### S-18: Year-end report PDF preview
+
+- **Outcome:** user sees the year-end report as a PDF while typing, and sees "Generate PDF" only when the download will work.
+- **Change ID:** `year-pdf-preview`
+- **PRD refs:** FR-022, FR-023
+- **Prerequisites:** S-17
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** reuses the S-17 preview; run the fidelity procedure.
+- **Status:** proposed
+
+### S-19: Teddy Eddie report PDF preview
+
+- **Outcome:** user sees the Teddy Eddie report as a PDF while typing, and sees "Generate PDF" only when the download will work. The download button has the same translated label as in the other reports.
+- **Change ID:** `teddy-eddie-pdf-preview`
+- **PRD refs:** FR-017, FR-022, FR-023
+- **Prerequisites:** S-17
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** reuses the S-17 preview. It also fixes the download button label (`context/changes/teddy-eddie-pdf-button-label/`); the end-to-end test that looks for "PDF" changes in the same commit.
+- **Status:** proposed
+
+### S-20: Cambridge report PDF preview
+
+- **Outcome:** user sees the Cambridge report as a PDF while typing, and sees "Generate PDF" only when the download will work.
+- **Change ID:** `cambridge-pdf-preview`
+- **PRD refs:** FR-022, FR-023
+- **Prerequisites:** S-17
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** reuses the S-17 preview; run the fidelity procedure. The production decision follows.
 - **Status:** proposed
 
 ## Backlog Handoff
@@ -247,14 +300,18 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-06       | `student-roster-redesign`     | New top bar and student roster on desktop, tablet and phone         | no                    | After F-03 |
 | S-07       | `sign-in-redesign`            | New sign-in screen                                                  | no                    | After S-06; demo 1 |
 | S-08       | `report-form-components`      | Shared report controls: choice cards, chips, rating                 | no                    | After S-06 |
-| S-09       | `semester-report-redesign`    | Semester report: new layout with live PDF preview                   | no                    | After S-08; PDF check |
-| S-10       | `year-report-redesign`        | Year-end report: new layout with live PDF preview                   | no                    | After S-09; PDF check |
-| S-11       | `teddy-eddie-report-redesign` | Teddy Eddie report: new layout with live PDF preview                | no                    | After S-09; PDF check |
-| S-12       | `cambridge-report-redesign`   | Cambridge report: new layout, live PDF preview, proposed decisions  | no                    | After S-09; PDF check |
+| S-09       | `semester-report-redesign`    | Semester report: new layout                                         | no                    | After S-08; PDF check |
+| S-10       | `year-report-redesign`        | Year-end report: new layout and student picker                      | no                    | After S-09; PDF check |
+| S-11       | `teddy-eddie-report-redesign` | Teddy Eddie report: new layout and student picker                   | no                    | After S-09; PDF check |
+| S-12       | `cambridge-report-redesign`   | Cambridge report: new layout and proposed decisions                 | no                    | After S-09; PDF check |
 | S-13       | `template-editing`            | Templates page with editing                                         | no                    | After S-09; rules change |
 | S-14       | `templates-for-all-reports`   | Templates for year-end, Teddy Eddie and Cambridge reports           | no                    | After S-10 to S-13; demo 2 |
 | S-15       | `cambridge-csv-import`        | Cambridge: upload a CSV file and review the group                   | no                    | After S-12 |
 | S-16       | `cambridge-group-pdf`         | Cambridge: download PDFs for the whole group                        | no                    | After S-15; demo 3 |
+| S-17       | `semester-pdf-preview`        | Semester report: live PDF preview and "Generate PDF" visibility     | no                    | After S-16; PDF check; #104 |
+| S-18       | `year-pdf-preview`            | Year-end report: live PDF preview and "Generate PDF" visibility     | no                    | After S-17; PDF check; #105 |
+| S-19       | `teddy-eddie-pdf-preview`     | Teddy Eddie report: live PDF preview, "Generate PDF" visibility and button label | no      | After S-17; PDF check; #106 |
+| S-20       | `cambridge-pdf-preview`       | Cambridge report: live PDF preview and "Generate PDF" visibility    | no                    | After S-17; PDF check; #107 |
 
 ## Open Roadmap Questions
 
