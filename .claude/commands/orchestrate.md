@@ -2,7 +2,7 @@
 description: Run the v2 board — take the next card, delegate it to its own session, check the result, move the card
 argument-hint: "[status | issue number]"
 disable-model-invocation: true
-allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *), Bash(git -C * status --porcelain --branch)
+allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *), Bash(git fetch origin), Bash(git -C * status --porcelain), Bash(git -C * merge-base --is-ancestor HEAD origin/develop), mcp__ccd_session_mgmt__archive_session
 ---
 
 You are the orchestrator of the v2 board: GitHub Project 1 of `michalskoczek`
@@ -13,8 +13,10 @@ a number = take that issue if its prerequisites allow it).
    open PRs into `develop`, and `context/foundation/roadmap.md` on `origin/develop`. Report it in a
    few lines. If the board and the PRs disagree, trust the PRs and fix the card. With `status`, only
    report, and stop here. Otherwise run **Clean up the disk** (below) for every card on Na stagingu
-   or Done whose session is not archived yet. If `gh` reports a missing `project` scope, stop and
-   ask the user to run `gh auth refresh -h github.com -s project`; never guess the board state.
+   or Done whose session is not archived yet: find it with `mcp__ccd_session_mgmt__list_sessions`
+   (`include_archived` true, a higher `limit`), where `isArchived` and the worktree (`cwd`) are. If
+   `gh` reports a missing `project` scope, stop and ask the user to run `gh auth refresh -h
+   github.com -s project`; never guess the board state.
 2. **One slice at a time.** If a card is In progress or In review, continue that one: go to step 4.
    Never start a second slice, because they share styles, translations and report components.
    Match the card to its work by branch and PR first, then by session:
@@ -52,13 +54,14 @@ a number = take that issue if its prerequisites allow it).
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
 
-**Clean up the disk.** Each card's session has its own worktree with a full `node_modules`. Only
-for a card on Na stagingu or Done whose feature PR and archive PR are both merged: run
-`git -C <worktree> status --porcelain --branch`. If it lists no files and its first line shows
-neither `ahead` nor a missing upstream, archive the card's session with
-`mcp__ccd_session_mgmt__archive_session`; the app then reuses that worktree for the next session
-or removes it itself, and the conversation can still be reopened. Otherwise archive nothing: show
-what is uncommitted or unpushed and ask the user.
+**Clean up the disk.** Each card's session has its own worktree with a full `node_modules`. Only for
+a card on Na stagingu or Done whose feature PR and archive PR are both merged. `<worktree>` is the
+session's `cwd`. After `git fetch origin`, run `git -C <worktree> status --porcelain` (it must list
+no files) and `git -C <worktree> merge-base --is-ancestor HEAD origin/develop` (it must exit 0, so
+every local commit is already in `develop`; a branch that GitHub deleted after the merge is fine).
+If both pass, archive the card's session with `mcp__ccd_session_mgmt__archive_session`; the app then
+reuses that worktree for the next session or removes it itself, and the conversation can still be
+reopened. Otherwise archive nothing: show what is uncommitted or not in `develop` and ask the user.
 
 Ask the user only for decisions: open questions of the slice, new dependencies, plan approval,
 manual verification and merges, always in Polish. Commit messages, the implementation review and the
