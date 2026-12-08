@@ -395,15 +395,15 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 5.1 ReportContext, picker, template panel and identity toggle specs pass
-- [x] 5.2 Characterization, partition, template-apply and sex-remap specs still pass
-- [x] 5.3 Lint, tsc, build and unit tests pass
+- [x] 5.1 ReportContext, picker, template panel and identity toggle specs pass — 4b16901
+- [x] 5.2 Characterization, partition, template-apply and sex-remap specs still pass — 4b16901
+- [x] 5.3 Lint, tsc, build and unit tests pass — 4b16901
 
 #### Manual
 
-- [x] 5.4 Top of the report matches the mockup at 390, 820 and 1280/1600 px, no sideways scroll
-- [x] 5.5 Pick, quick-add, apply and save a template, student not on the list
-- [x] 5.6 PL/EN shows no raw keys
+- [x] 5.4 Top of the report matches the mockup at 390, 820 and 1280/1600 px, no sideways scroll — 4b16901
+- [x] 5.5 Pick, quick-add, apply and save a template, student not on the list — 4b16901
+- [x] 5.6 PL/EN shows no raw keys — 4b16901
 
 ### Phase 6: Fidelity, e2e and documentation
 
