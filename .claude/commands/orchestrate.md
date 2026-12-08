@@ -47,6 +47,13 @@ a number = take that issue if its prerequisites allow it).
    to `develop` does not close the issue, so leave it open. Remind the user about a client demo
    after S-07, S-14 and S-16. Then stop: suggest running `/orchestrate` for the next card in a new
    chat. The board, the PRs and the roadmap hold the whole state, so nothing is lost.
+   **Clean up the disk.** Each card's session has its own worktree with a full `node_modules`.
+   Once both the feature PR and the archive PR of a card are merged, check that its worktree has
+   no uncommitted files (`git -C <worktree> status --porcelain`), then archive the card's session
+   with `mcp__ccd_session_mgmt__archive_session`; archiving removes the worktree, and the
+   conversation can still be reopened. If anything is uncommitted, archive nothing: list the files
+   and ask the user. Never archive the session of a card that is not on Na stagingu or Done. Also
+   do this in step 1 for earlier cards whose archive PR was merged after their last run.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
 
