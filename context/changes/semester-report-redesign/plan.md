@@ -375,7 +375,7 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Manual
 
-- [ ] 3.3 Keyboard collapse and expand work
+- [x] 3.3 Keyboard collapse and expand work
 
 ### Phase 4: Semester form in the new layout
 
@@ -409,9 +409,23 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [ ] 6.1 Lint, tsc, build and unit tests pass
+- [x] 6.1 Lint, tsc, build and unit tests pass
 - [ ] 6.2 e2e passes in CI
 
 #### Manual
 
-- [ ] 6.3 PDF fidelity: no visible difference in all eight pairs
+- [x] 6.3 PDF fidelity: no visible difference in all eight pairs
+
+### PDF fidelity check
+
+- Date: 2026-12-08
+- Report types compared: all four, all eight fixtures (trimester/semester, year-end, Cambridge, Teddy Eddie — minimal and maximal)
+- Before: `C:\Users\Michał\Documents\Projects_Front_Github\br-before-pdfs-84`, captured from `d28e368` (Phase 1); after: `npm run test:capture` on this branch at `c73cfe9` + the Phase 6 edits (which touch no `src/app` code), same machine, same dependencies, `pl-PL` locale, eight files with no `(1)`
+- `cmp -l`: every pair has the same size; each differs only in 4 bytes inside `/CreationDate (D:…)` and in the trailer's `/ID` (last ~100 bytes) — all content streams byte-identical
+- Verdict (§6 by eye): no visible differences — confirmed by the owner 2026-12-08
+
+### e2e (local, 2026-12-08)
+
+- `npx playwright test` against the local emulators and `ng serve` from this worktree (session from `test/e2e/ci-session.mjs` into a scratch file): 4/4 passed
+- `seed.spec.ts` (excluded from runs) run once through a temporary config: passed
+- Row 6.2 stays open until CI runs on the PR

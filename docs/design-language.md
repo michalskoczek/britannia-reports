@@ -59,7 +59,7 @@ two-consumer test — a scale would have been invented, not extracted.
 
 | Token | Value | Example call site |
 | --- | --- | --- |
-| `$distance-8` | `8px` | `patterns/_section-title.scss:14`, `tab-group.component.scss:9` |
+| `$distance-8` | `8px` | `patterns/_section-title.scss:14`, `report-nav.component.scss` |
 | `$distance-16` | `16px` | `patterns/_section-title.scss:14`, `header.component.scss:7` |
 | `$distance-24` | `24px` | `styles.scss:20` |
 | `$distance-32` | `32px` | `sign-in.component.scss` (card padding) |
@@ -85,10 +85,10 @@ bottom of the screen below 1024 px adds it to its `bottom`, or the navigation co
 
 | Member | Threshold | Example call site |
 | --- | --- | --- |
-| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `tab-group.component.scss`, `teddy-eddie-form.component.scss`, `patterns/_form-row.scss` |
-| `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss` |
-| `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (PDF button above it), `tab-group.component.scss`, `patterns/_form-row.scss`, `student-roster.component.scss` |
-| `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
+| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `teddy-eddie-form.component.scss`, `patterns/_form-row.scss` |
+| `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss`, `shell.component.scss` (the report centred at max 760 px) |
+| `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (PDF button above it), `patterns/_form-row.scss`, `student-roster.component.scss`, `report-context.component.scss`, `student-picker.component.scss`, `template-panel.component.scss` |
+| `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `shell.component.scss` (the `nav | report | preview` grid), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
 
 **Amended 2026-12-04 (`student-roster-redesign`, S-06).** The thresholds follow FR-019: phone below
 640 px, tablet from 640 to 1023 px, desktop from 1024 px. They were `768px`, `1200px` and `1600px`; the
@@ -206,17 +206,19 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 | Component | Inputs | Call sites |
 | --- | --- | --- |
-| `app-form-wrapper` | `[sectionTitle]`, content projected | `teddy-eddie-report.component.html:4`, `semestr-report.component.html:4`, `year-report.component.html:4`, `cambridge-report.component.html:4` |
-| `app-section-title` | `[sectionTitle]` (translate key) | `teddy-eddie-report.component.html:11`, `semestr-report.component.html:135`, `year-report.component.html:114` |
-| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-form.component.html:2`, `semestr-report.component.html:22`, `exam-term-rows.component.html:26` (`[type]="'number'"`) |
+| `app-form-wrapper` | `[sectionTitle]`, content projected | `teddy-eddie-report.component.html:4`, `year-report.component.html:4`, `cambridge-report.component.html:4` |
+| `app-section-title` | `[sectionTitle]` (translate key) | `teddy-eddie-report.component.html:11`, `year-report.component.html:114` |
+| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-form.component.html:2`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:26` (`[type]="'number'"`) |
 | `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-form.component.html:9`, `year-report.component.html:33` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
-| `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html:124`, `year-report.component.html:282` |
-| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html:48` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
-| `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html:353` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
-| `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN) |
-| `app-choice-cards` | `formControlName`, `[options]` (`SelectOptions<string>[]`), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation) |
+| `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html` (realized material, comment), `year-report.component.html:282` |
+| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
+| `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
+| `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN), `semestr-report.component.html` (sex; `reportType` as "Okres", `[size]="'compact'"`) |
+| `app-choice-cards` | `formControlName`, `[options]` (`SelectOptions<string>[]`), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation; the book, through a component-local control — see below) |
 | `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`) |
-| `app-rating` | `formControlName`, `[options]` (`RatingOption[]` — `{ score, label, value }`), `[label]`, `[required]`, `[errorMessage]` | `semestr-report.component.html` (the six descriptive marks) |
+| `app-rating` | `formControlName`, `[options]` (`RatingOption[]` — `{ score, label, value }`), `[label]`, `[required]`, `[errorMessage]`, `[studentName]` (display only: replaces the sentence's leading "X") | `semestr-report.component.html` (the six descriptive marks) |
+| `app-report-section` | `[title]`, `[summary]`, `[form]`, `[requiredControls]` (control names), `[expanded]`, content projected | `semestr-report.component.html` (Podstawowe informacje, Ocena opisowa, Rekomendacje egzaminacyjne, Podpis) |
+| `app-report-context` | `[studentName]`, `[classLabel]`, `[templateName]`, `[periodLabel]` (translated strings), `[form]`, `[requiredControls]`, `[expanded]`, the strip projected | `semestr-report.component.html` (picker, template panel, period, identity fields) |
 
 ### Choosing a form-field component
 
@@ -244,8 +246,13 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   empty. It writes `option.value`, never the label. The red frame appears only once the control is
   touched or dirty, like `app-select` and unlike `app-segment`. Re-clicking the chosen score does not
   clear it.
-- A long list, or one that none of these fits → **`app-select`** still. Frequency, signature, class, course,
-  book and exam stay selects in the semester form on purpose.
+- A long list, or one that none of these fits → **`app-select`** still. Frequency, signature, class, course
+  and exam stay selects in the semester form on purpose; so do the book titles under the book cards.
+  `appearance="plain"` (`S-09`) is a bare `mat-select` — the value in bold with the arrow, no outline,
+  named by `label` — for the context strip's "Uczeń" and "Szablon" dropdowns only.
+- **The semester form's book cards do not bind their control.** `app-choice-cards` holds `string | null`;
+  the cards bind a component-local `bookChoice`, and `onBookChoice` runs the old radio handler and writes
+  `'1'`, `'2'` or `null` into `ownEducationMaterial` — exactly what the replaced radios left there.
 - A date → **`app-date`**. `[hint]` renders a `<mat-hint>` when non-empty; `[readonly]` blocks typed
   input and opens the picker on click.
 - Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`
@@ -263,6 +270,9 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 - `app-form-wrapper` already renders `app-section-title` above its card. Use the wrapper for a titled form
   section; use `app-section-title` alone when the content below it is not a form (the tables do this).
+  A form redesigned to the v2 mockups (`S-09` onwards) uses `app-report-context` at the top and an
+  `app-report-section` per section instead; both hide their content when collapsed and never destroy it,
+  so validation and the `@if` blocks inside keep working.
 - **Buttons inside a `<form>` must pass `[type]`.** `app-button` defaults `type` to `"text"`, which is not
   a valid `<button>` type, so HTML's invalid-value default makes it a **submit** button. Pass
   `[type]="'submit'"` for the real submit and `[type]="'button'"` for every add/remove action, or the row
@@ -294,10 +304,9 @@ re-litigated every time someone notices the duplication.
 | Not extracted | Where it repeats | Why not |
 | --- | --- | --- |
 | Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:48` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. |
-| ~~The tab bar's copy of the elevation shadow~~ — **absorbed by `S-01`, 2026-07-28** | `tab-group.component.scss` | It now uses `ds.$shadow-1`. Verified a visual no-op by the §7.4 CSS diff, which came back empty. The full `20px` radius stays as it was — that is app shell, not the card's bottom-only radius, and it is still not part of the language. |
-| `.section-row` and its modifiers — the **section**-level row (`S-04`, 2026-08-03) | `semestr-report.component.scss` only | `form-row` / `form-col` lay out fields *inside* one section; this lays whole `<section>` cards out beside each other — student picker / templates / report type as thirds, grade scale beside descriptive grade as an unequal pair. It is built **on** the published mixins rather than beside them, so nothing is hardcoded, and it has exactly one consumer. Left component-local until a second form needs it: promoting a one-consumer idiom to `patterns/` fixes the column ratios before anyone knows whether they generalise. `--grades` is deliberately not expressible through `form-col`, which takes a column *count* and so only produces equal columns; its widths and its collapse are written out. |
+| ~~The tab bar's copy of the elevation shadow~~ — **absorbed by `S-01`, 2026-07-28** | `tab-group.component.scss` (deleted with the tab bar in `S-09`) | It now uses `ds.$shadow-1`. Verified a visual no-op by the §7.4 CSS diff, which came back empty. The full `20px` radius stays as it was — that is app shell, not the card's bottom-only radius, and it is still not part of the language. |
 
-Two rows were removed from this table by `S-05b`, and the reasons are worth keeping:
+Three rows were removed from this table — two by `S-05b`, one by `S-09` — and the reasons are worth keeping:
 
 - **`.subtitle { font: 600 22px/1 $font }`** was listed as a live repetition across the three older report
   stylesheets. All three now compose `app-section-title` instead, so the class is gone from every one of
@@ -307,6 +316,9 @@ Two rows were removed from this table by `S-05b`, and the reasons are worth keep
   fact **dead CSS**: the rule existed in all three stylesheets and was applied by no template. `S-05b`
   deleted it rather than leaving an entry describing something that never ran. This is why `app-textarea`
   has no height input.
+- **`.section-row`**, the semester form's section-level row (`S-04`), laid whole section cards out beside
+  each other. `S-09` stacked the form into `app-report-context` and `app-report-section` cards, so it had
+  no consumer left and went with the old layout.
 
 ## 6. Known costs
 
