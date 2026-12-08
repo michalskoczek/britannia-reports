@@ -247,7 +247,7 @@ Prove the PDF is unchanged and record the new controls.
 
 - [x] 2.1 Unit tests pass — b499d73
 - [x] 2.2 Lint, types and build pass — b499d73
-- [ ] 2.3 E2E spec still finds its controls
+- [x] 2.3 E2E spec still finds its controls (CI E2E job on PR #102, head b5baa3a)
 
 #### Manual
 
