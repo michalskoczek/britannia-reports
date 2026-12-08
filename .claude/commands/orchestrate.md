@@ -2,7 +2,7 @@
 description: Run the v2 board — take the next card, delegate it to its own session, check the result, move the card
 argument-hint: "[status | issue number]"
 disable-model-invocation: true
-allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *)
+allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *), Bash(git fetch origin), Bash(git -C * status --porcelain), Bash(git -C * merge-base --is-ancestor HEAD origin/develop), mcp__ccd_session_mgmt__archive_session
 ---
 
 You are the orchestrator of the v2 board: GitHub Project 1 of `michalskoczek`
@@ -12,8 +12,11 @@ a number = take that issue if its prerequisites allow it).
 1. **Read the state.** `gh project item-list 1 --owner michalskoczek --format json --limit 100`,
    open PRs into `develop`, and `context/foundation/roadmap.md` on `origin/develop`. Report it in a
    few lines. If the board and the PRs disagree, trust the PRs and fix the card. With `status`, only
-   report, and stop here. If `gh` reports a missing `project` scope, stop and ask the user to run
-   `gh auth refresh -h github.com -s project`; never guess the board state.
+   report, and stop here. Otherwise run **Clean up the disk** (below) for every card on Na stagingu
+   or Done whose session is not archived yet: find it with `mcp__ccd_session_mgmt__list_sessions`
+   (`include_archived` true, a higher `limit`), where `isArchived` and the worktree (`cwd`) are. If
+   `gh` reports a missing `project` scope, stop and ask the user to run `gh auth refresh -h
+   github.com -s project`; never guess the board state.
 2. **One slice at a time.** If a card is In progress or In review, continue that one: go to step 4.
    Never start a second slice, because they share styles, translations and report components.
    Match the card to its work by branch and PR first, then by session:
@@ -45,22 +48,25 @@ a number = take that issue if its prerequisites allow it).
    changes only `context/` or `docs/`, such as the archive PR, starts no deploy), and check that
    the session opened the archive PR (`/task` step 9). Then move the card to Na stagingu. Merging
    to `develop` does not close the issue, so leave it open. Remind the user about a client demo
-   after S-07, S-14 and S-16. Then stop: suggest running `/orchestrate` for the next card in a new
-   chat. The board, the PRs and the roadmap hold the whole state, so nothing is lost.
-   **Clean up the disk.** Each card's session has its own worktree with a full `node_modules`.
-   Once both the feature PR and the archive PR of a card are merged, check that its worktree has
-   no uncommitted files (`git -C <worktree> status --porcelain`), then archive the card's session
-   with `mcp__ccd_session_mgmt__archive_session`. The app then reuses that worktree for the next
-   session or removes it itself, and the conversation can still be reopened. If anything is uncommitted, archive nothing: list the files
-   and ask the user. Never archive the session of a card that is not on Na stagingu or Done. Also
-   do this in step 1 for earlier cards whose archive PR was merged after their last run.
+   after S-07, S-14 and S-16. Run **Clean up the disk** for this card. Then stop: suggest running
+   `/orchestrate` for the next card in a new chat. The board, the PRs and the roadmap hold the
+   whole state, so nothing is lost.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
 
+**Clean up the disk.** Each card's session has its own worktree with a full `node_modules`. Only for
+a card on Na stagingu or Done whose feature PR and archive PR are both merged. `<worktree>` is the
+session's `cwd`. After `git fetch origin`, run `git -C <worktree> status --porcelain` (it must list
+no files) and `git -C <worktree> merge-base --is-ancestor HEAD origin/develop` (it must exit 0, so
+every local commit is already in `develop`; a branch that GitHub deleted after the merge is fine).
+If both pass, archive the card's session with `mcp__ccd_session_mgmt__archive_session`; the app then
+reuses that worktree for the next session or removes it itself, and the conversation can still be
+reopened. Otherwise archive nothing: show what is uncommitted or not in `develop` and ask the user.
+
 Ask the user only for decisions: open questions of the slice, new dependencies, plan approval,
-manual verification and merges, always in Polish. Commit messages, the implementation review and
-the archive need no question (root `CLAUDE.md`, "Owner's standing answers in the 10x flow"). Never clear any session's context: only the user
-does that, at the clear points of `/task`.
+manual verification and merges, always in Polish. Commit messages, the implementation review and the
+archive need no question (root `CLAUDE.md`, "Owner's standing answers in the 10x flow"). Never clear
+any session's context: only the user does that, at the clear points of `/task`.
 
 **Moving a card:** look up the ids with `gh project view 1 --owner michalskoczek --format json` and
 `gh project field-list 1 --owner michalskoczek --format json` (field `Status`), then run
