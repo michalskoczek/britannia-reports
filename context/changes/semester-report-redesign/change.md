@@ -1,7 +1,7 @@
 ---
 change_id: semester-report-redesign
 title: Semester report in the new layout
-status: planned
+status: implementing
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null
@@ -25,6 +25,12 @@ A teacher writes a semester report in the new layout on any device.
 - [ ] Every new label exists in Polish and English
 
 Guardrail: changes a report's PDF output — run `docs/pdf-fidelity-check.md`.
+
+### Adaptation (Phase 1, 2026-12-08, owner-approved)
+
+The own-materials book radio leaves `ownEducationMaterial` at `null`, not `undefined`: a `mat-radio-button` without a `value` holds Material's default `null`. So `toStored` does not turn it into `true` and a template stores `null`. The plan's Critical Implementation Details and the Phase 1 contract said `undefined`; the characterization spec pins `null`, and the Phase 4 book cards write `null`. The PDF does not read this control. The component's comments and the older spec "stores the own-materials selection" still assume `undefined`; they are left as they are here.
+
+"Before" PDFs for Phase 5: `C:\Users\Michał\Documents\Projects_Front_Github\br-before-pdfs-84` (captured from `d28e368`), instead of `../br-before-pdfs`, which from a worktree would land inside the main checkout.
 
 ### Status
 

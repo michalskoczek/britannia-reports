@@ -287,12 +287,12 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [ ] 1.1 New characterization specs pass on unchanged code
-- [ ] 1.2 Lint passes
+- [x] 1.1 New characterization specs pass on unchanged code
+- [x] 1.2 Lint passes
 
 #### Manual
 
-- [ ] 1.3 Eight "before" PDFs exist outside the repo, none named (1)
+- [x] 1.3 Eight "before" PDFs exist outside the repo, none named (1)
 
 ### Phase 2: Shell side panel and grade scale
 
