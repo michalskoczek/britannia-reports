@@ -298,20 +298,20 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 2.1 ReportNav and shell specs pass
-- [x] 2.2 Lint, tsc and build pass
+- [x] 2.1 ReportNav and shell specs pass — 986feca
+- [x] 2.2 Lint, tsc and build pass — 986feca
 
 #### Manual
 
-- [x] 2.3 All four reports open from the panel at 1500+, 1280 and 390 px; unsaved prompt on switch
-- [x] 2.4 Skala ocen opens a dialog on desktop and a sheet on a phone
+- [x] 2.3 All four reports open from the panel at 1500+, 1280 and 390 px; unsaved prompt on switch — 986feca
+- [x] 2.4 Skala ocen opens a dialog on desktop and a sheet on a phone — 986feca
 
 ### Phase 3: Collapsible report section
 
 #### Automated
 
-- [ ] 3.1 ReportSection specs pass
-- [ ] 3.2 Lint and build pass
+- [x] 3.1 ReportSection specs pass
+- [x] 3.2 Lint and build pass
 
 #### Manual
 

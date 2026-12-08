@@ -1,0 +1,49 @@
+<section class="section" [class.section--collapsed]="!isExpanded()">
+  <h2 class="heading">
+    <button
+      class="toggle"
+      type="button"
+      [attr.aria-expanded]="isExpanded()"
+      [attr.aria-controls]="contentId"
+      (click)="toggle()"
+    >
+      @switch (status()) {
+        @case ('missing') {
+          <mat-icon class="status status--missing" aria-hidden="true">error</mat-icon>
+        }
+        @case ('empty') {
+          <mat-icon class="status status--empty" aria-hidden="true">radio_button_unchecked</mat-icon>
+        }
+        @default {
+          <mat-icon class="status status--complete" aria-hidden="true">check_circle</mat-icon>
+        }
+      }
+
+      <span class="title">{{ title() | translate }}</span>
+
+      @if (!isExpanded() && summary()) {
+        <span class="summary" [class.summary--missing]="status() === 'missing'">{{ summary() }}</span>
+      } @else {
+        <span class="spacer"></span>
+      }
+
+      @switch (status()) {
+        @case ('missing') {
+          <span class="meta meta--missing">{{ 'reportSection.missing' | translate: { count: missing() } }}</span>
+        }
+        @case ('empty') {
+          <span class="meta">{{ 'reportSection.optional' | translate }}</span>
+        }
+        @default {
+          <span class="visually-hidden">{{ 'reportSection.complete' | translate }}</span>
+        }
+      }
+
+      <mat-icon class="chevron" aria-hidden="true">{{ isExpanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+    </button>
+  </h2>
+
+  <div class="content" [id]="contentId" [hidden]="!isExpanded()">
+    <ng-content></ng-content>
+  </div>
+</section>

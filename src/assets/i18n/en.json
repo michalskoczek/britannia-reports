@@ -436,5 +436,10 @@
   "gradeScale": {
     "title": "Grading scale",
     "close": "Close"
+  },
+  "reportSection": {
+    "complete": "Complete",
+    "missing": "{{count}} missing",
+    "optional": "optional"
   }
 }

@@ -437,5 +437,10 @@
   "gradeScale": {
     "title": "Skala ocen",
     "close": "Zamknij"
+  },
+  "reportSection": {
+    "complete": "Uzupełnione",
+    "missing": "{{count}} brak",
+    "optional": "opcja"
   }
 }
