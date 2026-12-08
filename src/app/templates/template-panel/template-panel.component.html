@@ -28,9 +28,11 @@
       <mat-icon class="template-panel-icon" aria-hidden="true">bookmark</mat-icon>
 
       <!--
-        Bound to `(selectionChange)`, not to the control's `valueChanges`: it stays
-        silent on a programmatic write, so the revert after a dismissed
-        confirmation cannot ask the same question twice.
+        Bound to `(optionPicked)`, not to `(selectionChange)` or the control's
+        `valueChanges`: it also fires when the teacher picks the template the
+        dropdown already shows (applying it again, as the old "Zastosuj" button
+        allowed), and it stays silent on a programmatic write, so the revert after
+        a dismissed confirmation cannot ask the same question twice.
       -->
       <app-select
         class="template-panel-select"
@@ -39,7 +41,7 @@
         [label]="'templates.selectLabel'"
         [placeholder]="'templates.selectPlaceholder'"
         [itemList]="options()"
-        (selectionChange)="choose($event)"
+        (optionPicked)="choose($event)"
       ></app-select>
     </div>
   }

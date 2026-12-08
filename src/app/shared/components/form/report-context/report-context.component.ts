@@ -1,4 +1,16 @@
-import { Component, computed, input, linkedSignal, Signal, WritableSignal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  linkedSignal,
+  Signal,
+  viewChild,
+  WritableSignal,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -48,8 +60,24 @@ export class ReportContextComponent {
     { initialValue: 0 },
   );
 
+  private readonly injector: Injector = inject(Injector);
+  private readonly collapseButton: Signal<ElementRef<HTMLButtonElement>> =
+    viewChild.required<ElementRef<HTMLButtonElement>>('collapseButton');
+  private readonly line: Signal<ElementRef<HTMLButtonElement> | undefined> =
+    viewChild<ElementRef<HTMLButtonElement>>('line');
+
+  /**
+   * Each of the two buttons disappears when pressed (the collapse button is hidden with the card, the
+   * line is removed), so focus moves to the other one; left alone it falls to `<body>` and the next
+   * Tab starts again from the top of the page.
+   */
   protected toggle(): void {
     this.isExpanded.update((expanded: boolean) => !expanded);
+
+    afterNextRender(
+      () => (this.isExpanded() ? this.collapseButton() : this.line())?.nativeElement.focus(),
+      { injector: this.injector },
+    );
   }
 
   private countInvalid(form: FormGroup, names: string[]): Observable<number> {

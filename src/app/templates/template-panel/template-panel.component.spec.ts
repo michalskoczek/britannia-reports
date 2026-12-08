@@ -91,12 +91,12 @@ describe('TemplatePanelComponent', () => {
 
   /**
    * One choice, as `mat-select` performs it: the id is written back through the
-   * `ControlValueAccessor` first, and only then does `selectionChange` fire — the
-   * picker spec's `pick` and for the same reason.
+   * `ControlValueAccessor` first, and only then does the picked option report
+   * itself (`optionPicked`) — the picker spec's `pick` and for the same reason.
    */
   const choose = async (templateId: string): Promise<void> => {
     select()!.ngControl!.control!.setValue(templateId);
-    select()!.selectionChange.emit(templateId);
+    select()!.optionPicked.emit(templateId);
 
     await settle();
   };
@@ -371,6 +371,22 @@ describe('TemplatePanelComponent', () => {
       expect(applied).toEqual([fields({ course: 'A2' })]);
       expect(chosenId()).toBe('klasa 5');
       expect(appliedNames).toEqual(['Klasa 5']);
+    });
+
+    it('applies the template the dropdown already shows when it is picked again', async () => {
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+
+      await render();
+      await choose('klasa 5');
+
+      // The teacher changed the course by hand, then picks the same template to put it back.
+      fixture.componentRef.setInput('currentFields', fields({ course: 'B1' }));
+      await choose('klasa 5');
+
+      expect(dialogOpen).toHaveBeenCalledTimes(1);
+      expect(applied).toEqual([fields({ course: 'A2' }), fields({ course: 'A2' })]);
+      expect(chosenId()).toBe('klasa 5');
+      expect(appliedNames).toEqual(['Klasa 5', 'Klasa 5']);
     });
 
     it('emits nothing when the prompt is dismissed rather than answered', async () => {

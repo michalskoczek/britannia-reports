@@ -447,7 +447,6 @@
     "missing": "{{count}} brak"
   },
   "semesterForm": {
-    "context": "Uczeń i okres",
     "period": "Okres",
     "book": {
       "listHint": "Wybierz tytuł z katalogu szkoły",

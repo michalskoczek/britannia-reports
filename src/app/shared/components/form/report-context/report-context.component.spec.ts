@@ -77,6 +77,20 @@ describe('ReportContextComponent', () => {
     expect(line()).toBeNull();
   });
 
+  it('keeps keyboard focus on the card: on the line after collapsing, on the collapse button after opening', async () => {
+    collapseButton().focus();
+    collapse();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(line());
+
+    line()!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(collapseButton());
+  });
+
   it('says who, which class, which template and which period on the collapsed line', () => {
     collapse();
 

@@ -633,7 +633,7 @@ describe('StudentPickerComponent', () => {
 
       expect(text('.student-picker-avatar')).toBe('JK');
       expect(text('.student-picker-identity')!.replace(/\s+/g, ' ')).toBe(
-        'Jaś · male · Klasa 5 szkoły podstawowej',
+        'Jaś · male · grade5PrimarySchool',
       );
     });
 

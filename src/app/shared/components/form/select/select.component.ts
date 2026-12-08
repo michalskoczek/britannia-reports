@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, OnDestroy, OnInit, output } from '@angular/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatOption, ErrorStateMatcher } from '@angular/material/core';
+import { MatOption, MatOptionSelectionChange, ErrorStateMatcher } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
@@ -56,6 +56,13 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
    */
   selectionChange = output<any>();
 
+  /**
+   * Emits the value of every option the user picks, also the one already selected — `selectionChange`
+   * stays silent then. For a dropdown whose choice is an action that may be repeated (applying a
+   * template again). Silent on programmatic writes, like `selectionChange`.
+   */
+  optionPicked = output<any>();
+
   public readonly ngControl = inject(NgControl, { self: true, optional: true });
 
   protected readonly control = new FormControl<any>(null);
@@ -98,6 +105,13 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
       this.control.disable({ emitEvent: false });
     } else {
       this.control.enable({ emitEvent: false });
+    }
+  }
+
+  /** A pick also deselects the previous option, which reports itself as user input too; only the picked one counts. */
+  protected onOptionSelection(event: MatOptionSelectionChange<any>): void {
+    if (event.isUserInput && event.source.selected) {
+      this.optionPicked.emit(event.source.value);
     }
   }
 

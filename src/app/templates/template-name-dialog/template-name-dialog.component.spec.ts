@@ -7,7 +7,7 @@ import { TemplateNameDialogComponent, TemplateNameDialogData } from './template-
 describe('TemplateNameDialogComponent', () => {
   let fixture: ComponentFixture<TemplateNameDialogComponent>;
   let save: jasmine.Spy<(name: string) => Promise<string | null>>;
-  let dialogRef: { close: jasmine.Spy };
+  let dialogRef: { close: jasmine.Spy; disableClose: boolean | undefined };
 
   const nameInput = (): HTMLInputElement => fixture.nativeElement.querySelector('.template-name-dialog-name input');
   const error = (): HTMLElement | null => fixture.nativeElement.querySelector('.template-name-dialog-error');
@@ -26,7 +26,7 @@ describe('TemplateNameDialogComponent', () => {
 
   beforeEach(async () => {
     save = jasmine.createSpy('save').and.resolveTo(null);
-    dialogRef = { close: jasmine.createSpy('close') };
+    dialogRef = { close: jasmine.createSpy('close'), disableClose: undefined };
 
     await TestBed.configureTestingModule({
       imports: [TemplateNameDialogComponent],
@@ -58,6 +58,21 @@ describe('TemplateNameDialogComponent', () => {
 
     expect(dialogRef.close).not.toHaveBeenCalled();
     expect(error()!.textContent!.trim()).toBe('templates.errors.nameTaken');
+  });
+
+  it('cannot be closed with Escape or the backdrop while the save runs, and can again after a refusal', async () => {
+    let answer!: (failureKey: string | null) => void;
+    save.and.returnValue(new Promise<string | null>((resolve) => (answer = resolve)));
+
+    type('Klasa 5 semestr');
+    (fixture.nativeElement.querySelector('.template-name-dialog-save button') as HTMLButtonElement).click();
+
+    expect(dialogRef.disableClose).toBeTrue();
+
+    answer('templates.errors.nameTaken');
+    await fixture.whenStable();
+
+    expect(dialogRef.disableClose).toBeFalse();
   });
 
   it('clears the reason as soon as the name changes', async () => {

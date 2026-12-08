@@ -72,6 +72,9 @@ export class TemplateNameDialogComponent {
     }
 
     this.saving.set(true);
+    // Escape and a backdrop click would close the dialog mid-save, and a refusal arriving after that
+    // would reach no one. Cancel is disabled for the same reason.
+    this.dialogRef.disableClose = true;
 
     try {
       const failureKey: string | null = await this.data.save(this.nameControl.value);
@@ -85,6 +88,7 @@ export class TemplateNameDialogComponent {
       this.failureKey.set(failureKey);
     } finally {
       this.saving.set(false);
+      this.dialogRef.disableClose = false;
     }
   }
 

@@ -137,8 +137,9 @@ export class TemplatePanelComponent implements OnInit {
   }
 
   /**
-   * Bound to `(selectionChange)`, which stays silent on a programmatic write — so the revert below
-   * cannot re-enter this method and ask the same question again.
+   * Bound to `(optionPicked)`, which fires for the template already shown too (applying it again) and
+   * stays silent on a programmatic write — so the revert below cannot re-enter this method and ask
+   * the same question again.
    */
   protected async choose(templateId: string | null): Promise<void> {
     const template: ReportTemplate | undefined = this.templates().find(

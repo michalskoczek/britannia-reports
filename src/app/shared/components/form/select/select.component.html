@@ -10,7 +10,7 @@
     (closed)="onClosed()"
   >
     @for (item of options(); track item.value) {
-      <mat-option [value]="item.value">
+      <mat-option [value]="item.value" (onSelectionChange)="onOptionSelection($event)">
         {{ item.label | translate }}
       </mat-option>
     }
@@ -28,7 +28,7 @@
       (closed)="onClosed()"
     >
       @for (item of options(); track item.value) {
-        <mat-option [value]="item.value">
+        <mat-option [value]="item.value" (onSelectionChange)="onOptionSelection($event)">
           {{ item.label | translate }}
         </mat-option>
       }
