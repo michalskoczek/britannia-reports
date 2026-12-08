@@ -410,7 +410,7 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 #### Automated
 
 - [x] 6.1 Lint, tsc, build and unit tests pass — 298c73d
-- [ ] 6.2 e2e passes in CI
+- [x] 6.2 e2e passes in CI — 606864d
 
 #### Manual
 
@@ -428,4 +428,4 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 - `npx playwright test` against the local emulators and `ng serve` from this worktree (session from `test/e2e/ci-session.mjs` into a scratch file): 4/4 passed
 - `seed.spec.ts` (excluded from runs) run once through a temporary config: passed
-- Row 6.2 stays open until CI runs on the PR
+- CI on PR #110 (2026-12-08, head `606864d`): Lint/types/build, Unit tests, Firestore rules and E2E all green; row 6.2 ticked

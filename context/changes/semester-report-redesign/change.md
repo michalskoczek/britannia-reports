@@ -87,5 +87,5 @@ Read before starting Phase 5 (worked out while reading the code, nothing built y
 
 - Plan approved 2026-12-08.
 - After the last phase continue with `/task 84` from step 5.
-- Phase 6 committed in `298c73d` (2026-12-08). Its SHA write-back in `plan.md` is uncommitted on purpose: it lands with the epilogue. Row 6.2 (e2e in CI) stays open until CI runs on the PR — e2e passed locally (4/4 and the seed). Once it is green, flip 6.2, set `status: implemented` and run the epilogue commit.
+- Phase 6 committed in `298c73d` (2026-12-08). Row 6.2 (e2e in CI) ticked after CI went green on PR #110 (head `606864d`); every Progress row is done. Status stays `impl_reviewed` (the review ran before the PR).
 - Branch: `feat/84-semester-report-redesign` (worktree `.claude/worktrees/84-semester-report-redesign-cec4b7`).
