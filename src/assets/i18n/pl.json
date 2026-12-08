@@ -168,7 +168,6 @@
   "learningMode.list.newFirstElement": "Fast — ścieżka egzaminacyjna przyspieszonego rozwoju językowego",
   "learningMode.list.newSecondElement": "Regular — ścieżka egzaminacyjna standardowego rozwoju językowego",
   "learningMode.list.newThirdElement": "Steady — ścieżka egzaminacyjna stabilnego rozwoju językowego",
-
   "teddyEddie.englishImmersion": "Metoda Teddy Eddie - zanurzenie w angielski",
   "schoolYear": "Rok szkolny",
   "studentAge": "Wiek ucznia",
@@ -294,19 +293,17 @@
   "templates": {
     "listTitle": "Moje szablony",
     "listLead": "Szablony zapisane w raporcie semestralnym. Zastosujesz je w tym samym raporcie.",
-    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym, w sekcji „Szablony”.",
-    "sectionTitle": "Szablony",
-    "lead": "Zapisz pola, które powtarzają się w całej klasie — kurs, podręcznik, lektorów, zrealizowany materiał, podpis, typ raportu i datę — i wypełnij je jednym kliknięciem przy następnym raporcie. Szablon nigdy nie zawiera imienia ani ocen ucznia.",
+    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym przyciskiem „Zapisz jako szablon”.",
+    "sectionTitle": "Szablon",
     "nameLabel": "Nazwa szablonu",
     "namePlaceholder": "np. Klasa 5 semestr",
     "save": "Zapisz jako szablon",
-    "apply": "Zastosuj",
     "delete": "Usuń",
     "deleteNamed": "Usuń szablon: {{name}}",
     "retry": "Spróbuj ponownie",
     "cancel": "Anuluj",
     "loading": "Wczytywanie szablonów…",
-    "empty": "Nie masz jeszcze żadnych szablonów. Wypełnij pola klasy powyżej, wpisz nazwę i zapisz.",
+    "empty": "Brak szablonów. Zapisz pierwszy przyciskiem „Zapisz jako szablon”.",
     "saved": "Szablon zapisany.",
     "deleted": "Szablon usunięty.",
     "nothingToApply": "Ten szablon nie zawiera żadnych wartości, więc nic się nie zmieniło.",
@@ -343,6 +340,14 @@
       "permissionDenied": "Nie masz dostępu do tych szablonów. Zaloguj się ponownie.",
       "offline": "Brak połączenia z serwerem. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "unknown": "Operacja nie udała się. Spróbuj ponownie."
+    },
+    "selectLabel": "Szablon",
+    "selectPlaceholder": "Wybierz szablon",
+    "fills": "Wypełnia: datę, kurs, podręcznik, lektorów, materiał i podpis",
+    "saveDialog": {
+      "title": "Zapisz jako szablon",
+      "lead": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał, podpis i typ raportu. Nigdy nie zawiera imienia ani ocen ucznia.",
+      "save": "Zapisz"
     }
   },
   "students": {
@@ -392,12 +397,11 @@
     },
     "picker": {
       "sectionTitle": "Uczeń",
-      "lead": "Wybierz ucznia z listy, a jego imię i nazwisko, imię do tekstu raportu, płeć i klasa wypełnią się same. Oceny i pola wspólne dla całej klasy zostają bez zmian.",
       "selectLabel": "Uczeń z Twojej listy",
       "selectPlaceholder": "Wybierz ucznia",
       "loading": "Wczytywanie uczniów…",
       "retry": "Spróbuj ponownie",
-      "empty": "Nie masz jeszcze żadnych uczniów. Dodaj pierwszego poniżej — nie stracisz tego, co już wpisałeś w raporcie.",
+      "empty": "Brak uczniów na liście. Dodaj pierwszego poniżej.",
       "applied": "Dane ucznia wstawione do raportu.",
       "confirmApply": {
         "title": "Wstawić dane tego ucznia?",
@@ -427,5 +431,44 @@
     "rating": {
       "emptyHint": "Wybierz ocenę"
     }
+  },
+  "reportNav": {
+    "title": "Typ raportu",
+    "collapse": "Zwiń panel",
+    "expand": "Rozwiń panel",
+    "changeType": "{{name}} — zmień typ raportu"
+  },
+  "gradeScale": {
+    "title": "Skala ocen",
+    "close": "Zamknij"
+  },
+  "reportSection": {
+    "complete": "Uzupełnione",
+    "missing": "{{count}} brak"
+  },
+  "semesterForm": {
+    "period": "Okres",
+    "book": {
+      "listHint": "Wybierz tytuł z katalogu szkoły",
+      "titleHint": "Podręcznik spoza listy",
+      "ownHint": "Bez podręcznika w raporcie"
+    },
+    "summary": {
+      "marks": "{{count}} z 6 ocen",
+      "avgMark": "ocena: {{mark}}",
+      "notAdded": "Nie dodano",
+      "notChosen": "Nie wybrano opcji",
+      "recommendation": {
+        "afterMock": "Po kolejnym teście próbnym",
+        "notRecommended": "Nie rekomenduję udziału",
+        "recommended": "Rekomenduję udział w sesji czerwcowej"
+      }
+    },
+    "editIdentity": "Edytuj dane ucznia"
+  },
+  "reportContext": {
+    "collapse": "Zwiń",
+    "change": "Zmień",
+    "noStudent": "Nie wybrano ucznia"
   }
 }

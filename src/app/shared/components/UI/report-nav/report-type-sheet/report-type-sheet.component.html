@@ -1,0 +1,14 @@
+<h2 class="title">{{ 'reportNav.title' | translate }}</h2>
+
+@for (tab of tabs; track tab.id) {
+  <button
+    class="type"
+    type="button"
+    [class.type--active]="tab.id === activeTabId"
+    [attr.aria-current]="tab.id === activeTabId ? 'page' : null"
+    (click)="choose(tab)"
+  >
+    <mat-icon class="material-symbols-outlined">{{ tab.icon }}</mat-icon>
+    {{ tab.name | translate }}
+  </button>
+}

@@ -149,7 +149,7 @@ describe('StudentPickerComponent', () => {
 
   /** Expand the quick-add area and type a student into it. */
   const openQuickAdd = async (values: QuickAddValues = {}): Promise<void> => {
-    await click('.student-picker-quick-add-toggle button');
+    await click('button.student-picker-quick-add-toggle');
 
     quickAddForm().patchValue({ studentName: '', name: '', sex: null, class: null, ...values });
 
@@ -624,6 +624,25 @@ describe('StudentPickerComponent', () => {
 
       expect(gateway.create).toHaveBeenCalledTimes(1);
       expect(applied).toEqual([OLA]);
+    });
+  });
+  describe('as the "Uczeń" column of the context strip', () => {
+    it('shows the initials and who the report is about under the dropdown', async () => {
+      gateway.list.and.resolveTo([stored('jan', JAN)]);
+      await render(JAN);
+
+      expect(text('.student-picker-avatar')).toBe('JK');
+      expect(text('.student-picker-identity')!.replace(/\s+/g, ' ')).toBe(
+        'Jaś · male · grade5PrimarySchool',
+      );
+    });
+
+    it('shows no identity line while the report names nobody', async () => {
+      gateway.list.and.resolveTo([stored('jan', JAN)]);
+      await render();
+
+      expect(fixture.nativeElement.querySelector('.student-picker-identity')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.student-picker-avatar--empty')).not.toBeNull();
     });
   });
 });

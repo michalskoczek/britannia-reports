@@ -20,7 +20,6 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
-import { FormWrapperComponent } from '../../shared/components/form/form-wrapper/form-wrapper.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
@@ -35,6 +34,8 @@ import {
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { diffIdentity, StudentIdentityDiff } from '../student-identity-diff';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
+import { studentInitials } from '../../helper/students/student-initials';
+import { classes } from '../../shared/select-values';
 
 /** The label a field is listed under in the confirmation dialog. */
 const fieldLabelKey = (field: keyof StudentIdentity): string => `students.fields.${field}`;
@@ -67,7 +68,6 @@ const SNACKBAR_DURATION_MS = 4000;
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    FormWrapperComponent,
     SelectComponent,
     StudentFormComponent,
     ButtonComponent,
@@ -120,6 +120,25 @@ export class StudentPickerComponent implements OnInit {
   protected readonly options: Signal<SelectOptions<string>[]> = computed<SelectOptions<string>[]>(() =>
     this.students().map((student: Student) => ({ label: student.identity.studentName, value: student.id })),
   );
+
+  /** The avatar letters of the student the report is about; empty while there is no name. */
+  protected readonly initials: Signal<string> = computed(() => studentInitials(this.currentIdentity().studentName ?? ''));
+
+  /**
+   * The line under the dropdown — short name, sex and class of the report as it stands — as translate
+   * keys or plain text; the template translates and joins them. A sex is a translate key (`male` gives
+   * "Uczeń"); a class goes through its `classes` label key, the same one the report's collapsed context
+   * line uses, so both name the class alike in English.
+   */
+  protected readonly identityParts: Signal<string[]> = computed(() => {
+    const identity: StudentIdentity = this.currentIdentity();
+    const classKey: string | null =
+      classes.find((item: { label: string; value: string }) => item.value === identity.class)?.label ?? identity.class;
+
+    return [identity.name, identity.sex, classKey].filter(
+      (part: string | null): part is string => !!part && part.trim() !== '',
+    );
+  });
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
 

@@ -13,6 +13,16 @@ export function stripScorePrefix(text: string): string {
   return text.replace(/^\s*\d\s*[–-]\s*/, '');
 }
 
+/**
+ * The sentence with its leading "X" — the student placeholder the PDF fills in — replaced by `name`.
+ * Unchanged while `name` is blank. Display only: the control keeps the sentence with the "X".
+ */
+export function withStudentName(text: string, name: string): string {
+  const trimmed: string = name.trim();
+
+  return trimmed === '' ? text : text.replace(/^X(?=\s)/, trimmed);
+}
+
 /** One descriptive mark as a row of score buttons plus the chosen sentence. The control holds `option.value`. */
 @Component({
   selector: 'app-rating',
@@ -25,6 +35,8 @@ export class RatingComponent implements ControlValueAccessor {
   public readonly label = input<string>('');
   public readonly required = input<boolean>(false);
   public readonly errorMessage = input<string>('error.fieldIsRequired');
+  /** Shown in place of the sentence's leading "X", as the PDF will print it. Display only. */
+  public readonly studentName = input<string | null>('');
 
   protected readonly name: string = `app-rating-${nextId++}`;
   protected readonly labelId: string = `${this.name}-label`;
@@ -33,6 +45,7 @@ export class RatingComponent implements ControlValueAccessor {
   protected readonly value = signal<string | null>(null);
   protected readonly disabled = signal<boolean>(false);
   protected readonly stripScorePrefix = stripScorePrefix;
+  protected readonly withStudentName = withStudentName;
 
   /** Undefined when the value matches no option, e.g. a blank form. */
   protected readonly selected: Signal<RatingOption | undefined> = computed(() =>

@@ -1,3 +1,28 @@
+@use "../../../../../assets/styles/utils/index" as ds;
+
+:host(.select--plain) {
+  display: block;
+  min-width: 0;
+}
+
 mat-form-field {
   width: 100%;
+}
+
+// The bare dropdown of a context strip: the chosen value in bold, the arrow right after it.
+.plain {
+  display: block;
+  padding: 2px 0;
+  border-radius: 4px;
+  --mat-select-enabled-trigger-text-color: #{ds.$britannia-blue};
+  --mat-select-placeholder-text-color: #{ds.$black-60};
+  --mat-select-enabled-arrow-color: #{ds.$britannia-blue};
+  --mat-select-trigger-text-font: #{ds.$font};
+  --mat-select-trigger-text-size: 15px;
+  --mat-select-trigger-text-weight: 600;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
 }

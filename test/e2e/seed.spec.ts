@@ -86,8 +86,12 @@ test('Risk #1: a teacher who fills the semester report for a roster student rece
     await page.getByRole('textbox', { name: 'Imię ucznia do wyświetlenia w tekście', exact: true }).fill(student.name);
     // Named, not positional: the six descriptive marks are re-mapped off this
     // control, and the test data is a girl — picking whatever sits first would
-    // silently make the report about a boy called Zosia.
-    const female = page.getByRole('radio', { name: 'Uczennica', exact: true });
+    // silently make the report about a boy called Zosia. Scoped to the quick-add's
+    // own group ("Uczeń / Uczennica", spaced): the report's identity fields carry a
+    // second sex segment ("Uczeń/Uczennica") with a radio of the same name.
+    const female = page
+      .getByRole('radiogroup', { name: 'Uczeń / Uczennica', exact: true })
+      .getByRole('radio', { name: 'Uczennica', exact: true });
     await female.check();
     await expect(female).toBeChecked();
     await page.getByRole('button', { name: 'Dodaj i wybierz' }).click();
@@ -96,6 +100,14 @@ test('Risk #1: a teacher who fills the semester report for a roster student rece
   // The picker writing the identity into the report is the state that says both
   // the Firestore write and the apply landed — and it is asserted against the
   // unique name, so a student left over from an earlier run cannot satisfy it.
+  // A pick that leaves nothing missing folds the identity fields away, so they are
+  // opened the way a teacher would check them: "Edytuj dane ucznia". The fold is
+  // waited for first: on the blank form the fields start open, and a click before
+  // the pick lands would close them instead.
+  const editIdentity = page.getByRole('button', { name: 'Edytuj dane ucznia' });
+  await expect(editIdentity).toHaveAttribute('aria-expanded', 'false');
+  await editIdentity.click();
+  await expect(editIdentity).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('textbox', { name: 'Imię i nazwisko ucznia' })).toHaveValue(student.studentName);
   // `expect.poll`, not a bare `expect`: this is the one assertion that leaves
   // the browser for another process, so it gets the same auto-retry Playwright's

@@ -50,7 +50,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | done        |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | done        |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
-| S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | proposed |
+| S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | in-progress |
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09          | FR-015, FR-019, FR-024                | proposed |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | proposed |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | proposed |
@@ -152,7 +152,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** the largest form; split it into phases when planning, not into more slices. The PDF must stay identical, so run the fidelity procedure. The desktop layout leaves room for the preview column of S-17 but does not build it.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-10: Year-end report in the new layout
 

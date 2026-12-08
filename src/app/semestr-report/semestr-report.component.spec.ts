@@ -21,6 +21,7 @@ import {
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { ReportType } from '../shared/enum/report-type.enum';
 import { Sex } from '../shared/enum/sex.enum';
+import { sexes } from '../shared/select-values';
 import {
   behaviourMarks,
   frequencyMarks,
@@ -964,5 +965,320 @@ describe('SemestrReportComponent — shared report controls keep the form values
 
     expect(inputs('examRecommendationOptions')[2].checked).toBeTrue();
     expect(component.isChecked).toBeFalse();
+  });
+});
+
+/**
+ * Characterization of the values the remaining old widgets write (`semester-report-redesign`, Phase 1).
+ *
+ * `S-09` swaps the book radios for choice cards and the report-type radios and the sex select for
+ * segments. The PDF-fidelity fixtures write control values directly, so they would stay green if a new
+ * widget wrote a different value than the old one — and real PDFs and stored templates would change.
+ * These specs choose each option the way a teacher does, through the DOM, and pin the exact value the
+ * control ends up holding plus every side effect the old widget ran.
+ *
+ * They are the contract for the swap: when the markup changes, only the `choose*` helpers below may
+ * change, never an asserted value. The recommendation cards and the rating rows were swapped in `S-08`
+ * and are pinned by the "shared report controls keep the form values" block above.
+ *
+ * Two quirks are deliberate and must survive:
+ * - The own-materials book radio binds no `value`, and a `mat-radio-button` without one holds `null`
+ *   (Material's default), so the control ends at `null` — the radio group's writeback lands after the
+ *   handler has set `true`. Not `undefined`, which the comments in the component assume: `toStored`
+ *   therefore leaves it alone and a template stores `null`. The PDF does not read this control.
+ * - The two other book radios end at the strings `'1'` and `'2'`, written over the `false` their
+ *   handlers set.
+ */
+describe('SemestrReportComponent — old widgets write these exact values', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+
+  const host = (control: string): HTMLElement =>
+    fixture.nativeElement.querySelector(`[formControlName="${control}"]`) as HTMLElement;
+  const value = (control: string): unknown => component.form.get(control)!.value;
+
+  /** The book cards bind a component-local control, not `ownEducationMaterial`. */
+  const bookCards = (): HTMLElement => fixture.nativeElement.querySelector('app-choice-cards.book-cards') as HTMLElement;
+
+  /** 0: book from the list, 1: own title and publisher, 2: own training materials. */
+  const chooseBook = (index: number): void => {
+    (bookCards().querySelectorAll('input[type="radio"]')[index] as HTMLInputElement).click();
+    fixture.detectChanges();
+  };
+
+  const chooseReportType = (type: ReportType): void => {
+    const index: number = type === ReportType.SEMESTER ? 0 : 1;
+
+    (host('reportType').querySelectorAll('input[type="radio"]')[index] as HTMLInputElement).click();
+    fixture.detectChanges();
+  };
+
+  /** Chooses by position in `sexes`, the list the widget renders. */
+  const chooseSex = async (sex: Sex): Promise<void> => {
+    (host('sex').querySelectorAll('input[type="radio"]')[sexes.indexOf(sex)] as HTMLInputElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('the book', () => {
+    it('starts at `false` with no title field shown', () => {
+      expect(value('ownEducationMaterial')).toBeFalse();
+      expect(component.isCheckedBook).toBeFalse();
+      expect(component.isCheckedOwnTitle).toBeFalse();
+    });
+
+    it('writes `\'1\'` for a book from the list, shows its select and clears the own title', () => {
+      component.form.patchValue({ ownTitleStudentBook: 'Nasze materiały' });
+
+      chooseBook(0);
+
+      expect(value('ownEducationMaterial')).toBe('1');
+      expect(value('ownTitleStudentBook')).toBeNull();
+      expect(component.isCheckedBook).toBeTrue();
+      expect(component.isCheckedOwnTitle).toBeFalse();
+      expect(fixture.nativeElement.querySelector('app-select[formControlName="studentBookTitle"]')).not.toBeNull();
+    });
+
+    it('writes `\'2\'` for an own title, shows its input and clears the book from the list', () => {
+      chooseBook(0);
+      component.form.patchValue({ studentBookTitle: 'Brainy 5' });
+
+      chooseBook(1);
+
+      expect(value('ownEducationMaterial')).toBe('2');
+      expect(value('studentBookTitle')).toBeNull();
+      expect(component.isCheckedBook).toBeFalse();
+      expect(component.isCheckedOwnTitle).toBeTrue();
+      expect(fixture.nativeElement.querySelector('app-input-text[formControlName="ownTitleStudentBook"]')).not.toBeNull();
+    });
+
+    it('writes `null` for own training materials and clears both titles', () => {
+      chooseBook(0);
+      component.form.patchValue({ studentBookTitle: 'Brainy 5', ownTitleStudentBook: 'Nasze materiały' });
+
+      chooseBook(2);
+
+      expect(value('ownEducationMaterial')).toBeNull();
+      expect(value('studentBookTitle')).toBeNull();
+      expect(value('ownTitleStudentBook')).toBeNull();
+      expect(component.isCheckedBook).toBeFalse();
+      expect(component.isCheckedOwnTitle).toBeFalse();
+      expect(fixture.nativeElement.querySelector('app-select[formControlName="studentBookTitle"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-input-text[formControlName="ownTitleStudentBook"]')).toBeNull();
+    });
+
+    it('stores own training materials as `null` in a template and shows that choice again on apply', () => {
+      chooseBook(2);
+
+      const stored: ReportTemplateFields = component.collectTemplateFields();
+
+      expect(stored.ownEducationMaterial).toBeNull();
+
+      chooseBook(0);
+      component.applyTemplateFields(stored);
+      fixture.detectChanges();
+
+      const checked: boolean[] = Array.from(
+        bookCards().querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>,
+      ).map((input: HTMLInputElement) => input.checked);
+
+      expect(checked).toEqual([false, false, true]);
+      expect(component.isCheckedBook).toBeFalse();
+      expect(component.isCheckedOwnTitle).toBeFalse();
+    });
+  });
+
+  describe('the book cards (new layout)', () => {
+    const checkedCards = (): boolean[] =>
+      Array.from(bookCards().querySelectorAll('input[type="radio"]') as NodeListOf<HTMLInputElement>).map(
+        (input: HTMLInputElement) => input.checked,
+      );
+
+    it('mark the form dirty, as the radio did, so leaving the report still asks', () => {
+      expect(component.form.dirty).toBeFalse();
+
+      chooseBook(1);
+
+      expect(component.form.dirty).toBeTrue();
+    });
+
+    it('follow a template apply and a programmatic write of the control', () => {
+      expect(checkedCards()).toEqual([false, false, false]);
+
+      component.applyTemplateFields({ ...TEMPLATE_DOMAIN_DEFAULTS, ownEducationMaterial: '2', ownTitleStudentBook: 'X' });
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, true, false]);
+
+      component.applyTemplateFields({ ...TEMPLATE_DOMAIN_DEFAULTS, ownEducationMaterial: true });
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, false, true]);
+
+      component.form.get('ownEducationMaterial')!.setValue(false);
+      fixture.detectChanges();
+      expect(checkedCards()).toEqual([false, false, false]);
+    });
+
+    it('never add a control to the form', () => {
+      expect(Object.keys(component.form.controls)).not.toContain('bookChoice');
+    });
+  });
+
+  describe('the report type', () => {
+    it('starts at the trimester', () => {
+      expect(value('reportType')).toBe(ReportType.TRIMESTER);
+    });
+
+    it('writes the `ReportType` member of the chosen option', () => {
+      chooseReportType(ReportType.SEMESTER);
+
+      expect(value('reportType')).toBe(ReportType.SEMESTER);
+
+      chooseReportType(ReportType.TRIMESTER);
+
+      expect(value('reportType')).toBe(ReportType.TRIMESTER);
+    });
+
+    it('offers the Cambridge recommendation only for a semester', () => {
+      const checkbox = (): Element | null =>
+        fixture.nativeElement.querySelector('mat-checkbox[formControlName="recommendationToCambridgeExam"]');
+
+      expect(checkbox()).toBeNull();
+
+      chooseReportType(ReportType.SEMESTER);
+
+      expect(checkbox()).not.toBeNull();
+    });
+  });
+
+  describe('the sex', () => {
+    it('starts empty', () => {
+      expect(value('sex')).toBeNull();
+    });
+
+    it('writes the `Sex` member of the chosen option', async () => {
+      await chooseSex(Sex.FEMALE);
+
+      expect(value('sex')).toBe(Sex.FEMALE);
+
+      await chooseSex(Sex.MALE);
+
+      expect(value('sex')).toBe(Sex.MALE);
+    });
+
+    it('runs the mark remap on a choice, as a programmatic change does', async () => {
+      await chooseSex(Sex.MALE);
+      component.form.patchValue({ vocabulary: vocabularyMarks[0].value });
+
+      await chooseSex(Sex.FEMALE);
+
+      expect(value('vocabulary')).toBe(vocabularyMarks[0].valueFemale as string);
+    });
+  });
+});
+
+/**
+ * The four identity fields sit behind "Edytuj dane ucznia" under the context strip. Open on a blank
+ * form; open by themselves when a required one becomes invalid; never closed by typing; closed after a
+ * pick that leaves nothing missing.
+ */
+describe('SemestrReportComponent — the identity toggle', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+
+  const toggle = (): HTMLButtonElement => fixture.nativeElement.querySelector('button.identity-toggle');
+  const fields = (): HTMLElement => fixture.nativeElement.querySelector('#semester-identity-fields');
+  const isOpen = (): boolean => !fields().hidden;
+
+  const JAN: StudentIdentity = {
+    studentName: 'Jan Kowalski',
+    name: 'Jaś',
+    sex: Sex.MALE,
+    class: 'Klasa 5 szkoły podstawowej',
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('starts open on a blank form, with a button that names the fields it controls', () => {
+    expect(isOpen()).toBeTrue();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(toggle().getAttribute('aria-controls')).toBe(fields().id);
+  });
+
+  it('closes after a pick that fills both required fields', () => {
+    component.applyStudentIdentity(JAN);
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeFalse();
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('stays open after a pick that leaves a required field missing', () => {
+    component.applyStudentIdentity({ ...JAN, sex: null });
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('does not close while the teacher types the fields in by hand', () => {
+    component.form.controls['studentName'].setValue('Jan Kowalski');
+    component.form.controls['sex'].setValue(Sex.MALE);
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('opens by itself when a required field becomes invalid', () => {
+    component.applyStudentIdentity(JAN);
+    fixture.detectChanges();
+
+    component.form.controls['studentName'].setValue('');
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
+  });
+
+  it('opens and closes on the toggle, keeping the fields in the DOM', () => {
+    const input: HTMLElement = fields().querySelector('[formControlName="studentName"]')!;
+
+    toggle().click();
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeFalse();
+    expect(fields().querySelector('[formControlName="studentName"]')).toBe(input);
+
+    toggle().click();
+    fixture.detectChanges();
+
+    expect(isOpen()).toBeTrue();
   });
 });

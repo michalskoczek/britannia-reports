@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { SelectComponent } from './select.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -22,5 +23,89 @@ describe('SelectComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+});
+
+describe('SelectComponent appearance', () => {
+  let fixture: ComponentFixture<SelectComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SelectComponent],
+      providers: [...translateTestingProviders],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SelectComponent);
+    fixture.componentRef.setInput('itemList', ['a', 'b']);
+    fixture.componentRef.setInput('label', 'students.picker.selectLabel');
+  });
+
+  it('renders the outlined form field by default', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-form-field')).not.toBeNull();
+  });
+
+  it('renders a bare dropdown named by its label when plain', () => {
+    fixture.componentRef.setInput('appearance', 'plain');
+    fixture.detectChanges();
+
+    const select: HTMLElement = fixture.nativeElement.querySelector('mat-select');
+
+    expect(fixture.nativeElement.querySelector('mat-form-field')).toBeNull();
+    expect(select.getAttribute('aria-label')).toBe('students.picker.selectLabel');
+  });
+});
+
+describe('SelectComponent picks', () => {
+  let fixture: ComponentFixture<SelectComponent>;
+  let picked: string[];
+  let changed: string[];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SelectComponent],
+      providers: [...translateTestingProviders, provideNoopAnimations()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SelectComponent);
+    fixture.componentRef.setInput('itemList', ['a', 'b']);
+    fixture.componentRef.setInput('appearance', 'plain');
+    picked = [];
+    changed = [];
+    fixture.componentInstance.optionPicked.subscribe((value: string) => picked.push(value));
+    fixture.componentInstance.selectionChange.subscribe((value: string) => changed.push(value));
+    fixture.detectChanges();
+  });
+
+  /** Opens the panel and clicks the option labelled `label`, as the teacher does. */
+  const pick = async (label: string): Promise<void> => {
+    (fixture.nativeElement.querySelector('.mat-mdc-select-trigger') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const option: HTMLElement | undefined = Array.from(
+      document.querySelectorAll<HTMLElement>('mat-option'),
+    ).find((element: HTMLElement) => element.textContent?.trim() === label);
+
+    option!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  };
+
+  it('reports every pick, also of the option already selected, where selectionChange stays silent', async () => {
+    await pick('a');
+    await pick('a');
+    await pick('b');
+
+    expect(picked).toEqual(['a', 'a', 'b']);
+    expect(changed).toEqual(['a', 'b']);
+  });
+
+  it('stays silent on a programmatic write', () => {
+    fixture.componentInstance.writeValue('b');
+    fixture.detectChanges();
+
+    expect(picked).toEqual([]);
   });
 });

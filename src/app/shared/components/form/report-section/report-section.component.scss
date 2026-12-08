@@ -1,0 +1,106 @@
+@use "../../../../../assets/styles/utils/index" as ds;
+@use "../../../../../assets/styles/mixins" as mx;
+
+:host {
+  display: block;
+}
+
+.heading {
+  margin: 0;
+}
+
+// The section-title bar, turned into the toggle: rounded all round while collapsed.
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: ds.$distance-8 12px ds.$distance-8 14px;
+  border: 6px solid ds.$white;
+  border-bottom: none;
+  border-radius: ds.$radius-20 ds.$radius-20 0 0;
+  background-color: ds.$britannia-background;
+  box-shadow: ds.$shadow-1;
+  color: ds.$britannia-blue;
+  text-align: left;
+  cursor: pointer;
+
+  .section--collapsed & {
+    border-bottom: 6px solid ds.$white;
+    border-radius: ds.$radius-20;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+// Wraps rather than pushing the status and the chevron off a phone screen ("Examination
+// recommendations" plus "optional" is wider than 390 px).
+.title {
+  min-width: 0;
+  font: 600 18px/1.4 ds.$font;
+}
+
+.summary,
+.spacer {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary {
+  overflow: hidden;
+  color: ds.$black-60;
+  font: 400 13px ds.$font;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.summary--missing {
+  color: ds.$britannia-red;
+}
+
+// The section's state, right after the title: a flat label, not a control.
+.tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font: 600 11px/16px ds.$font;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tag--complete {
+  background-color: ds.$white;
+  color: ds.$britannia-blue;
+}
+
+.tag--missing {
+  background-color: ds.$britannia-red;
+  color: ds.$white;
+}
+
+.tag-icon {
+  width: 14px;
+  height: 14px;
+  font-size: 14px;
+}
+
+.chevron {
+  flex: none;
+}
+
+.content {
+  @include mx.card-surface;
+  padding: ds.$distance-16;
+
+  &[hidden] {
+    display: none;
+  }
+}

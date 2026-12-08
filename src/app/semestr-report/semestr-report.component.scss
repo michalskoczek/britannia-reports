@@ -1,18 +1,30 @@
 @use "../../assets/styles/utils/index" as ds;
 @use "../../assets/styles/mixins" as *;
 
-.container {
-  max-width: 1400px;
+// The height of the line Material keeps under a form field for its hint or error.
+$mat-subscript-height: 22px;
+
+// The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
+// from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
+.report {
+  padding-bottom: 96px;
 }
 
+// The sections stack one under another, in the order of the mockup.
 .form-section {
   display: block;
-  margin-top: ds.$distance-24;
+
+  & + & {
+    margin-top: ds.$distance-16;
+  }
 }
 
 .field-row {
   @include form-row;
 
+  // When a row wraps (below 1024 px the two name fields stack), the validation message under the
+  // upper field needs room above the floating label of the lower one; the mixin's 16 px is not enough.
+  row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
   .field-half {
@@ -36,61 +48,115 @@
   }
 }
 
-// A row of whole SECTIONS, as opposed to `.field-row`, which is a row of controls
-// inside one section.
-//
-// The distinction is the point: every child keeps its own `<section>`, its own
-// `app-form-wrapper`, its own card and title. Sections are placed beside each
-// other, never merged — one card holding three unrelated groups would claim they
-// are one setting with three parts, and the field-domain boundary the picker and
-// the template panel rest on would stop being visible on screen.
-//
-// Each child carries `.form-section`'s own `margin-top`, so a wrapped row keeps
-// the same vertical rhythm as the stacked sections around it.
-.section-row {
-  @include form-row;
-
-  > .form-section {
-    flex: 0 1 auto;
-    // Without this a long select label makes the column refuse to shrink and the
-    // row overflows instead of wrapping.
-    min-width: 0;
-  }
+// A row of choice cards is followed by a form field whose label sits on its top border, so the
+// usual 8 px leaves the label touching the cards.
+.field-row--cards {
+  margin-bottom: ds.$distance-24;
 }
 
-// `form-col` carries its own collapse to full width below the tablet breakpoint.
-.section-row--thirds > .form-section {
-  @include form-col(3);
-}
+// The context strip (mockup "Uczeń · Szablon · Okres"): columns that wrap from 1024 px and stack below,
+// each stacked one set off by a hairline as in the mobile mockup.
+.context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ds.$distance-16 ds.$distance-24;
 
-.section-row--halves > .form-section {
-  @include form-col(2);
-}
-
-// Deliberately unequal, so `form-col` — which only sizes equal columns — does not
-// apply. The widths are written out with the same gap-subtraction it uses:
-// `(100% - gap)` is what the two columns actually share, and splitting that
-// 20/80 leaves the row exactly full.
-//
-// The scale table is a two-column reference a teacher reads while filling the
-// six mark selects beside it; a fifth of the row is enough for it and the selects
-// need the rest.
-.section-row--grades {
-  > .section-col-narrow {
-    width: calc((100% - #{ds.$distance-16}) * 0.2);
-  }
-
-  > .section-col-wide {
-    width: calc((100% - #{ds.$distance-16}) * 0.8);
-  }
-
-  // Written out rather than inherited, because these two are not `form-col`s.
-  // Must stay below the widths above — same specificity, so source order decides.
-  // Below the desktop width a fifth of the row cuts the scale table's second column.
   @include ds.breakpoint-max-desktop() {
-    > .form-section {
-      width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    // Stacked, a column's flex basis would become its height.
+    > .context-column {
+      flex: none;
     }
+  }
+}
+
+.context-column {
+  min-width: 0;
+
+  @include ds.breakpoint-max-desktop() {
+    padding: 12px 0;
+
+    & + & {
+      border-top: 1px solid ds.$black-06;
+    }
+  }
+}
+
+.context-column--student {
+  flex: 1 1 260px;
+
+  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
+  @include ds.breakpoint-max-desktop() {
+    padding-right: 44px;
+  }
+}
+
+.context-column--template {
+  flex: 1 1 300px;
+}
+
+.context-column--period {
+  display: flex;
+  // Always on a line of its own under the student and the template (owner's call, 2026-12-08).
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
+.context-strip:has(.student-picker-quick-add) .context-column--student {
+  flex-basis: 100%;
+}
+
+.context-label {
+  color: ds.$black-60;
+  font: 600 11px ds.$font;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// "Edytuj dane ucznia": a text toggle under the strip, over the four identity fields.
+.identity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: ds.$distance-16;
+  padding: 4px 8px 4px 2px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  color: ds.$britannia-blue;
+  font: 600 13px ds.$font;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+// Sex and class side by side: their bottom edges line up. The select's outline ends above Material's
+// subscript line (the room for its error), so the segment sits that much higher at the row's end.
+.field-row--sex-class {
+  // Only side by side: below 1024 px the two stack and there is nothing to line up.
+  @include ds.breakpoint-desktop() {
+    align-items: flex-end;
+
+    app-segment {
+      margin-bottom: $mat-subscript-height;
+    }
+  }
+}
+
+.identity-fields {
+  margin-top: ds.$distance-16;
+
+  &[hidden] {
+    display: none;
   }
 }
 
@@ -101,41 +167,6 @@
 
   > app-rating + app-rating {
     border-top: 1px solid ds.$black-08;
-  }
-}
-
-// `mat-radio-group` lays its buttons out inline. Stacking is for options that are
-// whole sentences, or that sit in a column too narrow to hold two of them.
-.radio-stack {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: ds.$distance-8;
-  width: 100%;
-}
-
-// The percentage-to-grade reference table. Not a form, so it takes a bare `app-section-title` above a
-// card rather than an `app-form-wrapper` — the same composition both Teddy Eddie tables use.
-.scale-wrapper {
-  @include card-surface;
-
-  margin: 0 auto;
-  padding: ds.$distance-8;
-  width: 100%;
-  overflow: auto;
-
-  .scale-table {
-    width: min-content;
-    background: transparent;
-    overflow: hidden;
-
-    @include data-table-cells;
-  }
-
-  .scale-note {
-    display: block;
-    padding-top: ds.$distance-8;
-    color: ds.$britannia-blue;
   }
 }
 
@@ -152,6 +183,8 @@
   }
 }
 
+// Kept although this form has no `mat-radio-button` any more: the block escapes the component and
+// the Cambridge and year-end forms still render radios, so removing it is a visual change there.
 ::ng-deep .mat-mdc-radio-button .mdc-radio {
   padding: 8px 2px 8px 16px;
 }

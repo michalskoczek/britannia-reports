@@ -293,19 +293,17 @@
   "templates": {
     "listTitle": "My templates",
     "listLead": "Templates saved in the semester report. You apply them in the same report.",
-    "listEmpty": "You have no templates yet. Save the first one in the semester report, in the \"Templates\" section.",
-    "sectionTitle": "Templates",
-    "lead": "Save the fields that repeat across a whole class — course, coursebook, teachers, material covered, signature, report type and date — and fill them in with one click next time. A template never carries a student's name or grades.",
+    "listEmpty": "You have no templates yet. Save the first one in the semester report with \"Save as template\".",
+    "sectionTitle": "Template",
     "nameLabel": "Template name",
     "namePlaceholder": "e.g. Class 5 semester",
     "save": "Save as template",
-    "apply": "Apply",
     "delete": "Delete",
     "deleteNamed": "Delete template: {{name}}",
     "retry": "Try again",
     "cancel": "Cancel",
     "loading": "Loading templates…",
-    "empty": "You have no templates yet. Fill in the class fields above, type a name and save.",
+    "empty": "No templates yet. Save the first one with \"Save as template\".",
     "saved": "Template saved.",
     "deleted": "Template deleted.",
     "nothingToApply": "This template holds no values, so nothing was changed.",
@@ -342,6 +340,14 @@
       "permissionDenied": "You have no access to these templates. Sign in again.",
       "offline": "No connection to the server. Check your internet connection and try again.",
       "unknown": "The operation failed. Try again."
+    },
+    "selectLabel": "Template",
+    "selectPlaceholder": "Choose a template",
+    "fills": "Fills in: date, course, book, teachers, material and signature",
+    "saveDialog": {
+      "title": "Save as template",
+      "lead": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
+      "save": "Save"
     }
   },
   "students": {
@@ -391,12 +397,11 @@
     },
     "picker": {
       "sectionTitle": "Student",
-      "lead": "Pick a student from your list and their full name, the first name used in the report text, sex and class fill in by themselves. Grades and the class-wide fields are left alone.",
       "selectLabel": "Student from your list",
       "selectPlaceholder": "Choose a student",
       "loading": "Loading students…",
       "retry": "Try again",
-      "empty": "You have no students yet. Add your first one below — nothing you have typed into the report is lost.",
+      "empty": "No students on your list yet. Add the first one below.",
       "applied": "Student details filled in.",
       "confirmApply": {
         "title": "Fill in this student's details?",
@@ -426,5 +431,44 @@
     "rating": {
       "emptyHint": "Choose a grade"
     }
+  },
+  "reportNav": {
+    "title": "Report type",
+    "collapse": "Collapse panel",
+    "expand": "Expand panel",
+    "changeType": "{{name}} — change report type"
+  },
+  "gradeScale": {
+    "title": "Grading scale",
+    "close": "Close"
+  },
+  "reportSection": {
+    "complete": "Complete",
+    "missing": "{{count}} missing"
+  },
+  "semesterForm": {
+    "period": "Period",
+    "book": {
+      "listHint": "Choose a title from the school's list",
+      "titleHint": "A coursebook not on the list",
+      "ownHint": "No coursebook in the report"
+    },
+    "summary": {
+      "marks": "{{count}} of 6 marks",
+      "avgMark": "mark: {{mark}}",
+      "notAdded": "Not added",
+      "notChosen": "No option chosen",
+      "recommendation": {
+        "afterMock": "After the next mock test",
+        "notRecommended": "Not recommended",
+        "recommended": "Recommended for the June session"
+      }
+    },
+    "editIdentity": "Edit student details"
+  },
+  "reportContext": {
+    "collapse": "Collapse",
+    "change": "Change",
+    "noStudent": "No student chosen"
   }
 }

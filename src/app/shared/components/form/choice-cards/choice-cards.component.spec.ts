@@ -2,8 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
-import { SelectOptions } from '../select/select-options';
-import { ChoiceCardsComponent } from './choice-cards.component';
+import { ChoiceCardOption, ChoiceCardsComponent } from './choice-cards.component';
 
 @Component({
   imports: [ChoiceCardsComponent, ReactiveFormsModule],
@@ -21,8 +20,8 @@ import { ChoiceCardsComponent } from './choice-cards.component';
 class HostComponent {
   public readonly control = new FormControl<string | null>(null);
   public readonly other = new FormControl<string | null>('1');
-  public readonly options: SelectOptions<string>[] = [
-    { label: 'Take the exam', value: '1' },
+  public readonly options: ChoiceCardOption[] = [
+    { label: 'Take the exam', value: '1', hint: 'In June' },
     { label: 'Take it later', value: '2' },
     { label: 'Not yet', value: '3' },
   ];
@@ -108,5 +107,12 @@ describe('ChoiceCardsComponent', () => {
 
     radios()[1].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
     expect(host.control.touched).toBeTrue();
+  });
+
+  it('shows a hint under the label only for an option that has one', () => {
+    const hints: string[] = Array.from(cards().querySelectorAll('.hint')).map((hint: Element) => hint.textContent!.trim());
+
+    expect(hints).toEqual(['In June']);
+    expect(radios()[0].closest('label')!.textContent).toContain('Take the exam');
   });
 });

@@ -26,23 +26,18 @@ import { expect, test } from './fixtures/app';
  */
 
 /**
- * Opens a `mat-select` by its label and picks the option with this name.
+ * Picks one option of an `app-segment` by its group label and option name.
  *
- * For controls where the chosen value carries meaning — it says out loud which
- * option the flow depends on, and fails if that option stops being offered.
+ * The segment is a radio group named by its label, one radio per option, so it is
+ * reached by role and accessible name. The chosen value carries meaning here — it
+ * says out loud which option the flow depends on, and fails if that option stops
+ * being offered.
  */
-async function selectOption(page: Page, label: string, optionName: string): Promise<void> {
-  const combobox = page.getByRole('combobox', { name: label });
-  await combobox.click();
+async function chooseSegment(page: Page, label: string, optionName: string): Promise<void> {
+  const radio = page.getByRole('radiogroup', { name: label }).getByRole('radio', { name: optionName, exact: true });
+  await radio.check();
 
-  const listbox = page.getByRole('listbox');
-  await listbox.getByRole('option', { name: optionName, exact: true }).click();
-
-  // The next select cannot be clicked through the open overlay. Waiting for the
-  // listbox to disappear is the state that says "this choice is committed";
-  // waiting on a duration would only say "some time passed".
-  await expect(listbox).toHaveCount(0);
-  await expect(combobox).toContainText(optionName);
+  await expect(radio).toBeChecked();
 }
 
 /**
@@ -79,7 +74,7 @@ test('Risk #1 delivery: the semester report download click ends in a PDF file', 
     // `Uczeń/Uczennica` — no spaces around the slash. `pl.json:19` (`maleFemale`)
     // is the report form's own label; the seed's spaced variant belongs to the
     // picker quick-add, which this spec does not open.
-    await selectOption(page, 'Uczeń/Uczennica', 'Uczennica');
+    await chooseSegment(page, 'Uczeń/Uczennica', 'Uczennica');
 
     for (const mark of [
       'Wymowa',

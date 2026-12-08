@@ -4,18 +4,19 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 import { translateTestingProviders } from '../../../testing/translate-testing';
 import { RatingOption } from './rating-option';
-import { RatingComponent, stripScorePrefix } from './rating.component';
+import { RatingComponent, stripScorePrefix, withStudentName } from './rating.component';
 
 @Component({
   imports: [RatingComponent, ReactiveFormsModule],
   template: `
     <app-rating [formControl]="control" [options]="options" label="Pronunciation" [required]="true" />
-    <app-rating [formControl]="other" [options]="options" label="Homework" />
+    <app-rating [formControl]="other" [options]="options" label="Homework" [studentName]="studentName" />
   `,
 })
 class HostComponent {
   public readonly control = new FormControl<string | null>(null, Validators.required);
   public readonly other = new FormControl<string | null>('sentence four');
+  public studentName: string | null = '';
   public options: RatingOption[] = [
     { score: '5', label: 'markFive', value: 'sentence five' },
     { score: '4', label: 'markFour', value: 'sentence four' },
@@ -44,7 +45,7 @@ describe('RatingComponent', () => {
     const translate: TranslateService = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       markFive: '5 – Very good sentence.',
-      markFour: '4 - Good sentence.',
+      markFour: '4 - X writes good sentences.',
       markThree: '3 – Fair sentence.',
       markTwo: '2 – Weak sentence.',
       formControls: { rating: { emptyHint: 'Choose a grade' } },
@@ -101,7 +102,7 @@ describe('RatingComponent', () => {
     fixture.detectChanges();
     expect(sentence()).toBe('Very good sentence.');
 
-    expect(sentence(1)).toBe('Good sentence.');
+    expect(sentence(1)).toBe('X writes good sentences.');
   });
 
   it('follows a changed option list, as when the sex flips', () => {
@@ -173,6 +174,22 @@ describe('RatingComponent', () => {
     radios()[1].dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
     expect(host.control.touched).toBeTrue();
   });
+
+  it('reads the name for the text in place of the leading X, and only on screen', () => {
+    expect(sentence(1)).toBe('X writes good sentences.');
+
+    host.studentName = 'Jaś';
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    expect(sentence(1)).toBe('Jaś writes good sentences.');
+    expect(host.other.value).toBe('sentence four');
+
+    host.studentName = '   ';
+    fixture.detectChanges();
+
+    expect(sentence(1)).toBe('X writes good sentences.');
+  });
 });
 
 describe('stripScorePrefix', () => {
@@ -183,5 +200,13 @@ describe('stripScorePrefix', () => {
 
   it('leaves text without a prefix untouched', () => {
     expect(stripScorePrefix('X scored 5 – a lot.')).toBe('X scored 5 – a lot.');
+  });
+});
+
+describe('withStudentName', () => {
+  it('replaces only a leading X followed by a space', () => {
+    expect(withStudentName('X uses X-rays.', 'Ola')).toBe('Ola uses X-rays.');
+    expect(withStudentName('Xavier reads.', 'Ola')).toBe('Xavier reads.');
+    expect(withStudentName('X reads.', '')).toBe('X reads.');
   });
 });

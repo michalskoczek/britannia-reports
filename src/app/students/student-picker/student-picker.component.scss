@@ -1,52 +1,105 @@
 @use '../../../assets/styles/utils/index' as ds;
 
-.student-picker-lead {
-  margin: 0 0 ds.$distance-16;
-  color: ds.$black-87;
-  font: 400 14px/1.5 ds.$font;
+:host {
+  display: block;
+  min-width: 0;
 }
 
-// One field on its own row rather than a `form-row`: the panel holds a single
-// control, and an equal-fractions grid of one is just a full-width column with
-// extra rules. Capped so the select does not stretch to the full width of a
-// desktop form, where a name would sit alone in a very wide box.
+// The avatar beside a stack of the small heading, the dropdown and the identity line (mockup "Uczeń").
+.student-picker-column {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.student-picker-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: ds.$britannia-blue;
+  color: ds.$white;
+  font: 600 16px ds.$font;
+
+  @include ds.breakpoint-max-desktop() {
+    width: 40px;
+    height: 40px;
+    font-size: 14px;
+  }
+}
+
+.student-picker-avatar--empty {
+  background-color: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+}
+
+.student-picker-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.student-picker-label {
+  color: ds.$black-60;
+  font: 600 11px ds.$font;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .student-picker-select {
-  display: block;
   width: 100%;
-  max-width: 420px;
+  max-width: 320px;
+  --mat-select-trigger-text-size: 17px;
+}
+
+.student-picker-identity,
+.student-picker-note {
+  color: ds.$black-60;
+  font: 400 12px/1.4 ds.$font;
 }
 
 .student-picker-note {
-  margin: ds.$distance-8 0 0;
-  color: ds.$black-87;
-  font: 400 14px/1.5 ds.$font;
+  margin: 0;
   font-style: italic;
 }
 
 .student-picker-error {
   margin: 0;
   color: ds.$britannia-red;
-  font: 600 14px/1.5 ds.$font;
+  font: 600 12px/1.4 ds.$font;
 }
 
 .student-picker-failure {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: ds.$distance-16;
-  margin-top: ds.$distance-8;
+  gap: ds.$distance-8;
 }
 
-// The toggle and the expanded area occupy the same slot, so both carry the same
-// top margin — otherwise expanding the form makes the block above it jump.
+// A small text action rather than a button: picking is the ordinary action, adding the exception.
 .student-picker-quick-add-toggle {
-  display: inline-block;
-  margin-top: ds.$distance-16;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: ds.$britannia-blue;
+  font: 600 12px ds.$font;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
 }
 
-// Set off from the select above it with a rule rather than a nested card: this
-// sits inside the report's own form section, and a second surface inside it
-// would read as a third panel rather than as part of this one.
+// Under the strip, set off with a rule rather than a nested card: part of this column, not a panel.
 .student-picker-quick-add {
   margin-top: ds.$distance-16;
   padding-top: ds.$distance-16;
