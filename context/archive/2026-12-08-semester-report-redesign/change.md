@@ -1,10 +1,10 @@
 ---
 change_id: semester-report-redesign
 title: Semester report in the new layout
-status: impl_reviewed
+status: archived
 created: 2026-12-08
 updated: 2026-12-08
-archived_at: null
+archived_at: 2026-12-08T16:25:32Z
 ---
 
 ## Notes
