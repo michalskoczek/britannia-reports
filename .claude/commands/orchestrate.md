@@ -50,8 +50,8 @@ a number = take that issue if its prerequisites allow it).
    **Clean up the disk.** Each card's session has its own worktree with a full `node_modules`.
    Once both the feature PR and the archive PR of a card are merged, check that its worktree has
    no uncommitted files (`git -C <worktree> status --porcelain`), then archive the card's session
-   with `mcp__ccd_session_mgmt__archive_session`; archiving removes the worktree, and the
-   conversation can still be reopened. If anything is uncommitted, archive nothing: list the files
+   with `mcp__ccd_session_mgmt__archive_session`. The app then reuses that worktree for the next
+   session or removes it itself, and the conversation can still be reopened. If anything is uncommitted, archive nothing: list the files
    and ask the user. Never archive the session of a card that is not on Na stagingu or Done. Also
    do this in step 1 for earlier cards whose archive PR was merged after their last run.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
