@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-04
+updated: 2026-12-08
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -49,7 +49,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | F-03 | `angular-upgrade`            | (foundation) the app runs on the newest Angular 21 with matching dependencies      | —             | MS-01                                 | done        |
 | S-06 | `student-roster-redesign`    | move between sections in the new top bar and manage the roster on any device      | F-03          | FR-005, FR-006, FR-007, FR-008, FR-018, FR-019 | done        |
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | done        |
-| S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | in-progress |
+| S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout with a live PDF preview                 | S-08          | FR-014, FR-019, FR-022, FR-023        | proposed |
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a live preview and a picked student | S-09          | FR-015, FR-019, FR-022, FR-023, FR-024 | proposed |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a live preview and a picked student | S-09       | FR-017, FR-019, FR-022, FR-023, FR-024 | proposed |
@@ -135,7 +135,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** an enabling slice is allowed only because it names its consumers: S-09, S-10, S-11 and S-12. It must not grow past the controls they need. Form control names and values stay the same, because PDFs and templates read them.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-09: Semester report in the new layout — north star
 
@@ -288,3 +288,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **F-03: (foundation) the app runs on the newest Angular 21 with matching dependencies; teachers see no difference.** — Archived 2026-12-03 → `context/archive/2026-12-03-angular-upgrade/`. Lesson: —.
 - **S-06: user can move between Reports, Students and Templates in the new top bar and manage their roster on a phone, a tablet and a desktop.** — Archived 2026-12-04 → `context/archive/2026-12-03-student-roster-redesign/`. Lesson: —.
 - **S-07: user can sign in on the new screen, in Polish or English, on any device; the signed-out bar shows no navigation.** — Archived 2026-12-04 → `context/archive/2026-12-04-sign-in-redesign/`. Lesson: —.
+- **S-08: (enabling) choice cards, chips and the rating control exist as shared controls and replace the first long selects without changing any form value.** — Archived 2026-12-08 → `context/archive/2026-12-04-report-form-components/`. Lesson: —.

@@ -1,10 +1,10 @@
 ---
 change_id: report-form-components
 title: Shared report controls — choice cards, chips and rating replace long selects
-status: impl_reviewed
+status: archived
 created: 2026-12-04
-updated: 2026-12-04
-archived_at: null
+updated: 2026-12-08
+archived_at: 2026-12-08T09:43:29Z
 ---
 
 ## Notes
