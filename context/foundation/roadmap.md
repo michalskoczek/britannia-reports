@@ -28,7 +28,7 @@ milestone_status: open
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
   - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular 21 (user request and decision, 2026-12-03).
 
-**Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16.
+**Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
 ## Vision recap
 
@@ -69,8 +69,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | ------ | --------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
 | A      | Frame and simple screens | `F-03` → `S-06` → `S-07`                  | First client demo.                                               |
 | B      | Reports and templates | `S-08` → `S-09` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
-| C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo and the production decision. |
-| D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
+| C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
+| D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. The production decision follows `S-20`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
 
@@ -241,7 +241,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:**
   - Which ZIP library to add; a new dependency needs approval. — Owner: user. Block: no, it is decided at planning.
-- **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo and the production decision follow.
+- **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo follows; the production decision waits for S-20.
 - **Status:** proposed
 
 ### S-17: Semester report PDF preview
@@ -289,7 +289,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** reuses the S-17 preview; run the fidelity procedure.
+- **Risk:** reuses the S-17 preview; run the fidelity procedure. The production decision follows.
 - **Status:** proposed
 
 ## Backlog Handoff
@@ -319,7 +319,6 @@ Everything else the slices need is present, or enters with the first slice that 
 2. **The year-end report's PDF fidelity is asserted, not verified.** Owner: implementer. Block: nothing, but S-10 should first capture a reference against `49f9fd9`, the state before the table conversion. Carried from M-1 question #7, where the full record is.
 3. **When teachers write semester reports.** Owner: user, with the client. Block: none; it matters only for the release date. PRD Open Question #5.
 4. **Lists of courses and classes in the school's spreadsheet.** Owner: school director. Block: none. PRD Open Question #8.
-5. **Production decision: after S-16 as planned, or after S-20, when the PDF preview is in?** The preview moved to the end on 2026-12-08. Owner: user. Block: nothing before S-16.
 
 ## Parked
 
