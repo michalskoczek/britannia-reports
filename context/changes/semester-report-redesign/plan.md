@@ -375,7 +375,7 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Manual
 
-- [x] 3.3 Keyboard collapse and expand work
+- [x] 3.3 Keyboard collapse and expand work — 298c73d
 
 ### Phase 4: Semester form in the new layout
 
@@ -409,12 +409,12 @@ None beyond today; summaries are computed from `valueChanges`, not per change-de
 
 #### Automated
 
-- [x] 6.1 Lint, tsc, build and unit tests pass
+- [x] 6.1 Lint, tsc, build and unit tests pass — 298c73d
 - [ ] 6.2 e2e passes in CI
 
 #### Manual
 
-- [x] 6.3 PDF fidelity: no visible difference in all eight pairs
+- [x] 6.3 PDF fidelity: no visible difference in all eight pairs — 298c73d
 
 ### PDF fidelity check
 

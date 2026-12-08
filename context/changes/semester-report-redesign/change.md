@@ -1,7 +1,7 @@
 ---
 change_id: semester-report-redesign
 title: Semester report in the new layout
-status: implementing
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null
@@ -38,7 +38,7 @@ The grade scale is not a button to a dialog on desktop: in the expanded side pan
 
 ### Adaptation (Phase 4, 2026-12-08)
 
-- The collapsed context card says "student · class · period" without the template name: `TemplatePanelComponent` emits only the fields, not which template was applied, and the plan keeps the panel unchanged.
+- The collapsed context card says "student · class · period" without the template name: `TemplatePanelComponent` emits only the fields, not which template was applied, and the plan keeps the panel unchanged. (Superseded in Phase 5: the panel emits `appliedName` and the collapsed line shows it.)
 - The book card sub-labels needed a second line on a card: `app-choice-cards` options gained an optional `hint` (a translate key), with a spec. Nothing else in the shared control changed.
 - The book cards bind a component-local `bookChoice` control (outside `form`, so the partition is untouched); `onBookChoice` runs the old radio handler, writes `'1'` / `'2'` / `null` and marks `ownEducationMaterial` dirty, so the unsaved-report prompt still fires.
 - `app-report-section`'s title now wraps instead of staying on one line: at 390 px "Examination recommendations" plus "optional" pushed the chevron off the screen.
@@ -60,6 +60,15 @@ The grade scale is not a button to a dialog on desktop: in the expanded side pan
 - `app-report-section` shows its status tag only when one of its controls carries `Validators.required` (owner's call: "Uzupełnione" on a section of optional fields read as if they were filled in). The `optional` input, the "opcja" tag and `reportSection.optional` are gone; in the semester form only "Ocena opisowa" shows a tag. This changes the Phase 3 contract (`optional` input) and the Desired End State line about the status tag.
 - Below 1024 px the context card's collapse button sits over the card's top right corner instead of in a column of its own, so the strip and the identity fields take the card's full width (owner: fields on a phone span the screen). The student column keeps 44 px clear of the button.
 
+### Review fixes (2026-12-08, owner-approved)
+
+After `/10x-impl-review` and `pr-reviewer` (nothing blocking), the owner chose to fix three findings before the PR:
+
+- The template dropdown applies the template it already shows when it is picked again (the old "Zastosuj" button allowed that; `mat-select` emits no `selectionChange` for the selected option). `app-select` gained an `optionPicked` output, fired for every user pick; the panel binds it instead of `selectionChange`. Specs in both.
+- `app-report-context` moves focus to the other button after collapsing or expanding, so keyboard focus no longer falls to `<body>`.
+- The template name dialog cannot be closed with Escape or the backdrop while a save runs (`disableClose` for the duration), so a refusal always reaches the teacher.
+- Tidy-ups from the same reviews: the unused `semesterForm.context` key removed; the picker's identity line names the class through the `classes` label key, as the collapsed line does (one English name for one class); two stale lines in `docs/design-language.md`.
+
 ### Re-plan (2026-12-08, owner-requested)
 
 After the Phase 4 manual check the owner asked for the top of the report to match the mockup's context strip. A new Phase 5 "Context card as in the mockup" was added; the old Phase 5 (fidelity, e2e, docs) is now Phase 6. Owner decisions: the four identity fields go behind an "Edytuj dane ucznia" toggle (open while required fields are missing); the template panel becomes a dropdown with a save dialog, and deleting a template stays only on `/templates`.
@@ -78,4 +87,5 @@ Read before starting Phase 5 (worked out while reading the code, nothing built y
 
 - Plan approved 2026-12-08.
 - After the last phase continue with `/task 84` from step 5.
+- Phase 6 committed in `298c73d` (2026-12-08). Its SHA write-back in `plan.md` is uncommitted on purpose: it lands with the epilogue. Row 6.2 (e2e in CI) stays open until CI runs on the PR — e2e passed locally (4/4 and the seed). Once it is green, flip 6.2, set `status: implemented` and run the epilogue commit.
 - Branch: `feat/84-semester-report-redesign` (worktree `.claude/worktrees/84-semester-report-redesign-cec4b7`).
