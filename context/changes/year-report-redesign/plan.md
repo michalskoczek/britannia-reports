@@ -270,9 +270,9 @@ Prove the PDF is unchanged and bring the records up to date.
 
 #### Automated
 
-- [ ] 1.1 New specs for class → path, picker apply, book cards and material segment pass
-- [ ] 1.2 Existing year and semester specs pass
-- [ ] 1.3 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 New specs for class → path, picker apply, book cards and material segment pass
+- [x] 1.2 Existing year and semester specs pass
+- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass
 
 ### Phase 2: Year-end form in the new layout
 

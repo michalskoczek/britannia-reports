@@ -1,4 +1,15 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  DestroyRef,
+  inject,
+  Signal,
+  signal,
+  viewChild,
+  WritableSignal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 // @ts-expect-error pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -57,8 +68,58 @@ import { DateComponent } from '../shared/components/form/date/date.component';
 import { TextareaComponent } from '../shared/components/form/textarea/textarea.component';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
+import { ChoiceCardOption } from '../shared/components/form/choice-cards/choice-cards.component';
+import {
+  BOOK_CARD_LIST,
+  BOOK_CARD_TITLE,
+  BOOK_CARDS,
+  bookMaterialValue,
+  toBookCard,
+} from '../shared/report-book-choice';
+import { StudentIdentity } from '../model/student.interface';
+import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { merge } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
+
+/**
+ * The three options of the material segment. Its own values, never in `form`: a choice is written
+ * into the two checkbox controls the PDF reads (`realizedMaterial`), see `toMaterialFlags`.
+ */
+export const MATERIAL_FIRST_HALF = 'firstHalf';
+export const MATERIAL_ALL = 'all';
+export const MATERIAL_OWN_TEXT = 'ownText';
+
+/**
+ * What the two checkboxes held for each segment option. The labels were crossed in the old form:
+ * `allMaterialCompleted` is the "first half" box and prints "Pierwsza połowa materiału",
+ * `halfMaterialCompleted` the "all" box and prints "Cały materiał". The flags keep that meaning so
+ * the PDF cannot tell the segment from the checkboxes.
+ */
+const toMaterialFlags = (
+  choice: string | null
+): { allMaterialCompleted: boolean; halfMaterialCompleted: boolean } => {
+  switch (choice) {
+    case MATERIAL_FIRST_HALF:
+      return { allMaterialCompleted: true, halfMaterialCompleted: false };
+    case MATERIAL_ALL:
+      return { allMaterialCompleted: false, halfMaterialCompleted: true };
+    default:
+      return { allMaterialCompleted: false, halfMaterialCompleted: false };
+  }
+};
+
+/**
+ * The option that shows the two checkboxes. Both ticked printed "Pierwsza połowa materiału", the
+ * same as the first box alone (`realizedMaterial` tests it first), so that state shows first half.
+ */
+const toMaterialChoice = (allMaterialCompleted: unknown, halfMaterialCompleted: unknown): string => {
+  if (allMaterialCompleted) {
+    return MATERIAL_FIRST_HALF;
+  }
+
+  return halfMaterialCompleted ? MATERIAL_ALL : MATERIAL_OWN_TEXT;
+};
 
 @Component({
   selector: 'app-year-report',
@@ -100,6 +161,8 @@ pdfMake.vfs = pdfFonts.vfs;
   ],
 })
 export class YearReportComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   title = 'britannia-reports';
 
   public form!: FormGroup;
@@ -211,6 +274,45 @@ export class YearReportComponent implements OnInit {
     },
   ];
 
+  private readonly identityFields: WritableSignal<StudentIdentity> = signal<StudentIdentity>({
+    ...STUDENT_IDENTITY_DEFAULTS,
+  });
+
+  /**
+   * What `app-student-picker` reads as `currentIdentity`, kept current from `form.valueChanges`.
+   * A signal because `currentIdentity` is a signal input: a fresh object on every change-detection
+   * pass would leave it permanently dirty.
+   */
+  public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
+
+  /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
+  protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
+
+  /**
+   * The chosen book card. Outside `form`: `app-choice-cards` holds a `string | null`, and the
+   * own-materials choice has to leave `ownEducationMaterial` at the radio's `null`, so the cards
+   * cannot bind the control. Kept in step with it by `ngOnInit`.
+   */
+  protected readonly bookChoice: FormControl<string | null> = new FormControl<string | null>(null);
+
+  /** The material segment; the labels are translate keys. */
+  protected readonly materialOptions: SelectOptions<string>[] = [
+    { label: 'yearForm.material.firstHalf', value: MATERIAL_FIRST_HALF },
+    { label: 'yearForm.material.all', value: MATERIAL_ALL },
+    { label: 'yearForm.material.ownText', value: MATERIAL_OWN_TEXT },
+  ];
+
+  /**
+   * The chosen material option. Outside `form`, like `bookChoice`: one segment stands for two
+   * boolean controls. Kept in step with them by `ngOnInit`.
+   */
+  protected readonly materialChoice: FormControl<string | null> = new FormControl<string | null>(
+    MATERIAL_OWN_TEXT
+  );
+
+  /** The development-path table; it renders the FormArray's own `controls` array, mutated in place. */
+  private readonly pathTable = viewChild<MatTable<unknown>>('pathTable');
+
   public getPathRowGroup(index: number): FormGroup {
     return this.developmentLanguageSkillsArray.at(index) as FormGroup;
   }
@@ -221,6 +323,109 @@ export class YearReportComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.createForm();
+    this.identityFields.set(this.collectStudentIdentity());
+    this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
+    this.syncMaterialChoice();
+
+    this.form.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.identityFields.set(this.collectStudentIdentity()));
+
+    this.form.controls['ownEducationMaterial'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((material: unknown) => this.bookChoice.setValue(toBookCard(material), { emitEvent: false }));
+
+    merge(this.form.controls['allMaterialCompleted'].valueChanges, this.form.controls['halfMaterialCompleted'].valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncMaterialChoice());
+
+    this.materialChoice.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((choice: string | null) => this.onMaterialChoice(choice));
+  }
+
+  /**
+   * Who the report is about, as the picker compares it (FR-024). This form shows only the full name
+   * and the class, so `name` and `sex` are handed over at their defaults: `diffIdentity` never
+   * reports a field still at its default, and a pick never writes them.
+   *
+   * `class` holds the whole `{ label, value }` option (the PDF reads `class.value`); the roster
+   * stores the plain string, so only the string goes to the picker.
+   */
+  public collectStudentIdentity(): StudentIdentity {
+    const value = this.form.getRawValue();
+
+    return {
+      studentName: (value.studentName as string | null) ?? STUDENT_IDENTITY_DEFAULTS.studentName,
+      name: null,
+      sex: null,
+      class: (value.class as { value: string } | null)?.value ?? null,
+    };
+  }
+
+  /**
+   * Writes a picked student into `studentName` and `class` only (FR-024); `name`, `sex` and every
+   * other control stay untouched.
+   *
+   * The class string becomes the matching `classes` option, or `null` when the roster holds none or
+   * one this form does not know. The development path is rebuilt only when the class changed, so a
+   * pick that keeps the class does not wipe a path the teacher already filled; no class clears it.
+   */
+  public applyStudentIdentity(identity: StudentIdentity): void {
+    const previousClass: string | null = (this.form.controls['class'].value as { value: string } | null)?.value ?? null;
+    const nextClass: { label: string; value: string } | null =
+      this.classes.find((item: { label: string; value: string }) => item.value === identity.class) ?? null;
+
+    this.form.controls['studentName'].setValue(identity.studentName);
+    this.form.controls['class'].setValue(nextClass);
+
+    if ((nextClass?.value ?? null) === previousClass) {
+      return;
+    }
+
+    if (nextClass === null) {
+      this.developmentLanguageSkillsArray.clear();
+      this.pathTable()?.renderRows();
+    } else {
+      this.initClassesFromFirstSelectedClass(nextClass.value);
+    }
+  }
+
+  /**
+   * A book card choice, turned into what the radio group did: the same handler as the radio's
+   * `change`, then the value the group's writeback left (`'1'`, `'2'` or `null`). Marked dirty
+   * because the cards write a control outside `form`, and the unsaved-report prompt reads `dirty`.
+   */
+  protected onBookChoice(card: string): void {
+    const material = this.form.controls['ownEducationMaterial'];
+
+    switch (card) {
+      case BOOK_CARD_LIST:
+        this.onCheckboxChangeBook();
+        break;
+      case BOOK_CARD_TITLE:
+        this.onCheckboxChangeOwnTitle();
+        break;
+      default:
+        this.onCheckboxChangeOwnMaterialEducation();
+    }
+
+    material.setValue(bookMaterialValue(card));
+    material.markAsDirty();
+  }
+
+  /** A material segment choice, written into the two checkbox controls the PDF reads. */
+  private onMaterialChoice(choice: string | null): void {
+    this.form.patchValue(toMaterialFlags(choice));
+    this.form.controls['allMaterialCompleted'].markAsDirty();
+    this.form.controls['halfMaterialCompleted'].markAsDirty();
+  }
+
+  private syncMaterialChoice(): void {
+    this.materialChoice.setValue(
+      toMaterialChoice(this.form.controls['allMaterialCompleted'].value, this.form.controls['halfMaterialCompleted'].value),
+      { emitEvent: false }
+    );
   }
 
   public initClassesFromFirstSelectedClass(classValue: string): void {
@@ -261,6 +466,11 @@ export class YearReportComponent implements OnInit {
         })
       );
     }
+
+    // `mat-table` renders the FormArray's `controls` array, which this mutates in place, so the
+    // table never sees the new rows by itself: rows past the new length would stay on screen and
+    // ask `getPathRowGroup` for a group that no longer exists (NG01052 on a second class choice).
+    this.pathTable()?.renderRows();
   }
 
   private addSchoolExam(shortClassesInSchool: string): string | null {
