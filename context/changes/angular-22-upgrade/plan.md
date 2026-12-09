@@ -392,5 +392,5 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 6.1 No living document names Angular 21 as current
-- [x] 6.2 `npm run lint` passes
+- [x] 6.1 No living document names Angular 21 as current — f53ec6a
+- [x] 6.2 `npm run lint` passes — f53ec6a

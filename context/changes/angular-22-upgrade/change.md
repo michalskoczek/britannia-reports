@@ -1,7 +1,7 @@
 ---
 change_id: angular-22-upgrade
 title: Upgrade Angular and its dependencies to the newest Angular 22
-status: implementing
+status: implemented
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null
