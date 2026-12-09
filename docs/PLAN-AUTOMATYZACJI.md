@@ -32,6 +32,7 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 | Niezmienniki projektu | `.github/instructions/*.instructions.md` | PDF, reguły Firestore, i18n, e2e, environments, build i release — jedno źródło dla Claude (i Copilota, gdyby był włączony) |
 | `/task <nr>` | `.claude/commands/task.md` | issue → branch od `develop` → `/10x-new` → `/10x-plan` (czeka na akceptację) → `/10x-implement` → bramki → review → PR z `Closes #nr` |
 | Strażnik deployu | `.claude/hooks/guard-firebase-deploy.js` | blokuje agentowi `firebase deploy` na produkcję poza `master`; `--project staging` dozwolone; testy w CI |
+| Blokada wtyczki Firebase | `.claude/settings.json` → `permissions.deny` | 22 narzędzia zapisu wtyczki Firebase (deploy, zapis i usuwanie w Firestore, zmiany w Auth i innych usługach) są zablokowane, bo działają na koncie właściciela produkcji i omijają strażnika deployu; narzędzia do odczytu działają |
 | Szablony issue | `.github/ISSUE_TEMPLATE/` | feature i bug; puste issue wyłączone |
 
 ## Środowiska Firebase

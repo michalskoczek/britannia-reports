@@ -71,3 +71,6 @@ Thumbs.db
 # Playwright run artifacts (traces, error contexts) — `npm run e2e` rewrites them
 /test/e2e/.output
 /playwright-report
+
+# Claude Code personal settings (each developer keeps their own)
+/.claude/settings.local.json
