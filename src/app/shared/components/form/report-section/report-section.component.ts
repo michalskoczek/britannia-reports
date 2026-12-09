@@ -1,4 +1,12 @@
-import { Component, computed, input, linkedSignal, Signal, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  Signal,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup, Validators } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -25,6 +33,7 @@ export type ReportSectionStatus = 'complete' | 'missing' | 'none';
   selector: 'app-report-section',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './report-section.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-section.component.scss',
 })
 export class ReportSectionComponent {
@@ -49,9 +58,9 @@ export class ReportSectionComponent {
   /** Re-read on every value or status event of the form, not on every change detection pass. */
   private readonly controls: Signal<{ missing: number; hasRequired: boolean }> = toSignal(
     toObservable(computed(() => ({ form: this.form(), names: this.requiredControls() }))).pipe(
-      switchMap(({ form, names }) => this.read(form, names)),
+      switchMap(({ form, names }) => this.read(form, names))
     ),
-    { initialValue: { missing: 0, hasRequired: false } },
+    { initialValue: { missing: 0, hasRequired: false } }
   );
 
   protected readonly missing: Signal<number> = computed(() => this.controls().missing);
@@ -81,7 +90,7 @@ export class ReportSectionComponent {
           // Read on every event, not once: a validator can be added or removed after the form is built.
           hasRequired: controls.some((control: AbstractControl) => control.hasValidator(Validators.required)),
         };
-      }),
+      })
     );
   }
 }

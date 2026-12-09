@@ -1,4 +1,4 @@
-import { Component, inject, input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import {
   MatDatepicker,
@@ -38,6 +38,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
     MatInputModule,
   ],
   templateUrl: './date.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './date.component.scss',
 })
 export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {

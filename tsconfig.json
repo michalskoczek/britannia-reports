@@ -2,8 +2,8 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": "./",
     "outDir": "./dist/out-tsc",
+    "types": ["jasmine", "node"],
     "forceConsistentCasingInFileNames": true,
     "esModuleInterop": true,
     "strict": true,

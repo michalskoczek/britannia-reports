@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
@@ -12,9 +12,8 @@ describe('InputTextComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [InputTextComponent],
-      providers: [...translateTestingProviders]
-    })
-    .compileComponents();
+      providers: [...translateTestingProviders],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(InputTextComponent);
     component = fixture.componentInstance;
@@ -29,6 +28,7 @@ describe('InputTextComponent', () => {
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, InputTextComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <form [formGroup]="form">
       <app-input-text formControlName="score" [type]="'number'"></app-input-text>
@@ -65,9 +65,7 @@ describe('InputTextComponent — value type by input type', () => {
   });
 
   it('writes a number for type="number" and a string for type="text"', () => {
-    const [numberInput, textInput]: HTMLInputElement[] = Array.from(
-      fixture.nativeElement.querySelectorAll('input')
-    );
+    const [numberInput, textInput]: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('input'));
 
     numberInput.value = '85';
     numberInput.dispatchEvent(new Event('input'));

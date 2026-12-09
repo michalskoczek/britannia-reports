@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -8,6 +8,7 @@ import { RatingComponent, stripScorePrefix, withStudentName } from './rating.com
 
 @Component({
   imports: [RatingComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-rating [formControl]="control" [options]="options" label="Pronunciation" [required]="true" />
     <app-rating [formControl]="other" [options]="options" label="Homework" [studentName]="studentName" />
@@ -34,7 +35,8 @@ describe('RatingComponent', () => {
   const radios = (index = 0): HTMLInputElement[] => Array.from(rating(index).querySelectorAll('input'));
   const checked = (index = 0): boolean[] => radios(index).map((radio: HTMLInputElement) => radio.checked);
   const sentence = (index = 0): string => rating(index).querySelector('.sentence')!.textContent!.trim();
-  const hasError = (index = 0): boolean => rating(index).querySelector('.rating-row')!.classList.contains('rating-row--error');
+  const hasError = (index = 0): boolean =>
+    rating(index).querySelector('.rating-row')!.classList.contains('rating-row--error');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -59,7 +61,7 @@ describe('RatingComponent', () => {
 
   it('shows one button per option with its score', () => {
     const scores: string[] = Array.from(rating().querySelectorAll('.score')).map((label: Element) =>
-      label.textContent!.trim(),
+      label.textContent!.trim()
     );
 
     expect(scores).toEqual(['5', '4', '3', '2']);

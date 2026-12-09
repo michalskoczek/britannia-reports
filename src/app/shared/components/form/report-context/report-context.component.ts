@@ -10,6 +10,7 @@ import {
   Signal,
   viewChild,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormGroup } from '@angular/forms';
@@ -32,6 +33,7 @@ let nextId = 0;
   selector: 'app-report-context',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './report-context.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-context.component.scss',
 })
 export class ReportContextComponent {
@@ -55,9 +57,9 @@ export class ReportContextComponent {
   /** Re-read on every value or status event of the form, not on every change detection pass. */
   protected readonly missing: Signal<number> = toSignal(
     toObservable(computed(() => ({ form: this.form(), names: this.requiredControls() }))).pipe(
-      switchMap(({ form, names }) => this.countInvalid(form, names)),
+      switchMap(({ form, names }) => this.countInvalid(form, names))
     ),
-    { initialValue: 0 },
+    { initialValue: 0 }
   );
 
   private readonly injector: Injector = inject(Injector);
@@ -74,10 +76,9 @@ export class ReportContextComponent {
   protected toggle(): void {
     this.isExpanded.update((expanded: boolean) => !expanded);
 
-    afterNextRender(
-      () => (this.isExpanded() ? this.collapseButton() : this.line())?.nativeElement.focus(),
-      { injector: this.injector },
-    );
+    afterNextRender(() => (this.isExpanded() ? this.collapseButton() : this.line())?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   private countInvalid(form: FormGroup, names: string[]): Observable<number> {
@@ -88,8 +89,8 @@ export class ReportContextComponent {
           names
             .map((name: string) => form.get(name))
             .filter((control: AbstractControl | null): control is AbstractControl => control !== null)
-            .filter((control: AbstractControl) => control.invalid).length,
-      ),
+            .filter((control: AbstractControl) => control.invalid).length
+      )
     );
   }
 }

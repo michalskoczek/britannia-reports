@@ -1,5 +1,5 @@
 import { ApplicationConfig, LOCALE_ID, provideZoneChangeDetection } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { provideMissingTranslationHandler, provideTranslateService } from '@ngx-translate/core';
@@ -53,7 +53,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     // Angular 21 is zoneless without this line, and the app relies on zone.js to refresh the screen.
     provideZoneChangeDetection(),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideTranslateService({
       fallbackLang: 'pl',
       lang: 'pl',
@@ -82,7 +82,7 @@ export const appConfig: ApplicationConfig = {
             initializeAppCheck(undefined, {
               provider: appCheckProviderFor(environment),
               isTokenAutoRefreshEnabled: true,
-            }),
+            })
           ),
         ]),
     provideAuth(() => {

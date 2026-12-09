@@ -1,4 +1,4 @@
-import { Component, inject, input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
@@ -19,6 +19,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   selector: 'app-input-text',
   imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslatePipe, MatError],
   templateUrl: './input-text.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './input-text.component.scss',
 })
 export class InputTextComponent implements ControlValueAccessor, OnInit, OnDestroy {

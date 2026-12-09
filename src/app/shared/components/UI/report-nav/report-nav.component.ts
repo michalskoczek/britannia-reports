@@ -1,5 +1,15 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, computed, inject, input, output, Signal, signal, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  Signal,
+  signal,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -25,6 +35,7 @@ import { ReportTypeSheetComponent, ReportTypeSheetData } from './report-type-she
   selector: 'app-report-nav',
   imports: [MatIcon, MatTooltip, TranslatePipe, GradeScaleComponent],
   templateUrl: './report-nav.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-nav.component.scss',
 })
 export class ReportNavComponent {
@@ -41,7 +52,7 @@ export class ReportNavComponent {
   protected readonly tabs: readonly Tab[] = TabData.tabs;
 
   protected readonly activeTab: Signal<Tab | undefined> = computed(() =>
-    this.tabs.find((tab: Tab) => tab.id === this.activeTabId()),
+    this.tabs.find((tab: Tab) => tab.id === this.activeTabId())
   );
 
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
@@ -64,7 +75,7 @@ export class ReportNavComponent {
   protected async openTypes(): Promise<void> {
     const sheetRef = this.bottomSheet.open<ReportTypeSheetComponent, ReportTypeSheetData, Tab>(
       ReportTypeSheetComponent,
-      { data: { activeTabId: this.activeTabId() } },
+      { data: { activeTabId: this.activeTabId() } }
     );
     const chosen: Tab | undefined = await firstValueFrom(sheetRef.afterDismissed());
 

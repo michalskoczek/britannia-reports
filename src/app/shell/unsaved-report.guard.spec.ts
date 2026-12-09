@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, signal, WritableSignal } from '@angular/core';
+import { Component, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -10,7 +10,7 @@ import { ShellComponent } from './shell.component';
 import { unsavedReportGuard } from './unsaved-report.guard';
 import { UnsavedReportService } from './unsaved-report.service';
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class BlankComponent {}
 
 describe('unsavedReportGuard', () => {
@@ -19,7 +19,12 @@ describe('unsavedReportGuard', () => {
   let router: Router;
 
   beforeEach(async () => {
-    state = signal<SessionState>({ status: 'authorized', uid: 'uid-anna', email: 'anna@britannia.pl', role: 'teacher' });
+    state = signal<SessionState>({
+      status: 'authorized',
+      uid: 'uid-anna',
+      email: 'anna@britannia.pl',
+      role: 'teacher',
+    });
     confirmLeave = jasmine.createSpy('confirmLeave').and.resolveTo(true);
 
     TestBed.configureTestingModule({

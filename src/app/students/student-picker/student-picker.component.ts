@@ -11,6 +11,7 @@ import {
   Signal,
   signal,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -65,13 +66,8 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './student-picker.component.html',
   styleUrl: './student-picker.component.scss',
   standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    TranslatePipe,
-    SelectComponent,
-    StudentFormComponent,
-    ButtonComponent,
-  ],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [ReactiveFormsModule, TranslatePipe, SelectComponent, StudentFormComponent, ButtonComponent],
 })
 export class StudentPickerComponent implements OnInit {
   /**
@@ -118,11 +114,13 @@ export class StudentPickerComponent implements OnInit {
    * array every pass would leave it permanently dirty.
    */
   protected readonly options: Signal<SelectOptions<string>[]> = computed<SelectOptions<string>[]>(() =>
-    this.students().map((student: Student) => ({ label: student.identity.studentName, value: student.id })),
+    this.students().map((student: Student) => ({ label: student.identity.studentName, value: student.id }))
   );
 
   /** The avatar letters of the student the report is about; empty while there is no name. */
-  protected readonly initials: Signal<string> = computed(() => studentInitials(this.currentIdentity().studentName ?? ''));
+  protected readonly initials: Signal<string> = computed(() =>
+    studentInitials(this.currentIdentity().studentName ?? '')
+  );
 
   /**
    * The line under the dropdown — short name, sex and class of the report as it stands — as translate
@@ -136,7 +134,7 @@ export class StudentPickerComponent implements OnInit {
       classes.find((item: { label: string; value: string }) => item.value === identity.class)?.label ?? identity.class;
 
     return [identity.name, identity.sex, classKey].filter(
-      (part: string | null): part is string => !!part && part.trim() !== '',
+      (part: string | null): part is string => !!part && part.trim() !== ''
     );
   });
 

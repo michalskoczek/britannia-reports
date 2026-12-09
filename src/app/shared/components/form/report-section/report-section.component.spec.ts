@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -6,6 +6,7 @@ import { ReportSectionComponent } from './report-section.component';
 
 @Component({
   imports: [ReportSectionComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-report-section
       title="Ocena opisowa"

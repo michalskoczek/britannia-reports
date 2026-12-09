@@ -1,4 +1,14 @@
-import { Component, computed, DestroyRef, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  Signal,
+  signal,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfMake
@@ -237,6 +247,7 @@ const toControlDate = (value: unknown): Date | null =>
   templateUrl: './semestr-report.component.html',
   styleUrls: ['./semestr-report.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
@@ -444,11 +455,13 @@ export class SemestrReportComponent implements OnInit {
       return 'semesterForm.summary.notAdded';
     }
 
-    return RECOMMENDATION_SUMMARY_KEYS[value['examRecommendationOptions'] as string] ?? 'semesterForm.summary.notChosen';
+    return (
+      RECOMMENDATION_SUMMARY_KEYS[value['examRecommendationOptions'] as string] ?? 'semesterForm.summary.notChosen'
+    );
   });
 
   protected readonly signatureSummary: Signal<string> = computed(
-    () => (this.formValue()['signature'] as string | null) ?? '',
+    () => (this.formValue()['signature'] as string | null) ?? ''
   );
 
   protected readonly joinSummary = joinSummary;

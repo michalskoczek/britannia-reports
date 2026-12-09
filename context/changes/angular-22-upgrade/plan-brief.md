@@ -12,7 +12,7 @@ Angular 21.2.27, TypeScript 5.9.3, `@angular/fire` 21, `firebase` 12.19.0, upgra
 
 ## Desired End State
 
-Angular, CLI, CDK, Material and fire on 22, TypeScript 6.0.3, lint tooling to match, `npm ci` without flags, all CI gates green, the eight PDFs unchanged, docs naming Angular 22. Two deprecated, unneeded packages are gone.
+Angular, CLI, CDK, Material and fire on 22, TypeScript 6.0.3, lint tooling to match, `npm ci` without flags, all CI gates green, every component on `OnPush`, the eight PDFs unchanged, docs naming Angular 22. Two deprecated, unneeded packages are gone.
 
 ## Key Decisions Made
 
@@ -21,15 +21,15 @@ Angular, CLI, CDK, Material and fire on 22, TypeScript 6.0.3, lint tooling to ma
 | `firebase` version | stay on 12.19.0 | Browser SDK (sign-in, App Check) does not move; 13 is a separate change |
 | `istanbul-lib-instrument` | accept as `ng update` adds it | It is what the Karma migration applies |
 | `@angular/animations`, `platform-browser-dynamic` | remove, swap 8 specs to `MATERIAL_ANIMATIONS` | Both deprecated in 22, neither used by the app |
-| `ChangeDetectionStrategy.Eager` on 39 components | accept the migration | Keeps today's behaviour under the new `OnPush` default |
+| Change detection | migration adds `Eager`, then every component moves to `OnPush` (amended 2026-12-09) | angular-eslint 22 rejects `Eager`; the owner chose `OnPush` over switching the rule off |
 | `baseUrl` in `tsconfig.json` | remove | Deprecated in TS 6 and unused |
 | Node in workflows | keep `'22'` | Resolves to 22.23.5, meets `^22.22.3` |
 
 ## Scope
 
-**In scope:** Angular 22 packages, fire 22, TS 6.0.3, angular-eslint 22.8.0, typescript-eslint 8.75.0, removal of two deprecated packages, PDF/rules/e2e proof, docs.
+**In scope:** Angular 22 packages, fire 22, TS 6.0.3, angular-eslint 22.8.0, typescript-eslint 8.75.0, every component on `OnPush`, removal of two deprecated packages, PDF/rules/e2e proof, docs.
 
-**Out of scope:** firebase 13, redesign, optional migrations (zoneless, Vitest, Signal Forms, `@Service`, OnPush), `pdfmake` and other non-Angular packages, Angular AI resources.
+**Out of scope:** firebase 13, redesign, optional migrations (zoneless, Vitest, Signal Forms, `@Service`), `pdfmake` and other non-Angular packages, Angular AI resources.
 
 ## Phases at a Glance
 
@@ -37,12 +37,13 @@ Angular, CLI, CDK, Material and fire on 22, TypeScript 6.0.3, lint tooling to ma
 | --- | --- | --- |
 | 1. Reference PDFs and baseline | Eight "before" PDFs outside the repo, baseline gates | Capture on wrong locale/headless |
 | 2. Angular 22 and dependencies | One `ng update`, migrations, TS 6 fixes | Peer conflicts in the lock; TS 6 errors |
-| 3. Remove deprecated packages | 8 specs on `MATERIAL_ANIMATIONS` | A spec relying on noop animations behaviour |
-| 4. Proof | PDF comparison, rules tests, e2e | Visible PDF difference |
-| 5. Documentation | Living docs name Angular 22 and Node | Stale contradictory sections |
+| 3. Every component on OnPush | `Eager` → `OnPush`, async template state in signals, lint override gone | A screen that stops refreshing without a failing test |
+| 4. Remove deprecated packages | 8 specs on `MATERIAL_ANIMATIONS` | A spec relying on noop animations behaviour |
+| 5. Proof | PDF comparison, rules tests, e2e | Visible PDF difference |
+| 6. Documentation | Living docs name Angular 22 and Node | Stale contradictory sections |
 
 **Prerequisites:** headed Chrome, `pl-PL` locale, Firebase emulators for rules and e2e.
-**Estimated effort:** ~2–3 sessions across 5 phases.
+**Estimated effort:** ~3–4 sessions across 6 phases.
 
 ## Open Risks & Assumptions
 

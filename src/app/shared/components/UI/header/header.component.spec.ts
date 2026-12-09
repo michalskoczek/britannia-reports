@@ -1,4 +1,4 @@
-import { Component, signal, WritableSignal } from '@angular/core';
+import { Component, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter, Router } from '@angular/router';
@@ -10,7 +10,7 @@ import { LayoutService } from '../../../services/layout.service';
 import { translateTestingProviders } from '../../../testing/translate-testing';
 import { HeaderComponent } from './header.component';
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
 class BlankComponent {}
 
 /** Labels are asserted as translate keys: `translateTestingProviders` loads no bundle. */
@@ -32,14 +32,13 @@ describe('HeaderComponent', () => {
 
   const element = (): HTMLElement => fixture.nativeElement;
   const links = (): HTMLAnchorElement[] => Array.from(element().querySelectorAll('nav a'));
-  const accountButton = (): HTMLButtonElement | null =>
-    element().querySelector('button[aria-label="header.account"]');
+  const accountButton = (): HTMLButtonElement | null => element().querySelector('button[aria-label="header.account"]');
   const sheet = (): HTMLElement | null => document.querySelector('app-account-sheet');
 
   /** Both menus render into the overlay container, outside the fixture. */
   const overlayButton = (label: string): HTMLButtonElement =>
     Array.from(document.querySelectorAll<HTMLButtonElement>('.cdk-overlay-container button')).find(
-      (button: HTMLButtonElement) => button.textContent!.includes(label),
+      (button: HTMLButtonElement) => button.textContent!.includes(label)
     )!;
 
   const settle = async (): Promise<void> => {

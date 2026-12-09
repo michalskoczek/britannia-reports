@@ -25,6 +25,10 @@ module.exports = defineConfig([
       '@angular-eslint/component-selector': ['error', { type: 'element', prefix: 'app', style: 'kebab-case' }],
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-empty-function': 'off',
+      // Temporary (angular-22-upgrade, Phase 2): `ng update` adds ChangeDetectionStrategy.Eager,
+      // which this tsRecommended rule rejects. Phase 3 moves every component to OnPush and
+      // removes this line.
+      '@angular-eslint/prefer-on-push-component-change-detection': 'off',
     },
   },
   {

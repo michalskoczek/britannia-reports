@@ -27,7 +27,9 @@ Acceptance criteria (from the issue):
 
 Guardrail: PDF fidelity check (output must not change). Reference PDFs are captured before the first upgrade step.
 
-Plan approved 2026-12-09.
+Plan approved 2026-12-09. Amended the same day during Phase 2: every component moves to `OnPush`
+in a new Phase 3 (angular-eslint 22 rejects the `Eager` the migration adds); the later phases
+move up by one.
 
 ## Baseline before the upgrade (Phase 1, 2026-12-09)
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -6,6 +6,7 @@ import { ChoiceCardOption, ChoiceCardsComponent } from './choice-cards.component
 
 @Component({
   imports: [ChoiceCardsComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-choice-cards
       [formControl]="control"
@@ -110,7 +111,9 @@ describe('ChoiceCardsComponent', () => {
   });
 
   it('shows a hint under the label only for an option that has one', () => {
-    const hints: string[] = Array.from(cards().querySelectorAll('.hint')).map((hint: Element) => hint.textContent!.trim());
+    const hints: string[] = Array.from(cards().querySelectorAll('.hint')).map((hint: Element) =>
+      hint.textContent!.trim()
+    );
 
     expect(hints).toEqual(['In June']);
     expect(radios()[0].closest('label')!.textContent).toContain('Take the exam');

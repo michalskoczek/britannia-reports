@@ -1,5 +1,5 @@
 import { A11yModule } from '@angular/cdk/a11y';
-import { Component, ElementRef, inject, input, output, Signal } from '@angular/core';
+import { Component, ElementRef, inject, input, output, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -27,6 +27,7 @@ import { StudentFormComponent, StudentFormControls } from '../../student-form/st
   ],
   templateUrl: './student-panel.component.html',
   styleUrl: './student-panel.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class StudentPanelComponent {

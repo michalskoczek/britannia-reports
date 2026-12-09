@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -7,6 +7,7 @@ import { SegmentComponent } from './segment.component';
 
 @Component({
   imports: [SegmentComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <app-segment [formControl]="control" [options]="options" [label]="label" ariaLabel="Language" [required]="true" />
     <app-segment [formControl]="other" [options]="options" ariaLabel="Other" size="compact" />

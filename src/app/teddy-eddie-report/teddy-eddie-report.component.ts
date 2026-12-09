@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 // @ts-expect-error pdfmake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -35,6 +35,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './teddy-eddie-report.component.html',
   styleUrls: ['./teddy-eddie-report.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
     TeddyEddieFormComponent,
     TranslatePipe,

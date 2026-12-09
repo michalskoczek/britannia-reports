@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, Signal, signal } from '@angular/core';
+import { Component, computed, inject, input, output, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOptions } from '../select/select-options';
@@ -15,6 +15,7 @@ let nextId = 0;
   selector: 'app-choice-cards',
   imports: [TranslatePipe],
   templateUrl: './choice-cards.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './choice-cards.component.scss',
 })
 export class ChoiceCardsComponent implements ControlValueAccessor {

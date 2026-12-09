@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, OnDestroy, OnInit, output } from '@angular/core';
+import { Component, computed, inject, input, OnDestroy, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatOptionSelectionChange, ErrorStateMatcher } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
@@ -28,6 +28,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   imports: [MatFormField, MatError, MatLabel, MatOption, MatSelect, TranslatePipe, ReactiveFormsModule],
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { '[class.select--plain]': "appearance() === 'plain'" },
 })
 export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy {

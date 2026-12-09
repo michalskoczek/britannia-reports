@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { ControlContainer, FormArray, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -22,14 +22,8 @@ import { resultOfExam } from '../../shared/exams';
   selector: 'app-exam-term-rows',
   templateUrl: './exam-term-rows.component.html',
   styleUrl: './exam-term-rows.component.scss',
-  imports: [
-    ReactiveFormsModule,
-    TranslatePipe,
-    ButtonComponent,
-    DateComponent,
-    InputTextComponent,
-    SelectComponent,
-  ],
+  imports: [ReactiveFormsModule, TranslatePipe, ButtonComponent, DateComponent, InputTextComponent, SelectComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
 })
 export class ExamTermRowsComponent {

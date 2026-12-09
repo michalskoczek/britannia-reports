@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, Signal, signal, WritableSignal } from '@angular/core';
+import { Component, inject, OnInit, Signal, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -22,6 +22,7 @@ const SNACKBAR_DURATION_MS = 4000;
   selector: 'app-template-list',
   imports: [TranslatePipe, ButtonComponent],
   templateUrl: './template-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './template-list.component.scss',
 })
 export class TemplateListComponent implements OnInit {

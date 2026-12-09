@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, Signal, signal } from '@angular/core';
+import { Component, computed, inject, input, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOptions } from '../select/select-options';
@@ -12,6 +12,7 @@ let nextId = 0;
   selector: 'app-segment',
   imports: [TranslatePipe],
   templateUrl: './segment.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './segment.component.scss',
 })
 export class SegmentComponent implements ControlValueAccessor {
@@ -33,7 +34,7 @@ export class SegmentComponent implements ControlValueAccessor {
     () =>
       this.required() &&
       !this.disabled() &&
-      !this.options().some((option: SelectOptions<string>) => option.value === this.value()),
+      !this.options().some((option: SelectOptions<string>) => option.value === this.value())
   );
 
   private readonly ngControl = inject(NgControl, { self: true, optional: true });

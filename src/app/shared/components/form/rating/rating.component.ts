@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, Signal, signal } from '@angular/core';
+import { Component, computed, inject, input, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RatingOption } from './rating-option';
@@ -28,6 +28,7 @@ export function withStudentName(text: string, name: string): string {
   selector: 'app-rating',
   imports: [TranslatePipe],
   templateUrl: './rating.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './rating.component.scss',
 })
 export class RatingComponent implements ControlValueAccessor {
@@ -49,7 +50,7 @@ export class RatingComponent implements ControlValueAccessor {
 
   /** Undefined when the value matches no option, e.g. a blank form. */
   protected readonly selected: Signal<RatingOption | undefined> = computed(() =>
-    this.options().find((option: RatingOption) => option.value === this.value()),
+    this.options().find((option: RatingOption) => option.value === this.value())
   );
 
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
