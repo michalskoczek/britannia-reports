@@ -50,7 +50,7 @@ Running a single spec: `npm test -- --include='**/teddy-eddie-form.component.spe
 
 ## Architecture
 
-**Standalone-only.** There are no NgModules in `src/app/`. The app bootstraps via `src/app/app.config.ts` (the `appConfig: ApplicationConfig` export) with `bootstrapApplication` in `src/main.ts`. Every component — `AppComponent`, the four report components, shared form components, and the rating-scale surface — is `standalone: true` with its own `imports` array. New components must be standalone; do not introduce an NgModule.
+**Standalone-only.** There are no NgModules in `src/app/`. The app bootstraps via `src/app/app.config.ts` (the `appConfig: ApplicationConfig` export) with `bootstrapApplication` in `src/main.ts`. Every component — `AppComponent`, the four report components, shared form components, and the rating-scale surface — is standalone with its own `imports` array. New components must be standalone; do not introduce an NgModule. Standalone is the default since Angular 20, so do not write `standalone: true` in new decorators (16 older components still carry it; #125 removes it).
 
 **Two layers of navigation, and they do different jobs.** The router decides *whether you are in the app*; the tab registry decides *which report you are looking at*. Do not merge them.
 
@@ -131,6 +131,15 @@ Fakes in specs are more obliging than Firebase — model the gaps (a `Subject` t
 **Every file in `test/rules/` needs its own `projectId`, and adding one without it breaks a file you did not touch.** `node --test test/rules` starts one process per file, in parallel, against a single shared emulator, and `@firebase/rules-unit-testing` namespaces both data and rules by project id — so two files sharing an id share a dataset, and each one's `clearFirestore()` in `afterEach` deletes the other's fixtures mid-test. `S-03` found this the expensive way: adding `students.test.mjs` made a stable, untouched `report-templates.test.mjs` fail intermittently on a create its own `seedAllowlist` had just made legal, and the error (`PERMISSION_DENIED`, `evaluation error at L…`) pointed at the rules rather than at the runner. A third file needs a third id.
 
 **Specs that render a component using `ngx-translate` must provide the shared testing helper.** `src/app/shared/testing/translate-testing.ts` exports `translateTestingProviders = [provideTranslateService()]`. Spread it into the spec's `TestBed.configureTestingModule({ imports: [Component], providers: [...translateTestingProviders] })` so the `translate` pipe resolves a `TranslateService` (without it, every spec touching a translate-aware component fails with NG0201). For Material datepicker specs (`DateComponent`, `TeddyEddieFormComponent`) additionally provide `{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }` (from `@angular/material/core`; `@angular/animations` is not installed) + `provideNativeDateAdapter()` — specs intentionally use the native adapter, not the app's moment adapter, because spec assertions don't depend on locale-aware formatting and native has fewer providers to wire.
+
+**Official Angular guidance: the Angular CLI MCP server is wired, and this file wins over it.** `.mcp.json` starts `ng mcp --read-only` from the project's own CLI (22.3.x), so its tools match the installed version: `search_documentation`, `find_examples`, `get_best_practices`, `list_projects`, `onpush_zoneless_migration` and `ai_tutor`, all read-only. Use `search_documentation` and `find_examples` before guessing an Angular 22 API. `get_best_practices` returns the official `best-practices.md`; follow it except where this file says otherwise. Where they differ, on purpose:
+
+- **`OnPush` stays explicit** in every component (see above), although the official text says not to write it: lint requires it.
+- **Report forms stay Reactive Forms.** Signal Forms are not used without a separate decision, because `pdfmake` and the templates read the reactive form values.
+- **External template and style files** stay the house style, even for small components.
+- **zone.js stays** (`provideZoneChangeDetection()`, see above).
+- **New singleton services use `@Service`** (Angular 22), not `@Injectable({ providedIn: 'root' })`. The 14 existing services keep `providedIn: 'root'` until someone migrates them on purpose.
+- Routes load eagerly today; lazy loading is parked in the roadmap.
 
 **Angular CLI is aligned with the framework at 22.3.x.** `@angular/cli@~22.3.x` and `angular-eslint@~22.8.x` move together with `@angular/core@22.3.x` and TypeScript `~6.0`. Do not let `ng update` walk one of these in isolation — bump the whole Angular set as one unit on a dedicated branch.
 
