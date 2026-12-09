@@ -24,7 +24,7 @@ import {
   languageLevels,
   schoolExam,
 } from '../shared/development-path';
-import { schoolYearsFrom } from '../helper/school-year/school-years';
+import { schoolYearsFrom, shortSchoolYear } from '../helper/school-year/school-years';
 import { TODAY } from '../shared/today';
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import {
@@ -837,7 +837,10 @@ export class YearReportComponent implements OnInit {
       },
     };
 
-    const fileName: string = 'Raport końcowy 2025-26 - ' + form.value.studentName;
+    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
+    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
+    const fileName: string =
+      studentName.split(' ').join('-') + '_year_report_' + shortSchoolYear(this.schoolYears[0]);
     pdfMake.createPdf(docDefinition).download(fileName);
   }
 

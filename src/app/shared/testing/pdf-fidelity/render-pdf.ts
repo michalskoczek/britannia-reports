@@ -60,6 +60,31 @@ export function capturePdfDefinition(generate: () => void): unknown {
   return captured;
 }
 
+/**
+ * Runs `generate` with `pdfMake.createPdf` swapped, like `capturePdfDefinition`, and returns the file
+ * name the component passed to `download` — or `null` if it never called it. Nothing is downloaded.
+ */
+export function captureDownloadFileName(generate: () => void): string | null {
+  let fileName: string | null = null;
+  const installed = pdfMakeModule.createPdf;
+
+  pdfMakeModule.createPdf = (): PdfDocumentHandle => ({
+    ...inertHandle(),
+    download: (filename?: string) => {
+      fileName = filename ?? null;
+      return Promise.resolve();
+    },
+  });
+
+  try {
+    generate();
+  } finally {
+    pdfMakeModule.createPdf = installed;
+  }
+
+  return fileName;
+}
+
 /** Renders a captured document definition with the real pdfmake. Rejects if pdfmake refuses it. */
 export function renderToBlob(definition: unknown): Promise<Blob> {
   return originalCreatePdf(definition).getBlob();

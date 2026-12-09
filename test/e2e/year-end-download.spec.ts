@@ -51,11 +51,11 @@ test('Risk #1 delivery: the year-end report download click ends in a PDF file', 
   await downloadButton.click();
   const download = await downloadPromise;
 
-  // `year-report.component.ts:568-569` builds this name. Unlike the semester and
-  // Cambridge shapes it retains its spaces and carries a diacritic, and the
-  // value below is the one the browser actually delivered — confirmed against a
-  // real `suggestedFilename()`, not assumed from the builder's string.
-  expect(download.suggestedFilename()).toBe(`Raport końcowy 2025-26 - ${studentName}.pdf`);
+  // Same shape as the Cambridge and semester names, plus the first path year, which
+  // follows the real date here (no `TODAY` override in e2e) — so only its form is pinned.
+  expect(download.suggestedFilename()).toMatch(
+    new RegExp(`^${studentName.split(' ').join('-')}_year_report_[0-9]{4}-[0-9]{2}[.]pdf$`),
+  );
 
   // A real document was produced — not that bytes match a copy of the output,
   // which is the tautology §2 warns about for this risk.

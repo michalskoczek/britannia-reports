@@ -1,4 +1,4 @@
-import { schoolYearsFrom } from './school-years';
+import { schoolYearsFrom, shortSchoolYear } from './school-years';
 
 describe('schoolYearsFrom', () => {
   it('starts with the school year that began this September', () => {
@@ -17,5 +17,15 @@ describe('schoolYearsFrom', () => {
   it('returns as many years as asked for', () => {
     expect(schoolYearsFrom(new Date(2026, 11, 9), 16).length).toBe(16);
     expect(schoolYearsFrom(new Date(2026, 11, 9), 16)[15]).toBe('2041-2042');
+  });
+});
+
+describe('shortSchoolYear', () => {
+  it('keeps the start year and the last two digits of the end year', () => {
+    expect(shortSchoolYear('2026-2027')).toBe('2026-27');
+  });
+
+  it('keeps the leading zero across a century', () => {
+    expect(shortSchoolYear('2099-2100')).toBe('2099-00');
   });
 });
