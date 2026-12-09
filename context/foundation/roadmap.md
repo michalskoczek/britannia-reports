@@ -352,6 +352,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Class entity and class management.** Why parked: PRD §Non-Goals.
 - **Admin invite UI.** Why parked: FR-003; the developer seeds accounts.
 - **Observability (logging, error tracking, analytics).** Why parked: not implied by any PRD requirement.
+- **Lazy-loaded routes.** The four routes in `app.routes.ts` load their components eagerly; the official Angular best practices recommend `loadComponent`. Why parked: user decision 2026-12-09, while adding the official Angular AI resources; with four routes the gain is small. Revive when the bundle budget becomes a problem or a route grows heavy.
 
 ## Milestone History
 
