@@ -293,12 +293,12 @@ Prove the PDF is unchanged and bring the records up to date.
 
 #### Automated
 
-- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
-- [x] 3.2 Full unit and e2e suites pass
+- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID` — a207ba5
+- [x] 3.2 Full unit and e2e suites pass — a207ba5
 
 #### Manual
 
-- [x] 3.3 The two year-end pairs show no visible difference
+- [x] 3.3 The two year-end pairs show no visible difference — a207ba5
 
 ### PDF fidelity check
 
