@@ -11,6 +11,7 @@ import {
   renderToBlob,
 } from '../shared/testing/pdf-fidelity/render-pdf';
 import { TODAY } from '../shared/today';
+import { Sex } from '../shared/enum/sex.enum';
 
 /** Inside 2025-2026, like the PDF-fidelity capture, so the recorded fixtures keep their years. */
 const RECORDED_TODAY = new Date(2026, 5, 12);
@@ -181,5 +182,162 @@ describe('TeddyEddieReportComponent — school years follow today', () => {
     expect(captureDownloadFileName(() => component.generatePDF(component.form))).toBe(
       '_teddy_eddie_report_2026-27'
     );
+  });
+});
+
+describe('TeddyEddieReportComponent — student picker wiring', () => {
+  let component: TeddyEddieReportComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    const fixture: ComponentFixture<TeddyEddieReportComponent> = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  /** Everything but `studentName`, the one identity field this form holds. */
+  const untouchedByPick = (): Record<string, unknown> => {
+    const value: Record<string, unknown> = { ...component.form.getRawValue() };
+
+    delete value['studentName'];
+
+    return value;
+  };
+
+  it('hands the picker the full name and leaves name, sex and class at their defaults', () => {
+    component.form.patchValue({ studentName: 'Jan Kowalski', name: 'Janek', age: '5 lat' });
+
+    expect(component.studentIdentity()).toEqual({
+      studentName: 'Jan Kowalski',
+      name: null,
+      sex: null,
+      class: null,
+    });
+  });
+
+  it('hands the picker an empty name while the form has none', () => {
+    expect(component.studentIdentity()).toEqual({ studentName: '', name: null, sex: null, class: null });
+  });
+
+  it('writes a pick into the full name only', () => {
+    component.form.patchValue({ age: '5 lat', name: 'Janek' });
+    component.teddyEddieArray.at(0).patchValue({ course: 'Teddy Eddie' });
+    const before: Record<string, unknown> = untouchedByPick();
+
+    component.applyStudentIdentity({
+      studentName: 'Anna Nowak',
+      name: 'Ania',
+      sex: Sex.FEMALE,
+      class: 'Klasa 3 SP',
+    });
+
+    expect(component.form.getRawValue().studentName).toBe('Anna Nowak');
+    expect(untouchedByPick()).toEqual(before);
+  });
+
+  it('updates the identity it hands over after a pick', () => {
+    component.applyStudentIdentity({ studentName: 'Anna Nowak', name: null, sex: null, class: null });
+
+    expect(component.studentIdentity().studentName).toBe('Anna Nowak');
+  });
+});
+
+describe('TeddyEddieReportComponent — age builds the path', () => {
+  let component: TeddyEddieReportComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    const fixture: ComponentFixture<TeddyEddieReportComponent> = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  const pathRows = (): { ages: string[]; classes: string[] } => {
+    const value = component.form.getRawValue();
+
+    return {
+      ages: (value.teddyEddieArray as { studentsAge: string }[]).map((row) => row.studentsAge),
+      classes: (value.developmentLanguageSkillsArray as { classInSchool: string }[]).map((row) => row.classInSchool),
+    };
+  };
+
+  it('has no path before an age is chosen', () => {
+    expect(pathRows()).toEqual({ ages: [], classes: [] });
+  });
+
+  it('builds the immersion rows from the age and the Cambridge path from Klasa 2 SP on a write to age', () => {
+    component.form.patchValue({ age: '5 lat' });
+
+    expect(pathRows()).toEqual({
+      ages: ['5 lat', '6 lat', 'Klasa 1 SP'],
+      classes: ['Klasa 2 SP', 'Klasa 3 SP'],
+    });
+  });
+
+  it('rebuilds both tables when the age changes', () => {
+    component.form.patchValue({ age: '5 lat' });
+    component.form.patchValue({ age: '4 lata' });
+
+    expect(pathRows().ages).toEqual(['4 lata', '5 lat', '6 lat', 'Klasa 1 SP']);
+    expect(pathRows().classes).toEqual(['Klasa 2 SP', 'Klasa 3 SP']);
+  });
+});
+
+describe('TeddyEddieReportComponent — section summaries', () => {
+  let component: TeddyEddieReportComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    const fixture: ComponentFixture<TeddyEddieReportComponent> = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('says nothing about the student or the paths on an untouched form', () => {
+    expect(component['contextSummary']()).toEqual({ studentName: '', age: '' });
+    expect(component['basicSummary']()).toBe('');
+    expect(component['immersionYearsInReport']()).toBeNull();
+    expect(component['cambridgeYearsInReport']()).toBeNull();
+  });
+
+  it('shows the student and the age on the context card', () => {
+    component.form.patchValue({ studentName: 'Anna Nowak', age: '5 lat' });
+
+    expect(component['contextSummary']()).toEqual({ studentName: 'Anna Nowak', age: '5 lat' });
+  });
+
+  it('joins name, age and date in Basic information, leaving empty parts out', () => {
+    component.form.patchValue({ studentName: 'Anna Nowak', date: new Date(2026, 5, 12) });
+
+    expect(component['basicSummary']()).toBe('Anna Nowak · 12.06.2026');
+
+    component.form.patchValue({ age: '6 lat' });
+
+    expect(component['basicSummary']()).toBe('Anna Nowak · 6 lat · 12.06.2026');
+  });
+
+  it('counts the years that go into the PDF, leaving skipped rows out', () => {
+    component.form.patchValue({ age: '5 lat' });
+
+    expect(component['immersionYearsInReport']()).toBe(3);
+    expect(component['cambridgeYearsInReport']()).toBe(2);
+
+    component.teddyEddieArray.at(1).patchValue({ shouldDeleteRow: true });
+    component.developmentLanguageSkillsArray.at(0).patchValue({ shouldDeleteRow: true });
+
+    expect(component['immersionYearsInReport']()).toBe(2);
+    expect(component['cambridgeYearsInReport']()).toBe(1);
   });
 });

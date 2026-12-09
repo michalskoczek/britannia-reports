@@ -289,10 +289,10 @@ Prove the PDF is unchanged and close the slice's records.
 
 #### Automated
 
-- [ ] 1.1 Eight "before" PDFs captured, no " (1)" in any name
-- [ ] 1.2 New specs for picker, age wiring and summaries pass
-- [ ] 1.3 Existing Teddy Eddie specs pass
-- [ ] 1.4 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 Eight "before" PDFs captured, no " (1)" in any name
+- [x] 1.2 New specs for picker, age wiring and summaries pass
+- [x] 1.3 Existing Teddy Eddie specs pass
+- [x] 1.4 `npm run lint` and `npx tsc --noEmit` pass
 
 ### Phase 2: Teddy Eddie form in the new layout
 
@@ -319,3 +319,8 @@ Prove the PDF is unchanged and close the slice's records.
 #### Manual
 
 - [ ] 3.3 The two Teddy Eddie pairs show no visible difference
+
+### Notes
+
+- "Before" PDFs (phase 1, captured 2026-12-09 from `9c31ecb`, source = `develop` `8ce8146`, pl-PL, eight
+  files, no " (1)"): `C:\Users\Michał\AppData\Roaming\Claude\side-session-notes\local_12ad9e96-5869-48ed-814d-9774eb5d6799\s11-before-pdfs\`.
