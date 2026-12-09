@@ -278,24 +278,33 @@ Prove the PDF is unchanged and bring the records up to date.
 
 #### Automated
 
-- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
-- [x] 2.2 Unit tests pass, including i18n parity and the form-model contract
-- [x] 2.3 `year-end-download.spec.ts` passes
+- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass — e50f0e7
+- [x] 2.2 Unit tests pass, including i18n parity and the form-model contract — e50f0e7
+- [x] 2.3 `year-end-download.spec.ts` passes — e50f0e7
 
 #### Manual
 
-- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse
-- [x] 2.5 Picker fills name and class and builds the path; second pick confirms
-- [x] 2.6 "Pomiń w raporcie" removes the row from the PDF
-- [x] 2.7 PL and EN show no untranslated keys
+- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse — e50f0e7
+- [x] 2.5 Picker fills name and class and builds the path; second pick confirms — e50f0e7
+- [x] 2.6 "Pomiń w raporcie" removes the row from the PDF — e50f0e7
+- [x] 2.7 PL and EN show no untranslated keys — e50f0e7
 
 ### Phase 3: Fidelity, e2e and documents
 
 #### Automated
 
-- [ ] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
-- [ ] 3.2 Full unit and e2e suites pass
+- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
+- [x] 3.2 Full unit and e2e suites pass
 
 #### Manual
 
-- [ ] 3.3 The two year-end pairs show no visible difference
+- [x] 3.3 The two year-end pairs show no visible difference
+
+### PDF fidelity check
+
+- Date: 2026-12-09
+- Report types compared: all eight fixtures (year, trimester/semester, Cambridge, Teddy Eddie)
+- Before: worktree captures at `49f9fd9` (before the S-05b table conversion) and at `develop` `4f8279f` (before this change); same machine, `pl-PL`, pdfmake 0.3.9
+- After: `npm run test:capture` on this branch after phase 2; eight files, no " (1)" in any name
+- `cmp -l`: all 16 pairs have equal size; the only differing bytes are the time digits of `/CreationDate` and the two trailer `/ID` hex strings
+- Verdict: no differences in any content stream; §6 visual check of the two year-end pairs by the owner (3.3)
