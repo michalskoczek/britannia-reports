@@ -50,7 +50,7 @@ Running a single spec: `npm test -- --include='**/teddy-eddie-form.component.spe
 
 ## Architecture
 
-**Standalone-only.** There are no NgModules in `src/app/`. The app bootstraps via `src/app/app.config.ts` (the `appConfig: ApplicationConfig` export) with `bootstrapApplication` in `src/main.ts`. Every component — `AppComponent`, the four report components, shared form components, and the rating-scale surface — is standalone with its own `imports` array. New components must be standalone; do not introduce an NgModule. Standalone is the default since Angular 20, so do not write `standalone: true` in new decorators (16 older components still carry it; #125 removes it).
+**Standalone-only.** There are no NgModules in `src/app/`. The app bootstraps via `src/app/app.config.ts` (the `appConfig: ApplicationConfig` export) with `bootstrapApplication` in `src/main.ts`. Every component — `AppComponent`, the four report components, shared form components, and the rating-scale surface — is standalone with its own `imports` array. New components must be standalone; do not introduce an NgModule. Standalone is the default since Angular 20, so do not write `standalone: true` in new decorators. Until #125 lands, 16 older components still carry it: when you copy one of them, drop the flag in the copy.
 
 **Two layers of navigation, and they do different jobs.** The router decides *whether you are in the app*; the tab registry decides *which report you are looking at*. Do not merge them.
 
