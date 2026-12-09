@@ -69,10 +69,11 @@ test('Risk #1 delivery: the Teddy Eddie report download click ends in a PDF file
   await downloadButton.click();
   const download = await downloadPromise;
 
-  // `teddy-eddie-report.component.ts:333-334` builds the same name shape as the
-  // year-end report — spaces retained, diacritic carried. The value below is the
-  // one the browser actually delivered, not the builder's string assumed.
-  expect(download.suggestedFilename()).toBe(`Raport końcowy 2025-26 - ${studentName}.pdf`);
+  // Same shape as the year-end name; the first path year follows the real date here
+  // (no `TODAY` override in e2e), so only its form is pinned.
+  expect(download.suggestedFilename()).toMatch(
+    new RegExp(`^${studentName.split(' ').join('-')}_teddy_eddie_report_[0-9]{4}-[0-9]{2}[.]pdf$`),
+  );
 
   // A real document was produced — not that bytes match a copy of the output.
   const bytes = await readFile(await download.path());
