@@ -238,22 +238,30 @@ when `TODAY` is in 2026-2027) is covered by the Phase 2 unit tests, not by a ref
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
-- [x] 2.2 Type check passes: `npx tsc --noEmit`
-- [x] 2.3 Lint passes: `npm run lint`
-- [x] 2.4 Build passes: `npm run build`
-- [x] 2.5 No reference to the static list remains
+- [x] 2.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless` — f85518c
+- [x] 2.2 Type check passes: `npx tsc --noEmit` — f85518c
+- [x] 2.3 Lint passes: `npm run lint` — f85518c
+- [x] 2.4 Build passes: `npm run build` — f85518c
+- [x] 2.5 No reference to the static list remains — f85518c
 
 #### Manual
 
-- [x] 2.6 Teddy Eddie tables start at 2026-2027 without gaps; file named `Raport końcowy 2026-27 - <student>`.
+- [x] 2.6 Teddy Eddie tables start at 2026-2027 without gaps; file named `Raport końcowy 2026-27 - <student>`. — f85518c
 
 ### Phase 3: PDF fidelity check
 
 #### Automated
 
-- [ ] 3.1 Capture runs for both sides: `npm run test:capture`
+- [x] 3.1 Capture runs for both sides: `npm run test:capture`
 
 #### Manual
 
-- [ ] 3.2 The four PDFs compare as identical (§6), and the result is written in the PR body (§8).
+- [x] 3.2 The four PDFs compare as identical (§6), and the result is written in the PR body (§8).
+
+### PDF fidelity check
+
+- Date: 2026-12-09
+- Report types compared: year-end (both fixtures), Teddy Eddie (both fixtures); semester and Cambridge captured too
+- Before: worktree at c1176b3; after: this branch; `TODAY` pinned to 2026-06-12, headed Chrome, pl-PL
+- Supporting signal (§7): all eight pairs have identical sizes and differ only in `/CreationDate` seconds and the trailer `/ID`
+- Verdict: no visible differences (owner confirmed §6)
