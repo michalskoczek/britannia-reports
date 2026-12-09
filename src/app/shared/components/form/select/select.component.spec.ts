@@ -1,4 +1,6 @@
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { SelectComponent } from './select.component';
@@ -107,5 +109,70 @@ describe('SelectComponent picks', () => {
     fixture.detectChanges();
 
     expect(picked).toEqual([]);
+  });
+});
+
+@Component({
+  imports: [ReactiveFormsModule, SelectComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <form [formGroup]="form">
+      <app-select formControlName="field" [itemList]="['a', 'b']"></app-select>
+    </form>
+  `,
+})
+class ParentWriteSelectComponentHostComponent {
+  form = new FormGroup({ field: new FormControl<unknown>(null, Validators.required) });
+}
+
+/**
+ * The red error comes from the parent control, and Material recomputes it only when this OnPush
+ * control's view is checked. A value the parent writes (a picked student, an applied template)
+ * reaches the control through `writeValue`, outside any event of its own, so the control must
+ * still refresh. The host leaves out `[required]` on purpose: with it the inner control's own
+ * validator changes status and hides the gap; the semester form's `name` field has none.
+ */
+describe('SelectComponent — error state after a parent write', () => {
+  let fixture: ComponentFixture<ParentWriteSelectComponentHostComponent>;
+
+  const isInvalid = (): boolean =>
+    fixture.nativeElement.querySelector('mat-form-field').classList.contains('mat-form-field-invalid');
+
+  /** The parent was checked for its own reason, as after a click elsewhere in the report. */
+  const checkParent = (): void => {
+    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ParentWriteSelectComponentHostComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ParentWriteSelectComponentHostComponent);
+    fixture.componentInstance.form.controls.field.markAsTouched();
+    fixture.detectChanges();
+  });
+
+  it('clears the error when the parent fills a touched empty field', () => {
+    expect(isInvalid()).toBeTrue();
+
+    fixture.componentInstance.form.controls.field.setValue('a');
+    checkParent();
+
+    expect(isInvalid()).toBeFalse();
+  });
+
+  it('shows the error when the parent empties a touched field', () => {
+    fixture.componentInstance.form.controls.field.setValue('a');
+    checkParent();
+    fixture.componentInstance.form.controls.field.setValue(null);
+    checkParent();
+
+    expect(isInvalid()).toBeTrue();
   });
 });

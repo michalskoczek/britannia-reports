@@ -51,7 +51,7 @@ export const MY_FORMATS = {
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    // Angular 21 is zoneless without this line, and the app relies on zone.js to refresh the screen.
+    // Angular 22 is zoneless without this line, and the app relies on zone.js to refresh the screen.
     provideZoneChangeDetection(),
     provideHttpClient(withXhr()),
     provideTranslateService({

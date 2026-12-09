@@ -1,10 +1,10 @@
-import { Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 
 class ParentErrorStateMatcher implements ErrorStateMatcher {
   constructor(private readonly ngControlRef: () => NgControl | null) {}
@@ -34,7 +34,9 @@ export class TextareaComponent implements ControlValueAccessor, OnInit, OnDestro
   protected readonly control = new FormControl<any>(null);
   protected readonly errorStateMatcher: ErrorStateMatcher;
 
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
+  private parentEvents: Subscription | null = null;
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -60,6 +62,8 @@ export class TextareaComponent implements ControlValueAccessor, OnInit, OnDestro
 
   registerOnChange(fn: (value: any) => void): void {
     this.onChange = fn;
+    // Called once the forms directive has its control, and again if it gets another one.
+    this.watchParentControl();
   }
 
   registerOnTouched(fn: () => void): void {
@@ -76,5 +80,19 @@ export class TextareaComponent implements ControlValueAccessor, OnInit, OnDestro
 
   protected onBlur(): void {
     this.onTouched();
+  }
+
+  /**
+   * The red error is the parent control's state, which this OnPush view does not read in its own
+   * template. A write from outside — a picked student, an applied template — reaches the control
+   * through `writeValue` and changes that state without any event here, so mark the view for check
+   * on every event of the parent control.
+   */
+  private watchParentControl(): void {
+    this.parentEvents?.unsubscribe();
+    this.parentEvents =
+      this.ngControl?.control?.events
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(() => this.changeDetector.markForCheck()) ?? null;
   }
 }
