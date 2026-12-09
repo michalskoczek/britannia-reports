@@ -46,10 +46,12 @@ to the change folder, give me the exact command to paste, and stop until I answe
    the plan), then the `pr-reviewer` agent on the branch against `origin/develop`. Fix every
    **Blocking** finding and re-run the gates; list **Should fix** items you leave open in the PR
    body with a reason.
-8. **Open the PR into `develop`.** Conventional Commits title; body with a short summary, how it
-   was verified, the browser check result with everything that was not checked, the review outcome,
-   and `Closes #$ARGUMENTS`. CI and the automatic
-   `Claude review` workflow then run on the PR. Stop there: merging is mine.
+8. **Open the PR into `develop`.** If the change adds, removes or moves a box in
+   `docs/architecture.md` (a route, a feature folder, a gateway, a Firestore collection, a Firebase
+   service, an environment or a workflow), update that file first. Conventional Commits title;
+   body with a short summary, how it was verified, the browser check result with everything that
+   was not checked, the review outcome, and `Closes #$ARGUMENTS`. CI and the automatic `Claude
+   review` workflow then run on the PR. Stop there: merging is mine.
 9. **Archive after the merge.** When I say the PR is merged, do not ask: switch to
    `chore/$ARGUMENTS-archive-<slug>` from `origin/develop`, run `/10x-archive <slug>`, and open
    its PR into `develop` (Conventional Commits title, `Refs #$ARGUMENTS`, any archive warnings).

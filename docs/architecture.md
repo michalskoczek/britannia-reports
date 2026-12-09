@@ -1,0 +1,116 @@
+# Architecture
+
+A map of how Britannia Reports fits together, for a reader who has not opened the code yet. The
+details and the reasons behind each rule live in `src/CLAUDE.md`; this file only shows the shape.
+GitHub renders the diagrams below.
+
+**Keep it current.** A change that adds, removes or moves one of the boxes below (a route, a
+feature folder, a gateway, a Firestore collection, a Firebase service, an environment or a
+workflow) updates this file in the same PR. `/task` and the `pr-reviewer` agent check it.
+
+## 1. Environments and delivery
+
+Every change goes through a PR into `develop`, which deploys to staging. Production is released
+only from `master`, and only when the client agrees.
+
+```mermaid
+flowchart LR
+  dev["Laptop<br/>npm start + emulators<br/>(Auth, Firestore)"]
+  pr["Pull request<br/>into develop"]
+  ci["CI<br/>lint, types, builds,<br/>unit, rules, e2e"]
+  review["Claude review<br/>(automatic)"]
+  develop["develop"]
+  master["master"]
+  staging[("britannia-reports-staging<br/>Hosting + Firestore + Auth")]
+  prod[("britannia-reports<br/>Hosting + Firestore + Auth")]
+
+  dev -->|branch + push| pr
+  pr --> ci
+  ci --> review
+  review -->|owner merges| develop
+  develop -->|Deploy staging:<br/>rules, then hosting| staging
+  develop -.->|release PR,<br/>after client OK| master
+  master -->|Deploy production:<br/>rules, then hosting| prod
+```
+
+- A push to `develop` that changes only `context/**` or `docs/**` does not deploy.
+- Agent sessions cannot deploy production from any branch but `master`: the deploy guard hook
+  covers the shell, and the Firebase plugin's write tools are denied in `.claude/settings.json`.
+
+## 2. The app
+
+One standalone Angular app with no NgModules. The router decides whether you are in the app; inside
+the shell, a tab registry decides which report is shown.
+
+```mermaid
+flowchart TB
+  subgraph app["AppComponent (header: sections, account menu, PL/EN)"]
+    direction TB
+    router{{"Router (app.routes.ts)"}}
+    router -->|/sign-in| signin["SignInComponent<br/>auth/sign-in"]
+    router -->|"'' (authGuard,<br/>unsavedReportGuard)"| shell
+    router -->|/students| roster["StudentRosterComponent<br/>students/student-roster"]
+    router -->|/templates| tlist["TemplateListComponent<br/>templates/template-list"]
+
+    subgraph shell["ShellComponent: nav | report | preview"]
+      direction LR
+      nav["ReportNavComponent<br/>+ grade scale"]
+      outlet["NgComponentOutlet<br/>TabData.tabs registry"]
+      preview["preview area<br/>(empty until S-17)"]
+    end
+
+    outlet --> reports["semestr-report · year-report<br/>teddy-eddie-report · cambridge-report<br/>each builds its own pdfmake PDF"]
+    reports --> picker["StudentPickerComponent"]
+    reports --> tpanel["TemplatePanelComponent"]
+  end
+```
+
+- Leaving the shell drops the open report; `UnsavedReportService` asks first when it is dirty.
+- PDFs are generated in the browser by each report component. Their output is guarded by
+  `docs/pdf-fidelity-check.md`.
+
+## 3. Data access
+
+Components never call the Firebase SDK. A service makes every decision; a gateway holds every SDK
+call and makes none. New Firestore features copy this seam.
+
+```mermaid
+flowchart LR
+  subgraph ui["Components"]
+    guards["guards, sign-in, header"]
+    rosterui["roster, picker"]
+    tplui["template panel, template list"]
+  end
+
+  subgraph services["Services (decisions)"]
+    session["SessionService<br/>SessionState signal"]
+    students["StudentsService"]
+    templates["TemplatesService"]
+  end
+
+  subgraph gateways["Gateways (SDK calls only)"]
+    authgw["auth.gateway"]
+    allowgw["allowlist.gateway"]
+    studgw["students.gateway"]
+    tplgw["templates.gateway"]
+  end
+
+  subgraph firebase["Firebase (App Check on Firestore)"]
+    auth[("Auth<br/>Google sign-in")]
+    allowed[("allowedUsers/{email}")]
+    studcol[("users/{uid}/students")]
+    tplcol[("users/{uid}/reportTemplates")]
+  end
+
+  guards --> session
+  rosterui --> students
+  tplui --> templates
+  session --> authgw --> auth
+  session --> allowgw --> allowed
+  students --> studgw --> studcol
+  templates --> tplgw --> tplcol
+```
+
+- `firestore.rules` gives each teacher only their own `users/{uid}` data. Students can be edited;
+  templates are write-once today (editing comes with S-13).
+- Locally, `useEmulators: true` points every gateway at the emulators, and App Check is skipped.

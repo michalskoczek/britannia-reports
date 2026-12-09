@@ -39,6 +39,9 @@ this project comes from files, so read these first:
 - **Tests.** New logic without a new or updated test is a finding (project rule). A test that was
   weakened or deleted to make CI pass is blocking.
 - **Scope.** Unrelated refactors or new dependencies not asked for in the issue/PR.
+- **Architecture map.** If the diff adds, removes or moves a route, a feature folder, a gateway, a
+  Firestore collection, a Firebase service, an environment or a workflow, `docs/architecture.md`
+  must change in the same PR. A stale map is a **Should fix** finding.
 
 Read surrounding code before claiming a bug; verify with `grep` that a symbol you call missing is
 actually missing. Do not report style that ESLint or Prettier would catch — CI runs lint.
