@@ -1,7 +1,7 @@
 ---
 change_id: year-report-redesign
 title: Year-end report in the new layout with the roster student picker
-status: implemented
+status: impl_reviewed
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null
@@ -31,3 +31,7 @@ do not build the preview and do not change "Generate PDF" visibility (#104, #105
 Plan approved 2026-12-09.
 
 After the last phase continue with `/task 85` from step 5.
+
+Owner decision 2026-12-09 (implementation review F1): keep the path school years derived from
+today's date; the PDF's year column changes from 1 September. Not changed here: the PDF file name
+(`Raport końcowy 2025-26`) and the Teddy Eddie path.

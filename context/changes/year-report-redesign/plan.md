@@ -29,7 +29,9 @@ A teacher writes the year-end report (FR-015) in the v2 layout on a phone, a tab
   `CreationDate` digits or the trailer `/ID`. Fixture inputs are identical across the two commits
   (only a doc comment changed). So the conversion did not change the year-end PDF for the same form
   values. Copies: scratchpad `pdf-ref-49f9fd9/` and `pdf-develop-4f8279f/` (outside the repo).
-- **Class bug since S-05b (`84b6130`, live since 2026-07-30).** The class `app-select` emits the
+- **Class bug since S-05b (`84b6130`, live since 2026-07-30).** *Corrected after the review: the
+  binding below already passed the string on `develop`; the observed defect was NG01052 on a second
+  class choice, fixed in dcc7930 with `renderRows()`, and the table is gone since phase 2.* Original note: The class `app-select` emits the
   option value, which is the `{ label, value }` object (`classOptions`, `:138`), into
   `setClasses($event.value)`. `initClassesFromFirstSelectedClass` compares it with `r.value` (a
   string), gets `-1`, and `classesInSchool.slice(-1)` builds one path row (`Klasa V TECH`) for every
@@ -308,3 +310,10 @@ Prove the PDF is unchanged and bring the records up to date.
 - After: `npm run test:capture` on this branch after phase 2; eight files, no " (1)" in any name
 - `cmp -l`: all 16 pairs have equal size; the only differing bytes are the time digits of `/CreationDate` and the two trailer `/ID` hex strings
 - Verdict: no differences in any content stream; §6 visual check of the two year-end pairs by the owner (3.3)
+- Scope: the capture pins `TODAY` to 2026-06-12. On other dates the path's year column differs from `develop` (see Deviations), by owner decision 2026-12-09
+
+### Deviations recorded after the implementation review
+
+- Path school years follow the date the report is written (`helper/school-year/school-years.ts`, `shared/today.ts`): first row = the current school year. Not in the plan; owner kept it on 2026-12-09. Only the path's year column changes; the file name keeps `2025-26` and Teddy Eddie keeps the fixed list.
+- The material choice uses `app-choice-cards`, not `app-segment`: three labels do not fit one line on a phone. Values match the contract.
+- Review: `reviews/impl-review.md`
