@@ -262,9 +262,12 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   exception, and it is the established pattern, not a shortcut: `data-table-cells` styles `.cell-field`
   (`_data-table.scss:44`) precisely for in-cell controls, stripping the subscript area so a row stays one
   line high. The wrappers render their own label and error subscript, which is what you want in a form and
-  wrong in a 38px table row. Call sites: `teddy-eddie-table.component.html`,
-  `cambridge-path-table.component.html`, and the year-end detail and development-path tables
-  (`year-report.component.html:146`, `:190`, `:199`, `:208`, `:221`, `:234`).
+  wrong in a 38px table row. Call sites: `teddy-eddie-table.component.html` and
+  `cambridge-path-table.component.html`. The year-end form's two tables are gone since `S-10`.
+- **Rows of fields outside a table** (`S-10`, the year-end grades and path) use the wrappers with
+  `appearance="compact"`: the outlined field at 40 px (`app-select` and `app-input-text`), with no line
+  reserved under it for an error. Where the row shows its label as text, `[hideLabel]="true"` drops the
+  floating label and makes `label` the field's accessible name.
 
 ### Two composition rules worth copying
 

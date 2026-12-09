@@ -1,3 +1,4 @@
+import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
@@ -9,6 +10,21 @@ import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { yearFixtures } from '../shared/testing/pdf-fidelity/fixtures/year-report.fixture';
 import { yearEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/year-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
+import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
+import { TODAY } from '../shared/today';
+
+/**
+ * What every spec here needs to render the form. Since S-10 it mounts `app-student-picker`, which
+ * reaches Firebase, so the semester form's stubs come along (signed out: the picker loads nothing).
+ */
+const yearReportProviders = (): Provider[] => [
+  ...translateTestingProviders,
+  { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+  provideNativeDateAdapter(),
+  ...semestrReportTestingProviders(),
+  // The school years follow today's date; pinned like the PDF capture, inside 2025-2026.
+  { provide: TODAY, useValue: () => new Date(2026, 5, 12) },
+];
 
 describe('YearReportComponent — PDF fidelity smoke', () => {
   let component: YearReportComponent;
@@ -22,7 +38,7 @@ describe('YearReportComponent — PDF fidelity smoke', () => {
 
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -70,7 +86,7 @@ describe('YearReportComponent — reachable edge states', () => {
 
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -146,7 +162,7 @@ describe('YearReportComponent — form model contract', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -202,11 +218,7 @@ describe('YearReportComponent — class selection builds the development path', 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [
-        ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
-        provideNativeDateAdapter(),
-      ],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -271,11 +283,7 @@ describe('YearReportComponent — student picker wiring', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [
-        ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
-        provideNativeDateAdapter(),
-      ],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -391,11 +399,7 @@ describe('YearReportComponent — book cards write what the radios wrote', () =>
   const create = async (): Promise<ComponentFixture<YearReportComponent>> => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [
-        ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
-        provideNativeDateAdapter(),
-      ],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     const created: ComponentFixture<YearReportComponent> = TestBed.createComponent(YearReportComponent);
@@ -419,34 +423,70 @@ describe('YearReportComponent — book cards write what the radios wrote', () =>
     component.form.patchValue({ studentBookTitle: 'Book', ownTitleStudentBook: 'Own title' });
   };
 
-  /** 0: book from the list, 1: own title and publisher, 2: own training materials. */
-  const clickRadio = (fixture: ComponentFixture<YearReportComponent>, index: number): void => {
-    (fixture.nativeElement.querySelectorAll('mat-radio-button input[type="radio"]')[index] as HTMLInputElement).click();
-    fixture.detectChanges();
-  };
+  /**
+   * What each radio of the old group left, recorded in Phase 1 by clicking the radios (radio 0:
+   * book from the list, 1: own title and publisher, 2: own training materials). The radios are gone
+   * since Phase 2; the cards are held to the recording.
+   */
+  const recorded: { card: string; byRadio: Record<string, unknown> }[] = [
+    {
+      card: BOOK_CARD_LIST,
+      byRadio: {
+        ownEducationMaterial: '1',
+        studentBookTitle: 'Book',
+        ownTitleStudentBook: null,
+        isCheckedBook: true,
+        isCheckedOwnTitle: false,
+      },
+    },
+    {
+      card: BOOK_CARD_TITLE,
+      byRadio: {
+        ownEducationMaterial: '2',
+        studentBookTitle: null,
+        ownTitleStudentBook: 'Own title',
+        isCheckedBook: false,
+        isCheckedOwnTitle: true,
+      },
+    },
+    {
+      card: BOOK_CARD_OWN,
+      byRadio: {
+        ownEducationMaterial: null,
+        studentBookTitle: null,
+        ownTitleStudentBook: null,
+        isCheckedBook: false,
+        isCheckedOwnTitle: false,
+      },
+    },
+  ];
 
-  [
-    { index: 0, card: BOOK_CARD_LIST, material: '1' },
-    { index: 1, card: BOOK_CARD_TITLE, material: '2' },
-    { index: 2, card: BOOK_CARD_OWN, material: null },
-  ].forEach(({ index, card, material }) => {
-    it(`leaves the form as radio ${index} did for the "${card}" card`, async () => {
-      const radioFixture: ComponentFixture<YearReportComponent> = await create();
-      fillTitles(radioFixture.componentInstance);
-      clickRadio(radioFixture, index);
-      const byRadio: Record<string, unknown> = bookState(radioFixture.componentInstance);
-
-      TestBed.resetTestingModule();
-
+  recorded.forEach(({ card, byRadio }) => {
+    it(`leaves the form as the old radio did for the "${card}" card`, async () => {
       const cardFixture: ComponentFixture<YearReportComponent> = await create();
       fillTitles(cardFixture.componentInstance);
       cardFixture.componentInstance['onBookChoice'](card);
 
       expect(bookState(cardFixture.componentInstance)).toEqual(byRadio);
-      expect(cardFixture.componentInstance.form.controls['ownEducationMaterial'].value).toBe(material);
+      expect(cardFixture.componentInstance.form.controls['ownEducationMaterial'].value).toBe(
+        byRadio['ownEducationMaterial']
+      );
       expect(cardFixture.componentInstance.form.controls['ownEducationMaterial'].dirty).toBeTrue();
       expect(cardFixture.componentInstance['bookChoice'].value).toBe(card);
     });
+  });
+
+  it('writes through the rendered cards, not only through the handler', async () => {
+    const fixture: ComponentFixture<YearReportComponent> = await create();
+    const inputs: HTMLInputElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('app-choice-cards.book-cards input')
+    );
+
+    inputs[1].click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.form.controls['ownEducationMaterial'].value).toBe('2');
+    expect(fixture.componentInstance.isCheckedOwnTitle).toBeTrue();
   });
 
   it('shows no card on an untouched form', async () => {
@@ -456,18 +496,14 @@ describe('YearReportComponent — book cards write what the radios wrote', () =>
   });
 });
 
-describe('YearReportComponent — material segment', () => {
+describe('YearReportComponent — material cards', () => {
   let component: YearReportComponent;
   let fixture: ComponentFixture<YearReportComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [
-        ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
-        provideNativeDateAdapter(),
-      ],
+      providers: yearReportProviders(),
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -523,5 +559,204 @@ describe('YearReportComponent — material segment', () => {
 
     component.form.patchValue({ allMaterialCompleted: false, halfMaterialCompleted: false });
     expect(component['materialChoice'].value).toBe(MATERIAL_OWN_TEXT);
+  });
+});
+
+describe('YearReportComponent — new layout', () => {
+  let component: YearReportComponent;
+  let fixture: ComponentFixture<YearReportComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [YearReportComponent],
+      providers: yearReportProviders(),
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(YearReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  const query = <T extends HTMLElement>(selector: string): T => fixture.nativeElement.querySelector(selector) as T;
+  const queryAll = <T extends HTMLElement>(selector: string): T[] =>
+    Array.from(fixture.nativeElement.querySelectorAll(selector)) as T[];
+
+  /** `translateTestingProviders` loads no bundle, so translate keys come back as they are. */
+  const summaries = (): string[] =>
+    queryAll<HTMLElement>('app-report-section .summary').map((element: HTMLElement) => element.textContent!.trim());
+
+  const collapseAll = (): void => {
+    queryAll<HTMLButtonElement>('app-report-section .toggle').forEach((button: HTMLButtonElement) => button.click());
+    fixture.detectChanges();
+  };
+
+  describe('identity fields', () => {
+    const identityHidden = (): boolean => query<HTMLElement>('#year-identity-fields').hasAttribute('hidden');
+
+    it('shows the name field on a blank form, so it can be typed into at once', () => {
+      expect(identityHidden()).toBeFalse();
+    });
+
+    it('hides them after a pick that fills the name, and the toggle opens them again', () => {
+      component.applyStudentIdentity({ studentName: 'Anna Nowak', name: null, sex: null, class: null });
+      fixture.detectChanges();
+
+      expect(identityHidden()).toBeTrue();
+
+      query<HTMLButtonElement>('.identity-toggle').click();
+      fixture.detectChanges();
+
+      expect(identityHidden()).toBeFalse();
+    });
+
+    it('stays open after a pick without a name', () => {
+      component.applyStudentIdentity({ studentName: '', name: null, sex: null, class: null });
+      fixture.detectChanges();
+
+      expect(identityHidden()).toBeFalse();
+    });
+  });
+
+  describe('"Pomiń w raporcie" toggles', () => {
+    it('renders one toggle per grade line, writing its *Delete control unchanged', () => {
+      const toggles: HTMLButtonElement[] = queryAll<HTMLButtonElement>('.grade-row mat-slide-toggle button');
+
+      expect(toggles.length).toBe(7);
+
+      toggles[0].click();
+      fixture.detectChanges();
+
+      expect(component.form.value.eofEvaluationDelete).toBeTrue();
+      expect(component.form.value.frequencyDelete).toBeFalse();
+
+      toggles[0].click();
+      fixture.detectChanges();
+
+      expect(component.form.value.eofEvaluationDelete).toBeFalse();
+    });
+
+    it('renders one path row per year and writes shouldDeleteRow from its toggle', () => {
+      component.setClasses('Klasa 5 szkoły podstawowej');
+      fixture.detectChanges();
+
+      const rows: HTMLElement[] = queryAll<HTMLElement>('.path-card');
+      expect(rows.length).toBe(component.developmentLanguageSkillsArray.length);
+      expect(rows[0].querySelector('.path-class')!.textContent!.trim()).toBe('Klasa 5 SP');
+
+      (rows[1].querySelector('mat-slide-toggle button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      const path = component.form.getRawValue().developmentLanguageSkillsArray as { shouldDeleteRow: boolean }[];
+      expect(path.map((row: { shouldDeleteRow: boolean }) => row.shouldDeleteRow).slice(0, 3)).toEqual([
+        false,
+        true,
+        false,
+      ]);
+    });
+
+    it('rebinds the path rows to the new groups when the class changes', () => {
+      component.setClasses('Klasa 5 szkoły podstawowej');
+      fixture.detectChanges();
+      component.setClasses('Klasa 2 szkoły średniej');
+      fixture.detectChanges();
+
+      const rows: HTMLElement[] = queryAll<HTMLElement>('.path-card');
+      expect(rows.length).toBe(component.developmentLanguageSkillsArray.length);
+      expect(rows[0].querySelector('.path-class')!.textContent!.trim()).toBe('Klasa II LIC/TECH');
+
+      (rows[0].querySelector('mat-slide-toggle button') as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(component.developmentLanguageSkillsArray.at(0).value.shouldDeleteRow).toBeTrue();
+    });
+  });
+
+  it('keeps the exam-path explanation closed until it is opened', () => {
+    const body = (): HTMLElement => query<HTMLElement>('#year-exam-paths');
+
+    expect(body().hasAttribute('hidden')).toBeTrue();
+
+    query<HTMLButtonElement>('.info-toggle').click();
+    fixture.detectChanges();
+
+    expect(body().hasAttribute('hidden')).toBeFalse();
+    expect(query<HTMLButtonElement>('.info-toggle').getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('names each grade field and switch after its line, the label shown as text', () => {
+    const row: HTMLElement = queryAll<HTMLElement>('.grade-row')[0];
+
+    expect(row.querySelector('.grade-label')!.textContent!.trim()).toBe('endOfYearEvaluation');
+    expect(row.querySelector('mat-select')!.getAttribute('aria-label')).toBe('endOfYearEvaluation');
+    expect(row.querySelector('mat-label')).toBeNull();
+  });
+
+  it('shows the own-text field only for the own-text material option', () => {
+    expect(query('app-textarea[formControlName="realizedMaterial"]')).not.toBeNull();
+
+    component['materialChoice'].setValue(MATERIAL_ALL);
+    fixture.detectChanges();
+
+    expect(query('app-textarea[formControlName="realizedMaterial"]')).toBeNull();
+  });
+
+  describe('section summaries', () => {
+    it('says what a blank form holds', () => {
+      collapseAll();
+
+      // Basic information, grades and signature have nothing to say yet, so they show no line.
+      expect(summaries()).toEqual(['yearForm.summary.noClass', 'yearForm.summary.noComment']);
+    });
+
+    it('sums up each filled section in short', () => {
+      component.form.patchValue({
+        date: new Date(2026, 5, 20),
+        course: 'Kurs A',
+        allMaterialCompleted: true,
+        eofEvaluation: 'Dobry',
+        frequency: '95',
+        additionalComment: 'Brawo',
+        signature: 'Jan Kowalski',
+      });
+      component.setClasses('Klasa 5 szkoły podstawowej');
+      component.form.controls['class'].setValue(component.classes.find((item) => item.value === 'Klasa 5 szkoły podstawowej'));
+      component.developmentLanguageSkillsArray.at(0).patchValue({ shouldDeleteRow: true });
+      fixture.detectChanges();
+      collapseAll();
+
+      expect(summaries()).toEqual([
+        '20.06.2026 · Kurs A · firstHalfOfMaterial',
+        'good · yearForm.summary.frequency',
+        'yearForm.summary.pathYears',
+        'yearForm.summary.commentAdded',
+        'Jan Kowalski',
+      ]);
+      expect(component['pathYearsInReport']()).toBe(component.developmentLanguageSkillsArray.length - 1);
+    });
+  });
+});
+
+describe('YearReportComponent — school years follow today', () => {
+  const firstPathYears = async (today: Date): Promise<string[]> => {
+    await TestBed.configureTestingModule({
+      imports: [YearReportComponent],
+      providers: [...yearReportProviders(), { provide: TODAY, useValue: () => today }],
+    }).compileComponents();
+
+    const fixture: ComponentFixture<YearReportComponent> = TestBed.createComponent(YearReportComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.setClasses('Klasa 5 szkoły podstawowej');
+
+    return (fixture.componentInstance.form.getRawValue().developmentLanguageSkillsArray as { schoolYear: string }[])
+      .slice(0, 2)
+      .map((row: { schoolYear: string }) => row.schoolYear);
+  };
+
+  it('starts the path with the school year the report is written in', async () => {
+    expect(await firstPathYears(new Date(2026, 11, 9))).toEqual(['2026-2027', '2027-2028']);
+  });
+
+  it('keeps a June report in the school year that began the September before', async () => {
+    expect(await firstPathYears(new Date(2027, 5, 20))).toEqual(['2026-2027', '2027-2028']);
   });
 });

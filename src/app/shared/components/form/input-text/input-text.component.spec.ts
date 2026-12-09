@@ -24,6 +24,17 @@ describe('InputTextComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('names the input by its label instead of showing it when the label is hidden', () => {
+    fixture.componentRef.setInput('label', 'frequency');
+    fixture.componentRef.setInput('appearance', 'compact');
+    fixture.componentRef.setInput('hideLabel', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-label')).toBeNull();
+    expect(fixture.nativeElement.classList).toContain('input-text--compact');
+    expect(fixture.nativeElement.querySelector('input').getAttribute('aria-label')).toBe('frequency');
+  });
 });
 
 @Component({

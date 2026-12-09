@@ -470,5 +470,22 @@
     "collapse": "Collapse",
     "change": "Change",
     "noStudent": "No student chosen"
+  },
+  "yearForm": {
+    "material": {
+      "ownText": "Own text"
+    },
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "skipRow": "Leave out of the report",
+    "skipRowNamed": "Leave out of the report: {{row}}",
+    "pathNeedsClass": "Choose the student's class in the student details to build the path.",
+    "summary": {
+      "frequency": "attendance {{value}}%",
+      "pathYears": "Years in the report: {{count}}",
+      "noClass": "No class chosen",
+      "commentAdded": "Comment added",
+      "noComment": "No comment"
+    }
   }
 }

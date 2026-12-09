@@ -270,24 +270,24 @@ Prove the PDF is unchanged and bring the records up to date.
 
 #### Automated
 
-- [x] 1.1 New specs for class → path, picker apply, book cards and material segment pass
-- [x] 1.2 Existing year and semester specs pass
-- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 New specs for class → path, picker apply, book cards and material segment pass — dcc7930
+- [x] 1.2 Existing year and semester specs pass — dcc7930
+- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass — dcc7930
 
 ### Phase 2: Year-end form in the new layout
 
 #### Automated
 
-- [ ] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
-- [ ] 2.2 Unit tests pass, including i18n parity and the form-model contract
-- [ ] 2.3 `year-end-download.spec.ts` passes
+- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
+- [x] 2.2 Unit tests pass, including i18n parity and the form-model contract
+- [x] 2.3 `year-end-download.spec.ts` passes
 
 #### Manual
 
-- [ ] 2.4 Usable at 390, 820 and 1280 px; sections collapse
-- [ ] 2.5 Picker fills name and class and builds the path; second pick confirms
-- [ ] 2.6 "Pomiń w raporcie" removes the row from the PDF
-- [ ] 2.7 PL and EN show no untranslated keys
+- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse
+- [x] 2.5 Picker fills name and class and builds the path; second pick confirms
+- [x] 2.6 "Pomiń w raporcie" removes the row from the PDF
+- [x] 2.7 PL and EN show no untranslated keys
 
 ### Phase 3: Fidelity, e2e and documents
 

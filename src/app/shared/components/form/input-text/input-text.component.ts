@@ -15,12 +15,16 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   }
 }
 
+/** `compact`: the outlined field at 40 px with no line reserved for an error, as `app-select`'s. */
+export type InputTextAppearance = 'outline' | 'compact';
+
 @Component({
   selector: 'app-input-text',
   imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslatePipe, MatError],
   templateUrl: './input-text.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './input-text.component.scss',
+  host: { '[class.input-text--compact]': "appearance() === 'compact'" },
 })
 export class InputTextComponent implements ControlValueAccessor, OnInit, OnDestroy {
   type = input<string>('text');
@@ -28,6 +32,9 @@ export class InputTextComponent implements ControlValueAccessor, OnInit, OnDestr
   label = input<string>('set label');
   required = input<boolean>(false);
   errorMessage = input<string>('error.fieldIsRequired');
+  appearance = input<InputTextAppearance>('outline');
+  /** Leaves the floating label out, for a row that shows it as text; `label` is then the accessible name. */
+  hideLabel = input<boolean>(false);
 
   public readonly ngControl = inject(NgControl, { self: true, optional: true });
 
