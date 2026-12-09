@@ -26,6 +26,9 @@ with the year appended, e.g. `Anna-Nowak_year_report_2026-27`, instead of `Rapor
 An empty name must not break the download (it printed `null` before). Phase 2 applies the same
 pattern to Teddy Eddie.
 
+Owner confirmed 2026-12-09 (Phase 2 manual check): the Teddy Eddie file is named
+`<Student-Name>_teddy_eddie_report_<YYYY-YY>`, e.g. `Anna-Nowak_teddy_eddie_report_2026-27`.
+
 Plan approved 2026-12-09.
 
 After the last phase continue with `/task 121` from step 5.

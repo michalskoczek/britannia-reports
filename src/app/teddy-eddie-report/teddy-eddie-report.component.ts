@@ -14,9 +14,10 @@ import {
   coursesTE,
   languageLevels,
   schoolExamsTE,
-  schoolYears,
   studentsAgeTE,
 } from '../shared/development-path';
+import { schoolYearsFrom, shortSchoolYear } from '../helper/school-year/school-years';
+import { TODAY } from '../shared/today';
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import { DevelopmentPathTeddyEddie } from '../model/development-path-teddy-eddie';
 import { TeddyEddieFormComponent } from './teddy-eddie-form/teddy-eddie-form.component';
@@ -70,7 +71,12 @@ export class TeddyEddieReportComponent {
   public classes: string[] = studentsAgeTE;
   public ageTE: SelectOptions<string>[] = ageTE;
 
-  public schoolYears: string[] = schoolYears;
+  /**
+   * The path's school years, the first one being the year the report is written in. Read once, when
+   * the form opens; the immersion table takes up to `ageTE.length` of them and the Cambridge path
+   * continues after it for up to `studentsAgeTE.length` more.
+   */
+  public schoolYears: string[] = schoolYearsFrom(inject(TODAY)(), ageTE.length + studentsAgeTE.length);
   public languageLevels: string[] = languageLevels;
   public certificationPurpose: string[] = certificationPurpose;
   public schoolExamsTE: string[] = schoolExamsTE;
@@ -331,7 +337,10 @@ export class TeddyEddieReportComponent {
       },
     };
 
-    const fileName: string = 'Raport końcowy 2025-26 - ' + form.value.studentName;
+    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
+    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
+    const fileName: string =
+      studentName.split(' ').join('-') + '_teddy_eddie_report_' + shortSchoolYear(this.schoolYears[0]);
     pdfMake.createPdf(docDefinition).download(fileName);
   }
 

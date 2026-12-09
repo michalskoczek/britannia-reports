@@ -226,27 +226,27 @@ when `TODAY` is in 2026-2027) is covered by the Phase 2 unit tests, not by a ref
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
-- [x] 1.2 Type check passes: `npx tsc --noEmit`
-- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless` — 5090635
+- [x] 1.2 Type check passes: `npx tsc --noEmit` — 5090635
+- [x] 1.3 Lint passes: `npm run lint` — 5090635
 
 #### Manual
 
-- [x] 1.4 In the browser, downloading a year-end report names the file `Raport końcowy 2026-27 - <student>`.
+- [x] 1.4 In the browser, downloading a year-end report names the file `Raport końcowy 2026-27 - <student>`. — 5090635
 
 ### Phase 2: Teddy Eddie on the date
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
-- [ ] 2.2 Type check passes: `npx tsc --noEmit`
-- [ ] 2.3 Lint passes: `npm run lint`
-- [ ] 2.4 Build passes: `npm run build`
-- [ ] 2.5 No reference to the static list remains
+- [x] 2.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
+- [x] 2.2 Type check passes: `npx tsc --noEmit`
+- [x] 2.3 Lint passes: `npm run lint`
+- [x] 2.4 Build passes: `npm run build`
+- [x] 2.5 No reference to the static list remains
 
 #### Manual
 
-- [ ] 2.6 Teddy Eddie tables start at 2026-2027 without gaps; file named `Raport końcowy 2026-27 - <student>`.
+- [x] 2.6 Teddy Eddie tables start at 2026-2027 without gaps; file named `Raport końcowy 2026-27 - <student>`.
 
 ### Phase 3: PDF fidelity check
 
