@@ -298,29 +298,40 @@ Prove the PDF is unchanged and close the slice's records.
 
 #### Automated
 
-- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
-- [x] 2.2 Unit tests pass, including i18n parity and the shell spec
-- [x] 2.3 `teddy-eddie-download.spec.ts` passes
+- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass — 0dd7c53
+- [x] 2.2 Unit tests pass, including i18n parity and the shell spec — 0dd7c53
+- [x] 2.3 `teddy-eddie-download.spec.ts` passes — 0dd7c53
 
 #### Manual
 
-- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse
-- [x] 2.5 Picker fills only the full name; second pick confirms
-- [x] 2.6 Age builds both paths; "Pomiń w raporcie" removes the row from the PDF
-- [x] 2.7 PL and EN show no untranslated keys
+- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse — 0dd7c53
+- [x] 2.5 Picker fills only the full name; second pick confirms — 0dd7c53
+- [x] 2.6 Age builds both paths; "Pomiń w raporcie" removes the row from the PDF — 0dd7c53
+- [x] 2.7 PL and EN show no untranslated keys — 0dd7c53
 
 ### Phase 3: Fidelity and records
 
 #### Automated
 
-- [ ] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
-- [ ] 3.2 Full unit and e2e suites pass
+- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
+- [x] 3.2 Full unit and e2e suites pass
 
 #### Manual
 
-- [ ] 3.3 The two Teddy Eddie pairs show no visible difference
+- [x] 3.3 The two Teddy Eddie pairs show no visible difference
 
 ### Notes
 
 - "Before" PDFs (phase 1, captured 2026-12-09 from `9c31ecb`, source = `develop` `8ce8146`, pl-PL, eight
   files, no " (1)"): `C:\Users\Michał\AppData\Roaming\Claude\side-session-notes\local_12ad9e96-5869-48ed-814d-9774eb5d6799\s11-before-pdfs\`.
+
+### PDF fidelity check
+
+- Date: 2026-12-09
+- Report types compared: all four, both fixtures each (eight pairs)
+- Before: the phase 1 capture above (source `develop` `8ce8146`); after: `npm run test:capture` on
+  `0dd7c53` into an emptied `docs/pdf-fidelity/captured/`, pl-PL, eight files, no " (1)"
+- `cmp -l`: every pair has the same size; the only differing bytes are the `/CreationDate` digits and
+  the trailer's `/ID` strings
+- Verdict: content streams byte-identical; the owner compared the two Teddy Eddie pairs side by side
+  (§6) and saw no visible differences

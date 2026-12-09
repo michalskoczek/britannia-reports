@@ -30,4 +30,8 @@ preview, do not change "Generate PDF" visibility and do not change the download 
 
 Plan approved 2026-12-09.
 
+Follow-up: after this change no report uses `mat-table`, so the `.mat-mdc-row { height: 38px }`
+`::ng-deep` blocks in the semester and year report SCSS have lost their stated reason. They are
+global and outside this slice; remove them in a change of their own.
+
 After the last phase continue with `/task 86` from step 5.
