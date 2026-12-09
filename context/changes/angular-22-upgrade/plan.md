@@ -365,20 +365,28 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 4.1 `grep` for the removed packages in `src` finds nothing
-- [x] 4.2 `npm ci` works without flags
-- [x] 4.3 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass
+- [x] 4.1 `grep` for the removed packages in `src` finds nothing — 0f5e65c
+- [x] 4.2 `npm ci` works without flags — 0f5e65c
+- [x] 4.3 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass — 0f5e65c
 
 ### Phase 5: Proof that nothing changed
 
 #### Automated
 
-- [ ] 5.1 `npm run test:rules` passes
-- [ ] 5.2 The e2e suite passes on emulators
+- [x] 5.1 `npm run test:rules` passes
+- [x] 5.2 The e2e suite passes on emulators
 
 #### Manual
 
-- [ ] 5.3 All eight PDF pairs compared with the §6 checklist, no visible differences
+- [x] 5.3 All eight PDF pairs compared with the §6 checklist, no visible differences
+
+#### PDF fidelity check
+
+- Date: 2026-12-09
+- Report types compared: trimester/semester, year-end, Cambridge, Teddy Eddie (both fixtures each, eight pairs)
+- Before: captured on Angular 21.2.27 in Phase 1 from the code at b326a35, kept outside the repo; after: captured on Angular 22.3.2 at 0f5e65c, same machine, headed Chrome, pl-PL
+- Supporting signal: every pair has identical file size, and `cmp -l` differs only inside the `CreationDate` string and the trailer `/ID`, so all content streams are byte-identical
+- Verdict: no visible differences (§6 checklist, confirmed by the owner)
 
 ### Phase 6: Documentation
 
