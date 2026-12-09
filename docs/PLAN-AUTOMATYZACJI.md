@@ -33,7 +33,7 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 | `/task <nr>` | `.claude/commands/task.md` | issue → branch od `develop` → `/10x-new` → `/10x-plan` (czeka na akceptację) → `/10x-implement` → bramki → review → PR z `Closes #nr` |
 | Strażnik deployu | `.claude/hooks/guard-firebase-deploy.js` | blokuje agentowi `firebase deploy` na produkcję poza `master`; `--project staging` dozwolone; testy w CI |
 | Blokada wtyczki Firebase | `.claude/settings.json` → `permissions.deny` | 22 narzędzia zapisu wtyczki Firebase (deploy, zapis i usuwanie w Firestore, zmiany w Auth i innych usługach) są zablokowane, bo działają na koncie właściciela produkcji i omijają strażnika deployu; narzędzia do odczytu działają |
-| Angular CLI MCP | `.mcp.json` | `ng mcp --read-only` z wersji CLI projektu: wyszukiwanie w dokumentacji angular.dev, przykłady kodu i oficjalne best practices dla Angulara 22; tylko narzędzia do odczytu. Różnice z regułami projektu opisuje `src/CLAUDE.md` |
+| Angular CLI MCP | `.mcp.json` | `ng mcp --read-only` z wersji CLI projektu: wyszukiwanie w dokumentacji angular.dev, przykłady kodu i oficjalne best practices dla Angulara 22; tylko narzędzia do odczytu. Wpis działa tylko na Windows (`cmd /c`); na Linuksie i macOS serwer się nie uruchomi. Różnice z regułami projektu opisuje `src/CLAUDE.md` |
 | Szablony issue | `.github/ISSUE_TEMPLATE/` | feature i bug; puste issue wyłączone |
 
 ## Środowiska Firebase
