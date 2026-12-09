@@ -1,6 +1,6 @@
 import { Component, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter, Router } from '@angular/router';
 import { SessionService } from '../../../../auth/session.service';
 import { SessionState } from '../../../../model/auth.interface';
@@ -63,7 +63,7 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideRouter([{ path: '**', component: BlankComponent }]),
         { provide: SessionService, useValue: { state, signOut } },
         { provide: LayoutService, useValue: { isDesktop } },

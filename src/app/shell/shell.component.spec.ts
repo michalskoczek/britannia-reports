@@ -1,7 +1,6 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { LayoutService } from '../shared/services/layout.service';
 import { TabData } from '../shared/static-data/tab-data';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
@@ -53,7 +52,7 @@ describe('ShellComponent', () => {
       imports: [ShellComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.

@@ -352,22 +352,22 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 3.1 No `ChangeDetectionStrategy.Eager` in `src`, every `@Component` names `OnPush`
-- [x] 3.2 Lint override removed and `npm run lint` passes
-- [x] 3.3 `npx tsc --noEmit` and the unit tests pass
-- [x] 3.4 Production, development and staging builds pass
+- [x] 3.1 No `ChangeDetectionStrategy.Eager` in `src`, every `@Component` names `OnPush` — 8fae9ee
+- [x] 3.2 Lint override removed and `npm run lint` passes — 8fae9ee
+- [x] 3.3 `npx tsc --noEmit` and the unit tests pass — 8fae9ee
+- [x] 3.4 Production, development and staging builds pass — 8fae9ee
 
 #### Manual
 
-- [x] 3.5 Every screen refreshes on every action with no stale value and no console error
+- [x] 3.5 Every screen refreshes on every action with no stale value and no console error — 8fae9ee
 
 ### Phase 4: Remove the deprecated packages
 
 #### Automated
 
-- [ ] 4.1 `grep` for the removed packages in `src` finds nothing
-- [ ] 4.2 `npm ci` works without flags
-- [ ] 4.3 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass
+- [x] 4.1 `grep` for the removed packages in `src` finds nothing
+- [x] 4.2 `npm ci` works without flags
+- [x] 4.3 `npm run lint`, `npx tsc --noEmit`, unit tests and all three builds pass
 
 ### Phase 5: Proof that nothing changed
 

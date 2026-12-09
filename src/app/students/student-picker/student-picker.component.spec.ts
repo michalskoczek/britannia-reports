@@ -4,7 +4,7 @@ import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
@@ -204,7 +204,7 @@ describe('StudentPickerComponent', () => {
       imports: [StudentPickerComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: StudentsGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },
         { provide: MatSnackBar, useValue: snackBar },

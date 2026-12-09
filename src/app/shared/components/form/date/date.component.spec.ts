@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 
 import { DateComponent } from './date.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -12,7 +11,7 @@ describe('DateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DateComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()]
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()]
     })
     .compileComponents();
 

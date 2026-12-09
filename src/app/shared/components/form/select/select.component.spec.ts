@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { SelectComponent } from './select.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -65,7 +65,7 @@ describe('SelectComponent picks', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SelectComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectComponent);

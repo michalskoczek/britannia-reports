@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 
 import { TeddyEddieReportComponent } from './teddy-eddie-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
@@ -20,7 +19,7 @@ describe('TeddyEddieReportComponent — PDF fidelity smoke', () => {
 
     await TestBed.configureTestingModule({
       imports: [TeddyEddieReportComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TeddyEddieReportComponent);
@@ -73,7 +72,7 @@ describe('TeddyEddieReportComponent — reachable edge states', () => {
 
     await TestBed.configureTestingModule({
       imports: [TeddyEddieReportComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TeddyEddieReportComponent);

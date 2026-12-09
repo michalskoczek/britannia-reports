@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
 import { YearReportComponent } from './year-report.component';
@@ -21,7 +20,7 @@ describe('YearReportComponent — PDF fidelity smoke', () => {
 
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -69,7 +68,7 @@ describe('YearReportComponent — reachable edge states', () => {
 
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
@@ -145,7 +144,7 @@ describe('YearReportComponent — form model contract', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
-      providers: [...translateTestingProviders, provideNoopAnimations(), provideNativeDateAdapter()],
+      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(YearReportComponent);
