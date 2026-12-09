@@ -6,6 +6,7 @@ import { semestrReportTestingProviders } from '../semestr-report-testing';
 import { translateTestingProviders } from '../translate-testing';
 import { ReportFixture } from './report-fixture';
 import { capturePdfDefinition, downloadDefinition } from './render-pdf';
+import { TODAY } from '../../today';
 
 import { SemestrReportComponent } from '../../../semestr-report/semestr-report.component';
 import { YearReportComponent } from '../../../year-report/year-report.component';
@@ -55,6 +56,9 @@ function captureSuite<TComponent>(
           { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
           provideNativeDateAdapter(),
           ...semestrReportTestingProviders(),
+          // The year-end form takes its school years from today's date (S-10). Pinned inside the
+          // 2025-2026 school year, the year the baselines were recorded in, so the path rows match them.
+          { provide: TODAY, useValue: () => new Date(2026, 5, 12) },
         ],
       }).compileComponents();
 

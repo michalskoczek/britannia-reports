@@ -57,6 +57,26 @@ describe('SelectComponent appearance', () => {
     expect(fixture.nativeElement.querySelector('mat-form-field')).toBeNull();
     expect(select.getAttribute('aria-label')).toBe('students.picker.selectLabel');
   });
+
+  it('keeps the floating label when compact, with no line reserved under the field', () => {
+    fixture.componentRef.setInput('appearance', 'compact');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-label')).not.toBeNull();
+    expect(fixture.nativeElement.classList).toContain('select--compact');
+    expect(fixture.nativeElement.querySelector('.mat-mdc-form-field-subscript-dynamic-size')).not.toBeNull();
+  });
+
+  it('names the field by its label instead of showing it when the label is hidden', () => {
+    fixture.componentRef.setInput('appearance', 'compact');
+    fixture.componentRef.setInput('hideLabel', true);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('mat-label')).toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-select').getAttribute('aria-label')).toBe(
+      'students.picker.selectLabel'
+    );
+  });
 });
 
 describe('SelectComponent picks', () => {

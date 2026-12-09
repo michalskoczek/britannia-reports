@@ -20,9 +20,11 @@ import { SelectOptions } from './select-options';
 /**
  * `outline` is the form field every report uses. `plain` is a bare dropdown without the field's
  * outline, label or error line — the value in bold with an arrow, as in a report's context strip,
- * where a small heading above says what the list is. Its accessible name is `label`.
+ * where a small heading above says what the list is. Its accessible name is `label`. `compact` is the
+ * outlined field at 40 px with no line reserved under it for an error (the line appears only with
+ * one), for rows of fields such as the year-end grades and path.
  */
-export type SelectAppearance = 'outline' | 'plain';
+export type SelectAppearance = 'outline' | 'plain' | 'compact';
 
 class ParentErrorStateMatcher implements ErrorStateMatcher {
   constructor(private readonly ngControlRef: () => NgControl | null) {}
@@ -39,7 +41,10 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[class.select--plain]': "appearance() === 'plain'" },
+  host: {
+    '[class.select--plain]': "appearance() === 'plain'",
+    '[class.select--compact]': "appearance() === 'compact'",
+  },
 })
 export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy {
   label = input<string>('set label');
@@ -48,6 +53,11 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
   errorMessage = input<string>('error.fieldIsRequired');
   multiple = input<boolean>(false);
   appearance = input<SelectAppearance>('outline');
+  /**
+   * Leaves the floating label out, for a field whose row already shows the label as text; `label` is
+   * then the accessible name. Ignored by `plain`, which never shows one.
+   */
+  hideLabel = input<boolean>(false);
 
   /**
    * Accepts either `{ label, value }` options or a flat list of strings. The three older report forms

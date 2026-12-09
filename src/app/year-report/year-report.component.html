@@ -1,7 +1,40 @@
-<div class="container pb-5 my-4">
+<div class="report">
   <form [formGroup]="form" (ngSubmit)="generatePDF(form)">
-    <section class="form-section">
-      <app-form-wrapper [sectionTitle]="'basicInformation'">
+    <!--
+      Who the report is about. The picker writes `studentName` and `class` only (FR-024); this form
+      has no template panel (S-14) and no period, so the strip holds one column.
+    -->
+    @let context = contextSummary();
+    <app-report-context
+      class="form-section"
+      [studentName]="context.studentName"
+      [classLabel]="context.classKey | translate"
+      [form]="form"
+    >
+      <div class="context-strip">
+        <app-student-picker
+          class="context-column context-column--student"
+          [currentIdentity]="studentIdentity()"
+          (apply)="applyStudentIdentity($event)"
+        ></app-student-picker>
+      </div>
+
+      <!--
+        The identity fields, hidden (not destroyed) behind a toggle: open while the name is empty,
+        closed after a pick that fills it. See `identityOpen`.
+      -->
+      <button
+        class="identity-toggle"
+        type="button"
+        [attr.aria-expanded]="identityOpen()"
+        aria-controls="year-identity-fields"
+        (click)="toggleIdentity()"
+      >
+        <mat-icon aria-hidden="true">{{ identityOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+        {{ 'semesterForm.editIdentity' | translate }}
+      </button>
+
+      <div class="identity-fields" id="year-identity-fields" [hidden]="!identityOpen()">
         <div class="field-row">
           <app-input-text
             class="field-half"
@@ -9,15 +42,7 @@
             [label]="'nameAndLastNameStudent'"
           ></app-input-text>
 
-          <app-date
-            class="field-half"
-            formControlName="date"
-            [label]="'chooseDate'"
-            [hint]="'DD.M.RRRR'"
-          ></app-date>
-        </div>
-
-        <div class="field-row">
+          <!-- The option value is the whole `{ label, value }` object; `setClasses` takes its string. -->
           <app-select
             class="field-half"
             formControlName="class"
@@ -25,80 +50,92 @@
             [itemList]="classOptions"
             (selectionChange)="setClasses($event.value)"
           ></app-select>
-
-          <app-select
-            class="field-half"
-            formControlName="teachers"
-            [label]="'teacher'"
-            [multiple]="true"
-            [itemList]="teachers"
-          ></app-select>
         </div>
+      </div>
+    </app-report-context>
 
+    @let basic = basicSummary();
+    <app-report-section
+      class="form-section"
+      [title]="'basicInformation'"
+      [summary]="joinSummary([basic.date, basic.course, basic.materialKey ? (basic.materialKey | translate) : basic.materialText])"
+      [form]="form"
+    >
+      <div class="field-row">
+        <app-date
+          class="field-half"
+          formControlName="date"
+          [label]="'chooseDate'"
+          [hint]="'DD.M.RRRR'"
+        ></app-date>
+
+        <app-select
+          class="field-half"
+          formControlName="course"
+          [label]="'Kurs'"
+          [itemList]="courses"
+        ></app-select>
+      </div>
+
+      <div class="field-row">
+        <app-chips
+          class="field-full"
+          formControlName="teachers"
+          [label]="'teachers'"
+          [multiple]="true"
+          [options]="teachers"
+        ></app-chips>
+      </div>
+
+      <!--
+        The cards bind `bookChoice`, not `ownEducationMaterial`: `onBookChoice` writes the value the
+        old radio group left. See `bookChoice`.
+      -->
+      <div class="field-row field-row--cards">
+        <app-choice-cards
+          class="field-full book-cards"
+          [formControl]="bookChoice"
+          [label]="'Podręcznik:'"
+          [options]="bookCards"
+          (selectionChange)="onBookChoice($event)"
+        ></app-choice-cards>
+      </div>
+
+      @if (isCheckedBook || isCheckedOwnTitle) {
         <div class="field-row">
-          <span id="example-radio-group-label" class="font-weight-bold">
-            {{ "Podręcznik:" | translate }}
-          </span>
+          @if (isCheckedBook) {
+            <app-select
+              class="field-full"
+              formControlName="studentBookTitle"
+              [label]="'Tytuł podręcznika'"
+              [itemList]="books"
+            ></app-select>
+          }
 
-          <mat-radio-group
-            aria-labelledby="example-radio-group-label"
-            formControlName="ownEducationMaterial"
-          >
-            <mat-radio-button value="1" (change)="onCheckboxChangeBook()">
-              {{ "Podręcznik z listy" | translate }}
-            </mat-radio-button>
-            <mat-radio-button value="2" (change)="onCheckboxChangeOwnTitle()">
-              {{ "Wpisz tytuł i wydawnictwo" | translate }}
-            </mat-radio-button>
-            <mat-radio-button (change)="onCheckboxChangeOwnMaterialEducation()">
-              {{ "Własne materiały szkoleniowe" | translate }}
-            </mat-radio-button>
-          </mat-radio-group>
+          @if (isCheckedOwnTitle) {
+            <app-input-text
+              class="field-full"
+              formControlName="ownTitleStudentBook"
+              [label]="'Tytuł i wydawnictwo'"
+            ></app-input-text>
+          }
         </div>
+      }
 
-        @if (isCheckedBook || isCheckedOwnTitle) {
-          <div class="field-row">
-            @if (isCheckedBook) {
-              <app-select
-                class="field-half"
-                formControlName="studentBookTitle"
-                [label]="'Tytuł podręcznika'"
-                [itemList]="books"
-              ></app-select>
-            }
+      <!--
+        One choice for the two checkboxes the PDF reads; see `materialChoice`. Cards, not a segment:
+        the three labels do not fit on one line on a phone.
+      -->
+      <div class="field-row field-row--cards">
+        <app-choice-cards
+          class="field-full"
+          [formControl]="materialChoice"
+          [label]="'Zrealizowany materiał'"
+          [options]="materialOptions"
+        ></app-choice-cards>
+      </div>
 
-            @if (isCheckedOwnTitle) {
-              <app-input-text
-                class="field-half"
-                formControlName="ownTitleStudentBook"
-                [label]="'Tytuł i wydawnictwo'"
-              ></app-input-text>
-            }
-          </div>
-        }
-
-        <div class="field-row">
-          <app-select
-            class="field-full"
-            formControlName="course"
-            [label]="'Kurs'"
-            [itemList]="courses"
-          ></app-select>
-        </div>
-
-        <div class="field-row">
-          <p class="field-label">{{ "Zrealizowany materiał" | translate }}:</p>
-
-          <div class="field-full checkbox-group">
-            <mat-checkbox formControlName="allMaterialCompleted">
-              {{ "firstHalfOfMaterial" | translate }}
-            </mat-checkbox>
-            <mat-checkbox formControlName="halfMaterialCompleted">
-              {{ "allMaterial" | translate }}
-            </mat-checkbox>
-          </div>
-        </div>
-
+      @if (materialChoice.value === materialOwnText) {
         <div class="field-row">
           <app-textarea
             class="field-full"
@@ -107,199 +144,182 @@
             [placeholder]="'realizedMaterialPlaceholder'"
           ></app-textarea>
         </div>
-      </app-form-wrapper>
-    </section>
+      }
+    </app-report-section>
 
-    <section class="form-section">
-      <app-section-title [sectionTitle]="'grades'"></app-section-title>
-
-      <div class="grades-row">
-        <div class="scale-wrapper">
-          <table mat-table [dataSource]="dataSource" class="scale-table">
-            <ng-container matColumnDef="percent">
-              <th mat-header-cell *matHeaderCellDef>{{ "Procent" | translate }}</th>
-              <td mat-cell *matCellDef="let element">{{ element.percent }}</td>
-            </ng-container>
-
-            <ng-container matColumnDef="mark">
-              <th mat-header-cell *matHeaderCellDef>{{ "Ocena" | translate }}</th>
-              <td mat-cell *matCellDef="let element">{{ element.mark }}</td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-          </table>
-
-          <small class="scale-note">{{ "* Ocena celująca" | translate }}</small>
+    @let grades = gradesSummary();
+    <app-report-section
+      class="form-section"
+      [title]="'grades'"
+      [summary]="
+        joinSummary([
+          grades.evaluationKey | translate,
+          grades.frequency ? ('yearForm.summary.frequency' | translate: { value: grades.frequency }) : '',
+        ])
+      "
+      [form]="form"
+    >
+      <!--
+        The PDF's detail table, one row per line: its label, its field and, under one column caption,
+        a "Pomiń w raporcie" switch. On it leaves the line out of the PDF: the switch writes the old
+        "Usuń linijkę" checkbox's `*Delete` control unchanged.
+      -->
+      <div class="grade-list">
+        <div class="grade-head">
+          <span class="column-caption" aria-hidden="true">{{ 'yearForm.skipRow' | translate }}</span>
         </div>
 
-        <div class="detail-wrapper">
-          <table mat-table [dataSource]="detailRows" class="data-table detail-table">
-            <ng-container matColumnDef="topic">
-              <th mat-header-cell *matHeaderCellDef>{{ "topic" | translate }}</th>
-              <td mat-cell *matCellDef="let row">{{ row.labelKey | translate }}</td>
-            </ng-container>
+        @for (row of detailRows; track row.controlName) {
+          <div class="grade-row" [class.row--skipped]="form.controls[row.deleteControlName].value">
+            <span class="grade-label">{{ row.labelKey | translate }}</span>
 
-            <ng-container matColumnDef="toChoose">
-              <th mat-header-cell *matHeaderCellDef>{{ "toChoose" | translate }}</th>
-              <td mat-cell *matCellDef="let row">
-                <mat-form-field appearance="outline" class="cell-field">
-                  @if (row.options) {
-                    <mat-select [formControlName]="row.controlName">
-                      @for (option of row.options; track option.value) {
-                        <mat-option [value]="option.value">
-                          {{ option.label | translate }}
-                        </mat-option>
-                      }
-                    </mat-select>
-                  } @else {
-                    <input matInput [formControlName]="row.controlName" />
-                  }
-                </mat-form-field>
-              </td>
-            </ng-container>
+            @if (row.options) {
+              <app-select
+                class="grade-field"
+                [formControlName]="row.controlName"
+                [label]="row.labelKey"
+                [appearance]="'compact'"
+                [hideLabel]="true"
+                [itemList]="row.options"
+              ></app-select>
+            } @else {
+              <app-input-text
+                class="grade-field"
+                [formControlName]="row.controlName"
+                [label]="row.labelKey"
+                [appearance]="'compact'"
+                [hideLabel]="true"
+              ></app-input-text>
+            }
 
-            <ng-container matColumnDef="deleteLine">
-              <th mat-header-cell *matHeaderCellDef>{{ "deleteLine" | translate }}</th>
-              <td mat-cell *matCellDef="let row">
-                <mat-checkbox [formControlName]="row.deleteControlName"></mat-checkbox>
-              </td>
-            </ng-container>
+            <mat-slide-toggle
+              class="skip-toggle"
+              [formControlName]="row.deleteControlName"
+              [aria-label]="'yearForm.skipRowNamed' | translate: { row: (row.labelKey | translate) }"
+            ></mat-slide-toggle>
+          </div>
+        }
+      </div>
+    </app-report-section>
 
-            <tr mat-header-row *matHeaderRowDef="detailColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: detailColumns"></tr>
-          </table>
+    @let pathYears = pathYearsInReport();
+    <app-report-section
+      class="form-section"
+      [title]="'predictedLanguageDevelopmentPath'"
+      [summary]="
+        pathYears === null
+          ? ('yearForm.summary.noClass' | translate)
+          : ('yearForm.summary.pathYears' | translate: { count: pathYears })
+      "
+      [form]="form"
+    >
+      @if (developmentLanguageSkillsArray.length === 0) {
+        <p class="empty-note">{{ 'yearForm.pathNeedsClass' | translate }}</p>
+      } @else {
+        <!--
+          One card per school year from the chosen class on: the year and the class (read-only,
+          disabled controls) with the "Pomiń w raporcie" switch on top, the three selects under them.
+          Tracked by the row group, so a rebuilt path gets fresh cards bound to the new groups.
+        -->
+        <div class="path-list" formArrayName="developmentLanguageSkillsArray">
+          @for (row of developmentLanguageSkillsArray.controls; track row; let i = $index) {
+            <div class="path-card" [formGroupName]="i" [class.row--skipped]="row.get('shouldDeleteRow')?.value">
+              <div class="path-head">
+                <span class="path-year">{{ row.get('schoolYear')?.value }}</span>
+                <span class="path-class">{{ row.get('classInSchool')?.value }}</span>
+                <span class="spacer"></span>
+                <mat-slide-toggle
+                  class="skip-toggle"
+                  labelPosition="before"
+                  formControlName="shouldDeleteRow"
+                  [aria-label]="'yearForm.skipRowNamed' | translate: { row: row.get('schoolYear')?.value }"
+                >
+                  {{ 'yearForm.skipRow' | translate }}
+                </mat-slide-toggle>
+              </div>
+
+              <div class="path-fields">
+                <app-select
+                  formControlName="courseLevel"
+                  [label]="'towardsLevel'"
+                  [appearance]="'compact'"
+                  [itemList]="languageLevels"
+                ></app-select>
+
+                <app-select
+                  formControlName="certificationPurpose"
+                  [label]="'certificationGoal'"
+                  [appearance]="'compact'"
+                  [itemList]="certificationPurpose"
+                ></app-select>
+
+                <app-select
+                  formControlName="schoolExam"
+                  [label]="'schoolExam'"
+                  [appearance]="'compact'"
+                  [itemList]="schoolExam"
+                ></app-select>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- What the exam paths in the grades mean: read-only, so a disclosure, not a form control. -->
+      <div class="info-panel">
+        <button
+          class="info-toggle"
+          type="button"
+          [attr.aria-expanded]="examPathsOpen()"
+          aria-controls="year-exam-paths"
+          (click)="examPathsOpen.set(!examPathsOpen())"
+        >
+          <mat-icon class="info-icon" aria-hidden="true">info</mat-icon>
+          <span class="info-title">{{ 'examPaths' | translate }}</span>
+          <span class="info-hint">{{ (examPathsOpen() ? 'yearForm.collapse' : 'yearForm.expand') | translate }}</span>
+          <mat-icon class="info-chevron" aria-hidden="true">{{ examPathsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+        </button>
+
+        <div class="info-body" id="year-exam-paths" [hidden]="!examPathsOpen()">
+          <ol>
+            <li>{{ 'learningMode.list.newFirstElement' | translate }}</li>
+            <li>{{ 'learningMode.list.newSecondElement' | translate }}</li>
+            <li>{{ 'learningMode.list.newThirdElement' | translate }}</li>
+          </ol>
         </div>
       </div>
-    </section>
+    </app-report-section>
 
-    @if (form.getRawValue()['class'] !== null) {
-      <section class="form-section">
-        <app-section-title [sectionTitle]="'predictedLanguageDevelopmentPath'"></app-section-title>
+    <app-report-section
+      class="form-section"
+      [title]="'additionalComment'"
+      [summary]="commentSummaryKey() | translate"
+      [form]="form"
+    >
+      <div class="field-row">
+        <app-textarea
+          class="field-full"
+          formControlName="additionalComment"
+          [label]="'additionalComment'"
+        ></app-textarea>
+      </div>
+    </app-report-section>
 
-        <div class="path-wrapper">
-          <table
-            mat-table
-            [trackBy]="trackByIndex"
-            [dataSource]="developmentLanguageSkillsArray.controls"
-            class="data-table path-table"
-          >
-            <ng-container matColumnDef="schoolYear">
-              <th mat-header-cell *matHeaderCellDef>{{ "schoolYear" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-form-field appearance="outline" class="cell-field">
-                  <input matInput formControlName="schoolYear" />
-                </mat-form-field>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="classInSchool">
-              <th mat-header-cell *matHeaderCellDef>{{ "studentClassInSchool" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-form-field appearance="outline" class="cell-field">
-                  <input matInput formControlName="classInSchool" />
-                </mat-form-field>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="courseLevel">
-              <th mat-header-cell *matHeaderCellDef>{{ "towardsLevel" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-form-field appearance="outline" class="cell-field">
-                  <mat-select formControlName="courseLevel">
-                    @for (level of languageLevels; track level) {
-                      <mat-option [value]="level">{{ level }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="certificationPurpose">
-              <th mat-header-cell *matHeaderCellDef>{{ "certificationGoal" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-form-field appearance="outline" class="cell-field">
-                  <mat-select formControlName="certificationPurpose">
-                    @for (certification of certificationPurpose; track certification) {
-                      <mat-option [value]="certification">{{ certification }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="schoolExam">
-              <th mat-header-cell *matHeaderCellDef>{{ "schoolExam" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-form-field appearance="outline" class="cell-field">
-                  <mat-select formControlName="schoolExam">
-                    @for (exam of schoolExam; track exam) {
-                      <mat-option [value]="exam">{{ exam }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="shouldDeleteRow">
-              <th mat-header-cell *matHeaderCellDef>{{ "withoutThisLine" | translate }}</th>
-              <td mat-cell *matCellDef="let row; let i = index" [formGroup]="getPathRowGroup(i)">
-                <mat-checkbox formControlName="shouldDeleteRow"></mat-checkbox>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="pathColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: pathColumns"></tr>
-          </table>
-        </div>
-      </section>
-    }
-
-    <section class="form-section">
-      <mat-accordion class="example-headers-align" multi>
-        <mat-expansion-panel>
-          <mat-expansion-panel-header>
-            <mat-panel-title>{{ "examPaths" | translate }}</mat-panel-title>
-          </mat-expansion-panel-header>
-          <ol>
-            <li>
-              <p>{{ "learningMode.list.newFirstElement" | translate }}</p>
-            </li>
-            <li>
-              <p>{{ "learningMode.list.newSecondElement" | translate }}</p>
-            </li>
-            <li>
-              <p>{{ "learningMode.list.newThirdElement" | translate }}</p>
-            </li>
-          </ol>
-        </mat-expansion-panel>
-      </mat-accordion>
-    </section>
-
-    <section class="form-section">
-      <app-form-wrapper [sectionTitle]="'additionalComment'">
-        <div class="field-row">
-          <app-textarea
-            class="field-full"
-            formControlName="additionalComment"
-            [label]="'additionalComment'"
-          ></app-textarea>
-        </div>
-      </app-form-wrapper>
-    </section>
-
-    <section class="form-section">
-      <app-form-wrapper [sectionTitle]="'signature'">
-        <div class="field-row">
-          <app-select
-            class="field-full"
-            formControlName="signature"
-            [label]="'teacher'"
-            [itemList]="teachers"
-          ></app-select>
-        </div>
-      </app-form-wrapper>
-    </section>
+    <app-report-section
+      class="form-section"
+      [title]="'signature'"
+      [summary]="signatureSummary()"
+      [form]="form"
+    >
+      <div class="field-row">
+        <app-select
+          class="field-full"
+          formControlName="signature"
+          [label]="'teacher'"
+          [itemList]="teachers"
+        ></app-select>
+      </div>
+    </app-report-section>
 
     <div class="generate-btn">
       <app-button

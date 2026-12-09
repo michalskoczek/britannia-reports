@@ -1,10 +1,20 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ChangeDetectionStrategy,
+  computed,
+  DestroyRef,
+  inject,
+  Signal,
+  signal,
+  WritableSignal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 // @ts-expect-error pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
 // @ts-expect-error pdfFont
 import pdfFonts from 'pdfmake/build/vfs_fonts';
-import { ELEMENT_DATA, TableElement } from '../rating-scale/table-elements';
 import { classes, teachers, books, courses } from '../shared/select-values';
 import { Marks, marks } from '../shared/marks';
 import { baner } from '../shared/baner-base64';
@@ -13,8 +23,9 @@ import {
   classesInSchool,
   languageLevels,
   schoolExam,
-  schoolYears,
 } from '../shared/development-path';
+import { schoolYearsFrom } from '../helper/school-year/school-years';
+import { TODAY } from '../shared/today';
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import {
   certificationPurposeOnThisYear,
@@ -25,40 +36,104 @@ import {
   recommendationsInNextYear,
 } from '../shared/year-report/year-report-static-data';
 import { TranslatePipe } from '@ngx-translate/core';
-import { MatFormField } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-
-import { MatOption, MatSelect } from '@angular/material/select';
-import {
-  MatAccordion,
-  MatExpansionPanel,
-  MatExpansionPanelHeader,
-  MatExpansionPanelTitle,
-} from '@angular/material/expansion';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow,
-  MatRowDef,
-  MatTable,
-} from '@angular/material/table';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
-import { SectionTitleComponent } from '../shared/components/UI/section-title/section-title.component';
+import { MatIcon } from '@angular/material/icon';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../shared/components/form/select/select.component';
 import { DateComponent } from '../shared/components/form/date/date.component';
 import { TextareaComponent } from '../shared/components/form/textarea/textarea.component';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
+import { ChoiceCardOption, ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
+import { ChipsComponent } from '../shared/components/form/chips/chips.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
+import {
+  BOOK_CARD_LIST,
+  BOOK_CARD_TITLE,
+  BOOK_CARDS,
+  bookMaterialValue,
+  toBookCard,
+} from '../shared/report-book-choice';
+import { StudentIdentity } from '../model/student.interface';
+import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { merge } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
+
+/**
+ * The three options of the material cards. Its own values, never in `form`: a choice is written
+ * into the two checkbox controls the PDF reads (`realizedMaterial`), see `toMaterialFlags`.
+ */
+export const MATERIAL_FIRST_HALF = 'firstHalf';
+export const MATERIAL_ALL = 'all';
+export const MATERIAL_OWN_TEXT = 'ownText';
+
+/**
+ * What the two checkboxes held for each material card. The labels were crossed in the old form:
+ * `allMaterialCompleted` is the "first half" box and prints "Pierwsza połowa materiału",
+ * `halfMaterialCompleted` the "all" box and prints "Cały materiał". The flags keep that meaning so
+ * the PDF cannot tell the cards from the checkboxes.
+ */
+const toMaterialFlags = (
+  choice: string | null
+): { allMaterialCompleted: boolean; halfMaterialCompleted: boolean } => {
+  switch (choice) {
+    case MATERIAL_FIRST_HALF:
+      return { allMaterialCompleted: true, halfMaterialCompleted: false };
+    case MATERIAL_ALL:
+      return { allMaterialCompleted: false, halfMaterialCompleted: true };
+    default:
+      return { allMaterialCompleted: false, halfMaterialCompleted: false };
+  }
+};
+
+/**
+ * The option that shows the two checkboxes. Both ticked printed "Pierwsza połowa materiału", the
+ * same as the first box alone (`realizedMaterial` tests it first), so that state shows first half.
+ */
+const toMaterialChoice = (allMaterialCompleted: unknown, halfMaterialCompleted: unknown): string => {
+  if (allMaterialCompleted) {
+    return MATERIAL_FIRST_HALF;
+  }
+
+  return halfMaterialCompleted ? MATERIAL_ALL : MATERIAL_OWN_TEXT;
+};
+
+/** The card label a collapsed "Basic information" shows; own text shows the text itself. */
+const MATERIAL_SUMMARY_KEYS: Record<string, string> = {
+  [MATERIAL_FIRST_HALF]: 'firstHalfOfMaterial',
+  [MATERIAL_ALL]: 'allMaterial',
+};
+
+/** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
+const joinSummary = (parts: (string | null | undefined)[]): string =>
+  parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
+
+/**
+ * The `date` control as a native `Date`: a `Moment` in the browser (the app's moment adapter), a
+ * `Date` under Karma (the specs' native adapter). `Moment` is duck-typed, as in the semester form.
+ */
+const toNativeDate = (value: unknown): Date | null => {
+  if (value instanceof Date) {
+    return value;
+  }
+
+  if (typeof value === 'object' && value !== null && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate();
+  }
+
+  return null;
+};
+
+/** One row of the "Grades" section: a select or a text field, and its "skip in the report" toggle. */
+interface GradeRow {
+  labelKey: string;
+  controlName: string;
+  deleteControlName: string;
+  options: { label: string; value: string }[] | null;
+}
 
 @Component({
   selector: 'app-year-report',
@@ -69,37 +144,23 @@ pdfMake.vfs = pdfFonts.vfs;
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    MatFormField,
-    MatInput,
-    MatSelect,
-    MatOption,
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    MatRadioGroup,
-    MatRadioButton,
-    MatTable,
-    MatColumnDef,
-    MatCell,
-    MatHeaderCell,
-    MatHeaderRow,
-    MatRow,
-    MatCheckbox,
-    MatHeaderCellDef,
-    MatCellDef,
-    MatHeaderRowDef,
-    MatRowDef,
-    FormWrapperComponent,
-    SectionTitleComponent,
+    MatIcon,
+    MatSlideToggle,
     InputTextComponent,
     SelectComponent,
     DateComponent,
     TextareaComponent,
     ButtonComponent,
+    ChipsComponent,
+    ChoiceCardsComponent,
+    ReportSectionComponent,
+    ReportContextComponent,
+    StudentPickerComponent,
   ],
 })
 export class YearReportComponent implements OnInit {
+  private readonly destroyRef = inject(DestroyRef);
+
   title = 'britannia-reports';
 
   public form!: FormGroup;
@@ -108,11 +169,13 @@ export class YearReportComponent implements OnInit {
   public readonly teachers: string[] = teachers;
   public readonly books: string[] = books;
   public readonly courses: string[] = courses;
-  public readonly displayedColumns: string[] = ['percent', 'mark'];
-  public readonly dataSource: TableElement[] = ELEMENT_DATA;
   public readonly marks: Marks[] = marks;
 
-  public schoolYears: string[] = schoolYears;
+  /**
+   * The path's school years, the first one being the year the report is written in. Read once, when
+   * the form opens; as many as the classes a path can run through.
+   */
+  public schoolYears: string[] = schoolYearsFrom(inject(TODAY)(), classesInSchool.length);
   public languageLevels: string[] = languageLevels;
   public classesInSchool: string[] = classesInSchool;
   public certificationPurpose: string[] = certificationPurpose;
@@ -142,31 +205,14 @@ export class YearReportComponent implements OnInit {
     value: classItem,
   }));
 
-  protected readonly detailColumns: string[] = ['topic', 'toChoose', 'deleteLine'];
-
-  protected readonly pathColumns: string[] = [
-    'schoolYear',
-    'classInSchool',
-    'courseLevel',
-    'certificationPurpose',
-    'schoolExam',
-    'shouldDeleteRow',
-  ];
-
   /**
-   * Row descriptors for the year-end detail table. The table used to be seven hand-written div rows;
-   * as a `mat-table` it needs a data source, and the rows differ only in their label, their control,
-   * and whether that control is a select or a free-text input.
+   * The seven rows of the "Grades" section (the PDF's detail table). They differ only in their label,
+   * their control, and whether that control is a select or a free-text input.
    *
    * Control names are quoted from the form model and must stay in step with it — the contract spec in
    * `year-report.component.spec.ts` is what holds that.
    */
-  protected readonly detailRows: {
-    labelKey: string;
-    controlName: string;
-    deleteControlName: string;
-    options: { label: string; value: string }[] | null;
-  }[] = [
+  protected readonly detailRows: GradeRow[] = [
     {
       labelKey: 'endOfYearEvaluation',
       controlName: 'eofEvaluation',
@@ -211,16 +257,241 @@ export class YearReportComponent implements OnInit {
     },
   ];
 
-  public getPathRowGroup(index: number): FormGroup {
-    return this.developmentLanguageSkillsArray.at(index) as FormGroup;
+  private readonly identityFields: WritableSignal<StudentIdentity> = signal<StudentIdentity>({
+    ...STUDENT_IDENTITY_DEFAULTS,
+  });
+
+  /**
+   * What `app-student-picker` reads as `currentIdentity`, kept current from `form.valueChanges`.
+   * A signal because `currentIdentity` is a signal input: a fresh object on every change-detection
+   * pass would leave it permanently dirty.
+   */
+  public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
+
+  /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
+  protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
+
+  /**
+   * The chosen book card. Outside `form`: `app-choice-cards` holds a `string | null`, and the
+   * own-materials choice has to leave `ownEducationMaterial` at the radio's `null`, so the cards
+   * cannot bind the control. Kept in step with it by `ngOnInit`.
+   */
+  protected readonly bookChoice: FormControl<string | null> = new FormControl<string | null>(null);
+
+  /** The material cards; the labels are translate keys. */
+  protected readonly materialOptions: ChoiceCardOption[] = [
+    { label: 'firstHalfOfMaterial', value: MATERIAL_FIRST_HALF },
+    { label: 'allMaterial', value: MATERIAL_ALL },
+    { label: 'yearForm.material.ownText', value: MATERIAL_OWN_TEXT },
+  ];
+
+  /**
+   * The chosen material option. Outside `form`, like `bookChoice`: one set of cards stands for two
+   * boolean controls. Kept in step with them by `ngOnInit`.
+   */
+  protected readonly materialChoice: FormControl<string | null> = new FormControl<string | null>(
+    MATERIAL_OWN_TEXT
+  );
+
+  /** `form.value`, kept current from `form.valueChanges`; the section summaries read it. */
+  private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>({});
+
+  /**
+   * What each collapsed section says. Translate keys stay keys here and go through the `translate`
+   * pipe in the template, so a language switch updates them.
+   */
+  protected readonly contextSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      studentName: (value['studentName'] as string | null) ?? '',
+      classKey: (value['class'] as { label: string } | null)?.label ?? '',
+    };
+  });
+
+  protected readonly basicSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+    const date: Date | null = toNativeDate(value['date']);
+    const material: string = toMaterialChoice(value['allMaterialCompleted'], value['halfMaterialCompleted']);
+
+    return {
+      date: date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pl-PL') : '',
+      course: (value['course'] as string | null) ?? '',
+      materialKey: MATERIAL_SUMMARY_KEYS[material] ?? '',
+      materialText: material === MATERIAL_OWN_TEXT ? ((value['realizedMaterial'] as string | null) ?? '') : '',
+    };
+  });
+
+  protected readonly gradesSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      evaluationKey:
+        markEvaluations.find((item: { label: string; value: string }) => item.value === value['eofEvaluation'])
+          ?.label ?? '',
+      frequency: (value['frequency'] as string | null) ?? '',
+    };
+  });
+
+  /** `null` while no class is chosen (there is no path yet), else how many years go into the PDF. */
+  protected readonly pathYearsInReport: Signal<number | null> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    if (!value['class']) {
+      return null;
+    }
+
+    return ((value['developmentLanguageSkillsArray'] as { shouldDeleteRow: boolean }[] | undefined) ?? []).filter(
+      (row: { shouldDeleteRow: boolean }) => !row.shouldDeleteRow
+    ).length;
+  });
+
+  protected readonly commentSummaryKey: Signal<string> = computed(() =>
+    ((this.formValue()['additionalComment'] as string | null) ?? '').trim() !== ''
+      ? 'yearForm.summary.commentAdded'
+      : 'yearForm.summary.noComment'
+  );
+
+  protected readonly signatureSummary: Signal<string> = computed(
+    () => (this.formValue()['signature'] as string | null) ?? ''
+  );
+
+  protected readonly joinSummary = joinSummary;
+
+  protected readonly materialOwnText: string = MATERIAL_OWN_TEXT;
+
+  /** The "*Ścieżki egzaminacyjne" explanation under the path; closed until the teacher opens it. */
+  protected readonly examPathsOpen: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
+   * `studentName` is empty — this form has no validators, so emptiness stands in for "missing" —
+   * and closed after a pick that fills it (`applyStudentIdentity`).
+   */
+  protected readonly identityOpen: WritableSignal<boolean> = signal(true);
+
+  protected toggleIdentity(): void {
+    this.identityOpen.update((open: boolean) => !open);
   }
 
-  public trackByIndex = (index: number): number => index;
+  private studentNameMissing(): boolean {
+    return ((this.form.controls['studentName'].value as string | null) ?? '').trim() === '';
+  }
 
   private readonly banerLogo: string = baner;
 
   ngOnInit(): void {
     this.form = this.createForm();
+    this.identityFields.set(this.collectStudentIdentity());
+    this.formValue.set(this.form.value);
+    this.identityOpen.set(this.studentNameMissing());
+    this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
+    this.syncMaterialChoice();
+
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.identityFields.set(this.collectStudentIdentity());
+      this.formValue.set(this.form.value);
+    });
+
+    this.form.controls['ownEducationMaterial'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((material: unknown) => this.bookChoice.setValue(toBookCard(material), { emitEvent: false }));
+
+    merge(this.form.controls['allMaterialCompleted'].valueChanges, this.form.controls['halfMaterialCompleted'].valueChanges)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncMaterialChoice());
+
+    this.materialChoice.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((choice: string | null) => this.onMaterialChoice(choice));
+  }
+
+  /**
+   * Who the report is about, as the picker compares it (FR-024). This form shows only the full name
+   * and the class, so `name` and `sex` are handed over at their defaults: `diffIdentity` never
+   * reports a field still at its default, and a pick never writes them.
+   *
+   * `class` holds the whole `{ label, value }` option (the PDF reads `class.value`); the roster
+   * stores the plain string, so only the string goes to the picker.
+   */
+  public collectStudentIdentity(): StudentIdentity {
+    const value = this.form.getRawValue();
+
+    return {
+      studentName: (value.studentName as string | null) ?? STUDENT_IDENTITY_DEFAULTS.studentName,
+      name: null,
+      sex: null,
+      class: (value.class as { value: string } | null)?.value ?? null,
+    };
+  }
+
+  /**
+   * Writes a picked student into `studentName` and `class` only (FR-024); `name`, `sex` and every
+   * other control stay untouched.
+   *
+   * The class string becomes the matching `classes` option, or `null` when the roster holds none or
+   * one this form does not know. The development path is rebuilt only when the class changed, so a
+   * pick that keeps the class does not wipe a path the teacher already filled; no class clears it.
+   */
+  public applyStudentIdentity(identity: StudentIdentity): void {
+    const previousClass: string | null = (this.form.controls['class'].value as { value: string } | null)?.value ?? null;
+    const nextClass: { label: string; value: string } | null =
+      this.classes.find((item: { label: string; value: string }) => item.value === identity.class) ?? null;
+
+    this.form.controls['studentName'].setValue(identity.studentName);
+    this.form.controls['class'].setValue(nextClass);
+
+    // A pick that fills the name has nothing left to edit by hand.
+    if (!this.studentNameMissing()) {
+      this.identityOpen.set(false);
+    }
+
+    if ((nextClass?.value ?? null) === previousClass) {
+      return;
+    }
+
+    if (nextClass === null) {
+      this.developmentLanguageSkillsArray.clear();
+    } else {
+      this.initClassesFromFirstSelectedClass(nextClass.value);
+    }
+  }
+
+  /**
+   * A book card choice, turned into what the radio group did: the same handler as the radio's
+   * `change`, then the value the group's writeback left (`'1'`, `'2'` or `null`). Marked dirty
+   * because the cards write a control outside `form`, and the unsaved-report prompt reads `dirty`.
+   */
+  protected onBookChoice(card: string): void {
+    const material = this.form.controls['ownEducationMaterial'];
+
+    switch (card) {
+      case BOOK_CARD_LIST:
+        this.onCheckboxChangeBook();
+        break;
+      case BOOK_CARD_TITLE:
+        this.onCheckboxChangeOwnTitle();
+        break;
+      default:
+        this.onCheckboxChangeOwnMaterialEducation();
+    }
+
+    material.setValue(bookMaterialValue(card));
+    material.markAsDirty();
+  }
+
+  /** A material card choice, written into the two checkbox controls the PDF reads. */
+  private onMaterialChoice(choice: string | null): void {
+    this.form.patchValue(toMaterialFlags(choice));
+    this.form.controls['allMaterialCompleted'].markAsDirty();
+    this.form.controls['halfMaterialCompleted'].markAsDirty();
+  }
+
+  private syncMaterialChoice(): void {
+    this.materialChoice.setValue(
+      toMaterialChoice(this.form.controls['allMaterialCompleted'].value, this.form.controls['halfMaterialCompleted'].value),
+      { emitEvent: false }
+    );
   }
 
   public initClassesFromFirstSelectedClass(classValue: string): void {

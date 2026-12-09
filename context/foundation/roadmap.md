@@ -53,7 +53,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | done |
 | F-04 | `angular-22-upgrade`         | (foundation) the app runs on the newest Angular 22 with matching dependencies      | S-09          | MS-02                                 | done        |
-| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | proposed |
+| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | in-progress |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | proposed |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | proposed |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
@@ -178,8 +178,10 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** this PDF was never compared across an earlier table conversion; see Open Roadmap Question #2 before starting.
-- **Status:** proposed
+- **Risk:** this PDF was never compared across an earlier table conversion; resolved 2026-12-09, no difference (Open Roadmap Question #2).
+- **Note:** fixes a bug live since S-05b (`84b6130`, 2026-07-30): choosing a second class threw NG01052 in the development-path table, because the rows were rebuilt without re-rendering the table. The class binding itself was fine. The path is no longer a table, and it starts from the chosen class, by hand and through the picker.
+- **Note:** the path's school years now follow the date the report is written (first row = the current school year, from 1 September). Owner decision 2026-12-09; the PDF's year column changes with it. The file name (`Raport końcowy 2025-26`) and the Teddy Eddie path still use the fixed list.
+- **Status:** in-progress
 
 ### S-11: Teddy Eddie report in the new layout
 
@@ -332,7 +334,7 @@ Everything else the slices need is present, or enters with the first slice that 
 ## Open Roadmap Questions
 
 1. **GDPR baseline for minors' data.** Owner: school director. Block: nothing in this milestone; it gates any use beyond Britannia. Student data has been live since 2026-07-31: full name, display first name, sex and class, per teacher. Deleting a student is the only safeguard; there is no export, retention window or consent text. Carried from M-1 question #1 and PRD Open Question #2. The CSV import stores nothing, so it does not widen this.
-2. **The year-end report's PDF fidelity is asserted, not verified.** Owner: implementer. Block: nothing, but S-10 should first capture a reference against `49f9fd9`, the state before the table conversion. Carried from M-1 question #7, where the full record is.
+2. **Resolved 2026-12-09: the year-end report's PDF fidelity is verified.** S-10 captured all eight fixtures at `49f9fd9` (before the table conversion), at `develop` `4f8279f` (before S-10) and after S-10, same machine, `pl-PL`, pdfmake 0.3.9. Every pair has equal size and differs only in the `CreationDate` digits and the trailer `/ID`, so the table conversion and S-10 left the PDF unchanged for the same form values and date. The capture pins today's date to 2026-06-12; on later dates the path's year column moves with the school year by owner decision (see S-10). Record: `context/changes/year-report-redesign/plan.md` (archived with the change), "PDF fidelity check". Carried from M-1 question #7.
 3. **When teachers write semester reports.** Owner: user, with the client. Block: none; it matters only for the release date. PRD Open Question #5.
 4. **Lists of courses and classes in the school's spreadsheet.** Owner: school director. Block: none. PRD Open Question #8.
 

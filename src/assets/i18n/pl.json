@@ -470,5 +470,22 @@
     "collapse": "Zwiń",
     "change": "Zmień",
     "noStudent": "Nie wybrano ucznia"
+  },
+  "yearForm": {
+    "material": {
+      "ownText": "Własny tekst"
+    },
+    "expand": "Rozwiń",
+    "collapse": "Zwiń",
+    "skipRow": "Pomiń w raporcie",
+    "skipRowNamed": "Pomiń w raporcie: {{row}}",
+    "pathNeedsClass": "Wybierz klasę ucznia w danych ucznia, aby zbudować ścieżkę.",
+    "summary": {
+      "frequency": "frekwencja {{value}}%",
+      "pathYears": "Lata w raporcie: {{count}}",
+      "noClass": "Nie wybrano klasy",
+      "commentAdded": "Dodano komentarz",
+      "noComment": "Brak komentarza"
+    }
   }
 }

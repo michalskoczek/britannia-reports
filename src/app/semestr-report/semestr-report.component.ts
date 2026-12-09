@@ -60,6 +60,15 @@ import { SegmentComponent } from '../shared/components/form/segment/segment.comp
 import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
 import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
 import { MatIcon } from '@angular/material/icon';
+import {
+  BOOK_CARD_LIST,
+  BOOK_CARD_TITLE,
+  BOOK_CARDS,
+  BOOK_FROM_LIST,
+  bookMaterialValue,
+  OWN_BOOK_TITLE,
+  toBookCard,
+} from '../shared/report-book-choice';
 import { merge } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
@@ -94,45 +103,6 @@ const MARK_SCORES: readonly string[] = ['5', '4', '3', '2'];
 
 /** The exam-recommendation value whose choice opens the exam select (`onCheckboxChange`). */
 const RECOMMEND_EXAM = '3';
-
-/**
- * The two values the book selector writes into `ownEducationMaterial` — the ones
- * its `mat-radio-button`s bound before the book cards replaced them.
- *
- * The third option — own training materials — bound no `value`, so the radio
- * left the control `null`; `onBookChoice` writes the same. `toStored` /
- * `toControl` translate around the old `undefined` / `true` forms.
- */
-const BOOK_FROM_LIST = '1';
-const OWN_BOOK_TITLE = '2';
-
-/**
- * The values of the three book cards. They are the cards' own and never reach `form`: a choice is
- * turned into the value the old radio group left in `ownEducationMaterial` (`onBookChoice`).
- */
-const BOOK_CARD_LIST = 'list';
-const BOOK_CARD_TITLE = 'title';
-const BOOK_CARD_OWN = 'own';
-
-/**
- * The card that shows `ownEducationMaterial`, so a template apply or a form write shows the right
- * one. The own-materials radio left `null`, a template stores it as `null` (or `true` in older
- * documents, which `toControl` turns into `undefined`); `false` is the untouched form.
- */
-const toBookCard = (value: unknown): string | null => {
-  switch (value) {
-    case BOOK_FROM_LIST:
-      return BOOK_CARD_LIST;
-    case OWN_BOOK_TITLE:
-      return BOOK_CARD_TITLE;
-    case null:
-    case undefined:
-    case true:
-      return BOOK_CARD_OWN;
-    default:
-      return null;
-  }
-};
 
 /** The short line a collapsed recommendation section shows, by `examRecommendationOptions` value. */
 const RECOMMENDATION_SUMMARY_KEYS: Readonly<Record<string, string>> = {
@@ -390,12 +360,8 @@ export class SemestrReportComponent implements OnInit {
   /** `sex` as a segment, in `sexes` order; the labels are the keys `app-select` translated. */
   protected readonly sexOptions: SelectOptions<string>[] = sexes.map((sex: string) => ({ label: sex, value: sex }));
 
-  /** The three book cards, in the old radio order. */
-  protected readonly bookCards: ChoiceCardOption[] = [
-    { label: 'Podręcznik z listy', hint: 'semesterForm.book.listHint', value: BOOK_CARD_LIST },
-    { label: 'Wpisz tytuł i wydawnictwo', hint: 'semesterForm.book.titleHint', value: BOOK_CARD_TITLE },
-    { label: 'Własne materiały szkoleniowe', hint: 'semesterForm.book.ownHint', value: BOOK_CARD_OWN },
-  ];
+  /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
+  protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
 
   /**
    * The chosen book card. Deliberately outside `form`: `app-choice-cards` holds a `string | null` and
@@ -831,17 +797,15 @@ export class SemestrReportComponent implements OnInit {
     switch (card) {
       case BOOK_CARD_LIST:
         this.onCheckboxChangeBook();
-        material.setValue(BOOK_FROM_LIST);
         break;
       case BOOK_CARD_TITLE:
         this.onCheckboxChangeOwnTitle();
-        material.setValue(OWN_BOOK_TITLE);
         break;
       default:
         this.onCheckboxChangeOwnMaterialEducation();
-        material.setValue(null);
     }
 
+    material.setValue(bookMaterialValue(card));
     material.markAsDirty();
   }
 
