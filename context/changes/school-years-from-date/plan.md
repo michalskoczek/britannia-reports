@@ -252,11 +252,11 @@ when `TODAY` is in 2026-2027) is covered by the Phase 2 unit tests, not by a ref
 
 #### Automated
 
-- [x] 3.1 Capture runs for both sides: `npm run test:capture`
+- [x] 3.1 Capture runs for both sides: `npm run test:capture` — 4a41589
 
 #### Manual
 
-- [x] 3.2 The four PDFs compare as identical (§6), and the result is written in the PR body (§8).
+- [x] 3.2 The four PDFs compare as identical (§6), and the result is written in the PR body (§8). — 4a41589
 
 ### PDF fidelity check
 

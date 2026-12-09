@@ -1,7 +1,7 @@
 ---
 change_id: school-years-from-date
 title: School years in file names and the Teddy Eddie path follow today's date
-status: implementing
+status: implemented
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null
