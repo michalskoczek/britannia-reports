@@ -9,7 +9,7 @@ import { BOOK_CARD_LIST, BOOK_CARD_OWN, BOOK_CARD_TITLE } from '../shared/report
 import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { yearFixtures } from '../shared/testing/pdf-fidelity/fixtures/year-report.fixture';
 import { yearEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/year-report.edge.fixture';
-import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
+import { captureDownloadFileName, capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { TODAY } from '../shared/today';
 
@@ -737,7 +737,7 @@ describe('YearReportComponent — new layout', () => {
 });
 
 describe('YearReportComponent — school years follow today', () => {
-  const firstPathYears = async (today: Date): Promise<string[]> => {
+  const openForm = async (today: Date): Promise<YearReportComponent> => {
     await TestBed.configureTestingModule({
       imports: [YearReportComponent],
       providers: [...yearReportProviders(), { provide: TODAY, useValue: () => today }],
@@ -745,9 +745,15 @@ describe('YearReportComponent — school years follow today', () => {
 
     const fixture: ComponentFixture<YearReportComponent> = TestBed.createComponent(YearReportComponent);
     fixture.detectChanges();
-    fixture.componentInstance.setClasses('Klasa 5 szkoły podstawowej');
 
-    return (fixture.componentInstance.form.getRawValue().developmentLanguageSkillsArray as { schoolYear: string }[])
+    return fixture.componentInstance;
+  };
+
+  const firstPathYears = async (today: Date): Promise<string[]> => {
+    const component: YearReportComponent = await openForm(today);
+    component.setClasses('Klasa 5 szkoły podstawowej');
+
+    return (component.form.getRawValue().developmentLanguageSkillsArray as { schoolYear: string }[])
       .slice(0, 2)
       .map((row: { schoolYear: string }) => row.schoolYear);
   };
@@ -758,5 +764,29 @@ describe('YearReportComponent — school years follow today', () => {
 
   it('keeps a June report in the school year that began the September before', async () => {
     expect(await firstPathYears(new Date(2027, 5, 20))).toEqual(['2026-2027', '2027-2028']);
+  });
+
+  const downloadedFileName = async (today: Date): Promise<string | null> => {
+    const component: YearReportComponent = await openForm(today);
+    yearFixtures[0].apply(component);
+    component.form.patchValue({ studentName: 'Anna Nowak' });
+
+    return captureDownloadFileName(() => component.generatePDF(component.form));
+  };
+
+  it('names the file after the first path year', async () => {
+    expect(await downloadedFileName(new Date(2026, 11, 9))).toBe('Anna-Nowak_year_report_2026-27');
+  });
+
+  it('names a June report after the school year that began the September before', async () => {
+    expect(await downloadedFileName(new Date(2026, 5, 12))).toBe('Anna-Nowak_year_report_2025-26');
+  });
+
+  it('still downloads a report with no student name', async () => {
+    const component: YearReportComponent = await openForm(new Date(2026, 11, 9));
+    yearFixtures[0].apply(component);
+    component.form.patchValue({ studentName: null });
+
+    expect(captureDownloadFileName(() => component.generatePDF(component.form))).toBe('_year_report_2026-27');
   });
 });

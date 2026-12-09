@@ -226,13 +226,13 @@ when `TODAY` is in 2026-2027) is covered by the Phase 2 unit tests, not by a ref
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
-- [ ] 1.2 Type check passes: `npx tsc --noEmit`
-- [ ] 1.3 Lint passes: `npm run lint`
+- [x] 1.1 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
+- [x] 1.2 Type check passes: `npx tsc --noEmit`
+- [x] 1.3 Lint passes: `npm run lint`
 
 #### Manual
 
-- [ ] 1.4 In the browser, downloading a year-end report names the file `Raport końcowy 2026-27 - <student>`.
+- [x] 1.4 In the browser, downloading a year-end report names the file `Raport końcowy 2026-27 - <student>`.
 
 ### Phase 2: Teddy Eddie on the date
 

@@ -1,7 +1,7 @@
 ---
 change_id: school-years-from-date
 title: School years in file names and the Teddy Eddie path follow today's date
-status: planned
+status: implementing
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null
@@ -20,6 +20,11 @@ Acceptance criteria (from the issue, "Done when"):
 
 Owner decision 2026-12-09: Teddy Eddie follows the date too (not kept fixed).
 
+
+Owner decision 2026-12-09 (Phase 1 manual check): file names follow the Cambridge/semester pattern
+with the year appended, e.g. `Anna-Nowak_year_report_2026-27`, instead of `Raport końcowy 2026-27 - Anna Nowak`.
+An empty name must not break the download (it printed `null` before). Phase 2 applies the same
+pattern to Teddy Eddie.
 
 Plan approved 2026-12-09.
 

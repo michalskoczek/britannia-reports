@@ -16,3 +16,13 @@ export const schoolYearsFrom = (today: Date, count: number): string[] => {
     return `${start}-${start + 1}`;
   });
 };
+
+/**
+ * A path year as file names write it: `2026-2027` becomes `2026-27`. Takes what `schoolYearsFrom`
+ * returns, so the input is always `YYYY-YYYY`.
+ */
+export const shortSchoolYear = (schoolYear: string): string => {
+  const [start, end] = schoolYear.split('-');
+
+  return `${start}-${end.slice(-2)}`;
+};
