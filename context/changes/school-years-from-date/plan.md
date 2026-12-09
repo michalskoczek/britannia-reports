@@ -265,3 +265,10 @@ when `TODAY` is in 2026-2027) is covered by the Phase 2 unit tests, not by a ref
 - Before: worktree at c1176b3; after: this branch; `TODAY` pinned to 2026-06-12, headed Chrome, pl-PL
 - Supporting signal (§7): all eight pairs have identical sizes and differ only in `/CreationDate` seconds and the trailer `/ID`
 - Verdict: no visible differences (owner confirmed §6)
+
+## Addendum (2026-12-09)
+
+File names changed by owner decision during the Phase 1 and Phase 2 manual checks (see change.md
+Notes): `<Student-Name>_year_report_<YYYY-YY>` and `<Student-Name>_teddy_eddie_report_<YYYY-YY>`,
+following the Cambridge and semester pattern, instead of `Raport końcowy <YYYY-YY> - <student>`. An
+empty name downloads as `_year_report_<YYYY-YY>` / `_teddy_eddie_report_<YYYY-YY>`.
