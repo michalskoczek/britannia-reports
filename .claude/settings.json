@@ -40,7 +40,11 @@
       "mcp__plugin_firebase_firebase__auth_set_sms_region_policy",
       "mcp__plugin_firebase_firebase__realtimedatabase_set_data",
       "mcp__plugin_firebase_firebase__remoteconfig_update_template",
-      "mcp__plugin_firebase_firebase__messaging_send_message"
+      "mcp__plugin_firebase_firebase__messaging_send_message",
+      "mcp__3fc3c755-55dc-4df9-b73e-da694da0730b__notion-delete-pages",
+      "mcp__3fc3c755-55dc-4df9-b73e-da694da0730b__notion-delete-databases",
+      "mcp__3fc3c755-55dc-4df9-b73e-da694da0730b__notion-move-pages",
+      "mcp__3fc3c755-55dc-4df9-b73e-da694da0730b__notion-update-data-source"
     ]
   },
   "hooks": {
