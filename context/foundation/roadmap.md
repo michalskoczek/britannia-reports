@@ -27,6 +27,7 @@ milestone_status: open
 - **Done when:** every F-NN and S-NN below is `done` and the client has made the production decision.
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
   - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular 21 (user request and decision, 2026-12-03).
+  - MS-02: before S-10, Angular and the packages it needs are upgraded to the newest Angular 22 (user decision 2026-12-09).
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -51,7 +52,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | done        |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | done |
-| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09          | FR-015, FR-019, FR-024                | proposed |
+| F-04 | `angular-22-upgrade`         | (foundation) the app runs on the newest Angular 22 with matching dependencies      | S-09          | MS-02                                 | proposed |
+| S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | proposed |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | proposed |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | proposed |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
@@ -68,7 +70,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | Stream | Theme                 | Chain                                        | Note                                                             |
 | ------ | --------------------- | -------------------------------------------- | ---------------------------------------------------------------- |
 | A      | Frame and simple screens | `F-03` → `S-06` → `S-07`                  | First client demo.                                               |
-| B      | Reports and templates | `S-08` → `S-09` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
+| B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. The production decision follows `S-20`. |
 
@@ -101,6 +103,19 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Unknowns:** —
 - **Risk:** it touches every screen at once. It comes first so that a regression cannot be confused with a redesign change. Reference PDFs must be captured before the first step.
 - **Status:** done
+
+### F-04: Angular 22 upgrade — before S-10
+
+- **Outcome:** (foundation) the app runs on the newest Angular 22 with matching dependencies; teachers see no difference.
+- **Change ID:** `angular-22-upgrade`
+- **PRD refs:** MS-02
+- **Unlocks:** S-10 and every later slice, so the remaining forms are built once, on the current version.
+- **Prerequisites:** S-09
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** it touches every screen at once, and TypeScript moves to 6.0. It comes between slices so that a regression cannot be confused with a redesign change. Reference PDFs must be captured before the first step. Issue #114.
+- **Status:** proposed
 
 ## Slices
 
@@ -159,7 +174,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Outcome:** user can write a year-end report in the new layout with a student picked from the roster.
 - **Change ID:** `year-report-redesign`
 - **PRD refs:** FR-015, FR-019, FR-024
-- **Prerequisites:** S-09
+- **Prerequisites:** S-09, F-04
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
@@ -301,6 +316,7 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-07       | `sign-in-redesign`            | New sign-in screen                                                  | no                    | After S-06; demo 1 |
 | S-08       | `report-form-components`      | Shared report controls: choice cards, chips, rating                 | no                    | After S-06 |
 | S-09       | `semester-report-redesign`    | Semester report: new layout                                         | no                    | After S-08; PDF check |
+| F-04       | `angular-22-upgrade`          | Upgrade Angular and its dependencies to the newest Angular 22       | yes                   | After S-09; PDF check; #114 |
 | S-10       | `year-report-redesign`        | Year-end report: new layout and student picker                      | no                    | After S-09; PDF check |
 | S-11       | `teddy-eddie-report-redesign` | Teddy Eddie report: new layout and student picker                   | no                    | After S-09; PDF check |
 | S-12       | `cambridge-report-redesign`   | Cambridge report: new layout and proposed decisions                 | no                    | After S-09; PDF check |
@@ -324,7 +340,6 @@ Everything else the slices need is present, or enters with the first slice that 
 
 - **Choose the report type from the roster's "Write a report".** The button would open a list of the four reports, and the chosen one would start with the student filled in. Why parked: user decision 2026-12-04, during S-06. Only the semester report can take a student today; the other three get the picker in S-10 to S-12 (FR-024). Revive once all three are done. S-06 ships one button that opens the semester report (`ReportStudentHandoffService`, `src/app/students/`).
 - **Ask before dropping a typed student form.** Leaving `/students` with the add/edit panel holding typed data (a header link, sign-out, or the row's "Write a report") drops it without a prompt; the unsaved prompt (`UnsavedReportService`) covers only report forms. Why parked: user decision 2026-12-04, after the S-06 implementation review (finding F4); S-06 scoped the prompt to reports. Revive by registering the panel's form with the same prompt.
-- **Angular 22.** Why parked: user decision 2026-12-03, planned in a few months. On that day the stable AngularFire accepted only Angular 21.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.
 - **Template sharing between teachers.** Why parked: PRD §Non-Goals.
