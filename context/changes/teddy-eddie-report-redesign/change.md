@@ -1,7 +1,7 @@
 ---
 change_id: teddy-eddie-report-redesign
 title: Teddy Eddie report in the new layout with the roster student picker
-status: implementing
+status: implemented
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null

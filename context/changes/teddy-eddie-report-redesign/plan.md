@@ -313,12 +313,12 @@ Prove the PDF is unchanged and close the slice's records.
 
 #### Automated
 
-- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID`
-- [x] 3.2 Full unit and e2e suites pass
+- [x] 3.1 Eight captured files; every pair differs only in `CreationDate` and `/ID` — cf97cf5
+- [x] 3.2 Full unit and e2e suites pass — cf97cf5
 
 #### Manual
 
-- [x] 3.3 The two Teddy Eddie pairs show no visible difference
+- [x] 3.3 The two Teddy Eddie pairs show no visible difference — cf97cf5
 
 ### Notes
 
