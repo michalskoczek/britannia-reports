@@ -35,7 +35,7 @@ import { ReportTypeSheetComponent, ReportTypeSheetData } from './report-type-she
   selector: 'app-report-nav',
   imports: [MatIcon, MatTooltip, TranslatePipe, GradeScaleComponent],
   templateUrl: './report-nav.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './report-nav.component.scss',
 })
 export class ReportNavComponent {

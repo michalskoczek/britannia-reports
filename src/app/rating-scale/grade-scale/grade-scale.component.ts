@@ -14,7 +14,7 @@ import { ELEMENT_DATA, TableElement } from '../table-elements';
   imports: [MatIcon, TranslatePipe],
   templateUrl: './grade-scale.component.html',
   styleUrl: './grade-scale.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.inline]': 'inline()' },
 })
 export class GradeScaleComponent {

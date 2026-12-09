@@ -38,7 +38,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
     MatInputModule,
   ],
   templateUrl: './date.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './date.component.scss',
 })
 export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {

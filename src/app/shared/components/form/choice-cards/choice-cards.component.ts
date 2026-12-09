@@ -15,7 +15,7 @@ let nextId = 0;
   selector: 'app-choice-cards',
   imports: [TranslatePipe],
   templateUrl: './choice-cards.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './choice-cards.component.scss',
 })
 export class ChoiceCardsComponent implements ControlValueAccessor {

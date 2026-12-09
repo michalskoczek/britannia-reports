@@ -28,7 +28,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   imports: [MatFormField, MatError, MatLabel, MatOption, MatSelect, TranslatePipe, ReactiveFormsModule],
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.select--plain]': "appearance() === 'plain'" },
 })
 export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy {

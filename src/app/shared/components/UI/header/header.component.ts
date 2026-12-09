@@ -33,7 +33,7 @@ interface Section {
     LanguageSwitchComponent,
   ],
   templateUrl: './header.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './header.component.scss',
 })
 export class HeaderComponent {

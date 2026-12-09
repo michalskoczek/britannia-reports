@@ -68,7 +68,7 @@ export const resetStudentForm = (form: FormGroup<StudentFormControls>): void => 
   templateUrl: './student-form.component.html',
   styleUrl: './student-form.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, InputTextComponent, SegmentComponent, SelectComponent],
 })
 export class StudentFormComponent {

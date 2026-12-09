@@ -22,7 +22,7 @@ const SNACKBAR_DURATION_MS = 4000;
   selector: 'app-template-list',
   imports: [TranslatePipe, ButtonComponent],
   templateUrl: './template-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './template-list.component.scss',
 })
 export class TemplateListComponent implements OnInit {

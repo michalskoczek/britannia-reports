@@ -6,7 +6,7 @@ import { ReportContextComponent } from './report-context.component';
 
 @Component({
   imports: [ReportContextComponent, ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-report-context
       [studentName]="studentName()"

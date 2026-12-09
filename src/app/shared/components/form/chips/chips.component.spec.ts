@@ -7,7 +7,7 @@ import { ChipsComponent } from './chips.component';
 
 @Component({
   imports: [ChipsComponent, ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-chips [formControl]="many" [options]="names" [multiple]="true" label="Teachers" />
     <app-chips [formControl]="one" [options]="types" ariaLabel="Exam type" [required]="true" />

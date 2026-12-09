@@ -8,7 +8,7 @@ import { SelectOptions } from '../../../form/select/select-options';
 @Component({
   selector: 'app-language-switch',
   imports: [FormsModule, SegmentComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-segment
       [options]="options"

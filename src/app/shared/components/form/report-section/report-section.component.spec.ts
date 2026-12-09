@@ -6,7 +6,7 @@ import { ReportSectionComponent } from './report-section.component';
 
 @Component({
   imports: [ReportSectionComponent, ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-report-section
       title="Ocena opisowa"

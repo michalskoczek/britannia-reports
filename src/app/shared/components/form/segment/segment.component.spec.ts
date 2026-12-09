@@ -7,7 +7,7 @@ import { SegmentComponent } from './segment.component';
 
 @Component({
   imports: [SegmentComponent, ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-segment [formControl]="control" [options]="options" [label]="label" ariaLabel="Language" [required]="true" />
     <app-segment [formControl]="other" [options]="options" ariaLabel="Other" size="compact" />

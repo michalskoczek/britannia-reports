@@ -10,7 +10,7 @@ import { ShellComponent } from './shell.component';
 import { unsavedReportGuard } from './unsaved-report.guard';
 import { UnsavedReportService } from './unsaved-report.service';
 
-@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class BlankComponent {}
 
 describe('unsavedReportGuard', () => {

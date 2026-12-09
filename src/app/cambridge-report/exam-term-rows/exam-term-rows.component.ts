@@ -23,7 +23,7 @@ import { resultOfExam } from '../../shared/exams';
   templateUrl: './exam-term-rows.component.html',
   styleUrl: './exam-term-rows.component.scss',
   imports: [ReactiveFormsModule, TranslatePipe, ButtonComponent, DateComponent, InputTextComponent, SelectComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
 })
 export class ExamTermRowsComponent {

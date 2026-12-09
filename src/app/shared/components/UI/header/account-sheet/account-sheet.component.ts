@@ -17,7 +17,7 @@ export interface AccountSheetData {
   selector: 'app-account-sheet',
   imports: [MatIcon, TranslatePipe, LanguageSwitchComponent],
   templateUrl: './account-sheet.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './account-sheet.component.scss',
 })
 export class AccountSheetComponent {

@@ -65,7 +65,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './year-report.component.html',
   styleUrls: ['./year-report.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,

@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -6,13 +6,13 @@ import { ChoiceCardOption, ChoiceCardsComponent } from './choice-cards.component
 
 @Component({
   imports: [ChoiceCardsComponent, ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-choice-cards
       [formControl]="control"
       [options]="options"
       label="Recommendation"
-      [locked]="off"
+      [locked]="off()"
       (selectionChange)="chosen.push($event)"
     />
     <app-choice-cards [formControl]="other" [options]="options" ariaLabel="Other" />
@@ -26,7 +26,7 @@ class HostComponent {
     { label: 'Take it later', value: '2' },
     { label: 'Not yet', value: '3' },
   ];
-  public off = false;
+  public readonly off = signal(false);
   public readonly chosen: string[] = [];
 }
 
@@ -70,7 +70,7 @@ describe('ChoiceCardsComponent', () => {
   });
 
   it('disables every card through the locked input', () => {
-    host.off = true;
+    host.off.set(true);
     fixture.detectChanges();
 
     expect(radios().every((radio: HTMLInputElement) => radio.disabled)).toBeTrue();

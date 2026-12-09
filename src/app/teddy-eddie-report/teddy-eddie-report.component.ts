@@ -35,7 +35,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './teddy-eddie-report.component.html',
   styleUrls: ['./teddy-eddie-report.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TeddyEddieFormComponent,
     TranslatePipe,

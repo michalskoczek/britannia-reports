@@ -16,7 +16,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './special-marks.component.html',
   styleUrls: ['./special-marks.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

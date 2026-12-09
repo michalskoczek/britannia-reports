@@ -33,7 +33,7 @@ export type ReportSectionStatus = 'complete' | 'missing' | 'none';
   selector: 'app-report-section',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './report-section.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './report-section.component.scss',
 })
 export class ReportSectionComponent {

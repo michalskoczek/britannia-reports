@@ -53,7 +53,7 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './template-panel.component.html',
   styleUrl: './template-panel.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, MatIcon, MatTooltip, SelectComponent, ButtonComponent],
 })
 export class TemplatePanelComponent implements OnInit {

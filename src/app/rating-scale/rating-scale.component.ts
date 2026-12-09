@@ -9,7 +9,7 @@ import {SpecialMarksComponent} from './special-marks/special-marks.component';
   templateUrl: './rating-scale.component.html',
   styleUrls: ['./rating-scale.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
     MatTable,

@@ -19,7 +19,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   selector: 'app-input-text',
   imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslatePipe, MatError],
   templateUrl: './input-text.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './input-text.component.scss',
 })
 export class InputTextComponent implements ControlValueAccessor, OnInit, OnDestroy {

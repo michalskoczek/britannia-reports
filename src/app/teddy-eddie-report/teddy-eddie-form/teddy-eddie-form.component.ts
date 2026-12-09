@@ -11,7 +11,7 @@ import { DateComponent } from '../../shared/components/form/date/date.component'
   selector: 'app-teddy-eddie-form',
   imports: [ReactiveFormsModule, InputTextComponent, SelectComponent, DateComponent],
   templateUrl: './teddy-eddie-form.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './teddy-eddie-form.component.scss',
 })
 export class TeddyEddieFormComponent implements OnInit, OnDestroy {

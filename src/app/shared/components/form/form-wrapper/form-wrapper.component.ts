@@ -6,7 +6,7 @@ import { ReactiveFormsModule } from '@angular/forms';
   selector: 'app-form-wrapper',
   imports: [SectionTitleComponent, ReactiveFormsModule],
   templateUrl: './form-wrapper.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './form-wrapper.component.scss',
 })
 export class FormWrapperComponent {

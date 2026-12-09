@@ -33,7 +33,7 @@ let nextId = 0;
   selector: 'app-report-context',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './report-context.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './report-context.component.scss',
 })
 export class ReportContextComponent {

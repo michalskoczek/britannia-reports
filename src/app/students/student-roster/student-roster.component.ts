@@ -61,7 +61,7 @@ const SNACKBAR_DURATION_MS = 4000;
   selector: 'app-student-roster',
   templateUrl: './student-roster.component.html',
   styleUrl: './student-roster.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatIcon,
     MatIconButton,

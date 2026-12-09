@@ -10,7 +10,7 @@ import { LayoutService } from '../../../services/layout.service';
 import { translateTestingProviders } from '../../../testing/translate-testing';
 import { HeaderComponent } from './header.component';
 
-@Component({ changeDetection: ChangeDetectionStrategy.Eager, template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
 class BlankComponent {}
 
 /** Labels are asserted as translate keys: `translateTestingProviders` loads no bundle. */

@@ -27,7 +27,7 @@ import { StudentFormComponent, StudentFormControls } from '../../student-form/st
   ],
   templateUrl: './student-panel.component.html',
   styleUrl: './student-panel.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'onEscape($event)' },
 })
 export class StudentPanelComponent {

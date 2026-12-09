@@ -31,7 +31,7 @@ const SEMESTER_TAB_ID = 'semester-report';
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReportNavComponent, NgComponentOutlet],
 })
 export class ShellComponent implements OnInit, OnDestroy {

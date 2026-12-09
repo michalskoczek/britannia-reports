@@ -47,7 +47,7 @@ const FAILURE_TITLES: Readonly<Record<FailureKey, string>> = {
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonComponent, TranslatePipe],
 })
 export class SignInComponent {

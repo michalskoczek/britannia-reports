@@ -17,7 +17,7 @@ export interface ReportTypeSheetData {
   selector: 'app-report-type-sheet',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './report-type-sheet.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './report-type-sheet.component.scss',
 })
 export class ReportTypeSheetComponent {

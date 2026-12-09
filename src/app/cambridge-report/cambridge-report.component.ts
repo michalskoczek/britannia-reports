@@ -40,7 +40,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './cambridge-report.component.html',
   styleUrls: ['./cambridge-report.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,

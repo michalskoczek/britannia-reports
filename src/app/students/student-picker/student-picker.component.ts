@@ -66,7 +66,7 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './student-picker.component.html',
   styleUrl: './student-picker.component.scss',
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, SelectComponent, StudentFormComponent, ButtonComponent],
 })
 export class StudentPickerComponent implements OnInit {

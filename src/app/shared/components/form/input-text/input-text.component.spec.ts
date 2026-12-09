@@ -28,7 +28,7 @@ describe('InputTextComponent', () => {
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, InputTextComponent],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form">
       <app-input-text formControlName="score" [type]="'number'"></app-input-text>

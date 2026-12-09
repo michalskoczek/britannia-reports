@@ -341,25 +341,25 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 2.1 `rm -rf node_modules && npm ci` works without flags
-- [x] 2.2 `npm ls` shows no invalid peer dependency and one `firebase` version (12.19.0)
-- [x] 2.3 `npm run lint`, `npx tsc --noEmit` and the unit tests pass
-- [x] 2.4 Production, development and staging builds pass
-- [x] 2.5 `pdfmake` is 0.3.9 and `pdfkit` 0.18.0 in the lock
-- [x] 2.6 No component without a change-detection strategy
+- [x] 2.1 `rm -rf node_modules && npm ci` works without flags — 90af81e
+- [x] 2.2 `npm ls` shows no invalid peer dependency and one `firebase` version (12.19.0) — 90af81e
+- [x] 2.3 `npm run lint`, `npx tsc --noEmit` and the unit tests pass — 90af81e
+- [x] 2.4 Production, development and staging builds pass — 90af81e
+- [x] 2.5 `pdfmake` is 0.3.9 and `pdfkit` 0.18.0 in the lock — 90af81e
+- [x] 2.6 No component without a change-detection strategy — 90af81e
 
 ### Phase 3: Every component on OnPush
 
 #### Automated
 
-- [ ] 3.1 No `ChangeDetectionStrategy.Eager` in `src`, every `@Component` names `OnPush`
-- [ ] 3.2 Lint override removed and `npm run lint` passes
-- [ ] 3.3 `npx tsc --noEmit` and the unit tests pass
-- [ ] 3.4 Production, development and staging builds pass
+- [x] 3.1 No `ChangeDetectionStrategy.Eager` in `src`, every `@Component` names `OnPush`
+- [x] 3.2 Lint override removed and `npm run lint` passes
+- [x] 3.3 `npx tsc --noEmit` and the unit tests pass
+- [x] 3.4 Production, development and staging builds pass
 
 #### Manual
 
-- [ ] 3.5 Every screen refreshes on every action with no stale value and no console error
+- [x] 3.5 Every screen refreshes on every action with no stale value and no console error
 
 ### Phase 4: Remove the deprecated packages
 

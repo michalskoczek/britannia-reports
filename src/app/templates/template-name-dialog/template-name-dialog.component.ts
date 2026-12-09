@@ -33,7 +33,7 @@ export interface TemplateNameDialogData {
   selector: 'app-template-name-dialog',
   templateUrl: './template-name-dialog.component.html',
   styleUrl: './template-name-dialog.component.scss',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,

@@ -247,7 +247,7 @@ const toControlDate = (value: unknown): Date | null =>
   templateUrl: './semestr-report.component.html',
   styleUrls: ['./semestr-report.component.scss'],
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,

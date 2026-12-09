@@ -8,7 +8,7 @@ import { ClassCount } from '../../../helper/students/filter-students';
   selector: 'app-student-filters',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './student-filters.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './student-filters.component.scss',
 })
 export class StudentFiltersComponent {

@@ -13,7 +13,7 @@ import { BlankUntilLoadedHandler } from './blank-until-loaded.handler';
 
 @Component({
   imports: [TranslatePipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `{{ 'auth.signInTitle' | translate }}|{{ 'Jan Kowalski' | translate }}`,
 })
 class HostComponent {}

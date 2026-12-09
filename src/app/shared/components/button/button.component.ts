@@ -10,7 +10,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
   selector: 'app-button',
   imports: [MatButton, TranslatePipe, MatIcon, MatProgressSpinner],
   templateUrl: './button.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './button.component.scss',
 })
 export class ButtonComponent {

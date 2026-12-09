@@ -16,7 +16,7 @@ let nextId = 0;
   selector: 'app-chips',
   imports: [TranslatePipe],
   templateUrl: './chips.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './chips.component.scss',
 })
 export class ChipsComponent implements ControlValueAccessor {

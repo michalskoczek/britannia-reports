@@ -12,7 +12,7 @@ let nextId = 0;
   selector: 'app-segment',
   imports: [TranslatePipe],
   templateUrl: './segment.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './segment.component.scss',
 })
 export class SegmentComponent implements ControlValueAccessor {

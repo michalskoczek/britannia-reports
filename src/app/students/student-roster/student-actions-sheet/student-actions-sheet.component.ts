@@ -13,7 +13,7 @@ export type StudentAction = 'report' | 'edit' | 'delete';
   selector: 'app-student-actions-sheet',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './student-actions-sheet.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './student-actions-sheet.component.scss',
 })
 export class StudentActionsSheetComponent {

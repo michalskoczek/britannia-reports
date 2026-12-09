@@ -19,7 +19,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   selector: 'app-textarea',
   imports: [MatFormField, MatLabel, MatInput, ReactiveFormsModule, TranslatePipe, MatError],
   templateUrl: './textarea.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './textarea.component.scss',
 })
 export class TextareaComponent implements ControlValueAccessor, OnInit, OnDestroy {

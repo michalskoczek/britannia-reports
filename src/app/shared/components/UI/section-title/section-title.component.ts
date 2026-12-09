@@ -5,7 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   selector: 'app-section-title',
   imports: [TranslatePipe],
   templateUrl: './section-title.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './section-title.component.scss',
 })
 export class SectionTitleComponent {
