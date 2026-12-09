@@ -1,89 +1,130 @@
-@use '../../assets/styles/utils/index' as *;
-@use '../../assets/styles/mixins' as *;
+@use "../../assets/styles/utils/index" as ds;
+@use "../../assets/styles/mixins" as *;
 
-.container {
-  max-width: 1400px;
+// Copied from `year-report.component.scss` (S-10), as S-10 copied the semester form's: the two forms
+// share the layout but not a stylesheet yet.
 
-  .generate-btn {
-    position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 99999;
+// The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
+// from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
+.report {
+  padding-bottom: 96px;
+}
 
-    // Clear of the bottom navigation, and under the account sheet and dialogs (overlays use 1000).
-    @include breakpoint-max-desktop() {
-      bottom: calc(30px + #{$bottom-nav-height});
-      z-index: 100;
-    }
+.form-section {
+  display: block;
+
+  & + & {
+    margin-top: ds.$distance-16;
+  }
+}
+
+.field-row {
+  @include form-row;
+
+  row-gap: ds.$distance-24;
+  margin-bottom: ds.$distance-8;
+
+  .field-half {
+    @include form-col(2);
   }
 
-  .row-wrapper {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
-
-    div {
-      width: 100%;
-    }
-
-    p {
-      width: calc(100% / 7);
-      border: 1px solid black;
-      margin: 0;
-    }
-
-    .row-group {
-      width: 100%;
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      flex-wrap: wrap;
-
-      div {
-        width: calc(100% / 7);
-        border: 1px solid black;
-        margin: 0;
-
-        input {
-          width: 100%;
-        }
-      }
-    }
+  .field-full {
+    @include form-col(1);
   }
+}
 
-  .row-wrapper-te {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    width: 100%;
+// The context strip: one column here (the picker); the semester form's strip has three.
+.context-strip {
+  display: flex;
+  flex-direction: column;
+}
 
-    div {
-      width: 100%;
-    }
+.context-column--student {
+  min-width: 0;
 
-    p {
-      width: calc(100% / 6);
-      border: 1px solid black;
-      margin: 0;
-    }
+  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
+  @include ds.breakpoint-max-desktop() {
+    padding-right: 44px;
+  }
+}
 
-    .row-group-te {
-      width: 100%;
-      display: flex;
-      justify-content: flex-start;
-      align-items: center;
-      flex-wrap: wrap;
+// A year left out of the report fades, so the teacher sees at a glance what the PDF will not show;
+// the switch itself stays at full strength.
+.row--skipped .path-fields {
+  opacity: 0.45;
+}
 
-      div {
-        width: calc(100% / 6);
-        border: 1px solid black;
-        margin: 0;
+.skip-toggle {
+  color: ds.$black-60;
+  font: 400 12px ds.$font;
+}
 
-        input {
-          width: 100%;
-        }
-      }
-    }
+// Both paths, as in the year form: one bordered card per school year, the year and the age or class
+// with the switch on top, the selects in a grid under them (stacked on a phone).
+.path-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: ds.$distance-24;
+}
+
+.path-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 10px 18px ds.$distance-16;
+  border: 1px solid ds.$britannia-background;
+  border-radius: ds.$radius-20;
+}
+
+.path-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 36px;
+}
+
+.path-year {
+  color: ds.$britannia-blue;
+  font: 600 15px ds.$font;
+}
+
+.path-class {
+  color: ds.$black-60;
+  font: 400 13px ds.$font;
+}
+
+.spacer {
+  flex: 1;
+}
+
+// Right-aligned also when a phone wraps it under the year.
+.path-head .skip-toggle {
+  margin-left: auto;
+}
+
+.path-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 20px ds.$distance-16;
+}
+
+.empty-note {
+  margin: 0 0 ds.$distance-24;
+  color: ds.$black-60;
+  font: 400 14px ds.$font;
+}
+
+.generate-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 99999;
+
+  // Clear of the bottom navigation, and under the account sheet and dialogs (overlays use 1000).
+  @include ds.breakpoint-max-desktop() {
+    bottom: calc(30px + #{ds.$bottom-nav-height});
+    z-index: 100;
   }
 }

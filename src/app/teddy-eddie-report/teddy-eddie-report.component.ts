@@ -29,13 +29,15 @@ import { schoolYearsFrom, shortSchoolYear } from '../helper/school-year/school-y
 import { TODAY } from '../shared/today';
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import { DevelopmentPathTeddyEddie } from '../model/development-path-teddy-eddie';
-import { TeddyEddieFormComponent } from './teddy-eddie-form/teddy-eddie-form.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { ButtonComponent } from '../shared/components/button/button.component';
-import { SectionTitleComponent } from '../shared/components/UI/section-title/section-title.component';
-import { TeddyEddieTableComponent } from './tables/teddy-eddie-table/teddy-eddie-table.component';
-import { CambridgePathTableComponent } from './tables/cambridge-path-table/cambridge-path-table.component';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
+import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
+import { SelectComponent } from '../shared/components/form/select/select.component';
+import { DateComponent } from '../shared/components/form/date/date.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
@@ -78,14 +80,16 @@ const rowsInReport = (age: unknown, rows: { shouldDeleteRow: boolean }[] | undef
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TeddyEddieFormComponent,
-    TranslatePipe,
-    ButtonComponent,
-    SectionTitleComponent,
     ReactiveFormsModule,
-    TeddyEddieTableComponent,
-    CambridgePathTableComponent,
-    FormWrapperComponent,
+    TranslatePipe,
+    MatSlideToggle,
+    ButtonComponent,
+    InputTextComponent,
+    SelectComponent,
+    DateComponent,
+    ReportSectionComponent,
+    ReportContextComponent,
+    StudentPickerComponent,
   ],
 })
 export class TeddyEddieReportComponent {

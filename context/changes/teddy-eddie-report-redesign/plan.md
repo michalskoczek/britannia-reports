@@ -289,25 +289,25 @@ Prove the PDF is unchanged and close the slice's records.
 
 #### Automated
 
-- [x] 1.1 Eight "before" PDFs captured, no " (1)" in any name
-- [x] 1.2 New specs for picker, age wiring and summaries pass
-- [x] 1.3 Existing Teddy Eddie specs pass
-- [x] 1.4 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 Eight "before" PDFs captured, no " (1)" in any name — fe48196
+- [x] 1.2 New specs for picker, age wiring and summaries pass — fe48196
+- [x] 1.3 Existing Teddy Eddie specs pass — fe48196
+- [x] 1.4 `npm run lint` and `npx tsc --noEmit` pass — fe48196
 
 ### Phase 2: Teddy Eddie form in the new layout
 
 #### Automated
 
-- [ ] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
-- [ ] 2.2 Unit tests pass, including i18n parity and the shell spec
-- [ ] 2.3 `teddy-eddie-download.spec.ts` passes
+- [x] 2.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
+- [x] 2.2 Unit tests pass, including i18n parity and the shell spec
+- [x] 2.3 `teddy-eddie-download.spec.ts` passes
 
 #### Manual
 
-- [ ] 2.4 Usable at 390, 820 and 1280 px; sections collapse
-- [ ] 2.5 Picker fills only the full name; second pick confirms
-- [ ] 2.6 Age builds both paths; "Pomiń w raporcie" removes the row from the PDF
-- [ ] 2.7 PL and EN show no untranslated keys
+- [x] 2.4 Usable at 390, 820 and 1280 px; sections collapse
+- [x] 2.5 Picker fills only the full name; second pick confirms
+- [x] 2.6 Age builds both paths; "Pomiń w raporcie" removes the row from the PDF
+- [x] 2.7 PL and EN show no untranslated keys
 
 ### Phase 3: Fidelity and records
 

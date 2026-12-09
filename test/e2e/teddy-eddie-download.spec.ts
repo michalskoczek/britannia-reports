@@ -6,8 +6,8 @@ import { expect, test } from './fixtures/app';
  * Risk #1, delivery half — `context/foundation/test-plan.md` §2 and §3 Phase 5.
  *
  * Teddy Eddie is the one report whose download is not a form submit: its
- * template has no `<form>` at all, and the control calls `downloadPDF()`
- * directly (`teddy-eddie-report.component.html:38`, component `:203-205`). Every
+ * `<form>` has no `(ngSubmit)`, and the `type="button"` control calls
+ * `downloadPDF()` directly (`teddy-eddie-report.component.html:199`). Every
  * other spec in this folder rides `(ngSubmit)`, so none of them can vouch for
  * this path.
  *
@@ -34,9 +34,8 @@ test('Risk #1 delivery: the Teddy Eddie report download click ends in a PDF file
   // day the default moves to another report.
   await page.getByRole('button', { name: 'Raport Teddy Eddie' }).click();
 
-  // Bound in the child component (`teddy-eddie-form.component.html:2-7`), which
-  // is why the parent template carries no `formControlName` — and why a
-  // role-based locator is the only kind that is indifferent to that split.
+  // In "Podstawowe informacje" (`teddy-eddie-report.component.html:34-38`) since
+  // S-11; a role-based locator does not care which component binds it.
   const studentNameField = page.getByRole('textbox', { name: 'Imię i nazwisko ucznia' });
   await studentNameField.fill(studentName);
 

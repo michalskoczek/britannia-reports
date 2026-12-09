@@ -270,8 +270,9 @@
 }
 
 // Deliberately kept, despite escaping this component: together with the copy in
-// `semestr-report.component.scss` it is the only source of the Teddy Eddie tables' 38px row height.
-// See `docs/design-language.md` §3 — removing it is a visual change to the reference tab.
+// `semestr-report.component.scss` it was the only source of the Teddy Eddie tables' 38px row height.
+// No report renders a `mat-table` since `S-11`; removing it is a follow-up of its own.
+// See `docs/design-language.md` §3.
 ::ng-deep .mat-mdc-row {
   height: 38px !important;
 }

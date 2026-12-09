@@ -1,6 +1,6 @@
 @use "../utils/index" as ds;
 
-// The flex row the Teddy Eddie form uses (`teddy-eddie-form.component.scss`), generalized so the three
+// The flex row the Teddy Eddie form used (its form component, removed in `S-11`), generalized so the three
 // older report forms can drop their Bootstrap grid columns without hand-rolling the same rules three
 // times.
 //

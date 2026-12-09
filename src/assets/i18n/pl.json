@@ -487,5 +487,12 @@
       "commentAdded": "Dodano komentarz",
       "noComment": "Brak komentarza"
     }
+  },
+  "teddyEddieForm": {
+    "cambridgePath": "Ścieżka Cambridge – cele certyfikacyjne",
+    "pathNeedsAge": "Wybierz wiek ucznia w podstawowych informacjach, aby zbudować ścieżkę.",
+    "summary": {
+      "noAge": "Nie wybrano wieku"
+    }
   }
 }

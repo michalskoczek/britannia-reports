@@ -487,5 +487,12 @@
       "commentAdded": "Comment added",
       "noComment": "No comment"
     }
+  },
+  "teddyEddieForm": {
+    "cambridgePath": "Cambridge pathway – certification goals",
+    "pathNeedsAge": "Choose the student's age in the basic information to build the path.",
+    "summary": {
+      "noAge": "No age chosen"
+    }
   }
 }

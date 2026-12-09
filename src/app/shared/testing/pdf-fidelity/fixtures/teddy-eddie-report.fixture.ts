@@ -11,8 +11,8 @@ import { ReportFixture } from '../report-fixture';
 /**
  * Recorded states for the Teddy Eddie report.
  *
- * Both tables are built by `setTableTE`, the handler the template wires to the age select
- * (`teddy-eddie-report.component.html:5`). It populates `teddyEddieArray` from the chosen age and
+ * Both tables are built by `setTableTE`, which the component calls on every write to `age`
+ * (its `age.valueChanges` subscription). It populates `teddyEddieArray` from the chosen age and
  * then delegates to `setClasses('Klasa 2 SP')` for the Cambridge-path table, so driving that one
  * method reproduces exactly what selecting an age does in the UI.
  *

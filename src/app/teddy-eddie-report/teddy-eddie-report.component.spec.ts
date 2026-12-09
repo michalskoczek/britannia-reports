@@ -3,6 +3,7 @@ import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material
 
 import { TeddyEddieReportComponent } from './teddy-eddie-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { teddyEddieFixtures } from '../shared/testing/pdf-fidelity/fixtures/teddy-eddie-report.fixture';
 import { teddyEddieEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/teddy-eddie-report.edge.fixture';
 import {
@@ -20,6 +21,8 @@ const providers = (today: Date) => [
   ...translateTestingProviders,
   { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
   provideNativeDateAdapter(),
+  // The student picker's roster, auth and dialog, as in the semester and year specs.
+  ...semestrReportTestingProviders(),
   { provide: TODAY, useValue: () => today },
 ];
 
@@ -51,7 +54,7 @@ describe('TeddyEddieReportComponent — PDF fidelity smoke', () => {
     it(`produces a renderable PDF for "${reportFixture.id}"`, async () => {
       reportFixture.apply(component);
 
-      // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:38).
+      // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:199).
       const definition = capturePdfDefinition(() => component.downloadPDF());
 
       expect(definition).toBeTruthy();

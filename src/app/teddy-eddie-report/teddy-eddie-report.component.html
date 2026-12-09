@@ -1,43 +1,202 @@
-<div class="container pb-5 my-4">
-  <div class="row">
-    <div class="col-12">
-      <app-form-wrapper [sectionTitle]="'basicInformation'">
-        <app-teddy-eddie-form [form]="form"></app-teddy-eddie-form>
-      </app-form-wrapper>
-    </div>
-  </div>
-  <div class="row mt-4">
-    <div class="col-12">
-      <app-section-title [sectionTitle]="'teddyEddie.englishImmersion'"></app-section-title>
+<div class="report">
+  <!--
+    No `(ngSubmit)`, and the download button is `type="button"`: nothing but its click calls
+    `downloadPDF()`, as before the redesign.
+  -->
+  <form [formGroup]="form">
+    <!--
+      Who the report is about. The picker writes `studentName` only (FR-024); the full name itself is
+      edited in "Basic information". This form has no template panel (S-14) and no period.
+    -->
+    @let context = contextSummary();
+    <app-report-context
+      class="form-section"
+      [studentName]="context.studentName"
+      [classLabel]="context.age"
+      [form]="form"
+    >
+      <div class="context-strip">
+        <app-student-picker
+          class="context-column context-column--student"
+          [currentIdentity]="studentIdentity()"
+          (apply)="applyStudentIdentity($event)"
+        ></app-student-picker>
+      </div>
+    </app-report-context>
 
-      <app-teddy-eddie-table
-        [formArray]="teddyEddieArray"
-        [courses]="courses"
-        [courseLevels]="courseLevelTE"
-        [books]="booksToChoosingTE"
-      ></app-teddy-eddie-table>
-    </div>
-  </div>
+    <app-report-section
+      class="form-section"
+      [title]="'basicInformation'"
+      [summary]="basicSummary()"
+      [form]="form"
+    >
+      <div class="field-row">
+        <app-input-text
+          class="field-full"
+          formControlName="studentName"
+          [label]="'nameAndLastNameStudent'"
+        ></app-input-text>
+      </div>
 
-  <div class="row mt-4">
-    <div class="col-12">
-      <app-section-title [sectionTitle]="'teddyEddie.cambridgePath'"></app-section-title>
+      <div class="field-row">
+        <app-date
+          class="field-half"
+          formControlName="date"
+          [label]="'date'"
+          [hint]="'DD.M.RRRR'"
+        ></app-date>
 
-      <app-cambridge-path-table
-        [formArray]="developmentLanguageSkillsArray"
-        [courses]="courses"
-        [languageLevels]="languageLevels"
-        [certificationPurpose]="certificationPurpose"
-        [schoolExams]="schoolExamsTE"
-      ></app-cambridge-path-table>
-    </div>
-  </div>
+        <!-- Writing `age` builds both paths (the `valueChanges` subscription in the component). -->
+        <app-select
+          class="field-half"
+          formControlName="age"
+          [label]="'age'"
+          [itemList]="ageTE"
+        ></app-select>
+      </div>
+    </app-report-section>
 
-  <div class="row generate-btn">
-    <div class="col-12 d-flex justify-content-end">
-      <app-button [translateKey]="'PDF'" (clicked)="downloadPDF()" [icon]="'download'">
-        {{ 'downloadPDF' | translate }}
-      </app-button>
+    @let immersionYears = immersionYearsInReport();
+    <app-report-section
+      class="form-section"
+      [title]="'teddyEddie.englishImmersion'"
+      [summary]="
+        immersionYears === null
+          ? ('teddyEddieForm.summary.noAge' | translate)
+          : ('yearForm.summary.pathYears' | translate: { count: immersionYears })
+      "
+      [form]="form"
+    >
+      @if (teddyEddieArray.length === 0) {
+        <p class="empty-note">{{ 'teddyEddieForm.pathNeedsAge' | translate }}</p>
+      } @else {
+        <!--
+          One card per school year from the chosen age on: the year and the age (read-only, disabled
+          controls) with the "Pomiń w raporcie" switch on top, the three selects under them. Tracked by
+          the row group, so a rebuilt path gets fresh cards bound to the new groups.
+        -->
+        <div class="path-list" formArrayName="teddyEddieArray">
+          @for (row of teddyEddieArray.controls; track row; let i = $index) {
+            <div class="path-card" [formGroupName]="i" [class.row--skipped]="row.get('shouldDeleteRow')?.value">
+              <div class="path-head">
+                <span class="path-year">{{ row.get('schoolYear')?.value }}</span>
+                <span class="path-class">{{ row.get('studentsAge')?.value }}</span>
+                <span class="spacer"></span>
+                <mat-slide-toggle
+                  class="skip-toggle"
+                  labelPosition="before"
+                  formControlName="shouldDeleteRow"
+                  [aria-label]="'yearForm.skipRowNamed' | translate: { row: row.get('schoolYear')?.value }"
+                >
+                  {{ 'yearForm.skipRow' | translate }}
+                </mat-slide-toggle>
+              </div>
+
+              <div class="path-fields">
+                <app-select
+                  formControlName="course"
+                  [label]="'course'"
+                  [appearance]="'compact'"
+                  [itemList]="courses"
+                ></app-select>
+
+                <app-select
+                  formControlName="courseLevel"
+                  [label]="'levelOfCourse'"
+                  [appearance]="'compact'"
+                  [itemList]="courseLevelTE"
+                ></app-select>
+
+                <app-select
+                  formControlName="book"
+                  [label]="'book'"
+                  [appearance]="'compact'"
+                  [itemList]="booksToChoosingTE"
+                ></app-select>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </app-report-section>
+
+    @let cambridgeYears = cambridgeYearsInReport();
+    <app-report-section
+      class="form-section"
+      [title]="'teddyEddieForm.cambridgePath'"
+      [summary]="
+        cambridgeYears === null
+          ? ('teddyEddieForm.summary.noAge' | translate)
+          : ('yearForm.summary.pathYears' | translate: { count: cambridgeYears })
+      "
+      [form]="form"
+    >
+      @if (developmentLanguageSkillsArray.length === 0) {
+        <p class="empty-note">{{ 'teddyEddieForm.pathNeedsAge' | translate }}</p>
+      } @else {
+        <!--
+          The Cambridge path continues after the immersion years, from Klasa 2 SP. The school exam is
+          pre-set and disabled for most classes (`addSchoolExam`, `setDisabledInSchoolExam`): the select
+          shows it disabled, as the old table did.
+        -->
+        <div class="path-list" formArrayName="developmentLanguageSkillsArray">
+          @for (row of developmentLanguageSkillsArray.controls; track row; let i = $index) {
+            <div class="path-card" [formGroupName]="i" [class.row--skipped]="row.get('shouldDeleteRow')?.value">
+              <div class="path-head">
+                <span class="path-year">{{ row.get('schoolYear')?.value }}</span>
+                <span class="path-class">{{ row.get('classInSchool')?.value }}</span>
+                <span class="spacer"></span>
+                <mat-slide-toggle
+                  class="skip-toggle"
+                  labelPosition="before"
+                  formControlName="shouldDeleteRow"
+                  [aria-label]="'yearForm.skipRowNamed' | translate: { row: row.get('schoolYear')?.value }"
+                >
+                  {{ 'yearForm.skipRow' | translate }}
+                </mat-slide-toggle>
+              </div>
+
+              <div class="path-fields">
+                <app-select
+                  formControlName="course"
+                  [label]="'course'"
+                  [appearance]="'compact'"
+                  [itemList]="courses"
+                ></app-select>
+
+                <app-select
+                  formControlName="courseLevel"
+                  [label]="'towardsLevel'"
+                  [appearance]="'compact'"
+                  [itemList]="languageLevels"
+                ></app-select>
+
+                <app-select
+                  formControlName="certificationPurpose"
+                  [label]="'certificationGoal'"
+                  [appearance]="'compact'"
+                  [itemList]="certificationPurpose"
+                ></app-select>
+
+                <app-select
+                  formControlName="schoolExam"
+                  [label]="'schoolExam'"
+                  [appearance]="'compact'"
+                  [itemList]="schoolExamsTE"
+                ></app-select>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </app-report-section>
+
+    <!--
+      Unchanged from before the redesign: `[translateKey]="'PDF'"` and `(clicked)`. The label belongs to
+      `teddy-eddie-pdf-button-label` (S-19); the e2e spec locates the button by the exact name `PDF`.
+    -->
+    <div class="generate-btn">
+      <app-button [translateKey]="'PDF'" [type]="'button'" (clicked)="downloadPDF()" [icon]="'download'"></app-button>
     </div>
-  </div>
+  </form>
 </div>

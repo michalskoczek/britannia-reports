@@ -1,7 +1,8 @@
 @use "../utils/index" as ds;
 
 // Material table styling shared by the Teddy Eddie immersion table and the
-// Cambridge path table.
+// Cambridge path table until `S-11`, which replaced both with card lists. No
+// component includes it now; kept for the next Material table.
 //
 // MUST be included inside a selector that scopes it — never at the root of a
 // stylesheet. The `::ng-deep` block below escapes Angular's component

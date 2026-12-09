@@ -14,8 +14,8 @@ import { LONG_FREE_TEXT, NON_ASCII_STUDENT_NAME } from './hostile-text';
  * so they would only grow that procedure with documents nobody reviews.
  *
  * **Why an untouched form is the floor here, and only here.** This report declares zero validators
- * and its download control is `<app-button (clicked)="downloadPDF()">`
- * (`teddy-eddie-report.component.html:38`) — not a submit button inside a form, and carrying no
+ * and its download control is `<app-button [type]="'button'" (clicked)="downloadPDF()">`
+ * (`teddy-eddie-report.component.html:199`) — not a submit button, the form has no `(ngSubmit)`, and carrying no
  * `[disabled]` binding. So there is no gate at all: opening the tab and clicking download is
  * genuinely reachable. Cambridge and trimester/semester both gate on `form.invalid`, which is why
  * their edge modules start from their validator floor instead. Do not "simplify" those to match
@@ -34,7 +34,7 @@ export const teddyEddieEdgeFixtures: ReportFixture<TeddyEddieReportComponent>[] 
     label: 'Teddy Eddie report with an age picked but every generated row left blank — both tables exist and carry no cell values',
     apply(component: TeddyEddieReportComponent): void {
       // `setTableTE` is the handler the age select is wired to
-      // (`teddy-eddie-report.component.html:5`); the youngest age produces the longest table, so
+      // (through `age.valueChanges`, `teddy-eddie-report.component.ts`); the youngest age produces the longest table, so
       // this is the widest version of the state. Nothing is filled in afterwards: picking an age
       // and scrolling straight past both tables to the download button is one click away from the
       // untouched form above.
@@ -69,10 +69,10 @@ export const teddyEddieEdgeFixtures: ReportFixture<TeddyEddieReportComponent>[] 
       //
       // - The builder reads `additionalComment` and `realizedMaterial`
       //   (`teddy-eddie-report.component.ts:185,199`), but no template binds either — the form is
-      //   `studentName`, `age`, `date` (`teddy-eddie-form.component.html`) plus the two tables.
+      //   `studentName`, `age`, `date` (`teddy-eddie-report.component.html`) plus the two path lists.
       //   Setting them would record a state no teacher can produce.
-      // - The four `<input matInput>` cells in those tables (`schoolYear`, `studentsAge`,
-      //   `classInSchool`, `schoolExam`) are all constructed `disabled` and auto-populated
+      // - The read-only cells of those lists (`schoolYear`, `studentsAge`, `classInSchool`, and
+      //   `schoolExam` for most classes) are all constructed `disabled` and auto-populated
       //   (`:96-111,128-135`), so they are read-outs, not entry points — and `patchValue` skips
       //   disabled controls anyway, so a fixture aiming at them would silently do nothing.
       //
