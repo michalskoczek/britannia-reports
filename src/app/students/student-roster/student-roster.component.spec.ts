@@ -5,7 +5,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Student, StudentDraft, StudentIdentity } from '../../model/student.interface';
@@ -235,7 +235,7 @@ describe('StudentRosterComponent', () => {
       imports: [StudentRosterComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: StudentsService, useValue: service },
         { provide: MatSnackBar, useValue: snackBar },
         { provide: LayoutService, useValue: { isDesktop } },

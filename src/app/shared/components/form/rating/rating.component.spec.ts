@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
@@ -8,21 +8,22 @@ import { RatingComponent, stripScorePrefix, withStudentName } from './rating.com
 
 @Component({
   imports: [RatingComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <app-rating [formControl]="control" [options]="options" label="Pronunciation" [required]="true" />
-    <app-rating [formControl]="other" [options]="options" label="Homework" [studentName]="studentName" />
+    <app-rating [formControl]="control" [options]="options()" label="Pronunciation" [required]="true" />
+    <app-rating [formControl]="other" [options]="options()" label="Homework" [studentName]="studentName()" />
   `,
 })
 class HostComponent {
   public readonly control = new FormControl<string | null>(null, Validators.required);
   public readonly other = new FormControl<string | null>('sentence four');
-  public studentName: string | null = '';
-  public options: RatingOption[] = [
+  public readonly studentName = signal<string | null>('');
+  public readonly options = signal<RatingOption[]>([
     { score: '5', label: 'markFive', value: 'sentence five' },
     { score: '4', label: 'markFour', value: 'sentence four' },
     { score: '3', label: 'markThree', value: 'sentence three' },
     { score: '2', label: 'markTwo', value: 'sentence two' },
-  ];
+  ]);
 }
 
 describe('RatingComponent', () => {
@@ -34,7 +35,8 @@ describe('RatingComponent', () => {
   const radios = (index = 0): HTMLInputElement[] => Array.from(rating(index).querySelectorAll('input'));
   const checked = (index = 0): boolean[] => radios(index).map((radio: HTMLInputElement) => radio.checked);
   const sentence = (index = 0): string => rating(index).querySelector('.sentence')!.textContent!.trim();
-  const hasError = (index = 0): boolean => rating(index).querySelector('.rating-row')!.classList.contains('rating-row--error');
+  const hasError = (index = 0): boolean =>
+    rating(index).querySelector('.rating-row')!.classList.contains('rating-row--error');
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -59,7 +61,7 @@ describe('RatingComponent', () => {
 
   it('shows one button per option with its score', () => {
     const scores: string[] = Array.from(rating().querySelectorAll('.score')).map((label: Element) =>
-      label.textContent!.trim(),
+      label.textContent!.trim()
     );
 
     expect(scores).toEqual(['5', '4', '3', '2']);
@@ -109,7 +111,7 @@ describe('RatingComponent', () => {
     host.control.setValue('sentence five');
     fixture.detectChanges();
 
-    host.options = [{ score: '5', label: 'markFive', value: 'other variant' }, ...host.options.slice(1)];
+    host.options.set([{ score: '5', label: 'markFive', value: 'other variant' }, ...host.options().slice(1)]);
     host.control.setValue('other variant');
     fixture.detectChanges();
 
@@ -178,14 +180,13 @@ describe('RatingComponent', () => {
   it('reads the name for the text in place of the leading X, and only on screen', () => {
     expect(sentence(1)).toBe('X writes good sentences.');
 
-    host.studentName = 'Jaś';
-    fixture.componentRef.changeDetectorRef.markForCheck();
+    host.studentName.set('Jaś');
     fixture.detectChanges();
 
     expect(sentence(1)).toBe('Jaś writes good sentences.');
     expect(host.other.value).toBe('sentence four');
 
-    host.studentName = '   ';
+    host.studentName.set('   ');
     fixture.detectChanges();
 
     expect(sentence(1)).toBe('X writes good sentences.');

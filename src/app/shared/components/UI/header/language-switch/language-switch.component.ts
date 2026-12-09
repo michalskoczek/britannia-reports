@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Language, LanguageService } from '../../../../services/language.service';
 import { SegmentComponent, SegmentSize } from '../../../form/segment/segment.component';
@@ -8,6 +8,7 @@ import { SelectOptions } from '../../../form/select/select-options';
 @Component({
   selector: 'app-language-switch',
   imports: [FormsModule, SegmentComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-segment
       [options]="options"

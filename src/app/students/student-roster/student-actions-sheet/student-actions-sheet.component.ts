@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -13,6 +13,7 @@ export type StudentAction = 'report' | 'edit' | 'delete';
   selector: 'app-student-actions-sheet',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './student-actions-sheet.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './student-actions-sheet.component.scss',
 })
 export class StudentActionsSheetComponent {

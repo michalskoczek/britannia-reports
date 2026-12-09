@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray } from '@angular/forms';
 
 import { SemestrReportComponent } from './semestr-report.component';
@@ -47,7 +46,7 @@ describe('SemestrReportComponent — PDF fidelity smoke', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -105,7 +104,7 @@ describe('SemestrReportComponent — reachable edge states', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -159,7 +158,7 @@ describe('SemestrReportComponent — the submit gate', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -280,7 +279,7 @@ describe('SemestrReportComponent — form model contract', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -382,7 +381,7 @@ describe('SemestrReportComponent — template collect and apply', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -546,7 +545,7 @@ describe('SemestrReportComponent — student identity collect and apply', () => 
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -693,7 +692,7 @@ describe('SemestrReportComponent — the sex-driven mark remap', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -845,7 +844,7 @@ describe('SemestrReportComponent — shared report controls keep the form values
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1025,7 +1024,7 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1217,7 +1216,7 @@ describe('SemestrReportComponent — the identity toggle', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],

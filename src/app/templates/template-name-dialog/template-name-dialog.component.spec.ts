@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { TemplateNameDialogComponent, TemplateNameDialogData } from './template-name-dialog.component';
 
@@ -32,7 +32,7 @@ describe('TemplateNameDialogComponent', () => {
       imports: [TemplateNameDialogComponent],
       providers: [
         ...translateTestingProviders,
-        provideNoopAnimations(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: MAT_DIALOG_DATA, useValue: { save } satisfies TemplateNameDialogData },
         { provide: MatDialogRef, useValue: dialogRef },
       ],

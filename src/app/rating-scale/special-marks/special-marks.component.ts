@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfmake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -16,6 +16,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './special-marks.component.html',
   styleUrls: ['./special-marks.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     MatFormField,

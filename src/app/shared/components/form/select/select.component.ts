@@ -1,10 +1,20 @@
-import { Component, computed, inject, input, OnDestroy, OnInit, output } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  inject,
+  input,
+  OnDestroy,
+  OnInit,
+  output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatOption, MatOptionSelectionChange, ErrorStateMatcher } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription, takeUntil } from 'rxjs';
 import { SelectOptions } from './select-options';
 
 /**
@@ -28,6 +38,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
   imports: [MatFormField, MatError, MatLabel, MatOption, MatSelect, TranslatePipe, ReactiveFormsModule],
   templateUrl: './select.component.html',
   styleUrl: './select.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.select--plain]': "appearance() === 'plain'" },
 })
 export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy {
@@ -68,7 +79,9 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
   protected readonly control = new FormControl<any>(null);
   protected readonly errorStateMatcher: ErrorStateMatcher;
 
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
+  private parentEvents: Subscription | null = null;
   private onChange: (value: any) => void = () => {};
   private onTouched: () => void = () => {};
 
@@ -94,6 +107,8 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
 
   registerOnChange(fn: (value: any) => void): void {
     this.onChange = fn;
+    // Called once the forms directive has its control, and again if it gets another one.
+    this.watchParentControl();
   }
 
   registerOnTouched(fn: () => void): void {
@@ -117,5 +132,19 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
 
   protected onClosed(): void {
     this.onTouched();
+  }
+
+  /**
+   * The red error is the parent control's state, which this OnPush view does not read in its own
+   * template. A write from outside — a picked student, an applied template — reaches the control
+   * through `writeValue` and changes that state without any event here, so mark the view for check
+   * on every event of the parent control.
+   */
+  private watchParentControl(): void {
+    this.parentEvents?.unsubscribe();
+    this.parentEvents =
+      this.ngControl?.control?.events
+        .pipe(takeUntil(this.destroy$))
+        .subscribe(() => this.changeDetector.markForCheck()) ?? null;
   }
 }

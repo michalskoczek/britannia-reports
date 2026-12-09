@@ -10,6 +10,7 @@ import {
   Signal,
   signal,
   WritableSignal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -24,7 +25,10 @@ import { SelectComponent } from '../../shared/components/form/select/select.comp
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { FAILURE_KEYS } from '../template-failure-keys';
-import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
+import {
+  TemplateNameDialogComponent,
+  TemplateNameDialogData,
+} from '../template-name-dialog/template-name-dialog.component';
 import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
 
 /** The label a field is listed under in the confirmation dialog. */
@@ -49,6 +53,7 @@ const SNACKBAR_DURATION_MS = 4000;
   templateUrl: './template-panel.component.html',
   styleUrl: './template-panel.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, MatIcon, MatTooltip, SelectComponent, ButtonComponent],
 })
 export class TemplatePanelComponent implements OnInit {
@@ -96,7 +101,7 @@ export class TemplatePanelComponent implements OnInit {
    * select's `translate` pipe returns verbatim, as the picker's student names.
    */
   protected readonly options: Signal<SelectOptions<string>[]> = computed<SelectOptions<string>[]>(() =>
-    this.templates().map((template: ReportTemplate) => ({ label: template.name, value: template.id })),
+    this.templates().map((template: ReportTemplate) => ({ label: template.name, value: template.id }))
   );
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
@@ -143,7 +148,7 @@ export class TemplatePanelComponent implements OnInit {
    */
   protected async choose(templateId: string | null): Promise<void> {
     const template: ReportTemplate | undefined = this.templates().find(
-      (candidate: ReportTemplate) => candidate.id === templateId,
+      (candidate: ReportTemplate) => candidate.id === templateId
     );
 
     if (template !== undefined && (await this.applyTemplate(template))) {

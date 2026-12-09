@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 // @ts-expect-error pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -20,7 +20,8 @@ import {
   certificationPurposeOnThisYear,
   examsRecommendationsInTable,
   markEvaluations,
-  parentDecisionValues, readinessToContinueOnNextLevelOptions,
+  parentDecisionValues,
+  readinessToContinueOnNextLevelOptions,
   recommendationsInNextYear,
 } from '../shared/year-report/year-report-static-data';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,6 +65,7 @@ pdfMake.vfs = pdfFonts.vfs;
   templateUrl: './year-report.component.html',
   styleUrls: ['./year-report.component.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
@@ -117,11 +119,11 @@ export class YearReportComponent implements OnInit {
   public schoolExam: string[] = schoolExam;
 
   public parentDecisionValues: { label: string; value: string }[] = parentDecisionValues;
-  public certificationPurposeOnThisYear: { label: string; value: string }[] =
-    certificationPurposeOnThisYear;
+  public certificationPurposeOnThisYear: { label: string; value: string }[] = certificationPurposeOnThisYear;
   public markEvaluations: { label: string; value: string }[] = markEvaluations;
   public recommendationsInNextYear: { label: string; value: string }[] = recommendationsInNextYear;
-  public readinessToContinueOnNextLevelOptions: { label: string; value: string }[] = readinessToContinueOnNextLevelOptions;
+  public readinessToContinueOnNextLevelOptions: { label: string; value: string }[] =
+    readinessToContinueOnNextLevelOptions;
 
   public readonly examsRecommendations: { label: string; value: string }[] = examsRecommendationsInTable;
 
@@ -135,9 +137,10 @@ export class YearReportComponent implements OnInit {
    * `form.value.class.value`, and `year-report.fixture.ts` records that. `app-select` binds
    * `item.value`, so the option's value here is the object itself, not its `value` field.
    */
-  protected readonly classOptions: SelectOptions<{ label: string; value: string }>[] = classes.map(
-    (classItem) => ({ label: classItem.label, value: classItem })
-  );
+  protected readonly classOptions: SelectOptions<{ label: string; value: string }>[] = classes.map((classItem) => ({
+    label: classItem.label,
+    value: classItem,
+  }));
 
   protected readonly detailColumns: string[] = ['topic', 'toChoose', 'deleteLine'];
 
@@ -227,10 +230,7 @@ export class YearReportComponent implements OnInit {
       return r.value === classValue;
     });
 
-    const shortClassesInSchool: string[] = this.classesInSchool.slice(
-      this.indexClass,
-      this.classesInSchool.length
-    );
+    const shortClassesInSchool: string[] = this.classesInSchool.slice(this.indexClass, this.classesInSchool.length);
 
     const clearFormArray = (formArray: FormArray) => {
       while (formArray.length !== 0) {
@@ -473,13 +473,13 @@ export class YearReportComponent implements OnInit {
         {
           text: [
             {
-            text: 'Fast',
-            bold: true,
-            fontSize: 9,
+              text: 'Fast',
+              bold: true,
+              fontSize: 9,
             },
             {
-            text: ' — ścieżka egzaminacyjna przyspieszonego rozwoju językowego',
-            fontSize: 9,
+              text: ' — ścieżka egzaminacyjna przyspieszonego rozwoju językowego',
+              fontSize: 9,
             },
           ],
         },
@@ -504,11 +504,12 @@ export class YearReportComponent implements OnInit {
               text: 'Steady',
               bold: true,
               fontSize: 9,
-            },         {
+            },
+            {
               text: ' — ścieżka egzaminacyjna stabilnego rozwoju językowego',
               fontSize: 9,
             },
-          ]
+          ],
         },
         { text: '\n', fontSize: 4 },
         this.isAdditionalComment(),
@@ -702,7 +703,7 @@ export class YearReportComponent implements OnInit {
         {
           text: `${formValue.readinessToContinueOnNextLevel}`,
         },
-      ])
+      ]);
     }
 
     if (!formValue.examRecommendationInTableDelete) {
@@ -743,7 +744,6 @@ export class YearReportComponent implements OnInit {
         },
       ]);
     }
-
 
     return arrDetails;
   }

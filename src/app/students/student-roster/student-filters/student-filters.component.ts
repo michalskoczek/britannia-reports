@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, ChangeDetectionStrategy } from '@angular/core';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ClassCount } from '../../../helper/students/filter-students';
@@ -8,6 +8,7 @@ import { ClassCount } from '../../../helper/students/filter-students';
   selector: 'app-student-filters',
   imports: [MatIcon, TranslatePipe],
   templateUrl: './student-filters.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './student-filters.component.scss',
 })
 export class StudentFiltersComponent {

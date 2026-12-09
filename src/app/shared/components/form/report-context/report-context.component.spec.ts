@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -6,6 +6,7 @@ import { ReportContextComponent } from './report-context.component';
 
 @Component({
   imports: [ReportContextComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-report-context
       [studentName]="studentName()"
@@ -120,9 +121,12 @@ describe('ReportContextComponent', () => {
     fixture.detectChanges();
     collapse();
 
-    const missing = (): number => (fixture.debugElement.children[0].componentInstance as unknown as {
-      missing: () => number;
-    }).missing();
+    const missing = (): number =>
+      (
+        fixture.debugElement.children[0].componentInstance as unknown as {
+          missing: () => number;
+        }
+      ).missing();
 
     expect(missing()).toBe(2);
     expect(line()!.querySelector('.missing')).not.toBeNull();

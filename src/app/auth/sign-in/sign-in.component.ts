@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal, Signal, WritableSignal } from '@angular/core';
+import { Component, computed, inject, signal, Signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../../shared/components/button/button.component';
@@ -47,6 +47,7 @@ const FAILURE_TITLES: Readonly<Record<FailureKey, string>> = {
   templateUrl: './sign-in.component.html',
   styleUrl: './sign-in.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ButtonComponent, TranslatePipe],
 })
 export class SignInComponent {
@@ -138,9 +139,7 @@ export class SignInComponent {
       console.error('Google sign-in did not complete', error);
 
       this.attemptFailure.set(
-        code !== undefined && POPUP_BLOCKED.includes(code)
-          ? 'auth.popupBlocked'
-          : 'auth.verificationFailed',
+        code !== undefined && POPUP_BLOCKED.includes(code) ? 'auth.popupBlocked' : 'auth.verificationFailed'
       );
     } finally {
       this.pending.set(false);

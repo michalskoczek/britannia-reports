@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { InputTextComponent } from './input-text.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -12,9 +13,8 @@ describe('InputTextComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [InputTextComponent],
-      providers: [...translateTestingProviders]
-    })
-    .compileComponents();
+      providers: [...translateTestingProviders],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(InputTextComponent);
     component = fixture.componentInstance;
@@ -29,6 +29,7 @@ describe('InputTextComponent', () => {
 @Component({
   standalone: true,
   imports: [ReactiveFormsModule, InputTextComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <form [formGroup]="form">
       <app-input-text formControlName="score" [type]="'number'"></app-input-text>
@@ -65,9 +66,7 @@ describe('InputTextComponent — value type by input type', () => {
   });
 
   it('writes a number for type="number" and a string for type="text"', () => {
-    const [numberInput, textInput]: HTMLInputElement[] = Array.from(
-      fixture.nativeElement.querySelectorAll('input')
-    );
+    const [numberInput, textInput]: HTMLInputElement[] = Array.from(fixture.nativeElement.querySelectorAll('input'));
 
     numberInput.value = '85';
     numberInput.dispatchEvent(new Event('input'));
@@ -77,5 +76,70 @@ describe('InputTextComponent — value type by input type', () => {
 
     expect(fixture.componentInstance.form.controls.score.value).toBe(85);
     expect(fixture.componentInstance.form.controls.note.value).toBe('85');
+  });
+});
+
+@Component({
+  imports: [ReactiveFormsModule, InputTextComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <form [formGroup]="form">
+      <app-input-text formControlName="field"></app-input-text>
+    </form>
+  `,
+})
+class ParentWriteInputTextComponentHostComponent {
+  form = new FormGroup({ field: new FormControl<unknown>(null, Validators.required) });
+}
+
+/**
+ * The red error comes from the parent control, and Material recomputes it only when this OnPush
+ * control's view is checked. A value the parent writes (a picked student, an applied template)
+ * reaches the control through `writeValue`, outside any event of its own, so the control must
+ * still refresh. The host leaves out `[required]` on purpose: with it the inner control's own
+ * validator changes status and hides the gap; the semester form's `name` field has none.
+ */
+describe('InputTextComponent — error state after a parent write', () => {
+  let fixture: ComponentFixture<ParentWriteInputTextComponentHostComponent>;
+
+  const isInvalid = (): boolean =>
+    fixture.nativeElement.querySelector('mat-form-field').classList.contains('mat-form-field-invalid');
+
+  /** The parent was checked for its own reason, as after a click elsewhere in the report. */
+  const checkParent = (): void => {
+    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ParentWriteInputTextComponentHostComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ParentWriteInputTextComponentHostComponent);
+    fixture.componentInstance.form.controls.field.markAsTouched();
+    fixture.detectChanges();
+  });
+
+  it('clears the error when the parent fills a touched empty field', () => {
+    expect(isInvalid()).toBeTrue();
+
+    fixture.componentInstance.form.controls.field.setValue('Ala');
+    checkParent();
+
+    expect(isInvalid()).toBeFalse();
+  });
+
+  it('shows the error when the parent empties a touched field', () => {
+    fixture.componentInstance.form.controls.field.setValue('Ala');
+    checkParent();
+    fixture.componentInstance.form.controls.field.setValue(null);
+    checkParent();
+
+    expect(isInvalid()).toBeTrue();
   });
 });

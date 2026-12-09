@@ -1,7 +1,6 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 
 import { semestrReportTestingProviders } from '../semestr-report-testing';
 import { translateTestingProviders } from '../translate-testing';
@@ -53,7 +52,7 @@ function captureSuite<TComponent>(
         // these providers.
         providers: [
           ...translateTestingProviders,
-          provideNoopAnimations(),
+          { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
           provideNativeDateAdapter(),
           ...semestrReportTestingProviders(),
         ],

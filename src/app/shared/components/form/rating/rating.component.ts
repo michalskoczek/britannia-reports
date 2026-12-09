@@ -1,5 +1,16 @@
-import { Component, computed, inject, input, Signal, signal } from '@angular/core';
-import { ControlValueAccessor, NgControl } from '@angular/forms';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  Signal,
+  signal,
+  WritableSignal,
+} from '@angular/core';
+import { AbstractControl, ControlValueAccessor, NgControl } from '@angular/forms';
+import { startWith, Subscription } from 'rxjs';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RatingOption } from './rating-option';
 
@@ -28,6 +39,7 @@ export function withStudentName(text: string, name: string): string {
   selector: 'app-rating',
   imports: [TranslatePipe],
   templateUrl: './rating.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './rating.component.scss',
 })
 export class RatingComponent implements ControlValueAccessor {
@@ -49,10 +61,19 @@ export class RatingComponent implements ControlValueAccessor {
 
   /** Undefined when the value matches no option, e.g. a blank form. */
   protected readonly selected: Signal<RatingOption | undefined> = computed(() =>
-    this.options().find((option: RatingOption) => option.value === this.value()),
+    this.options().find((option: RatingOption) => option.value === this.value())
   );
 
+  /**
+   * Like `app-select`: only after the teacher touched or changed it, so a blank form is not all red.
+   * A signal fed by the control's `events`, because the control's status is not one and `OnPush`
+   * would not see a status or touched change made outside this component.
+   */
+  protected readonly isError: WritableSignal<boolean> = signal(false);
+
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  private controlEvents: Subscription | null = null;
 
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
@@ -61,6 +82,8 @@ export class RatingComponent implements ControlValueAccessor {
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
     }
+
+    this.destroyRef.onDestroy(() => this.controlEvents?.unsubscribe());
   }
 
   public writeValue(value: string | null): void {
@@ -69,6 +92,8 @@ export class RatingComponent implements ControlValueAccessor {
 
   public registerOnChange(fn: (value: string) => void): void {
     this.onChange = fn;
+    // Called once the forms directive has its control, and again if it gets another one.
+    this.watchControl(this.ngControl?.control ?? null);
   }
 
   public registerOnTouched(fn: () => void): void {
@@ -77,16 +102,6 @@ export class RatingComponent implements ControlValueAccessor {
 
   public setDisabledState(isDisabled: boolean): void {
     this.disabled.set(isDisabled);
-  }
-
-  /**
-   * Like `app-select`: only after the teacher touched or changed it, so a blank form is not all red.
-   * Read on every change-detection pass because the control's status is not a signal.
-   */
-  protected isError(): boolean {
-    const control = this.ngControl?.control;
-
-    return !!control && control.invalid && (control.touched || control.dirty);
   }
 
   protected select(value: string): void {
@@ -101,5 +116,20 @@ export class RatingComponent implements ControlValueAccessor {
     if (!group.contains(event.relatedTarget as Node | null)) {
       this.onTouched();
     }
+  }
+
+  private watchControl(control: AbstractControl | null): void {
+    this.controlEvents?.unsubscribe();
+    this.controlEvents = null;
+
+    if (control === null) {
+      this.isError.set(false);
+
+      return;
+    }
+
+    this.controlEvents = control.events
+      .pipe(startWith(null))
+      .subscribe(() => this.isError.set(control.invalid && (control.touched || control.dirty)));
   }
 }

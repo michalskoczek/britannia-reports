@@ -1,6 +1,6 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import {
   provideMissingTranslationHandler,
@@ -13,6 +13,7 @@ import { BlankUntilLoadedHandler } from './blank-until-loaded.handler';
 
 @Component({
   imports: [TranslatePipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `{{ 'auth.signInTitle' | translate }}|{{ 'Jan Kowalski' | translate }}`,
 })
 class HostComponent {}
@@ -31,7 +32,7 @@ describe('BlankUntilLoadedHandler', () => {
     TestBed.configureTestingModule({
       imports: [HostComponent],
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withXhr()),
         provideHttpClientTesting(),
         provideTranslateService({
           lang: 'pl',

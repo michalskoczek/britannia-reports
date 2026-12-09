@@ -16,19 +16,20 @@
     "lint": "ng lint"
   },
   "private": true,
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
   "dependencies": {
-    "@angular/animations": "~21.2.27",
-    "@angular/cdk": "^21.2.14",
-    "@angular/common": "^21.2.27",
-    "@angular/compiler": "^21.2.27",
-    "@angular/core": "^21.2.27",
-    "@angular/fire": "^21.0.0",
-    "@angular/forms": "~21.2.27",
-    "@angular/material": "^21.2.14",
-    "@angular/material-moment-adapter": "^21.2.14",
-    "@angular/platform-browser": "~21.2.27",
-    "@angular/platform-browser-dynamic": "~21.2.27",
-    "@angular/router": "~21.2.27",
+    "@angular/cdk": "^22.3.2",
+    "@angular/common": "^22.3.2",
+    "@angular/compiler": "^22.3.2",
+    "@angular/core": "^22.3.2",
+    "@angular/fire": "^22.0.0",
+    "@angular/forms": "~22.3.2",
+    "@angular/material": "^22.3.2",
+    "@angular/material-moment-adapter": "^22.3.2",
+    "@angular/platform-browser": "~22.3.2",
+    "@angular/router": "~22.3.2",
     "@ngx-translate/core": "^18.1.0",
     "@ngx-translate/http-loader": "^18.1.0",
     "bootstrap": "^5.3.3",
@@ -40,16 +41,17 @@
     "zone.js": "^0.16.3"
   },
   "devDependencies": {
-    "@angular/build": "^21.2.31",
-    "@angular/cli": "~21.2.31",
-    "@angular/compiler-cli": "^21.2.27",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "~22.3.0",
+    "@angular/compiler-cli": "^22.3.2",
     "@eslint/js": "~9.39.4",
     "@firebase/rules-unit-testing": "^5.0.1",
     "@playwright/cli": "^0.1.19",
     "@playwright/test": "^1.63.0",
     "@types/jasmine": "~4.3.0",
-    "angular-eslint": "~21.4.0",
+    "angular-eslint": "~22.8.0",
     "eslint": "^9.28.0",
+    "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~4.5.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.1.0",
@@ -58,7 +60,7 @@
     "karma-jasmine-html-reporter": "~2.0.0",
     "lefthook": "^2.1.10",
     "prettier": "3.8.3",
-    "typescript": "~5.9.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }

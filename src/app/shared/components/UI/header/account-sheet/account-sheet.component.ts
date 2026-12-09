@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { MAT_BOTTOM_SHEET_DATA, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,6 +17,7 @@ export interface AccountSheetData {
   selector: 'app-account-sheet',
   imports: [MatIcon, TranslatePipe, LanguageSwitchComponent],
   templateUrl: './account-sheet.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './account-sheet.component.scss',
 })
 export class AccountSheetComponent {

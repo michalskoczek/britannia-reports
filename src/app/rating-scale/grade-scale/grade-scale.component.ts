@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { ELEMENT_DATA, TableElement } from '../table-elements';
   imports: [MatIcon, TranslatePipe],
   templateUrl: './grade-scale.component.html',
   styleUrl: './grade-scale.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.inline]': 'inline()' },
 })
 export class GradeScaleComponent {

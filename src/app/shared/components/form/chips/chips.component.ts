@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, Signal, signal } from '@angular/core';
+import { Component, computed, inject, input, Signal, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { SelectOptions } from '../select/select-options';
@@ -16,6 +16,7 @@ let nextId = 0;
   selector: 'app-chips',
   imports: [TranslatePipe],
   templateUrl: './chips.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './chips.component.scss',
 })
 export class ChipsComponent implements ControlValueAccessor {
@@ -32,8 +33,8 @@ export class ChipsComponent implements ControlValueAccessor {
 
   protected readonly items: Signal<SelectOptions<string>[]> = computed(() =>
     this.options().map((item: SelectOptions<string> | string) =>
-      typeof item === 'string' ? { label: item, value: item } : item,
-    ),
+      typeof item === 'string' ? { label: item, value: item } : item
+    )
   );
 
   /** Always a list inside the component; single mode holds at most one entry. */

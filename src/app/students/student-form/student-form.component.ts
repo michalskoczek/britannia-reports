@@ -1,4 +1,4 @@
-import { Component, input, InputSignal } from '@angular/core';
+import { Component, input, InputSignal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '@ngx-translate/core';
 import { StudentIdentity } from '../../model/student.interface';
@@ -68,6 +68,7 @@ export const resetStudentForm = (form: FormGroup<StudentFormControls>): void => 
   templateUrl: './student-form.component.html',
   styleUrl: './student-form.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, InputTextComponent, SegmentComponent, SelectComponent],
 })
 export class StudentFormComponent {

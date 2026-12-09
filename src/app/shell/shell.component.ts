@@ -1,4 +1,14 @@
-import { Component, inject, OnDestroy, OnInit, Signal, signal, viewChild, WritableSignal } from '@angular/core';
+import {
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  Signal,
+  signal,
+  viewChild,
+  WritableSignal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NgComponentOutlet } from '@angular/common';
 import { Tab } from '../model/tab.interface';
 import { TabData } from '../shared/static-data/tab-data';
@@ -21,6 +31,7 @@ const SEMESTER_TAB_ID = 'semester-report';
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReportNavComponent, NgComponentOutlet],
 })
 export class ShellComponent implements OnInit, OnDestroy {

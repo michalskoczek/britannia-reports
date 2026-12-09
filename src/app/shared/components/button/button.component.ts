@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
@@ -10,6 +10,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
   selector: 'app-button',
   imports: [MatButton, TranslatePipe, MatIcon, MatProgressSpinner],
   templateUrl: './button.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './button.component.scss',
 })
 export class ButtonComponent {

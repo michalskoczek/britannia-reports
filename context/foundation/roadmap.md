@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-08
+updated: 2026-12-09
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -52,7 +52,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-07 | `sign-in-redesign`           | sign in on the new screen on any device                                           | S-06          | FR-001, FR-004, FR-018, FR-019        | done        |
 | S-08 | `report-form-components`     | (enabling) the shared report controls exist: choice cards, chips, rating          | S-06          | FR-014, FR-019                        | done |
 | S-09 | `semester-report-redesign`   | write a semester report in the new layout                                         | S-08          | FR-014, FR-019                        | done |
-| F-04 | `angular-22-upgrade`         | (foundation) the app runs on the newest Angular 22 with matching dependencies      | S-09          | MS-02                                 | proposed |
+| F-04 | `angular-22-upgrade`         | (foundation) the app runs on the newest Angular 22 with matching dependencies      | S-09          | MS-02                                 | in-progress |
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | proposed |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | proposed |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | proposed |
@@ -80,7 +80,7 @@ The streams show reading order, not parallel work. The slices share styles, tran
 
 What is already in place in the codebase as of 2026-12-02.
 
-- **Frontend:** present — Angular 21 (20 until F-03, 2026-12-03) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
+- **Frontend:** present — Angular 22 (20 until F-03, 2026-12-03; 21 until F-04, 2026-12-09) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
 - **Backend / API:** absent by design — client-only app.
 - **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); template updates are denied to everyone, the owner included.
 - **Auth:** present — Google sign-in, allowlist, route guards (`src/app/auth/`).
@@ -115,7 +115,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** it touches every screen at once, and TypeScript moves to 6.0. It comes between slices so that a regression cannot be confused with a redesign change. Reference PDFs must be captured before the first step. Issue #114.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Slices
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { translateTestingProviders } from '../../../testing/translate-testing';
@@ -7,6 +7,7 @@ import { ChipsComponent } from './chips.component';
 
 @Component({
   imports: [ChipsComponent, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-chips [formControl]="many" [options]="names" [multiple]="true" label="Teachers" />
     <app-chips [formControl]="one" [options]="types" ariaLabel="Exam type" [required]="true" />

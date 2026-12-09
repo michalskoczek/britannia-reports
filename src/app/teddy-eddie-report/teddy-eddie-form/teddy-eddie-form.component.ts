@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 
@@ -11,6 +11,7 @@ import { DateComponent } from '../../shared/components/form/date/date.component'
   selector: 'app-teddy-eddie-form',
   imports: [ReactiveFormsModule, InputTextComponent, SelectComponent, DateComponent],
   templateUrl: './teddy-eddie-form.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './teddy-eddie-form.component.scss',
 })
 export class TeddyEddieFormComponent implements OnInit, OnDestroy {
