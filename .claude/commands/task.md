@@ -53,4 +53,12 @@ to the change folder, give me the exact command to paste, and stop until I answe
 9. **Archive after the merge.** When I say the PR is merged, do not ask: switch to
    `chore/$ARGUMENTS-archive-<slug>` from `origin/develop`, run `/10x-archive <slug>`, and open
    its PR into `develop` (Conventional Commits title, `Refs #$ARGUMENTS`, any archive warnings).
-   Stop there: merging is mine.
+   Then write the task note in Notion, without asking: one page in the "Notatki z zadań" database
+   (data source `collection://4315c700-cb03-81ee-97e3-000bf23a3db1`, under Praca / Britannia /
+   Britannia Reports). Do not read or change other Notion pages. Write it in Polish, from the
+   change folder, the review and the PR body, with these sections: Co zrobione, Decyzje,
+   Weryfikacja, Błędy i znane problemy, Co można ulepszyć, Pomysły na przyszłość, Linki. Set the
+   properties: Zadanie (`#<issue> <roadmap id>: <short title>`), Issue, Roadmapa, Typ, PR,
+   Zakończone, and tick "Pomysły na przyszłość" or "Znane problemy" when those sections are not
+   empty. Never put secrets, keys or student data in the note. If Notion is not available, say
+   so and give me the note in the chat instead. Stop there: merging is mine.

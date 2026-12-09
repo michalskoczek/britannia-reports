@@ -45,12 +45,12 @@ a number = take that issue if its prerequisites allow it).
    the same session. A message to a working session waits until its current work ends, so never
    send it twice. When the PR is open, move the card to In review.
 5. **After the user merges.** Confirm the staging deploy of the feature PR succeeded (a PR that
-   changes only `context/` or `docs/`, such as the archive PR, starts no deploy), and check that
-   the session opened the archive PR (`/task` step 9). Then move the card to Na stagingu. Merging
-   to `develop` does not close the issue, so leave it open. Remind the user about a client demo
-   after S-07, S-14 and S-16. Run **Clean up the disk** for this card. Then stop: suggest running
-   `/orchestrate` for the next card in a new chat. The board, the PRs and the roadmap hold the
-   whole state, so nothing is lost.
+   changes only `context/` or `docs/`, such as the archive PR, starts no deploy), and check that the
+   session opened the archive PR and wrote the Notion note (`/task` step 9). Then move the card to
+   Na stagingu. Merging to `develop` does not close the issue, so leave it open. Remind the user
+   about a client demo after S-07, S-14 and S-16. Run **Clean up the disk** for this card. Then
+   stop: suggest running `/orchestrate` for the next card in a new chat. The board, the PRs and the
+   roadmap hold the whole state, so nothing is lost.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
 
