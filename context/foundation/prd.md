@@ -28,7 +28,7 @@ Brownfield change to an existing Angular web app: turn a stateless public PDF-fo
 
 **Key architecture.** Single-page Angular application, fully standalone — there is no `AppModule`; `src/main.ts` calls `bootstrapApplication(AppComponent, appConfig)` with providers in `src/app/app.config.ts`. Served over Firebase Hosting. No backend persistence layer for app data (auth, students, templates) at present. PDFs are produced client-side from form input; nothing is retained between sessions.
 
-**Tech stack.** Angular 21.2, Angular Material + Angular CDK, ngx-translate v18 (Polish / English i18n; provider-based API — `provideTranslateService` / `provideTranslateHttpLoader`), Bootstrap 5, moment + `@angular/material-moment-adapter` (locale `pl-PL`, date display `DD.MM.YYYY`), pdfmake (PDF generation), TypeScript throughout.
+**Tech stack.** Angular 22.3, Angular Material + Angular CDK, ngx-translate v18 (Polish / English i18n; provider-based API — `provideTranslateService` / `provideTranslateHttpLoader`), Bootstrap 5, moment + `@angular/material-moment-adapter` (locale `pl-PL`, date display `DD.MM.YYYY`), pdfmake (PDF generation), TypeScript throughout.
 
 **Deployment surface.** Firebase Hosting is live, not merely tooling on disk: `firebase.json` (`hosting.public` → `dist/browser`) and `.firebaserc` (project `britannia-reports`) are committed, and the app serves at https://britannia-reports.web.app. Deploys ship from the `master` branch (since 2026-11-07; earlier from `dev`). See `context/foundation/infrastructure.md` for the verified deploy story.
 

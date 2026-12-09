@@ -80,7 +80,7 @@ The streams show reading order, not parallel work. The slices share styles, tran
 
 What is already in place in the codebase as of 2026-12-02.
 
-- **Frontend:** present — Angular 21 (20 until F-03, 2026-12-03) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
+- **Frontend:** present — Angular 22 (20 until F-03, 2026-12-03; 21 until F-04, 2026-12-09) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
 - **Backend / API:** absent by design — client-only app.
 - **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); template updates are denied to everyone, the owner included.
 - **Auth:** present — Google sign-in, allowlist, route guards (`src/app/auth/`).

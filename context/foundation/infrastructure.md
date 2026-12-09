@@ -7,7 +7,7 @@ runner_up: Cloudflare (Pages + D1 + Access)
 context_type: mvp
 tech_stack:
   language: TypeScript
-  framework: Angular 21 (standalone, SPA)
+  framework: Angular 22 (standalone, SPA)
   runtime: browser (static SPA bundle, output dist/browser)
 ---
 
@@ -17,7 +17,7 @@ Verified against the live project with `firebase-tools` v15.x, not inferred from
 
 - **Hosting: LIVE.** Site `britannia-reports`, URL https://britannia-reports.web.app. Deploys are made from the `master` branch (since 2026-11-07; earlier from `dev`, then `10xdevs`). The "first deployment" framing elsewhere in this document is obsolete.
 - **Build output is `dist/browser`.** `angular.json` sets `outputPath: { base: "dist" }`; `@angular/build:application` appends the `browser` subdirectory. `firebase.json` already points `hosting.public` at `dist/browser` and is **correct as written** — see the Unknown Unknowns note below for the trap this document previously got backwards.
-- **Codebase is Angular 21.2 (since 2026-12-03, F-03), fully standalone.** `bootstrapApplication` in `src/main.ts` + `appConfig` in `src/app/app.config.ts`. There is no `AppModule` and no NgModule anywhere in `src/app/`.
+- **Codebase is Angular 22.3 (since 2026-12-09, F-04; Angular 21.2 from 2026-12-03, F-03), fully standalone. Node `^22.22.3 || ^24.15.0 || >=26`.** `bootstrapApplication` in `src/main.ts` + `appConfig` in `src/app/app.config.ts`. There is no `AppModule` and no NgModule anywhere in `src/app/`.
 - **Firestore: LIVE, empty, locked (created 2026-07-23).** `(default)` database, `FIRESTORE_NATIVE`, `STANDARD` edition. **`Location: eur3`** (Europe multi-region) — the recorded decision is now executed and is a one-way door; changing it means a new database and a data migration. Verify with `npx firebase firestore:databases:get "(default)"`. `firestore.rules` at the repo root is the live ruleset; `firebase.json` carries a top-level `firestore.rules` pointer so `firebase deploy --only firestore:rules` has a source. Delete protection and point-in-time recovery are both **disabled** (Spark defaults).
 
   **One collection since `S-01` (2026-07-28): `allowedUsers`.** The FR-003 teacher allowlist — document id is the user's lowercased Google address, the only field is `role` (`teacher` | `director`). Seeding is a human action in the Console; `docs/teacher-allowlist-runbook.md` is the procedure. Its rule is the project's first conditional one: readable only by the verified account the document names, writable by nobody. Everything else still falls through to deny-all.

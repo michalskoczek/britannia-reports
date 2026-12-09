@@ -373,12 +373,12 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [x] 5.1 `npm run test:rules` passes
-- [x] 5.2 The e2e suite passes on emulators
+- [x] 5.1 `npm run test:rules` passes — 25284ca
+- [x] 5.2 The e2e suite passes on emulators — 25284ca
 
 #### Manual
 
-- [x] 5.3 All eight PDF pairs compared with the §6 checklist, no visible differences
+- [x] 5.3 All eight PDF pairs compared with the §6 checklist, no visible differences — 25284ca
 
 #### PDF fidelity check
 
@@ -392,5 +392,5 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 6.1 No living document names Angular 21 as current
-- [ ] 6.2 `npm run lint` passes
+- [x] 6.1 No living document names Angular 21 as current
+- [x] 6.2 `npm run lint` passes
