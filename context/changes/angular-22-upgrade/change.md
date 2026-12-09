@@ -1,7 +1,7 @@
 ---
 change_id: angular-22-upgrade
 title: Upgrade Angular and its dependencies to the newest Angular 22
-status: planned
+status: implementing
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null
@@ -28,5 +28,22 @@ Acceptance criteria (from the issue):
 Guardrail: PDF fidelity check (output must not change). Reference PDFs are captured before the first upgrade step.
 
 Plan approved 2026-12-09.
+
+## Baseline before the upgrade (Phase 1, 2026-12-09)
+
+On unmodified code: Angular 21.2.27, Node 22.22.3, Windows, `pl-PL` locale.
+
+- "Before" PDFs: `npm run test:capture`, headed Chrome 158, 8 of 8 rendered. Copied outside the repo to
+  `side-session-notes/local_f6fff097-b328-4a5e-841f-527b4f3bcf32/angular-22-before-pdfs/`. Sizes in bytes:
+  cambridge-maximal 47356, cambridge-minimal 43229, semestr-maximal 47850, semestr-minimal 43865,
+  teddy-eddie-maximal 76420, teddy-eddie-minimal 73160, year-maximal 67902, year-minimal 64639.
+- `npm run lint`: pass.
+- `npx tsc --noEmit` (root, app, spec): pass.
+- `npm run build` (production): pass. Initial total 4.33 MB raw, 1.14 MB estimated transfer
+  (main 3.88 MB / 1.08 MB, styles 332.43 kB / 30.92 kB, polyfills 35.88 kB / 11.64 kB).
+  Warnings already present: 12 component style budgets over 2 kB, and non-ESM `moment`,
+  `moment/locale/pl`, `pdfmake/build/pdfmake`, `pdfmake/build/vfs_fonts`.
+- Development and staging builds: pass.
+- Unit tests (`npm test -- --watch=false --browsers=ChromeHeadless`): 486 of 486 pass.
 
 After the last phase continue with `/task 114` from step 5.

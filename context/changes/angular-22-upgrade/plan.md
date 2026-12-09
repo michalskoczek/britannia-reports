@@ -268,8 +268,8 @@ No data changes. Rollback is a revert of the PR.
 
 #### Automated
 
-- [ ] 1.1 Eight "before" PDFs exist outside the repo
-- [ ] 1.2 Baseline lint, type check, build and unit tests recorded
+- [x] 1.1 Eight "before" PDFs exist outside the repo
+- [x] 1.2 Baseline lint, type check, build and unit tests recorded
 
 ### Phase 2: Angular 22 and its dependencies
 
