@@ -369,11 +369,11 @@ fidelity note.
 
 #### Automated
 
-- [x] 3.1 `npm run test:capture` writes eight files
+- [x] 3.1 `npm run test:capture` writes eight files — 0336d6e
 
 #### Manual
 
-- [x] 3.2 All eight pairs compared; only `CreationDate` and `/ID` differ
+- [x] 3.2 All eight pairs compared; only `CreationDate` and `/ID` differ — 0336d6e
 
 ### Notes
 
