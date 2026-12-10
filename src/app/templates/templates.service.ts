@@ -24,6 +24,7 @@ export type TemplatesFailure =
   | 'name-too-long'
   | 'name-invalid'
   | 'name-taken'
+  | 'not-found'
   | 'permission-denied'
   | 'offline'
   | 'unknown';
@@ -178,8 +179,9 @@ export class TemplatesService {
    *
    * The duplicate check reads the cached list rather than querying, which is what
    * makes "that name is taken" a message instead of a failed write. It is not the
-   * enforcement: `allow update: if false` in `firestore.rules` is, and it covers
-   * the two-tabs race this check cannot see.
+   * enforcement: `firestore.rules` denies an update that changes `createdAt`,
+   * which a write over an existing id always does, and that covers the
+   * two-tabs race this check cannot see.
    */
   public async save(draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> {
     const uid: string | null = this.currentUid();
@@ -229,6 +231,74 @@ export class TemplatesService {
     };
 
     this.loaded.set([...this.templates(), saved].sort(byName));
+    this.loadedFor.set(uid);
+
+    return { ok: true, value: saved };
+  }
+
+  /**
+   * Saves an edited template (FR-020), in place or under a new name.
+   *
+   * The id is the normalized name, so a name whose key is unchanged — a fixed
+   * typo, a different case — is an in-place update, and a new key is a rename:
+   * one batch that writes the new id and deletes the old one, keeping
+   * `createdAt`. A rename onto a name another cached template holds is refused
+   * here with a message; the rules refuse the one this list cannot see.
+   *
+   * `not-found` means the template is gone, typically deleted in another tab.
+   * It is reported for the in-place path only: a delete in a batch succeeds on a
+   * missing document, so a rename of a deleted template recreates it under the
+   * new name, which is what the teacher just asked to keep.
+   */
+  public async update(templateId: string, draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> {
+    const uid: string | null = this.currentUid();
+
+    if (uid === null) {
+      return { ok: false, failure: 'not-signed-in' };
+    }
+
+    const nameFailure: TemplatesFailure | null = this.validateName(draft.name);
+
+    if (nameFailure !== null) {
+      return { ok: false, failure: nameFailure };
+    }
+
+    const newId: string = this.nameKey(draft.name);
+    const cached: ReportTemplate | undefined = this.templates().find(
+      (template: ReportTemplate) => template.id === templateId,
+    );
+    const changes: Omit<ReportTemplateDocument, 'createdAt'> = {
+      schemaVersion: TEMPLATE_SCHEMA_VERSION,
+      name: draft.name.trim(),
+      nameKey: newId,
+      fields: this.normalizeFields(draft.fields),
+    };
+    const createdAt: Date | null = cached?.createdAt ?? null;
+
+    if (newId === templateId) {
+      try {
+        await this.gateway.update(uid, templateId, changes);
+      } catch (error: unknown) {
+        return this.fail('Updating a report template failed', error);
+      }
+    } else {
+      if (this.templates().some((template: ReportTemplate) => template.id === newId)) {
+        return { ok: false, failure: 'name-taken' };
+      }
+
+      try {
+        await this.gateway.rename(uid, templateId, newId, { ...changes, createdAt });
+      } catch (error: unknown) {
+        // As in `save`, a `permission-denied` here can be a name another tab took.
+        return this.fail('Renaming a report template failed', error);
+      }
+    }
+
+    const saved: ReportTemplate = { id: newId, name: changes.name, fields: changes.fields, createdAt };
+
+    this.loaded.set(
+      [...this.templates().filter((template: ReportTemplate) => template.id !== templateId), saved].sort(byName),
+    );
     this.loadedFor.set(uid);
 
     return { ok: true, value: saved };
@@ -409,6 +479,10 @@ const classify = (error: unknown): TemplatesFailure => {
 
   if (code === 'unavailable') {
     return 'offline';
+  }
+
+  if (code === 'not-found') {
+    return 'not-found';
   }
 
   return 'unknown';

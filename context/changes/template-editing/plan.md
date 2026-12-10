@@ -454,14 +454,14 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 1.1 Rules tests pass: `npm run test:rules`
+- [x] 1.1 Rules tests pass: `npm run test:rules` — 54ebdc4
 
 ### Phase 2: Data layer: update, rename, date helper
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass (service update/rename cases, helper spec)
-- [ ] 2.2 Lint and types pass
+- [x] 2.1 Unit tests pass (service update/rename cases, helper spec)
+- [x] 2.2 Lint and types pass
 
 ### Phase 3: Unsaved-changes prompt for templates
 

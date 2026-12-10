@@ -335,6 +335,7 @@
       "nameTooLong": "The name may be at most 60 characters long.",
       "nameInvalid": "The name cannot contain \"/\" or start with \"__\".",
       "nameTaken": "You already have a template with this name. Names are compared ignoring case and extra spaces.",
+      "notFound": "This template no longer exists. It may have been deleted in another window.",
       "notSignedIn": "Your session has expired. Sign in again.",
       "permissionDenied": "You have no access to these templates. Sign in again.",
       "offline": "No connection to the server. Check your internet connection and try again.",

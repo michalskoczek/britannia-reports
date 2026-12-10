@@ -34,7 +34,13 @@ describe('TemplatesService', () => {
   });
 
   let sessionState: WritableSignal<SessionState>;
-  let gateway: { list: jasmine.Spy; create: jasmine.Spy; remove: jasmine.Spy };
+  let gateway: {
+    list: jasmine.Spy;
+    create: jasmine.Spy;
+    update: jasmine.Spy;
+    rename: jasmine.Spy;
+    remove: jasmine.Spy;
+  };
 
   const createService = (): TemplatesService => TestBed.inject(TemplatesService);
 
@@ -49,6 +55,8 @@ describe('TemplatesService', () => {
     gateway = {
       list: jasmine.createSpy('list').and.resolveTo([]),
       create: jasmine.createSpy('create').and.resolveTo(),
+      update: jasmine.createSpy('update').and.resolveTo(),
+      rename: jasmine.createSpy('rename').and.resolveTo(),
       remove: jasmine.createSpy('remove').and.resolveTo(),
     };
 
@@ -324,6 +332,153 @@ describe('TemplatesService', () => {
 
       expect(Object.keys(written.fields).sort()).toEqual([...TEMPLATE_DOMAIN].sort());
       expect(written.fields['studentName']).toBeUndefined();
+    });
+  });
+
+  describe('update', () => {
+    const CREATED = '2026-09-01T08:00:00.000Z';
+
+    const loadTwo = async (): Promise<TemplatesService> => {
+      gateway.list.and.resolveTo([
+        { id: 'klasa 5', data: { name: 'Klasa 5', fields: { course: 'A1' }, createdAt: timestamp(CREATED) } },
+        { id: 'klasa 6', data: { name: 'Klasa 6', fields: {} } },
+      ] satisfies StoredTemplate[]);
+
+      const service: TemplatesService = createService();
+      await service.load();
+
+      return service;
+    };
+
+    const ids = (service: TemplatesService): string[] =>
+      service.templates().map((template: ReportTemplate) => template.id);
+
+    it('saves changes in place when the name key is unchanged and keeps one entry', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      const result = await service.update('klasa 5', { name: 'Klasa 5', fields: fields({ course: 'B1' }) });
+
+      expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5', {
+        schemaVersion: TEMPLATE_SCHEMA_VERSION,
+        name: 'Klasa 5',
+        nameKey: 'klasa 5',
+        fields: fields({ course: 'B1' }),
+      });
+      expect(gateway.rename).not.toHaveBeenCalled();
+      expect(result).toEqual({
+        ok: true,
+        value: { id: 'klasa 5', name: 'Klasa 5', fields: fields({ course: 'B1' }), createdAt: new Date(CREATED) },
+      });
+      expect(ids(service)).toEqual(['klasa 5', 'klasa 6']);
+      expect(service.templates()[0].fields.course).toBe('B1');
+    });
+
+    it('treats a rename that only changes case and spacing as an in-place update', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      const result = await service.update('klasa 5', { name: '  KLASA   5 ', fields: fields() });
+
+      expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5', jasmine.objectContaining({ name: 'KLASA   5' }));
+      expect(gateway.rename).not.toHaveBeenCalled();
+      expect(result.ok).toBeTrue();
+      expect(service.templates().map((template: ReportTemplate) => template.name)).toEqual(['KLASA   5', 'Klasa 6']);
+    });
+
+    it('renames under the new key in one gateway call, keeping `createdAt`, and replaces the cached entry', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      const result = await service.update('klasa 5', { name: 'Klasa 5A', fields: fields({ course: 'A1' }) });
+
+      expect(gateway.rename).toHaveBeenCalledWith(UID, 'klasa 5', 'klasa 5a', {
+        schemaVersion: TEMPLATE_SCHEMA_VERSION,
+        name: 'Klasa 5A',
+        nameKey: 'klasa 5a',
+        fields: fields({ course: 'A1' }),
+        createdAt: new Date(CREATED),
+      });
+      expect(gateway.update).not.toHaveBeenCalled();
+      expect(result.ok).toBeTrue();
+      expect(ids(service)).toEqual(['klasa 5a', 'klasa 6']);
+    });
+
+    it('hands a `null` createdAt to the gateway when the template was saved this session', async () => {
+      const service: TemplatesService = createService();
+      await service.save({ name: 'Klasa 7', fields: fields() });
+
+      await service.update('klasa 7', { name: 'Klasa 7B', fields: fields() });
+
+      expect(gateway.rename.calls.mostRecent().args[3].createdAt).toBeNull();
+      expect(ids(service)).toEqual(['klasa 7b']);
+    });
+
+    it('refuses a rename onto a name another template holds, without reaching the gateway', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { name: 'KLASA 6', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-taken',
+      });
+      expect(gateway.rename).not.toHaveBeenCalled();
+      expect(gateway.update).not.toHaveBeenCalled();
+      expect(ids(service)).toEqual(['klasa 5', 'klasa 6']);
+    });
+
+    it('never reaches the gateway with an invalid name', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { name: ' ', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-required',
+      });
+      expect(gateway.update).not.toHaveBeenCalled();
+      expect(gateway.rename).not.toHaveBeenCalled();
+    });
+
+    it('maps a template deleted elsewhere to `not-found` and leaves the cache alone', async () => {
+      spyOn(console, 'error');
+      gateway.update.and.rejectWith(firebaseError('not-found'));
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { name: 'Klasa 5', fields: fields({ course: 'B1' }) })).toEqual({
+        ok: false,
+        failure: 'not-found',
+      });
+      expect(service.templates()[0].fields.course).toBe('A1');
+    });
+
+    it('maps a denied rename to `permission-denied` and keeps the old entry', async () => {
+      spyOn(console, 'error');
+      gateway.rename.and.rejectWith(firebaseError('firestore/permission-denied'));
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { name: 'Klasa 9', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'permission-denied',
+      });
+      expect(ids(service)).toEqual(['klasa 5', 'klasa 6']);
+    });
+
+    it('refuses when nobody is signed in', async () => {
+      sessionState.set({ status: 'anonymous' });
+
+      expect(await createService().update('klasa 5', { name: 'Klasa 5', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'not-signed-in',
+      });
+      expect(gateway.update).not.toHaveBeenCalled();
+    });
+
+    it('drops a key the domain does not know rather than writing it', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      await service.update('klasa 5', {
+        name: 'Klasa 5',
+        fields: { ...fields(), studentName: 'Jan Kowalski' } as ReportTemplateFields,
+      });
+
+      const written = gateway.update.calls.mostRecent().args[2] as { fields: Record<string, unknown> };
+
+      expect(Object.keys(written.fields).sort()).toEqual([...TEMPLATE_DOMAIN].sort());
     });
   });
 

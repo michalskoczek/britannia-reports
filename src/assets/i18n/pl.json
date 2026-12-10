@@ -335,6 +335,7 @@
       "nameTooLong": "Nazwa może mieć najwyżej 60 znaków.",
       "nameInvalid": "Nazwa nie może zawierać znaku „/” ani zaczynać się od „__”.",
       "nameTaken": "Masz już szablon o tej nazwie. Nazwy porównujemy bez rozróżniania wielkości liter i nadmiarowych spacji.",
+      "notFound": "Ten szablon już nie istnieje. Mógł zostać usunięty w innym oknie.",
       "notSignedIn": "Twoja sesja wygasła. Zaloguj się ponownie.",
       "permissionDenied": "Nie masz dostępu do tych szablonów. Zaloguj się ponownie.",
       "offline": "Brak połączenia z serwerem. Sprawdź połączenie z internetem i spróbuj ponownie.",
