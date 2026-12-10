@@ -8,10 +8,10 @@ rules_version = '2';
 // Open collections:
 //   allowedUsers                       — S-01. Read-only, and only to the account the document names.
 //   users/{uid}/reportTemplates/{id}   — S-02. Read/create/delete by the owning uid, and only while
-//                                        that account is on the allowlist; never updated.
+//                                        that account is on the allowlist. Since S-13 (FR-020) also
+//                                        updated by the owner, as long as `createdAt` is unchanged.
 //   users/{uid}/students/{studentId}   — S-03. Read/create/update/delete by the owning uid, and only
-//                                        while that account is on the allowlist. The first MUTABLE
-//                                        collection here: everything above is write-once or read-only.
+//                                        while that account is on the allowlist.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -79,12 +79,22 @@ service cloud.firestore {
     // storage; `isAllowlisted()` alone would let one allowlisted teacher read
     // another's templates. Neither check subsumes the other.
     //
-    // `update` is denied to everyone, the owner included. PRD `## Non-Goals`
-    // makes templates write-once — to change one, the teacher deletes it and
-    // saves a new one — so the store enforces that rather than the UI alone. It
-    // is also what makes duplicate names impossible: the document id is the
-    // normalized name, so a second save under the same name is a create against
-    // an existing document, which fails.
+    // `update` is allowed to the owner, and only while `createdAt` is unchanged.
+    // Templates used to be write-once (denied to everyone); FR-020 (S-13) made
+    // them editable on the Templates page, so the owner may now change `fields`
+    // and `name` in place.
+    //
+    // The `createdAt` condition is what keeps duplicate names impossible. The
+    // document id is the normalized name, and a `setDoc` over an existing id is
+    // evaluated as an UPDATE, not a create. The create path in the app always
+    // writes `createdAt: serverTimestamp()`, so a second save under a taken name
+    // arrives as an update with a new `createdAt` and is denied. A real edit
+    // (`updateDoc`) never touches `createdAt`, so it passes.
+    //
+    // A rename is one batch: create at the new name key (keeping `createdAt`) and
+    // delete the old key. Onto a free key the create is a plain create. Onto a
+    // taken key the write is an update whose `createdAt` differs from the stored
+    // one, so the rules deny it and the whole batch fails: no copy, no loss.
     //
     // The `users/{uid}` parent document is never written and gets no rule of its
     // own; the catch-all below keeps it closed. Firestore allows a subcollection
@@ -93,7 +103,11 @@ service cloud.firestore {
       allow read, create, delete: if request.auth != null
                                   && request.auth.uid == uid
                                   && isAllowlisted();
-      allow update: if false;
+      allow update: if request.auth != null
+                    && request.auth.uid == uid
+                    && isAllowlisted()
+                    && request.resource.data.get('createdAt', null)
+                       == resource.data.get('createdAt', null);
     }
 
     // FR-005..FR-008 — the per-teacher student roster.
@@ -103,11 +117,11 @@ service cloud.firestore {
     // questions are asked here too — `uid == uid` answers "whose data is this",
     // `isAllowlisted()` answers "is this account allowed in at all".
     //
-    // `update` is ALLOWED here, and this is the first rule in the file that allows
-    // it. That is not an inconsistency with the templates rule one block up: PRD
-    // `## Non-Goals` makes templates write-once (delete and re-save to change one),
-    // while FR-007 makes editing a student a first-class capability. A teacher
-    // fixing a misspelt surname must not have to delete the child and re-add them.
+    // `update` is ALLOWED here without a condition. FR-007 makes editing a student
+    // a first-class capability: a teacher fixing a misspelt surname must not have
+    // to delete the child and re-add them. Unlike the templates rule one block up,
+    // no field guards the update, because student ids are auto-ids: a `setDoc`
+    // over an existing id cannot be a duplicate-name overwrite here.
     //
     // Document ids are Firestore auto-ids, NOT the normalized name the templates
     // rule uses. A student's name is mutable (FR-007) and not unique — two children
@@ -183,7 +197,13 @@ service cloud.firestore {
 //     rather than the caller's own document)
 //   - an allowlisted address whose email is unverified is denied
 //   - an unauthenticated caller is denied everything
-//   - update is denied, including for the owner (the write-once invariant)
+//   - the owner updates `fields` and `name` in place, and renames in a batch
+//     (create the new id, delete the old one)
+//   - the owner is denied an update that changes `createdAt`, a `setDoc` over an
+//     existing id with a new server timestamp (the duplicate-name backstop), and
+//     a rename batch onto an existing id (the old document survives)
+//   - teacher B, an outsider under its own uid, an unverified email and an
+//     unauthenticated caller are denied update
 //
 // Coverage today — `students.test.mjs`:
 //

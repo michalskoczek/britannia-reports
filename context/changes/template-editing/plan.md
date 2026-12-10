@@ -454,7 +454,7 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [ ] 1.1 Rules tests pass: `npm run test:rules`
+- [x] 1.1 Rules tests pass: `npm run test:rules`
 
 ### Phase 2: Data layer: update, rename, date helper
 
