@@ -4,12 +4,16 @@ import { AbstractControl } from '@angular/forms';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { ReportTemplate } from '../../model/report-template.interface';
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ReportFormSource, UnsavedReportService } from '../../shell/unsaved-report.service';
+import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TemplateEditorComponent } from '../template-editor/template-editor.component';
+import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
 import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplatesResult, TemplatesService } from '../templates.service';
 import { TemplateListComponent, UNSAVED_TEMPLATE_COPY } from './template-list.component';
@@ -29,11 +33,13 @@ describe('TemplateListComponent', () => {
     load: jasmine.Spy;
     remove: jasmine.Spy;
     update: jasmine.Spy;
+    save: jasmine.Spy;
   };
   let unsaved: { register: jasmine.Spy; clear: jasmine.Spy; confirmLeave: jasmine.Spy };
   let isDesktop: WritableSignal<boolean>;
   let snackBar: { open: jasmine.Spy };
   let dialog: { open: jasmine.Spy };
+  let router: { navigateByUrl: jasmine.Spy };
   let fixture: ComponentFixture<TemplateListComponent>;
 
   const element = (): HTMLElement => fixture.nativeElement;
@@ -85,6 +91,7 @@ describe('TemplateListComponent', () => {
         return { ok: true, value: undefined };
       }),
       update: jasmine.createSpy('update'),
+      save: jasmine.createSpy('save'),
     };
     unsaved = {
       register: jasmine.createSpy('register'),
@@ -94,6 +101,7 @@ describe('TemplateListComponent', () => {
     isDesktop = signal(true);
     snackBar = { open: jasmine.createSpy('open') };
     dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(true) }) };
+    router = { navigateByUrl: jasmine.createSpy('navigateByUrl').and.resolveTo(true) };
 
     TestBed.configureTestingModule({
       imports: [TemplateListComponent],
@@ -106,6 +114,7 @@ describe('TemplateListComponent', () => {
         { provide: LayoutService, useValue: { isDesktop } },
         { provide: MatSnackBar, useValue: snackBar },
         { provide: MatDialog, useValue: dialog },
+        { provide: Router, useValue: router },
       ],
     });
   });
@@ -351,5 +360,108 @@ describe('TemplateListComponent', () => {
     await settle();
 
     expect(editorTitle()).toBe('Zajęcia wieczorne');
+  });
+
+  describe('duplicate', () => {
+    const nameDialog = (): TemplateNameDialogData => {
+      const call = dialog.open.calls.mostRecent();
+
+      expect(call.args[0]).toBe(TemplateNameDialogComponent);
+
+      return call.args[1].data as TemplateNameDialogData;
+    };
+
+    beforeEach(() => {
+      const translate: TranslateService = TestBed.inject(TranslateService);
+      translate.setTranslation('pl', { templates: { copyName: '{{name}} (kopia)' } });
+      translate.use('pl');
+    });
+
+    it('asks for a name prefilled with "(kopia)", saves the saved fields under it and opens the copy', async () => {
+      const copy: ReportTemplate = template('c', 'Klasa 5 (wieczór)', 'Angielski ogólny');
+      service.save.and.callFake(async () => {
+        templates.set([...templates(), copy]);
+
+        return { ok: true, value: copy };
+      });
+      await render();
+
+      // An unsaved edit is not what gets copied.
+      editor()!.form.controls.course.setValue('Konwersacje');
+      await settle();
+      button('app-template-editor .duplicate').click();
+      await settle();
+
+      expect(unsaved.confirmLeave).toHaveBeenCalledTimes(1);
+
+      const data: TemplateNameDialogData = nameDialog();
+      expect(data.initialName).toBe('Klasa 5 semestr (kopia)');
+      expect(data.titleKey).toBe('templates.duplicateDialog.title');
+
+      expect(await data.save('Klasa 5 (wieczór)')).toBeNull();
+      await settle();
+
+      expect(service.save).toHaveBeenCalledOnceWith({
+        name: 'Klasa 5 (wieczór)',
+        fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course: 'Angielski ogólny' },
+      });
+      expect(editorTitle()).toBe('Klasa 5 (wieczór)');
+      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.duplicated');
+    });
+
+    it('shortens a long name so the suggestion keeps its suffix within 60 characters', async () => {
+      templates.set([template('long', 'x'.repeat(58))]);
+      await render();
+
+      button('app-template-editor .duplicate').click();
+      await settle();
+
+      const initialName: string = nameDialog().initialName!;
+      expect(initialName.length).toBe(60);
+      expect(initialName.endsWith(' (kopia)')).toBeTrue();
+    });
+
+    it('keeps the dialog open with the reason when the name is refused', async () => {
+      service.save.and.resolveTo({ ok: false, failure: 'name-taken' });
+      await render();
+
+      button('app-template-editor .duplicate').click();
+      await settle();
+
+      expect(await nameDialog().save('Zajęcia łączone')).toBe('templates.errors.nameTaken');
+      expect(editorTitle()).toBe('Klasa 5 semestr');
+    });
+
+    it('opens no dialog when the teacher stays with unsaved changes', async () => {
+      unsaved.confirmLeave.and.resolveTo(false);
+      await render();
+
+      button('app-template-editor .duplicate').click();
+      await settle();
+
+      expect(dialog.open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('use in a new report', () => {
+    it('hands the template to the semester report and goes to the reports', async () => {
+      await render();
+
+      button('app-template-editor .use button').click();
+      await settle();
+
+      expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/');
+      expect(TestBed.inject(ReportTemplateHandoffService).templateId()).toBe('a');
+    });
+
+    it('leaves nothing waiting when the teacher stays on the page', async () => {
+      router.navigateByUrl.and.resolveTo(false);
+      await render();
+
+      button('app-template-editor .use button').click();
+      await settle();
+
+      expect(TestBed.inject(ReportTemplateHandoffService).templateId()).toBeNull();
+    });
   });
 });

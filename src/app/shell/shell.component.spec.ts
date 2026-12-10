@@ -4,6 +4,7 @@ import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material
 import { LayoutService } from '../shared/services/layout.service';
 import { TabData } from '../shared/static-data/tab-data';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
+import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { ShellComponent } from './shell.component';
@@ -162,6 +163,40 @@ describe('ShellComponent', () => {
       fixture.destroy();
 
       expect(handoff.studentId()).toBeNull();
+    });
+  });
+
+  describe('a template handed over from the Templates page', () => {
+    let handoff: ReportTemplateHandoffService;
+
+    /** The page's side: the id is written, then the shell is mounted by the navigation. */
+    const arriveWith = async (templateId: string): Promise<void> => {
+      fixture.destroy();
+      handoff.request(templateId);
+      fixture = TestBed.createComponent(ShellComponent);
+      await settle();
+    };
+
+    beforeEach(() => {
+      handoff = TestBed.inject(ReportTemplateHandoffService);
+    });
+
+    it('opens the semester report, whose template panel takes it', async () => {
+      await arriveWith('klasa 5');
+
+      expect(activeIds()).toEqual(['semester-report']);
+      expect(element().querySelector('app-template-panel')).not.toBeNull();
+    });
+
+    it('is dropped when the teacher leaves the shell before it is taken', async () => {
+      // The spec session is anonymous, so the panel never loads a list to take the id from.
+      await arriveWith('klasa 5');
+
+      expect(handoff.templateId()).toBe('klasa 5');
+
+      fixture.destroy();
+
+      expect(handoff.templateId()).toBeNull();
     });
   });
 

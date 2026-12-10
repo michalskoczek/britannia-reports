@@ -15,8 +15,9 @@ import { TabData } from '../shared/static-data/tab-data';
 import { ReportNavComponent } from '../shared/components/UI/report-nav/report-nav.component';
 import { UnsavedReportService } from './unsaved-report.service';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
+import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
 
-/** The tab whose picker takes a student handed over from the roster. */
+/** The tab whose picker takes a student handed over from the roster, and whose panel takes a template. */
 const SEMESTER_TAB_ID = 'semester-report';
 
 /**
@@ -37,21 +38,23 @@ const SEMESTER_TAB_ID = 'semester-report';
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsavedReport: UnsavedReportService = inject(UnsavedReportService);
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
+  private readonly templateHandoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
 
   /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
 
-  /** The semester report when the roster handed a student over, the default tab otherwise. */
+  /** The semester report when a student or a template was handed over, the default tab otherwise. */
   protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
 
   public ngOnInit(): void {
     this.unsavedReport.register(() => this.outlet()?.componentInstance?.form ?? null);
   }
 
-  /** A student still waiting here was meant for this visit, not for the next one. */
+  /** A student or template still waiting here was meant for this visit, not for the next one. */
   public ngOnDestroy(): void {
     this.unsavedReport.clear();
     this.handoff.clear();
+    this.templateHandoff.clear();
   }
 
   protected async requestTab(tab: Tab): Promise<void> {
@@ -62,7 +65,7 @@ export class ShellComponent implements OnInit, OnDestroy {
 
   private initialTab(): Tab {
     const preferred: Tab | undefined =
-      this.handoff.studentId() !== null
+      this.handoff.studentId() !== null || this.templateHandoff.templateId() !== null
         ? TabData.tabs.find((tab: Tab) => tab.id === SEMESTER_TAB_ID)
         : TabData.tabs.find((tab: Tab) => tab.defaultActive);
 

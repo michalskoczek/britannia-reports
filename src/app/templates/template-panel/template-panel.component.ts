@@ -11,6 +11,7 @@ import {
   signal,
   WritableSignal,
   ChangeDetectionStrategy,
+  DestroyRef,
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
@@ -24,6 +25,7 @@ import { ButtonComponent } from '../../shared/components/button/button.component
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
+import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { FAILURE_KEYS } from '../template-failure-keys';
 import {
   TemplateNameDialogComponent,
@@ -85,6 +87,8 @@ export class TemplatePanelComponent implements OnInit {
   private readonly dialog: MatDialog = inject(MatDialog);
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
+  private readonly handoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
   /**
    * The dropdown's own control, holding a template id — for the reason the student picker has one:
@@ -130,8 +134,12 @@ export class TemplatePanelComponent implements OnInit {
     this.loading.set(true);
     this.loadFailureKey.set(null);
 
+    let loaded = false;
+
     try {
       const result: TemplatesResult<readonly ReportTemplate[]> = await this.templatesService.load();
+
+      loaded = result.ok;
 
       if (!result.ok) {
         this.loadFailureKey.set(FAILURE_KEYS[result.failure]);
@@ -139,6 +147,46 @@ export class TemplatePanelComponent implements OnInit {
     } finally {
       this.loading.set(false);
     }
+
+    // A failed load leaves the handed-over id waiting for the retry.
+    if (loaded) {
+      await this.applyHandoff();
+    }
+  }
+
+  /**
+   * Applies the template the Templates page's "Use in a new report" handed over, once.
+   *
+   * Through the ordinary apply path, so the report's form is written as a choice in the dropdown
+   * would write it: the report is new and blank, so nothing is at stake and no prompt appears, and
+   * an empty template is still a no-op. A microtask later than the load, for the reason the student
+   * picker gives: the emit makes the report write its form inside the pass that checks this panel.
+   * An id that is not among the teacher's templates is dropped.
+   */
+  private async applyHandoff(): Promise<void> {
+    if (this.handoff.templateId() === null) {
+      return;
+    }
+
+    await Promise.resolve();
+
+    // A panel removed while the list loaded (a tab switch) leaves the id for the next one.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    const templateId: string | null = this.handoff.take();
+    const template: ReportTemplate | undefined = this.templates().find(
+      (candidate: ReportTemplate) => candidate.id === templateId
+    );
+
+    if (template === undefined) {
+      return;
+    }
+
+    this.templateControl.setValue(template.id, { emitEvent: false });
+
+    await this.choose(template.id);
   }
 
   /**

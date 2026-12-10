@@ -473,27 +473,27 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 4.1 Unit tests pass (editor and page)
-- [x] 4.2 Lint, types and build pass
+- [x] 4.1 Unit tests pass (editor and page) — 76e98f0
+- [x] 4.2 Lint, types and build pass — 76e98f0
 
 #### Manual
 
-- [x] 4.3 Edit, save, reload: one template with new content; discard restores; tag appears and goes
-- [x] 4.4 Rename works; renaming onto another template's name is refused
-- [x] 4.5 Prompt on switching template, section change and sign-out with unsaved changes
-- [x] 4.6 Phone, tablet and desktop, PL and EN, no console errors
+- [x] 4.3 Edit, save, reload: one template with new content; discard restores; tag appears and goes — 76e98f0
+- [x] 4.4 Rename works; renaming onto another template's name is refused — 76e98f0
+- [x] 4.5 Prompt on switching template, section change and sign-out with unsaved changes — 76e98f0
+- [x] 4.6 Phone, tablet and desktop, PL and EN, no console errors — 76e98f0
 
 ### Phase 5: Duplicate and "Use in a new report"
 
 #### Automated
 
-- [ ] 5.1 Unit tests pass (handoff, shell, panel, duplicate)
-- [ ] 5.2 Lint, types and build pass
+- [x] 5.1 Unit tests pass (handoff, shell, panel, duplicate)
+- [x] 5.2 Lint, types and build pass
 
 #### Manual
 
-- [ ] 5.3 Duplicate creates a second template with the chosen name and opens it
-- [ ] 5.4 "Use in a new report" opens the semester report with the template applied
+- [x] 5.3 Duplicate creates a second template with the chosen name and opens it
+- [x] 5.4 "Use in a new report" opens the semester report with the template applied
 
 ### Phase 6: E2E
 

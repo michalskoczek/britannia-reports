@@ -355,6 +355,11 @@
       "lead": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał, podpis i typ raportu. Nigdy nie zawiera imienia ani ocen ucznia.",
       "save": "Zapisz"
     },
+    "duplicateDialog": {
+      "title": "Duplikuj szablon"
+    },
+    "copyName": "{{name}} (kopia)",
+    "duplicated": "Kopia szablonu zapisana.",
     "count": "Liczba szablonów: {{count}}",
     "search": "Szukaj szablonu",
     "noMatches": "Żaden szablon nie pasuje do wyszukiwania.",

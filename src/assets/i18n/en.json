@@ -355,6 +355,11 @@
       "lead": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
       "save": "Save"
     },
+    "duplicateDialog": {
+      "title": "Duplicate template"
+    },
+    "copyName": "{{name}} (copy)",
+    "duplicated": "Template copy saved.",
     "count": "Number of templates: {{count}}",
     "search": "Search templates",
     "noMatches": "No template matches the search.",

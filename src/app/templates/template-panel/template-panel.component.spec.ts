@@ -13,6 +13,7 @@ import { SelectOptions } from '../../shared/components/form/select/select-option
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
+import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
 import { StoredTemplate, TemplatesGateway } from '../templates.gateway';
@@ -399,6 +400,69 @@ describe('TemplatePanelComponent', () => {
 
       expect(applied).toEqual([]);
       expect(chosenId()).toBeNull();
+    });
+  });
+
+  describe('a template handed over from the Templates page', () => {
+    let handoff: ReportTemplateHandoffService;
+
+    beforeEach(() => {
+      handoff = TestBed.inject(ReportTemplateHandoffService);
+    });
+
+    it('applies it once after the list loads, without a prompt on a blank report', async () => {
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+      handoff.request('klasa 5');
+
+      await render();
+      await settle();
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(applied).toEqual([fields({ course: 'A2' })]);
+      expect(chosenId()).toBe('klasa 5');
+      expect(appliedNames).toEqual(['Klasa 5']);
+      expect(handoff.templateId()).toBeNull();
+    });
+
+    it('drops an id that is not among the teacher`s templates', async () => {
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+      handoff.request('usuniety');
+
+      await render();
+      await settle();
+
+      expect(applied).toEqual([]);
+      expect(chosenId()).toBeNull();
+      expect(handoff.templateId()).toBeNull();
+    });
+
+    it('still applies an empty template as a no-op', async () => {
+      gateway.list.and.resolveTo([stored('pusty', 'Pusty', fields())]);
+      handoff.request('pusty');
+
+      await render();
+      await settle();
+
+      expect(applied).toEqual([]);
+      expect(snackBarMessages()).toEqual(['templates.nothingToApply']);
+    });
+
+    it('waits for the retry when the load fails', async () => {
+      spyOn(console, 'error');
+      gateway.list.and.rejectWith(firebaseError('unavailable'));
+      handoff.request('klasa 5');
+
+      await render();
+      await settle();
+
+      expect(handoff.templateId()).toBe('klasa 5');
+
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+      (fixture.nativeElement.querySelector('.template-panel-failure button') as HTMLButtonElement).click();
+      await settle();
+      await settle();
+
+      expect(applied).toEqual([fields({ course: 'A2' })]);
     });
   });
 });

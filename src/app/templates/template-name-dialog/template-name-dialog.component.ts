@@ -17,13 +17,20 @@ import { InputTextComponent } from '../../shared/components/form/input-text/inpu
  *
  * `save` resolves to `null` when the template was saved, or to a translate key that says why not
  * (empty, duplicate or a failed write) — the dialog shows it under the field and waits.
+ * `initialName` prefills the field and `titleKey` replaces the "Save as template" title; the
+ * Templates page's "Duplicate" passes both.
  */
 export interface TemplateNameDialogData {
   save: (name: string) => Promise<string | null>;
+  initialName?: string;
+  titleKey?: string;
 }
 
+const DEFAULT_TITLE_KEY = 'templates.saveDialog.title';
+
 /**
- * "Save as template": the name field, and the save the template panel hands in.
+ * The template name field, and the save the caller hands in: "Save as template" in the template
+ * panel, and "Duplicate" on the Templates page.
  *
  * Closes with `true` after a save and with nothing on cancel. A refused name keeps it open with the
  * reason, cleared as soon as the name changes. The field sits in the dialog's own `<form>`, so Enter
@@ -48,7 +55,11 @@ export class TemplateNameDialogComponent {
   private readonly data: TemplateNameDialogData = inject<TemplateNameDialogData>(MAT_DIALOG_DATA);
   private readonly dialogRef: MatDialogRef<TemplateNameDialogComponent, boolean> = inject(MatDialogRef);
 
-  protected readonly nameControl: FormControl<string> = new FormControl<string>('', { nonNullable: true });
+  protected readonly nameControl: FormControl<string> = new FormControl<string>(this.data.initialName ?? '', {
+    nonNullable: true,
+  });
+
+  protected readonly titleKey: string = this.data.titleKey ?? DEFAULT_TITLE_KEY;
 
   /** Why the name was refused, as a translate key. Cleared as soon as it changes. */
   protected readonly failureKey: WritableSignal<string | null> = signal<string | null>(null);

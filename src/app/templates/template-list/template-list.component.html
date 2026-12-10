@@ -98,6 +98,8 @@
       [showBack]="!isDesktop()"
       (saved)="onSaved($event)"
       (deleteRequested)="remove(current)"
+      (duplicateRequested)="duplicate(current)"
+      (useRequested)="use(current)"
       (backRequested)="back()"
     ></app-template-editor>
   }
