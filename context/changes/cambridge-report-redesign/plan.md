@@ -341,13 +341,13 @@ fidelity note.
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass
-- [ ] 1.2 Lint passes
-- [ ] 1.3 Types pass
+- [x] 1.1 Unit tests pass
+- [x] 1.2 Lint passes
+- [x] 1.3 Types pass
 
 #### Manual
 
-- [ ] 1.4 "Before" PDFs saved outside the repo and their path recorded
+- [x] 1.4 "Before" PDFs saved outside the repo and their path recorded
 
 ### Phase 2: Cambridge form in the new layout
 
@@ -378,3 +378,7 @@ fidelity note.
 ### Notes
 
 ### PDF fidelity check
+
+- "Before" set: captured 2026-12-10 with `npm run test:capture` from unchanged code at base commit
+  `9d0764d` (same machine, pl-PL locale, eight files, no " (1)" duplicates), copied outside the repo to
+  `C:\Users\Michał\Documents\Projects_Front_Github\br-before-pdfs-cambridge-report-redesign\`.

@@ -63,101 +63,18 @@
         <div class="field-row">
           <app-select
             class="field-full"
-            formControlName="typeOfExam"
+            [formControl]="examTypeChoice"
             [label]="'Rodzaj egzaminu'"
             [itemList]="examsSelect"
-            (selectionChange)="onSelectTypeOfExam($event)"
           ></app-select>
         </div>
 
-        @if (
-          selectedTypeOfExam === 'Cambridge STARTERS' ||
-          selectedTypeOfExam === 'Cambridge MOVERS' ||
-          selectedTypeOfExam === 'Cambridge FLYERS'
-        ) {
+        @for (skill of selectedExamGroup(); track skill.arrayName) {
           <app-exam-term-rows
-            arrayName="listeningA1Array"
-            heading="Słuchanie"
-            (addTerm)="addNextExamTerm('listeningA1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'listeningA1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="writingAndReadingA1Array"
-            heading="Czytanie i Pisanie"
-            (addTerm)="addNextExamTerm('writingAndReadingA1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'writingAndReadingA1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="speakingA1Array"
-            heading="Mówienie"
-            (addTerm)="addNextExamTerm('speakingA1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'speakingA1Array')"
-          />
-        }
-
-        @if (
-          selectedTypeOfExam === 'Cambridge A2 Key for Schools' ||
-          selectedTypeOfExam === 'Cambridge B1 Preliminary for Schools'
-        ) {
-          <app-exam-term-rows
-            arrayName="listeningA2B1Array"
-            heading="Słuchanie"
-            (addTerm)="addNextExamTerm('listeningA2B1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'listeningA2B1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="readingA2B1Array"
-            heading="Czytanie"
-            (addTerm)="addNextExamTerm('readingA2B1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'readingA2B1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="writingA2B1Array"
-            heading="Pisanie"
-            (addTerm)="addNextExamTerm('writingA2B1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'writingA2B1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="speakingA2B1Array"
-            heading="Mówienie"
-            (addTerm)="addNextExamTerm('speakingA2B1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'speakingA2B1Array')"
-          />
-        }
-
-        @if (
-          selectedTypeOfExam === 'Cambridge B2 First for Schools' ||
-          selectedTypeOfExam === 'Cambridge C1 Advanced'
-        ) {
-          <app-exam-term-rows
-            arrayName="listeningB2C1Array"
-            heading="Listening"
-            (addTerm)="addNextExamTerm('listeningB2C1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'listeningB2C1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="readingB2C1Array"
-            heading="Reading"
-            (addTerm)="addNextExamTerm('readingB2C1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'readingB2C1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="useOfEnglishB2C1Array"
-            heading="Use of English"
-            (addTerm)="addNextExamTerm('useOfEnglishB2C1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'useOfEnglishB2C1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="writingB2C1Array"
-            heading="Writing"
-            (addTerm)="addNextExamTerm('writingB2C1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'writingB2C1Array')"
-          />
-          <app-exam-term-rows
-            arrayName="speakingB2C1Array"
-            heading="Speaking"
-            (addTerm)="addNextExamTerm('speakingB2C1Array')"
-            (removeTerm)="onRemoveExamTerm($event, 'speakingB2C1Array')"
+            [arrayName]="skill.arrayName"
+            [heading]="skill.headingKey"
+            (addTerm)="addNextExamTerm(skill.arrayName)"
+            (removeTerm)="onRemoveExamTerm($event, skill.arrayName)"
           />
         }
 
@@ -199,19 +116,19 @@
       <app-form-wrapper [sectionTitle]="'examRecommendations'">
         <div class="field-row">
           <mat-radio-group formControlName="examRecommendationOptions">
-            <mat-radio-button (change)="onCheckboxChangeRecommendation()" value="1">
+            <mat-radio-button value="1">
               {{
                 "Rekomendacje egzaminacyjne zostaną przekazane po kolejnym próbnym teście Cambridge."
                   | translate
               }}
             </mat-radio-button>
-            <mat-radio-button (change)="onCheckboxChangeRecommendation()" value="2">
+            <mat-radio-button value="2">
               {{
                 "Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym."
                   | translate
               }}
             </mat-radio-button>
-            <mat-radio-button value="3" (change)="onCheckboxChange()">
+            <mat-radio-button value="3">
               {{
                 "Rekomenduję wzięcie udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym."
                   | translate
@@ -220,7 +137,7 @@
           </mat-radio-group>
         </div>
 
-        @if (isChecked) {
+        @if (form.controls['examRecommendationOptions'].value === recommendationTakeExam) {
           <div class="field-row">
             <p class="field-label">{{ "Rekomenduję podejście do egzaminu" | translate }}</p>
           </div>
