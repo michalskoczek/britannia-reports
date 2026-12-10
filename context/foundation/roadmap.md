@@ -55,7 +55,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | F-04 | `angular-22-upgrade`         | (foundation) the app runs on the newest Angular 22 with matching dependencies      | S-09          | MS-02                                 | done        |
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | done        |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | done |
-| S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | in-progress |
+| S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | done        |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | proposed |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
@@ -205,7 +205,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** the decision texts are the five the app already uses, not the mockup's. The rule lives here because this form is the first to need it; S-15 reuses it.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-13: Templates page with editing
 
@@ -368,3 +368,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **F-04: (foundation) the app runs on the newest Angular 22 with matching dependencies; teachers see no difference.** — Archived 2026-12-09 → `context/archive/2026-12-09-angular-22-upgrade/`. Lesson: —.
 - **S-10: user can write a year-end report in the new layout with a student picked from the roster.** — Archived 2026-12-09 → `context/archive/2026-12-09-year-report-redesign/`. Lesson: —.
 - **S-11: user can write a Teddy Eddie report in the new layout with a student picked from the roster.** — Archived 2026-12-10 → `context/archive/2026-12-09-teddy-eddie-report-redesign/`. Lesson: —.
+- **S-12: user can write a Cambridge report in the new layout, with tests pre-added for the exam type and the decision proposed from the score.** — Archived 2026-12-10 → `context/archive/2026-12-10-cambridge-report-redesign/`. Lesson: —.

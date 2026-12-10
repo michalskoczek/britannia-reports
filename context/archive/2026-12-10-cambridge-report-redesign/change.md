@@ -1,10 +1,10 @@
 ---
 change_id: cambridge-report-redesign
 title: Cambridge report in the new layout with a decision proposed from the score
-status: impl_reviewed
+status: archived
 created: 2026-12-10
 updated: 2026-12-10
-archived_at: null
+archived_at: 2026-12-10T13:52:07Z
 ---
 
 ## Notes

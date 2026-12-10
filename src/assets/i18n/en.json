@@ -506,6 +506,12 @@
     "removeTest": "Remove test {{number}}",
     "noTest": "No test yet — add the first result",
     "removeComment": "Remove comment {{number}}",
+    "resetTests": {
+      "title": "Change the exam type?",
+      "message": "The scores and decisions you entered will be removed. The new exam type starts with one test per skill.",
+      "confirm": "Change and remove results",
+      "cancel": "Keep"
+    },
     "chooseExamType": "Choose the exam type to add tests.",
     "summary": {
       "fixedText": "Fixed report text",
