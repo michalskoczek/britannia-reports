@@ -214,7 +214,7 @@ export class TemplateEditorComponent {
   protected async save(): Promise<void> {
     const current = this.current();
 
-    if (current === null || !this.changed() || this.saving()) {
+    if (current === null || !this.changed() || this.saving() || this.busy()) {
       return;
     }
 

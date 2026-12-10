@@ -208,6 +208,18 @@ describe('TemplateEditorComponent', () => {
     expect(element().querySelector('.name-error')).toBeNull();
   });
 
+  it('does not save while the page is busy deleting the template', async () => {
+    await render(template());
+    fixture.componentRef.setInput('busy', true);
+
+    component.form.controls.realizedMaterial.setValue('Unit 6');
+    await settle();
+    element().querySelector('form')!.dispatchEvent(new Event('submit'));
+    await settle();
+
+    expect(service.update).not.toHaveBeenCalled();
+  });
+
   it('reports any other failure in a snackbar and keeps the changes', async () => {
     service.update.and.resolveTo({ ok: false, failure: 'not-found' });
     await render(template());

@@ -31,13 +31,10 @@ import {
   TemplateNameDialogComponent,
   TemplateNameDialogData,
 } from '../template-name-dialog/template-name-dialog.component';
-import { TemplatesResult, TemplatesService } from '../templates.service';
+import { TEMPLATE_NAME_MAX_LENGTH, TemplatesResult, TemplatesService } from '../templates.service';
 
 /** Long enough to read one sentence, short enough not to sit on the list. */
 const SNACKBAR_DURATION_MS = 4000;
-
-/** The longest name `TemplatesService.validateName` accepts. */
-const NAME_MAX_LENGTH = 60;
 
 /** The leave prompt's wording on this page: what is lost is an edit, not a report. */
 export const UNSAVED_TEMPLATE_COPY: UnsavedCopy = {
@@ -265,7 +262,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
    */
   private copyName(name: string): string {
     const full: string = this.translate.instant('templates.copyName', { name });
-    const overflow: number = full.length - NAME_MAX_LENGTH;
+    const overflow: number = full.length - TEMPLATE_NAME_MAX_LENGTH;
 
     if (overflow <= 0) {
       return full;
