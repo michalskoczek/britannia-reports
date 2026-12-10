@@ -1,10 +1,10 @@
 ---
 change_id: template-editing
 title: Templates page where a teacher lists, edits and deletes own templates
-status: impl_reviewed
+status: archived
 created: 2026-12-10
 updated: 2026-12-10
-archived_at: null
+archived_at: 2026-12-10T16:51:30Z
 ---
 
 ## Notes
