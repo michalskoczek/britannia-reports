@@ -341,29 +341,29 @@ fidelity note.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass
-- [x] 1.2 Lint passes
-- [x] 1.3 Types pass
+- [x] 1.1 Unit tests pass — eccfacd
+- [x] 1.2 Lint passes — eccfacd
+- [x] 1.3 Types pass — eccfacd
 
 #### Manual
 
-- [x] 1.4 "Before" PDFs saved outside the repo and their path recorded
+- [x] 1.4 "Before" PDFs saved outside the repo and their path recorded — eccfacd
 
 ### Phase 2: Cambridge form in the new layout
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Lint passes
-- [ ] 2.3 Types pass
-- [ ] 2.4 Build passes
+- [x] 2.1 Unit tests pass
+- [x] 2.2 Lint passes
+- [x] 2.3 Types pass
+- [x] 2.4 Build passes
 
 #### Manual
 
-- [ ] 2.5 The form reads as in "Desired End State" at 390, 820 and 1280 px, in Polish and English, with no console errors
-- [ ] 2.6 Choosing an exam type adds one row per skill dated today; changing it starts over
-- [ ] 2.7 A score proposes the decision; a hand-changed decision stays after editing the score
-- [ ] 2.8 Picking a student fills the full name and the class only
+- [x] 2.5 The form reads as in "Desired End State" at 390, 820 and 1280 px, in Polish and English, with no console errors
+- [x] 2.6 Choosing an exam type adds one row per skill dated today; changing it starts over
+- [x] 2.7 A score proposes the decision; a hand-changed decision stays after editing the score
+- [x] 2.8 Picking a student fills the full name and the class only
 
 ### Phase 3: Fidelity and records
 

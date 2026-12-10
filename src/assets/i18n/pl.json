@@ -493,5 +493,26 @@
     "summary": {
       "noAge": "Nie wybrano wieku"
     }
+  },
+  "cambridgeForm": {
+    "testCount": {
+      "none": "brak testów",
+      "one": "{{count}} test",
+      "few": "{{count}} testy",
+      "many": "{{count}} testów"
+    },
+    "testNumber": "Test {{number}}",
+    "scorePercent": "Wynik w %",
+    "removeTest": "Usuń test {{number}}",
+    "noTest": "Brak testu — dodaj pierwszy wynik",
+    "removeComment": "Usuń komentarz {{number}}",
+    "chooseExamType": "Wybierz rodzaj egzaminu, aby dodać testy.",
+    "summary": {
+      "fixedText": "Stały tekst raportu",
+      "noExamType": "Nie wybrano rodzaju egzaminu",
+      "recommendationNextTest": "Po kolejnym teście próbnym",
+      "recommendationNotThisYear": "Nie rekomenduję udziału",
+      "recommendationTakeExam": "Rekomenduję udział w sesji czerwcowej"
+    }
   }
 }

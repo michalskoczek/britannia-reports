@@ -1,28 +1,125 @@
 @use "../../../assets/styles/utils/index" as ds;
-@use "../../../assets/styles/mixins" as *;
 
-// The extracted markup used to sit directly inside the form, so the host must not introduce an inline
-// box between the form and the rows.
+// One skill card as in the mockup: a line under the previous block, the skill and its count with
+// "Dodaj test" on the right, then the tests.
 :host {
-  display: block;
-  margin-top: ds.$distance-16;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid ds.$britannia-light-blue;
 }
 
-// Was `style="font-weight: 600"` on the heading paragraph. Matches `.field-label` on the other two
-// composed forms so every in-card sub-heading reads the same.
-.field-label {
-  margin: 0 0 ds.$distance-8;
-  font-weight: 600;
+.skill-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.skill-title {
+  margin: 0;
   color: ds.$britannia-blue;
+  font: 600 15px ds.$font;
 }
 
-.field-row {
-  @include form-row;
+.skill-count {
+  color: ds.$black-60;
+  font: 400 12px ds.$font;
+}
 
-  margin-bottom: ds.$distance-8;
+.spacer {
+  flex: 1;
+}
 
-  // Three fields to a row; the remove button takes the width it needs from what is left.
-  .term-field {
-    @include form-col(4);
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+// A phone: "Test N" and the delete button on top, the three fields stacked under them. From 640 px
+// the number, the fields in one line and the button sit side by side.
+.term {
+  display: grid;
+  grid-template-areas:
+    "number remove"
+    "fields fields";
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px ds.$distance-16;
+  padding: 6px 6px ds.$distance-16 14px;
+  border: 1px solid ds.$britannia-background;
+  border-radius: ds.$radius-20;
+
+  @include ds.breakpoint-tablet() {
+    grid-template-areas: "number fields remove";
+    grid-template-columns: auto minmax(0, 1fr) 44px;
+    padding: 10px 6px 10px 14px;
+  }
+}
+
+.term-number {
+  grid-area: number;
+  color: ds.$britannia-blue;
+  font: 600 14px ds.$font;
+}
+
+.term-fields {
+  grid-area: fields;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px ds.$distance-16;
+  min-width: 0;
+  padding-top: 10px;
+
+  // In one line the decision, the longest text, gets the most room.
+  @include ds.breakpoint-tablet() {
+    grid-template-columns: minmax(140px, 1fr) minmax(110px, 0.8fr) minmax(170px, 1.5fr);
+  }
+}
+
+.term-remove {
+  grid-area: remove;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: ds.$britannia-red;
+  cursor: pointer;
+
+  &:hover {
+    background: ds.$britannia-light-blue;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+// "Brak testu — dodaj pierwszy wynik": the whole dashed box adds the first test.
+.empty-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 ds.$distance-16;
+  border: 1px dashed ds.$britannia-red;
+  border-radius: ds.$radius-20;
+  background: none;
+  color: ds.$britannia-red;
+  font: 600 13px ds.$font;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
   }
 }

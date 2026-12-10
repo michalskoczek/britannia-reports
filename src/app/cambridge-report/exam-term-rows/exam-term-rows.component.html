@@ -1,46 +1,57 @@
-<p class="field-label">{{ heading() | translate }}</p>
+<div class="skill-head">
+  <h3 class="skill-title">{{ heading() | translate }}</h3>
+  <span class="skill-count">{{ countKey() | translate: { count: rows.length } }}</span>
+  <span class="spacer"></span>
+  <app-button
+    [translateKey]="'Dodaj test'"
+    [type]="'button'"
+    [variant]="'secondary'"
+    [icon]="'add'"
+    (clicked)="addTerm.emit()"
+  ></app-button>
+</div>
 
-<div [formArrayName]="arrayName()">
-  <div class="field-row">
-    <app-button
-      [translateKey]="'Dodaj test'"
-      [type]="'button'"
-      [variant]="'secondary'"
-      [icon]="'add'"
-      (clicked)="addTerm.emit()"
-    ></app-button>
-  </div>
-
+<div class="terms" [formArrayName]="arrayName()">
   @for (exam of rows.controls; track exam; let i = $index) {
-    <div class="field-row" [formGroupName]="i">
-      <app-date
-        class="term-field"
-        formControlName="date"
-        [label]="'Data'"
-        [hint]="'DD.M.RRRR'"
-      ></app-date>
+    <div class="term" [formGroupName]="i">
+      <span class="term-number">{{ 'cambridgeForm.testNumber' | translate: { number: i + 1 } }}</span>
 
-      <app-input-text
-        class="term-field"
-        formControlName="score"
-        [type]="'number'"
-        [label]="('Wynik testu nr' | translate) + ' ' + (i + 1) + ' ' + ('w %' | translate)"
-      ></app-input-text>
+      <div class="term-fields">
+        <app-date
+          formControlName="date"
+          [label]="'Data'"
+          [hint]="'DD.M.RRRR'"
+        ></app-date>
 
-      <app-select
-        class="term-field"
-        formControlName="result"
-        [label]="'Decyzja'"
-        [itemList]="resultOfExam"
-      ></app-select>
+        <app-input-text
+          formControlName="score"
+          [type]="'number'"
+          [label]="'cambridgeForm.scorePercent'"
+          [appearance]="'compact'"
+        ></app-input-text>
 
-      <app-button
-        [translateKey]="'Usuń'"
-        [type]="'button'"
-        [variant]="'danger'"
-        [icon]="'delete'"
-        (clicked)="removeTerm.emit(i)"
-      ></app-button>
+        <app-select
+          formControlName="result"
+          [label]="'Decyzja'"
+          [appearance]="'compact'"
+          [itemList]="resultOfExam"
+        ></app-select>
+      </div>
+
+      <button
+        class="term-remove"
+        type="button"
+        [attr.aria-label]="'cambridgeForm.removeTest' | translate: { number: i + 1 }"
+        [title]="'cambridgeForm.removeTest' | translate: { number: i + 1 }"
+        (click)="removeTerm.emit(i)"
+      >
+        <mat-icon aria-hidden="true">delete</mat-icon>
+      </button>
     </div>
+  } @empty {
+    <button class="empty-add" type="button" (click)="addTerm.emit()">
+      <mat-icon aria-hidden="true">add_circle</mat-icon>
+      {{ 'cambridgeForm.noTest' | translate }}
+    </button>
   }
 </div>

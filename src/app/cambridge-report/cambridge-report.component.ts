@@ -31,21 +31,21 @@ import { GenerateTableA2B1 } from '../helper/cambridge/static-function/generate-
 import { GenerateTableB2C1 } from '../helper/cambridge/static-function/generate-table-B2-C1';
 import { ExamTypes } from '../shared/enum/exam-type.enum';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  MatAccordion,
-  MatExpansionPanel,
-  MatExpansionPanelHeader,
-  MatExpansionPanelTitle,
-} from '@angular/material/expansion';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatIcon } from '@angular/material/icon';
 import { ExamTermRowsComponent } from './exam-term-rows/exam-term-rows.component';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { DateComponent } from '../shared/components/form/date/date.component';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
 import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../shared/components/form/select/select.component';
+import { SelectOptions } from '../shared/components/form/select/select-options';
+import { ChipsComponent } from '../shared/components/form/chips/chips.component';
+import { ChoiceCardOption, ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { TODAY } from '../shared/today';
 import { proposeDecision } from '../helper/cambridge/propose-decision';
+import { testCountKey } from '../helper/cambridge/test-count-key';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 
@@ -146,18 +146,17 @@ const toNativeDate = (value: unknown): Date | null => {
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    MatRadioGroup,
-    MatRadioButton,
+    MatIcon,
     ExamTermRowsComponent,
     ButtonComponent,
-    FormWrapperComponent,
     InputTextComponent,
     SelectComponent,
     DateComponent,
+    ChipsComponent,
+    ChoiceCardsComponent,
+    ReportSectionComponent,
+    ReportContextComponent,
+    StudentPickerComponent,
   ],
 })
 export class CambridgeReportComponent implements OnInit {
@@ -267,6 +266,33 @@ export class CambridgeReportComponent implements OnInit {
   protected readonly joinSummary = joinSummary;
 
   protected readonly recommendationTakeExam: string = RECOMMENDATION_TAKE_EXAM;
+
+  protected readonly testCountKey = testCountKey;
+
+  /** The exam type as chips: the value is the full name the PDF prints, the label drops "Cambridge ". */
+  protected readonly examTypeOptions: SelectOptions<string>[] = examsSelect.map((exam: string) => ({
+    label: exam.replace(/^Cambridge /, ''),
+    value: exam,
+  }));
+
+  /**
+   * The three recommendation cards. Values and labels are exactly the ones the radio buttons carried,
+   * so `examRecommendationOptions` and the PDF see no change.
+   */
+  protected readonly recommendationCards: ChoiceCardOption[] = [
+    {
+      label: 'Rekomendacje egzaminacyjne zostaną przekazane po kolejnym próbnym teście Cambridge.',
+      value: RECOMMENDATION_NEXT_TEST,
+    },
+    {
+      label: 'Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: RECOMMENDATION_NOT_THIS_YEAR,
+    },
+    {
+      label: 'Rekomenduję wzięcie udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: RECOMMENDATION_TAKE_EXAM,
+    },
+  ];
 
   private readonly additionalExamInformations: string[] = additionalExamInformations;
   private readonly imageLogo: string = image;

@@ -50,7 +50,7 @@ function captureSuite<TComponent>(
         imports: [componentType],
         // `SemestrReportComponent` mounts `app-template-panel` as of `S-02` and
         // `app-student-picker` as of `S-04`; the year-end (`S-10`) and Teddy Eddie
-        // (`S-11`) forms mount the picker too; Cambridge ignores these providers.
+        // (`S-11`) and Cambridge (`S-12`) forms mount the picker too.
         providers: [
           ...translateTestingProviders,
           { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },

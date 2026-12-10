@@ -9,6 +9,7 @@ import { Sex } from '../shared/enum/sex.enum';
 import { examsRecommendations, resultOfExam } from '../shared/exams';
 import { classes, courses, teachers } from '../shared/select-values';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -25,7 +26,12 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
 
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -78,7 +84,12 @@ describe('CambridgeReportComponent — reachable edge states', () => {
 
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -127,7 +138,12 @@ describe('CambridgeReportComponent — the submit gate', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -217,7 +233,12 @@ describe('CambridgeReportComponent — form model contract', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -298,6 +319,7 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
         ...translateTestingProviders,
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
       ],
     }).compileComponents();
