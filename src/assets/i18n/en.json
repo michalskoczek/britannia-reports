@@ -297,8 +297,8 @@
   },
   "templates": {
     "listTitle": "My templates",
-    "listLead": "Templates saved in the semester report. You apply them in the same report.",
-    "listEmpty": "You have no templates yet. Save the first one in the semester report with \"Save as template\".",
+    "listLead": "Fields shared by the whole class, filled in with one click in your next report. You save a new template in the semester report.",
+    "listEmpty": "You have no templates yet. Save the first one in the semester report with \"Save as template\", then change it here.",
     "sectionTitle": "Template",
     "nameLabel": "Template name",
     "namePlaceholder": "e.g. Class 5 semester",
@@ -333,7 +333,7 @@
     },
     "confirmDelete": {
       "title": "Delete this template?",
-      "message": "\"{{name}}\" will be deleted permanently. Templates cannot be edited, so this cannot be undone.",
+      "message": "\"{{name}}\" will be deleted permanently. This cannot be undone.",
       "confirm": "Delete"
     },
     "errors": {
@@ -354,6 +354,20 @@
       "title": "Save as template",
       "lead": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
       "save": "Save"
+    },
+    "count": "Number of templates: {{count}}",
+    "search": "Search templates",
+    "noMatches": "No template matches the search.",
+    "unsavedTag": "Unsaved changes",
+    "editor": {
+      "back": "Back to the template list",
+      "duplicate": "Duplicate",
+      "duplicateNamed": "Duplicate template: {{name}}",
+      "privacyNote": "A template never holds a student's name or marks. You fill those in the report.",
+      "saveChanges": "Save changes",
+      "discard": "Discard",
+      "useInReport": "Use in a new report",
+      "updated": "Template changes saved."
     }
   },
   "students": {

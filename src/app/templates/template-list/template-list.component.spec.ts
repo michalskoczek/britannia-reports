@@ -1,36 +1,58 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AbstractControl } from '@angular/forms';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { of } from 'rxjs';
 import { ReportTemplate } from '../../model/report-template.interface';
+import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { ReportFormSource, UnsavedReportService } from '../../shell/unsaved-report.service';
+import { TemplateEditorComponent } from '../template-editor/template-editor.component';
 import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplatesResult, TemplatesService } from '../templates.service';
-import { TemplateListComponent } from './template-list.component';
+import { TemplateListComponent, UNSAVED_TEMPLATE_COPY } from './template-list.component';
 
 describe('TemplateListComponent', () => {
-  const template = (id: string): ReportTemplate => ({
+  const template = (id: string, name = `Template ${id}`, course: string | null = null): ReportTemplate => ({
     id,
-    name: `Template ${id}`,
-    fields: { ...TEMPLATE_DOMAIN_DEFAULTS },
+    name,
+    fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course },
     createdAt: null,
   });
 
   let templates: WritableSignal<readonly ReportTemplate[]>;
-  let service: { templates: typeof templates; hasFreshTemplates: jasmine.Spy; load: jasmine.Spy; remove: jasmine.Spy };
+  let service: {
+    templates: typeof templates;
+    hasFreshTemplates: jasmine.Spy;
+    load: jasmine.Spy;
+    remove: jasmine.Spy;
+    update: jasmine.Spy;
+  };
+  let unsaved: { register: jasmine.Spy; clear: jasmine.Spy; confirmLeave: jasmine.Spy };
+  let isDesktop: WritableSignal<boolean>;
   let snackBar: { open: jasmine.Spy };
   let dialog: { open: jasmine.Spy };
   let fixture: ComponentFixture<TemplateListComponent>;
 
-  const text = (): string => fixture.nativeElement.textContent;
+  const element = (): HTMLElement => fixture.nativeElement;
+  const text = (): string => element().textContent ?? '';
   const names = (): string[] =>
-    Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('.name')).map((name: HTMLElement) =>
+    Array.from<HTMLElement>(element().querySelectorAll('.item .name')).map((name: HTMLElement) =>
       name.textContent!.trim(),
     );
-  const buttons = (): HTMLButtonElement[] => Array.from(fixture.nativeElement.querySelectorAll('button'));
+  const items = (): HTMLButtonElement[] => Array.from(element().querySelectorAll('button.item'));
+  const editor = (): TemplateEditorComponent | null => {
+    const debug = fixture.debugElement.query((node) => node.componentInstance instanceof TemplateEditorComponent);
+
+    return debug ? (debug.componentInstance as TemplateEditorComponent) : null;
+  };
+  const editorTitle = (): string | undefined => element().querySelector('app-template-editor .title')?.textContent?.trim();
+  const button = (selector: string): HTMLButtonElement => element().querySelector(selector)!;
 
   const settle = async (): Promise<void> => {
+    fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
   };
@@ -41,14 +63,35 @@ describe('TemplateListComponent', () => {
     await settle();
   };
 
+  const searchFor = async (query: string): Promise<void> => {
+    const input: HTMLInputElement = element().querySelector('.search-input')!;
+    input.value = query;
+    input.dispatchEvent(new Event('input'));
+    await settle();
+  };
+
   beforeEach(() => {
-    templates = signal<readonly ReportTemplate[]>([template('a'), template('b')]);
+    templates = signal<readonly ReportTemplate[]>([
+      template('a', 'Klasa 5 semestr', 'Angielski ogólny'),
+      template('b', 'Zajęcia łączone'),
+    ]);
     service = {
       templates,
       hasFreshTemplates: jasmine.createSpy('hasFreshTemplates').and.returnValue(false),
       load: jasmine.createSpy('load').and.callFake(async () => ({ ok: true, value: templates() })),
-      remove: jasmine.createSpy('remove').and.resolveTo({ ok: true, value: undefined }),
+      remove: jasmine.createSpy('remove').and.callFake(async (id: string) => {
+        templates.set(templates().filter((item: ReportTemplate) => item.id !== id));
+
+        return { ok: true, value: undefined };
+      }),
+      update: jasmine.createSpy('update'),
     };
+    unsaved = {
+      register: jasmine.createSpy('register'),
+      clear: jasmine.createSpy('clear'),
+      confirmLeave: jasmine.createSpy('confirmLeave').and.resolveTo(true),
+    };
+    isDesktop = signal(true);
     snackBar = { open: jasmine.createSpy('open') };
     dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(true) }) };
 
@@ -56,27 +99,24 @@ describe('TemplateListComponent', () => {
       imports: [TemplateListComponent],
       providers: [
         ...translateTestingProviders,
+        provideNativeDateAdapter(),
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: TemplatesService, useValue: service },
+        { provide: UnsavedReportService, useValue: unsaved },
+        { provide: LayoutService, useValue: { isDesktop } },
         { provide: MatSnackBar, useValue: snackBar },
         { provide: MatDialog, useValue: dialog },
       ],
     });
   });
 
-  it('lists the saved templates', async () => {
+  it('lists the saved templates with their count', async () => {
     await render();
 
     expect(service.load).toHaveBeenCalledTimes(1);
-    expect(names()).toEqual(['Template a', 'Template b']);
-  });
-
-  it('names the template in each Delete button for screen readers', async () => {
-    await render();
-
-    expect(buttons().map((button: HTMLButtonElement) => button.getAttribute('aria-label'))).toEqual([
-      'templates.deleteNamed',
-      'templates.deleteNamed',
-    ]);
+    expect(names()).toEqual(['Klasa 5 semestr', 'Zajęcia łączone']);
+    expect(element().querySelector('.count')?.textContent?.trim()).toBe('2');
+    expect(element().querySelector('.details')?.textContent).toContain('Angielski ogólny');
   });
 
   it('does not read again when the list is already loaded', async () => {
@@ -111,6 +151,7 @@ describe('TemplateListComponent', () => {
     await render();
 
     expect(text()).toContain('templates.listEmpty');
+    expect(editor()).toBeNull();
   });
 
   it('explains a failed load and recovers on retry', async () => {
@@ -119,58 +160,196 @@ describe('TemplateListComponent', () => {
     await render();
 
     expect(text()).toContain('templates.errors.offline');
-    expect(text()).not.toContain('templates.listEmpty');
     expect(names()).toEqual([]);
 
     service.load.and.resolveTo({ ok: true, value: templates() });
-    buttons()[0].click();
+    button('.failure button').click();
     await settle();
 
     expect(text()).not.toContain('templates.errors.offline');
     expect(names().length).toBe(2);
   });
 
-  it('deletes the template the teacher confirmed', async () => {
-    await render();
-    buttons()[1].click();
-    await settle();
+  describe('search', () => {
+    it('ignores case and Polish diacritics, and matches the course', async () => {
+      await render();
 
-    const { data } = dialog.open.calls.mostRecent().args[1];
-    expect(data.messageKey).toBe('templates.confirmDelete.message');
-    expect(data.messageParams).toEqual({ name: 'Template b' });
+      await searchFor('LACZONE');
+      expect(names()).toEqual(['Zajęcia łączone']);
 
-    expect(service.remove).toHaveBeenCalledOnceWith('b');
-    expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.deleted');
+      await searchFor('ogolny');
+      expect(names()).toEqual(['Klasa 5 semestr']);
+    });
+
+    it('says so when nothing matches', async () => {
+      await render();
+
+      await searchFor('cambridge');
+
+      expect(names()).toEqual([]);
+      expect(text()).toContain('templates.noMatches');
+    });
   });
 
-  it('deletes nothing on cancel or Escape', async () => {
-    await render();
+  describe('unsaved-changes prompt', () => {
+    it('registers the editor form with the template wording, and clears it on destroy', async () => {
+      await render();
 
-    for (const answer of [false, undefined]) {
-      dialog.open.and.returnValue({ afterClosed: () => of(answer) });
-      buttons()[0].click();
+      expect(unsaved.register).toHaveBeenCalledOnceWith(jasmine.any(Function), UNSAVED_TEMPLATE_COPY);
+
+      const source: ReportFormSource = unsaved.register.calls.mostRecent().args[0];
+      expect(source()).toBe(editor()!.form as AbstractControl);
+
+      fixture.destroy();
+
+      expect(unsaved.clear).toHaveBeenCalledTimes(1);
+    });
+
+    it('asks before switching to another template, and stays on a "stay"', async () => {
+      await render();
+
+      unsaved.confirmLeave.and.resolveTo(false);
+      items()[1].click();
       await settle();
-    }
 
-    expect(dialog.open).toHaveBeenCalledTimes(2);
-    expect(service.remove).not.toHaveBeenCalled();
+      expect(unsaved.confirmLeave).toHaveBeenCalledTimes(1);
+      expect(editorTitle()).toBe('Klasa 5 semestr');
+
+      unsaved.confirmLeave.and.resolveTo(true);
+      items()[1].click();
+      await settle();
+
+      expect(editorTitle()).toBe('Zajęcia łączone');
+      expect(items()[1].getAttribute('aria-current')).toBe('true');
+    });
+
+    it('does not ask when the chosen template is already open', async () => {
+      await render();
+
+      items()[0].click();
+      await settle();
+
+      expect(unsaved.confirmLeave).not.toHaveBeenCalled();
+    });
+
+    it('tags the edited template in the list while it differs from the saved one', async () => {
+      await render();
+
+      expect(element().querySelector('.item .unsaved-tag')).toBeNull();
+
+      editor()!.form.controls.course.setValue('Konwersacje');
+      await settle();
+
+      expect(items()[0].querySelector('.unsaved-tag')).not.toBeNull();
+      expect(items()[1].querySelector('.unsaved-tag')).toBeNull();
+    });
   });
 
-  it('blocks a second delete while one is in flight, then reports a failure', async () => {
-    let finish!: (result: TemplatesResult<void>) => void;
-    service.remove.and.returnValue(new Promise((resolve) => (finish = resolve)));
+  describe('layout', () => {
+    it('opens the first template beside the list from 1024 px, without a back arrow', async () => {
+      await render();
 
+      expect(names().length).toBe(2);
+      expect(editorTitle()).toBe('Klasa 5 semestr');
+      expect(element().querySelector('app-template-editor .back')).toBeNull();
+    });
+
+    it('below 1024 px shows the list until a template is chosen, then the editor with a back arrow', async () => {
+      isDesktop.set(false);
+      await render();
+
+      expect(editor()).toBeNull();
+
+      items()[1].click();
+      await settle();
+
+      expect(editorTitle()).toBe('Zajęcia łączone');
+      expect(element().querySelector('.template-list--editing')).not.toBeNull();
+
+      button('app-template-editor .back').click();
+      await settle();
+
+      expect(unsaved.confirmLeave).toHaveBeenCalledTimes(2);
+      expect(editor()).toBeNull();
+    });
+
+    it('below 1024 px keeps the editor when the back arrow is answered with "stay"', async () => {
+      isDesktop.set(false);
+      await render();
+      items()[0].click();
+      await settle();
+
+      unsaved.confirmLeave.and.resolveTo(false);
+      button('app-template-editor .back').click();
+      await settle();
+
+      expect(editorTitle()).toBe('Klasa 5 semestr');
+    });
+  });
+
+  describe('delete', () => {
+    it('deletes the open template after the teacher confirms, and opens the next one', async () => {
+      await render();
+
+      button('app-template-editor .delete').click();
+      await settle();
+
+      const { data } = dialog.open.calls.mostRecent().args[1];
+      expect(data.messageKey).toBe('templates.confirmDelete.message');
+      expect(data.messageParams).toEqual({ name: 'Klasa 5 semestr' });
+      expect(service.remove).toHaveBeenCalledOnceWith('a');
+      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.deleted');
+      expect(editorTitle()).toBe('Zajęcia łączone');
+    });
+
+    it('deletes nothing on cancel or Escape', async () => {
+      await render();
+
+      for (const answer of [false, undefined]) {
+        dialog.open.and.returnValue({ afterClosed: () => of(answer) });
+        button('app-template-editor .delete').click();
+        await settle();
+      }
+
+      expect(dialog.open).toHaveBeenCalledTimes(2);
+      expect(service.remove).not.toHaveBeenCalled();
+    });
+
+    it('disables the editor while a delete is in flight, then reports a failure', async () => {
+      let finish!: (result: TemplatesResult<void>) => void;
+      service.remove.and.returnValue(new Promise((resolve) => (finish = resolve)));
+
+      await render();
+      button('app-template-editor .delete').click();
+      await settle();
+
+      expect(button('app-template-editor .delete').disabled).toBeTrue();
+
+      finish({ ok: false, failure: 'permission-denied' });
+      await settle();
+
+      expect(button('app-template-editor .delete').disabled).toBeFalse();
+      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.errors.permissionDenied');
+      expect(names().length).toBe(2);
+    });
+  });
+
+  it('stays on a renamed template after the editor saves it', async () => {
+    service.update.and.callFake(async () => {
+      const renamed: ReportTemplate = template('b2', 'Zajęcia wieczorne');
+      templates.set([templates()[0], renamed]);
+
+      return { ok: true, value: renamed };
+    });
     await render();
-    buttons()[0].click();
+    items()[1].click();
     await settle();
 
-    expect(buttons().every((button: HTMLButtonElement) => button.disabled)).toBeTrue();
-
-    finish({ ok: false, failure: 'permission-denied' });
+    editor()!.form.controls.name.setValue('Zajęcia wieczorne');
+    await settle();
+    element().querySelector('app-template-editor form')!.dispatchEvent(new Event('submit'));
     await settle();
 
-    expect(buttons().some((button: HTMLButtonElement) => button.disabled)).toBeFalse();
-    expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.errors.permissionDenied');
-    expect(names().length).toBe(2);
+    expect(editorTitle()).toBe('Zajęcia wieczorne');
   });
 });

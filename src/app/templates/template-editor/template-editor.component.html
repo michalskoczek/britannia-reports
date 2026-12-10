@@ -1,0 +1,158 @@
+<form
+  class="editor"
+  aria-labelledby="template-editor-title"
+  [formGroup]="form"
+  (ngSubmit)="save()"
+>
+  <div class="bar">
+    @if (showBack()) {
+      <button
+        mat-icon-button
+        class="back"
+        type="button"
+        [attr.aria-label]="'templates.editor.back' | translate"
+        (click)="backRequested.emit()"
+      >
+        <mat-icon class="material-symbols-outlined">arrow_back</mat-icon>
+      </button>
+    }
+
+    <h2 class="title" id="template-editor-title">{{ template().name }}</h2>
+
+    @if (changed()) {
+      <span class="unsaved-tag">
+        <mat-icon class="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
+        {{ 'templates.unsavedTag' | translate }}
+      </span>
+    }
+
+    <span class="bar-actions">
+      <button
+        mat-icon-button
+        class="duplicate"
+        type="button"
+        [attr.aria-label]="'templates.editor.duplicateNamed' | translate: { name: template().name }"
+        [matTooltip]="'templates.editor.duplicate' | translate"
+        [disabled]="busy() || saving()"
+        (click)="duplicateRequested.emit()"
+      >
+        <mat-icon class="material-symbols-outlined">content_copy</mat-icon>
+      </button>
+
+      <button
+        mat-icon-button
+        class="delete"
+        type="button"
+        [attr.aria-label]="'templates.deleteNamed' | translate: { name: template().name }"
+        [matTooltip]="'templates.delete' | translate"
+        [disabled]="busy() || saving()"
+        (click)="deleteRequested.emit()"
+      >
+        <mat-icon class="material-symbols-outlined">delete</mat-icon>
+      </button>
+    </span>
+  </div>
+
+  <div class="fields">
+    <div class="field">
+      <app-input-text formControlName="name" [label]="'templates.nameLabel'" [required]="true"></app-input-text>
+
+      @if (nameFailureKey(); as key) {
+        <p class="name-error" role="alert">{{ key | translate }}</p>
+      }
+    </div>
+
+    <app-segment
+      formControlName="reportType"
+      [label]="'templates.fields.reportType'"
+      [options]="reportTypeOptions"
+    ></app-segment>
+
+    <div class="field-row">
+      <app-date class="field-half" formControlName="date" [label]="'templates.fields.date'" [hint]="'DD.M.RRRR'"></app-date>
+
+      <app-select
+        class="field-half"
+        formControlName="course"
+        [label]="'templates.fields.course'"
+        [itemList]="courses"
+      ></app-select>
+    </div>
+
+    <app-chips
+      formControlName="teachers"
+      [label]="'templates.fields.teachers'"
+      [multiple]="true"
+      [options]="teachers"
+    ></app-chips>
+
+    <!-- The cards bind `bookChoice`, not `ownEducationMaterial`. See `onBookChoice`. -->
+    <app-choice-cards
+      [formControl]="bookChoice"
+      [label]="'Podręcznik:'"
+      [options]="bookCards"
+      (selectionChange)="onBookChoice($event)"
+    ></app-choice-cards>
+
+    @if (showBookTitle()) {
+      <app-select
+        formControlName="studentBookTitle"
+        [label]="'templates.fields.studentBookTitle'"
+        [itemList]="books"
+      ></app-select>
+    }
+
+    @if (showOwnTitle()) {
+      <app-input-text
+        formControlName="ownTitleStudentBook"
+        [label]="'templates.fields.ownTitleStudentBook'"
+      ></app-input-text>
+    }
+
+    <app-textarea formControlName="realizedMaterial" [label]="'templates.fields.realizedMaterial'"></app-textarea>
+
+    <app-select formControlName="signature" [label]="'templates.fields.signature'" [itemList]="teachers"></app-select>
+
+    <mat-checkbox formControlName="isExamRecommendation">
+      {{ 'Dodaj rekomendację egzaminacyjną' | translate }}
+    </mat-checkbox>
+
+    <p class="privacy-note">
+      <mat-icon class="material-symbols-outlined" aria-hidden="true">shield_person</mat-icon>
+      {{ 'templates.editor.privacyNote' | translate }}
+    </p>
+  </div>
+
+  <!-- `[type]` is explicit: `app-button` defaults to a value HTML resolves to *submit*. -->
+  <div class="actions">
+    <app-button
+      class="use"
+      [translateKey]="'templates.editor.useInReport'"
+      [icon]="'edit_document'"
+      [type]="'button'"
+      [variant]="'secondary'"
+      [disabled]="busy() || saving()"
+      (clicked)="useRequested.emit()"
+    ></app-button>
+
+    <span class="save-actions">
+      <app-button
+        class="discard"
+        [translateKey]="'templates.editor.discard'"
+        [type]="'button'"
+        [variant]="'secondary'"
+        [disabled]="!changed() || saving() || busy()"
+        (clicked)="discard()"
+      ></app-button>
+
+      <app-button
+        class="save"
+        [translateKey]="'templates.editor.saveChanges'"
+        [icon]="'save'"
+        [type]="'submit'"
+        [loading]="saving()"
+        [disabled]="!changed() || saving() || busy()"
+      ></app-button>
+    </span>
+  </div>
+</form>

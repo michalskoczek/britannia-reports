@@ -467,21 +467,21 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 3.1 Unit tests pass (custom copy, default unchanged, shell and header green)
+- [x] 3.1 Unit tests pass (custom copy, default unchanged, shell and header green) — 42d9166
 
 ### Phase 4: Templates page: list, search and editor
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass (editor and page)
-- [ ] 4.2 Lint, types and build pass
+- [x] 4.1 Unit tests pass (editor and page)
+- [x] 4.2 Lint, types and build pass
 
 #### Manual
 
-- [ ] 4.3 Edit, save, reload: one template with new content; discard restores; tag appears and goes
-- [ ] 4.4 Rename works; renaming onto another template's name is refused
-- [ ] 4.5 Prompt on switching template, section change and sign-out with unsaved changes
-- [ ] 4.6 Phone, tablet and desktop, PL and EN, no console errors
+- [x] 4.3 Edit, save, reload: one template with new content; discard restores; tag appears and goes
+- [x] 4.4 Rename works; renaming onto another template's name is refused
+- [x] 4.5 Prompt on switching template, section change and sign-out with unsaved changes
+- [x] 4.6 Phone, tablet and desktop, PL and EN, no console errors
 
 ### Phase 5: Duplicate and "Use in a new report"
 

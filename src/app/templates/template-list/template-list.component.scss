@@ -1,26 +1,54 @@
 @use '../../../assets/styles/utils/index' as ds;
 @use '../../../assets/styles/mixins' as *;
 
+// Below 1024 px: the phone layout, centred at 760 px on a tablet.
 .template-list {
   max-width: 760px;
   margin: ds.$distance-24 auto 0;
 }
 
+.list-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .title {
   margin: 0;
   color: ds.$britannia-blue;
-  font: 600 24px/1.2 ds.$font;
+  font: 600 22px/1.2 ds.$font;
+}
+
+.count {
+  padding: 4px 10px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-background;
+  color: ds.$britannia-blue;
+  font: 600 13px/1.2 ds.$font;
 }
 
 .lead,
-.note {
-  margin: ds.$distance-8 0 ds.$distance-16;
+.note,
+.no-matches {
+  margin: 0;
   color: ds.$black-87;
   font: 400 14px/1.5 ds.$font;
 }
 
 .note {
   font-style: italic;
+}
+
+.no-matches {
+  padding: ds.$distance-24 ds.$distance-16;
+  text-align: center;
 }
 
 .failure {
@@ -34,6 +62,39 @@
   margin: 0;
   color: ds.$britannia-red;
   font: 600 14px/1.5 ds.$font;
+}
+
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  box-shadow: ds.$shadow-1;
+
+  &:focus-within {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.search-icon {
+  flex: none;
+  color: ds.$britannia-blue;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: ds.$black-87;
+  // 16px: iOS zooms the page into a field with smaller text.
+  font: 400 16px/1.4 ds.$font;
 }
 
 .items {
@@ -50,18 +111,102 @@
 
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: ds.$distance-16;
+  gap: 12px;
+  width: 100%;
   padding: 12px ds.$distance-16;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 
-  &--deleting {
-    opacity: 0.5;
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+
+  &--selected {
+    outline: 2px solid ds.$britannia-blue;
+    outline-offset: -2px;
+    background-color: ds.$britannia-light-blue;
   }
 }
 
-.name {
+.item-icon,
+.chevron {
+  flex: none;
+  color: ds.$britannia-blue;
+}
+
+.item-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
   min-width: 0;
+}
+
+.name {
   color: ds.$britannia-blue;
   font: 600 15px/1.3 ds.$font;
   overflow-wrap: anywhere;
+}
+
+.details {
+  color: ds.$black-60;
+  font: 400 12px/1.4 ds.$font;
+  overflow-wrap: anywhere;
+}
+
+.detail + .detail::before {
+  content: '·';
+  margin: 0 4px;
+}
+
+.unsaved-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-background;
+  color: ds.$britannia-blue;
+  font: 600 12px/1.3 ds.$font;
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
+}
+
+@include ds.breakpoint-max-desktop() {
+  // The editor takes the place of the list.
+  .template-list--editing .list-column {
+    display: none;
+  }
+}
+
+@include ds.breakpoint-desktop() {
+  .template-list {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    column-gap: ds.$distance-24;
+    max-width: none;
+    // The window without the top bar and the margins, so the list and the editor scroll inside
+    // themselves. On a very low window the page scrolls after all.
+    height: calc(100vh - 120px);
+    min-height: 400px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .items {
+    min-height: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow: auto;
+  }
 }

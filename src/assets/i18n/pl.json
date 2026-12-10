@@ -297,8 +297,8 @@
   },
   "templates": {
     "listTitle": "Moje szablony",
-    "listLead": "Szablony zapisane w raporcie semestralnym. Zastosujesz je w tym samym raporcie.",
-    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym przyciskiem „Zapisz jako szablon”.",
+    "listLead": "Pola wspólne dla całej klasy, które wypełnisz jednym kliknięciem przy kolejnym raporcie. Nowy szablon zapiszesz w raporcie semestralnym.",
+    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym przyciskiem „Zapisz jako szablon”, a potem zmienisz go tutaj.",
     "sectionTitle": "Szablon",
     "nameLabel": "Nazwa szablonu",
     "namePlaceholder": "np. Klasa 5 semestr",
@@ -333,7 +333,7 @@
     },
     "confirmDelete": {
       "title": "Usunąć ten szablon?",
-      "message": "„{{name}}” zostanie trwale usunięty. Szablonów nie da się edytować, więc tej operacji nie można cofnąć.",
+      "message": "„{{name}}” zostanie trwale usunięty. Tej operacji nie można cofnąć.",
       "confirm": "Usuń"
     },
     "errors": {
@@ -354,6 +354,20 @@
       "title": "Zapisz jako szablon",
       "lead": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał, podpis i typ raportu. Nigdy nie zawiera imienia ani ocen ucznia.",
       "save": "Zapisz"
+    },
+    "count": "Liczba szablonów: {{count}}",
+    "search": "Szukaj szablonu",
+    "noMatches": "Żaden szablon nie pasuje do wyszukiwania.",
+    "unsavedTag": "Niezapisane zmiany",
+    "editor": {
+      "back": "Wróć do listy szablonów",
+      "duplicate": "Duplikuj",
+      "duplicateNamed": "Duplikuj szablon: {{name}}",
+      "privacyNote": "Szablon nigdy nie zawiera imienia ani ocen ucznia. Te pola uzupełniasz w raporcie.",
+      "saveChanges": "Zapisz zmiany",
+      "discard": "Odrzuć",
+      "useInReport": "Użyj w nowym raporcie",
+      "updated": "Zmiany w szablonie zapisane."
     }
   },
   "students": {
