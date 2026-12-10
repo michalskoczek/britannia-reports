@@ -487,19 +487,19 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 5.1 Unit tests pass (handoff, shell, panel, duplicate)
-- [x] 5.2 Lint, types and build pass
+- [x] 5.1 Unit tests pass (handoff, shell, panel, duplicate) — ea461d5
+- [x] 5.2 Lint, types and build pass — ea461d5
 
 #### Manual
 
-- [x] 5.3 Duplicate creates a second template with the chosen name and opens it
-- [x] 5.4 "Use in a new report" opens the semester report with the template applied
+- [x] 5.3 Duplicate creates a second template with the chosen name and opens it — ea461d5
+- [x] 5.4 "Use in a new report" opens the semester report with the template applied — ea461d5
 
 ### Phase 6: E2E
 
 #### Automated
 
-- [ ] 6.1 `npm run e2e -- template-editing` passes locally, CI e2e job green
+- [x] 6.1 `npm run e2e -- template-editing` passes locally, CI e2e job green
 
 ### Phase 7: Documentation
 

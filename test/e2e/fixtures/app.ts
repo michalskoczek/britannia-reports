@@ -121,6 +121,103 @@ class Roster {
 }
 
 /**
+ * A saved semester-report template the test is free to edit. The name carries a
+ * per-run stamp, so "exactly one template with this name" can only be satisfied
+ * by this run's document, and two runs cannot collide in one teacher's list.
+ */
+export interface TestTemplate {
+  name: string;
+  realizedMaterial: string;
+}
+
+/** One template as the emulator holds it, reduced to what the specs assert on. */
+export interface StoredTestTemplate {
+  path: string;
+  realizedMaterial: string | null;
+}
+
+/**
+ * The teacher's templates as the emulator holds them, over the Firestore REST
+ * API as `owner` — the same reasoning as `Roster`: seeding and cleanup must not
+ * depend on the app the test is about to judge.
+ */
+class TemplateStore {
+  constructor(private readonly uid: string) {}
+
+  private get collection(): string {
+    return `${DOCUMENTS}/users/${this.uid}/reportTemplates`;
+  }
+
+  /**
+   * Writes a template in the stored shape `TemplatesService.save` produces
+   * (`src/app/model/report-template.interface.ts`), at the id the app derives
+   * from the name (`TemplatesService.nameKey`).
+   */
+  public async seed(template: TestTemplate): Promise<void> {
+    const nameKey = template.name.trim().replace(/\s+/g, ' ').toLowerCase();
+    const response = await fetch(`${this.collection}?documentId=${encodeURIComponent(nameKey)}`, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: {
+          schemaVersion: { integerValue: '1' },
+          name: { stringValue: template.name },
+          nameKey: { stringValue: nameKey },
+          createdAt: { timestampValue: new Date().toISOString() },
+          fields: {
+            mapValue: {
+              fields: {
+                reportType: { stringValue: 'SEMESTER' },
+                date: { stringValue: '2026-01-30' },
+                teachers: { nullValue: null },
+                ownEducationMaterial: { booleanValue: false },
+                studentBookTitle: { nullValue: null },
+                ownTitleStudentBook: { nullValue: null },
+                course: { nullValue: null },
+                realizedMaterial: { stringValue: template.realizedMaterial },
+                signature: { nullValue: null },
+                isExamRecommendation: { booleanValue: false },
+              },
+            },
+          },
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Seeding template "${template.name}" failed: ${response.status} ${await response.text()}`);
+    }
+  }
+
+  /** Every document whose `name` is exactly this one, whatever id it sits at. */
+  public async findByName(name: string): Promise<StoredTestTemplate[]> {
+    const response = await fetch(this.collection, { headers: { Authorization: 'Bearer owner' } });
+
+    if (response.status === 404) {
+      return [];
+    }
+
+    const body = (await response.json()) as { documents?: { name: string; fields?: any }[] };
+
+    return (body.documents ?? [])
+      .filter((document) => document.fields?.name?.stringValue === name)
+      .map((document) => ({
+        path: document.name,
+        realizedMaterial: document.fields?.fields?.mapValue?.fields?.realizedMaterial?.stringValue ?? null,
+      }));
+  }
+
+  public async deleteByName(name: string): Promise<void> {
+    for (const { path } of await this.findByName(name)) {
+      await fetch(`${FIRESTORE_ORIGIN}/v1/${path}`, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer owner' },
+      });
+    }
+  }
+}
+
+/**
  * Puts the saved session into IndexedDB and reloads.
  *
  * The Firebase Web SDK keeps its session in IndexedDB, which Playwright's
@@ -157,6 +254,8 @@ export const test = base.extend<{
   signedIn: Page;
   roster: Roster;
   student: TestStudent;
+  templateStore: TemplateStore;
+  template: TestTemplate;
   uncaughtErrors: string[];
 }>({
   /** Auto: every test in this suite needs both processes, none of them starts one. */
@@ -193,6 +292,32 @@ export const test = base.extend<{
     expect(await roster.findByName(student.studentName), 'teardown left a test student behind in the roster').toEqual(
       []
     );
+  },
+
+  // eslint-disable-next-line no-empty-pattern
+  templateStore: async ({}, use) => {
+    await use(new TemplateStore(readSession()[0].value.uid));
+  },
+
+  /**
+   * A unique template, seeded before the test and deleted when it ends —
+   * passing, failing or timing out. Teardown deletes by name, not by id, so a
+   * test that renamed nothing but left a copy behind is cleaned up too.
+   */
+  template: async ({ templateStore }, use, testInfo) => {
+    const stamp = `${Date.now().toString(36)}-${testInfo.workerIndex}`;
+    const template: TestTemplate = {
+      name: `E2E Szablon ${stamp}`,
+      realizedMaterial: `Unit 1-4 ${stamp}`,
+    };
+
+    await templateStore.deleteByName(template.name);
+    await templateStore.seed(template);
+
+    await use(template);
+
+    await templateStore.deleteByName(template.name);
+    expect(await templateStore.findByName(template.name), 'teardown left a test template behind').toEqual([]);
   },
 
   /** Uncaught exceptions seen by the browser, collected for the test to assert on. */
