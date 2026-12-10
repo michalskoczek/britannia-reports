@@ -292,6 +292,27 @@ describe('TeddyEddieReportComponent — age builds the path', () => {
     expect(pathRows().ages).toEqual(['4 lata', '5 lat', '6 lat', 'Klasa 1 SP']);
     expect(pathRows().classes).toEqual(['Klasa 2 SP', 'Klasa 3 SP']);
   });
+
+  it('builds no path from an age written as null', () => {
+    component.form.patchValue({ age: null });
+
+    expect(pathRows()).toEqual({ ages: [], classes: [] });
+  });
+
+  it('builds no path from a value that is not an age option', () => {
+    component.form.patchValue({ age: '9 lat' });
+
+    expect(pathRows()).toEqual({ ages: [], classes: [] });
+  });
+
+  it('empties both paths when the form is reset after an age was chosen', () => {
+    component.form.patchValue({ age: '5 lat' });
+    component.form.reset();
+
+    expect(pathRows()).toEqual({ ages: [], classes: [] });
+    expect(component['immersionYearsInReport']()).toBeNull();
+    expect(component['cambridgeYearsInReport']()).toBeNull();
+  });
 });
 
 describe('TeddyEddieReportComponent — section summaries', () => {

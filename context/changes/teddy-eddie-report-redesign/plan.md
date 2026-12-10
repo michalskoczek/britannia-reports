@@ -335,3 +335,8 @@ Prove the PDF is unchanged and close the slice's records.
   the trailer's `/ID` strings
 - Verdict: content streams byte-identical; the owner compared the two Teddy Eddie pairs side by side
   (§6) and saw no visible differences
+- Re-run 2026-12-10 after the age guard (PR #128 review: a write to `age` that is not an option of the
+  age select now empties both paths instead of building one row): same "before" set, capture into an
+  emptied `docs/pdf-fidelity/captured/`, eight files, no " (1)"; `cmp -l` again shows the same sizes
+  and differences only inside `/CreationDate` and the trailer's `/ID`. The guard sits in the `age`
+  subscription; `setTableTE` and the PDF builders are unchanged.

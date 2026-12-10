@@ -193,10 +193,28 @@ export class TeddyEddieReportComponent {
     });
 
     // Through `valueChanges`, not a select handler: a programmatic write to `age` (a template, a
-    // fixture) builds both tables just as a teacher's choice does.
+    // fixture) builds both tables just as a teacher's choice does. That also lets a write that is not
+    // an age through (`form.reset()` writes null), and `initTableTE` would build one row from it, so
+    // anything that is not an option of the age select empties both paths instead.
     this.form.controls['age'].valueChanges
       .pipe(takeUntilDestroyed())
-      .subscribe((age: string) => this.setTableTE(age));
+      .subscribe((age: unknown) => {
+        if (this.isAgeOption(age)) {
+          this.setTableTE(age);
+        } else {
+          this.clearPaths();
+        }
+      });
+  }
+
+  private isAgeOption(age: unknown): age is string {
+    return this.ageTE.some((option: SelectOptions<string>) => option.value === age);
+  }
+
+  /** Both paths as on an untouched form: no rows, so the sections show the "choose an age" note. */
+  private clearPaths(): void {
+    this.form.setControl('teddyEddieArray', this.fb.array([]));
+    this.form.setControl('developmentLanguageSkillsArray', this.fb.array([]));
   }
 
   /**
