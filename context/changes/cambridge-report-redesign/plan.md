@@ -353,27 +353,27 @@ fidelity note.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass
-- [x] 2.2 Lint passes
-- [x] 2.3 Types pass
-- [x] 2.4 Build passes
+- [x] 2.1 Unit tests pass — b028cad
+- [x] 2.2 Lint passes — b028cad
+- [x] 2.3 Types pass — b028cad
+- [x] 2.4 Build passes — b028cad
 
 #### Manual
 
-- [x] 2.5 The form reads as in "Desired End State" at 390, 820 and 1280 px, in Polish and English, with no console errors
-- [x] 2.6 Choosing an exam type adds one row per skill dated today; changing it starts over
-- [x] 2.7 A score proposes the decision; a hand-changed decision stays after editing the score
-- [x] 2.8 Picking a student fills the full name and the class only
+- [x] 2.5 The form reads as in "Desired End State" at 390, 820 and 1280 px, in Polish and English, with no console errors — b028cad
+- [x] 2.6 Choosing an exam type adds one row per skill dated today; changing it starts over — b028cad
+- [x] 2.7 A score proposes the decision; a hand-changed decision stays after editing the score — b028cad
+- [x] 2.8 Picking a student fills the full name and the class only — b028cad
 
 ### Phase 3: Fidelity and records
 
 #### Automated
 
-- [ ] 3.1 `npm run test:capture` writes eight files
+- [x] 3.1 `npm run test:capture` writes eight files
 
 #### Manual
 
-- [ ] 3.2 All eight pairs compared; only `CreationDate` and `/ID` differ
+- [x] 3.2 All eight pairs compared; only `CreationDate` and `/ID` differ
 
 ### Notes
 
@@ -382,3 +382,9 @@ fidelity note.
 - "Before" set: captured 2026-12-10 with `npm run test:capture` from unchanged code at base commit
   `9d0764d` (same machine, pl-PL locale, eight files, no " (1)" duplicates), copied outside the repo to
   `C:\Users\Michał\Documents\Projects_Front_Github\br-before-pdfs-cambridge-report-redesign\`.
+- "After" set: captured 2026-12-10 with `npm run test:capture` at `b028cad` (same machine, pl-PL
+  locale, captured folder emptied first, eight files, no " (1)" duplicates).
+- Report types compared: trimester/semester, year-end, Cambridge, Teddy Eddie (both fixtures each).
+- `cmp -l` (§7): every pair has an identical file size; the only differing bytes are four digits
+  inside the `(D:…Z)` creation-date string and the two hex strings of the trailer `/ID`.
+- Verdict: no differences outside `CreationDate` and `/ID`.
