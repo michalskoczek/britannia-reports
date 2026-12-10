@@ -388,3 +388,6 @@ fidelity note.
 - `cmp -l` (§7): every pair has an identical file size; the only differing bytes are four digits
   inside the `(D:…Z)` creation-date string and the two hex strings of the trailer `/ID`.
 - Verdict: no differences outside `CreationDate` and `/ID`.
+- Later commits (`b8a6e57`, the skill card's `markForCheck`; the signal read of the exam select under
+  the third recommendation card) change only change detection, never the form values or the `pdfmake`
+  path, so the "after" set at `b028cad` still stands for them.
