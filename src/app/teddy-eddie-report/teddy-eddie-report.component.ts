@@ -1,4 +1,13 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  inject,
+  ChangeDetectionStrategy,
+  computed,
+  signal,
+  Signal,
+  WritableSignal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 // @ts-expect-error pdfmake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -20,16 +29,49 @@ import { schoolYearsFrom, shortSchoolYear } from '../helper/school-year/school-y
 import { TODAY } from '../shared/today';
 import { DevelopmentPathInSchool } from '../model/development-path-in-school';
 import { DevelopmentPathTeddyEddie } from '../model/development-path-teddy-eddie';
-import { TeddyEddieFormComponent } from './teddy-eddie-form/teddy-eddie-form.component';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { ButtonComponent } from '../shared/components/button/button.component';
-import { SectionTitleComponent } from '../shared/components/UI/section-title/section-title.component';
-import { TeddyEddieTableComponent } from './tables/teddy-eddie-table/teddy-eddie-table.component';
-import { CambridgePathTableComponent } from './tables/cambridge-path-table/cambridge-path-table.component';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
+import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
+import { SelectComponent } from '../shared/components/form/select/select.component';
+import { DateComponent } from '../shared/components/form/date/date.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
+import { StudentIdentity } from '../model/student.interface';
+import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 
 pdfMake.vfs = pdfFonts.vfs;
+
+/** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
+const joinSummary = (parts: (string | null | undefined)[]): string =>
+  parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
+
+/**
+ * The `date` control as a native `Date`: a `Moment` in the browser (the app's moment adapter), a
+ * `Date` under Karma (the specs' native adapter). `Moment` is duck-typed, as in the year form.
+ */
+const toNativeDate = (value: unknown): Date | null => {
+  if (value instanceof Date) {
+    return value;
+  }
+
+  if (typeof value === 'object' && value !== null && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate();
+  }
+
+  return null;
+};
+
+/** `null` while no age is chosen (there is no path yet), else how many rows of `rows` go into the PDF. */
+const rowsInReport = (age: unknown, rows: { shouldDeleteRow: boolean }[] | undefined): number | null => {
+  if (!age) {
+    return null;
+  }
+
+  return (rows ?? []).filter((row: { shouldDeleteRow: boolean }) => !row.shouldDeleteRow).length;
+};
 
 @Component({
   selector: 'app-teddy-eddie-report',
@@ -38,14 +80,16 @@ pdfMake.vfs = pdfFonts.vfs;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    TeddyEddieFormComponent,
-    TranslatePipe,
-    ButtonComponent,
-    SectionTitleComponent,
     ReactiveFormsModule,
-    TeddyEddieTableComponent,
-    CambridgePathTableComponent,
-    FormWrapperComponent,
+    TranslatePipe,
+    MatSlideToggle,
+    ButtonComponent,
+    InputTextComponent,
+    SelectComponent,
+    DateComponent,
+    ReportSectionComponent,
+    ReportContextComponent,
+    StudentPickerComponent,
   ],
 })
 export class TeddyEddieReportComponent {
@@ -89,6 +133,114 @@ export class TeddyEddieReportComponent {
 
   private readonly imageLogo: string = image;
   private readonly banerLogo: string = baner;
+
+  /**
+   * What `app-student-picker` reads as `currentIdentity`, kept current from `form.valueChanges`.
+   * A signal because `currentIdentity` is a signal input: a fresh object on every change-detection
+   * pass would leave it permanently dirty.
+   */
+  private readonly identityFields: WritableSignal<StudentIdentity> = signal<StudentIdentity>(
+    this.collectStudentIdentity()
+  );
+
+  public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
+
+  /** `form.getRawValue()`, kept current from `form.valueChanges`; the section summaries read it. */
+  private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>(
+    this.form.getRawValue()
+  );
+
+  /** What the collapsed context card says: the student and the age. */
+  protected readonly contextSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      studentName: (value['studentName'] as string | null) ?? '',
+      age: this.ageLabel(value['age']),
+    };
+  });
+
+  /** What a collapsed "Basic information" says: name · age · date. */
+  protected readonly basicSummary: Signal<string> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+    const date: Date | null = toNativeDate(value['date']);
+
+    return joinSummary([
+      value['studentName'] as string | null,
+      this.ageLabel(value['age']),
+      date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pl-PL') : '',
+    ]);
+  });
+
+  /** `null` while no age is chosen, else how many immersion years go into the PDF. */
+  protected readonly immersionYearsInReport: Signal<number | null> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return rowsInReport(value['age'], value['teddyEddieArray']);
+  });
+
+  /** `null` while no age is chosen, else how many Cambridge-path years go into the PDF. */
+  protected readonly cambridgeYearsInReport: Signal<number | null> = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return rowsInReport(value['age'], value['developmentLanguageSkillsArray']);
+  });
+
+  constructor() {
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.identityFields.set(this.collectStudentIdentity());
+      this.formValue.set(this.form.getRawValue());
+    });
+
+    // Through `valueChanges`, not a select handler: a programmatic write to `age` (a template, a
+    // fixture) builds both tables just as a teacher's choice does. That also lets a write that is not
+    // an age through (`form.reset()` writes null), and `initTableTE` would build one row from it, so
+    // anything that is not an option of the age select empties both paths instead.
+    this.form.controls['age'].valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((age: unknown) => {
+        if (this.isAgeOption(age)) {
+          this.setTableTE(age);
+        } else {
+          this.clearPaths();
+        }
+      });
+  }
+
+  private isAgeOption(age: unknown): age is string {
+    return this.ageTE.some((option: SelectOptions<string>) => option.value === age);
+  }
+
+  /** Both paths as on an untouched form: no rows, so the sections show the "choose an age" note. */
+  private clearPaths(): void {
+    this.form.setControl('teddyEddieArray', this.fb.array([]));
+    this.form.setControl('developmentLanguageSkillsArray', this.fb.array([]));
+  }
+
+  /**
+   * Who the report is about, as the picker compares it (FR-024). This form identifies the student by
+   * the full name only: its `class` control is disabled and unread, and the roster's class is a school
+   * class while Teddy Eddie works from a pre-school age. So `name`, `sex` and `class` are handed over
+   * at their defaults: `diffIdentity` never reports a field still at its default, and a pick never
+   * writes them.
+   */
+  public collectStudentIdentity(): StudentIdentity {
+    return {
+      studentName: (this.form.getRawValue().studentName as string | null) ?? STUDENT_IDENTITY_DEFAULTS.studentName,
+      name: null,
+      sex: null,
+      class: null,
+    };
+  }
+
+  /** Writes a picked student into `studentName` only (FR-024); every other control stays untouched. */
+  public applyStudentIdentity(identity: StudentIdentity): void {
+    this.form.controls['studentName'].setValue(identity.studentName);
+  }
+
+  private ageLabel(age: unknown): string {
+    return this.ageTE.find((option: SelectOptions<string>) => option.value === age)?.label ?? '';
+  }
 
   public initClassesFromFirstSelectedClass(classValue: string): void {
     this.indexClass = this.classes.findIndex((r: string) => r === classValue);

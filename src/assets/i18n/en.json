@@ -174,7 +174,6 @@
   "course": "Course",
   "levelOfCourse": "Level of course",
   "book": "Book",
-  "teddyEddie.cambridgePath": "CAMBRIDGE PATHWAY - Certification Objectives",
   "wayInLevel": "Towards the level",
   "certificationPurpose": "Certification purpose",
   "schoolPurpose": "School purpose",
@@ -486,6 +485,13 @@
       "noClass": "No class chosen",
       "commentAdded": "Comment added",
       "noComment": "No comment"
+    }
+  },
+  "teddyEddieForm": {
+    "cambridgePath": "Cambridge pathway – certification goals",
+    "pathNeedsAge": "Choose the student's age in the basic information to build the path.",
+    "summary": {
+      "noAge": "No age chosen"
     }
   }
 }

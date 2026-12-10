@@ -122,7 +122,7 @@ describe('ShellComponent', () => {
     document.querySelector<HTMLElement>('mat-option')!.click();
     await settle();
 
-    expect(element().querySelector('app-teddy-eddie-table input')).not.toBeNull();
+    expect(element().querySelector('[formArrayName="teddyEddieArray"] .path-card')).not.toBeNull();
 
     await openTab('cambridge');
 

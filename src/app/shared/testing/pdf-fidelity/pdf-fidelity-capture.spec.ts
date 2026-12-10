@@ -49,8 +49,8 @@ function captureSuite<TComponent>(
       await TestBed.configureTestingModule({
         imports: [componentType],
         // `SemestrReportComponent` mounts `app-template-panel` as of `S-02` and
-        // `app-student-picker` as of `S-04`; the other three report types ignore
-        // these providers.
+        // `app-student-picker` as of `S-04`; the year-end (`S-10`) and Teddy Eddie
+        // (`S-11`) forms mount the picker too; Cambridge ignores these providers.
         providers: [
           ...translateTestingProviders,
           { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
@@ -109,7 +109,7 @@ describe('PDF fidelity capture', () => {
     'TeddyEddieReportComponent',
     TeddyEddieReportComponent,
     teddyEddieFixtures,
-    // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:38).
+    // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:199).
     (component) => component.downloadPDF(),
   );
 });

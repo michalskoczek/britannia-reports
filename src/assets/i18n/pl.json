@@ -175,7 +175,6 @@
   "levelOfCourse": "Poziom kursu",
   "book": "Księga",
   "withoutThisLine": "Bez tej linijki?",
-  "teddyEddie.cambridgePath": "ŚCIEŻKA CAMBRIDGE - cele certyfikacyjne",
   "wayInLevel": "W kierunku poziomu",
   "certificationPurpose": "Cel certyfikacyjny",
   "schoolPurpose": "Cel szkolny",
@@ -486,6 +485,13 @@
       "noClass": "Nie wybrano klasy",
       "commentAdded": "Dodano komentarz",
       "noComment": "Brak komentarza"
+    }
+  },
+  "teddyEddieForm": {
+    "cambridgePath": "Ścieżka Cambridge – cele certyfikacyjne",
+    "pathNeedsAge": "Wybierz wiek ucznia w podstawowych informacjach, aby zbudować ścieżkę.",
+    "summary": {
+      "noAge": "Nie wybrano wieku"
     }
   }
 }

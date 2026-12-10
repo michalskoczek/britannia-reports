@@ -85,7 +85,7 @@ bottom of the screen below 1024 px adds it to its `bottom`, or the navigation co
 
 | Member | Threshold | Example call site |
 | --- | --- | --- |
-| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `teddy-eddie-form.component.scss`, `patterns/_form-row.scss` |
+| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `patterns/_form-row.scss` |
 | `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss`, `shell.component.scss` (the report centred at max 760 px) |
 | `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (PDF button above it), `patterns/_form-row.scss`, `student-roster.component.scss`, `report-context.component.scss`, `student-picker.component.scss`, `template-panel.component.scss` |
 | `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `shell.component.scss` (the `nav | report | preview` grid), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
@@ -116,12 +116,12 @@ normally sits under a section-title bar that rounds the top. Pass a full radius 
 **Deliberately does not emit** layout: `padding`, `margin`, `width`, `max-width`, `height`, `overflow` all
 differ between the three current consumers and stay in the consumer's own rule.
 
-Consumers: `form-wrapper.component.scss:4`, `teddy-eddie-table.component.scss:4`,
-`cambridge-path-table.component.scss:4`.
+Consumer: `form-wrapper.component.scss:4`. The two Teddy Eddie tables, the other two, were removed in
+`S-11`.
 
 ### `data-table-cells`
 
-Every Material table override the two Teddy Eddie tables share: header row and header cell styling, row
+Every Material table override the two Teddy Eddie tables shared until `S-11`: header row and header cell styling, row
 background, cell padding and hairline dividers, in-cell form fields stripped of their notched outline, and
 the disabled-cell text colour override.
 
@@ -137,8 +137,9 @@ the disabled-cell text colour override.
 > repeats it. That is why the Teddy Eddie tables get their row height from two components a reader would
 > never think to look at. Do not reproduce the pattern in new work.
 
-Consumers: `teddy-eddie-table.component.scss:16`, `cambridge-path-table.component.scss:22`,
-`year-report.component.scss:47` (the semester form's inline grade-scale table, the fourth, left with `S-09`).
+No consumers since `S-11`: the two Teddy Eddie tables became `path-card` lists, as the year-end form's
+tables did in `S-10`, and the semester form's inline grade-scale table left with `S-09`. The mixin is kept
+for the next Material table.
 
 #### The three root-level `::ng-deep` leaks are knowingly retained
 
@@ -152,7 +153,9 @@ There is a third leak of the same shape: `date.component.scss:5-7` declares
 `::ng-deep .mat-mdc-form-field-flex { height: 36px }` at stylesheet root, so it governs every Material
 form field in the app from the moment `app-date` first renders.
 
-All three are **deliberately retained**, each with a comment at its site saying so. Removing any of them
+All three are **deliberately retained**, each with a comment at its site saying so. Since `S-11` no report
+renders a `mat-table`, so the two `.mat-mdc-row` rules have lost their reason; removing them is a follow-up
+of its own. Removing any of them
 is a visual change across surfaces far from the file it lives in, and belongs to a change that owns that
 outcome — not to a drive-by cleanup.
 
@@ -172,7 +175,8 @@ the consumer keeps its own nesting, typically a `.field-row` class holding `.fie
 children.
 
 Consumers: `semestr-report.component.scss:14`, `year-report.component.scss:14`,
-`cambridge-report.component.scss:14`, `exam-term-rows.component.scss:20`.
+`teddy-eddie-report.component.scss:22`, `cambridge-report.component.scss:14`,
+`exam-term-rows.component.scss:20`.
 
 ### `data-table-empty-cell`
 
@@ -180,7 +184,7 @@ The italic centred "no data" row body. **Declarations only, no selector of its o
 nest their `.no-data-row .mat-cell` at different depths, and a mixin that emitted the selector would
 change specificity in one of them. Include it inside whatever nesting the consumer already has.
 
-Consumers: `teddy-eddie-table.component.scss:21`, `cambridge-path-table.component.scss:34`.
+No consumers since `S-11` (it served the two Teddy Eddie tables).
 
 ### `section-tile`
 
@@ -206,13 +210,13 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 | Component | Inputs | Call sites |
 | --- | --- | --- |
-| `app-form-wrapper` | `[sectionTitle]`, content projected | `teddy-eddie-report.component.html:4`, `year-report.component.html:4`, `cambridge-report.component.html:4` |
-| `app-section-title` | `[sectionTitle]` (translate key) | `teddy-eddie-report.component.html:11`, `year-report.component.html:114` |
-| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-form.component.html:2`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:26` (`[type]="'number'"`) |
-| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-form.component.html:9`, `year-report.component.html:33` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
+| `app-form-wrapper` | `[sectionTitle]`, content projected | `cambridge-report.component.html:4` |
+| `app-section-title` | `[sectionTitle]` (translate key) | no report form since `S-11` |
+| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-report.component.html:34`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:26` (`[type]="'number'"`) |
+| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-report.component.html:50`, `year-report.component.html:33` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html` (realized material, comment), `year-report.component.html:282` |
-| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-form.component.html:17`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
-| `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:38`, `semestr-report.component.html` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
+| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-report.component.html:42`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
+| `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:199`, `semestr-report.component.html` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
 | `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN), `semestr-report.component.html` (sex; `reportType` as "Okres", `[size]="'compact'"`) |
 | `app-choice-cards` | `formControlName`, `[options]` (`ChoiceCardOption[]` — `{ label, value, hint? }`, `hint` a translate key for a second line), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation; the book, through a component-local control — see below) |
 | `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`) |
@@ -262,9 +266,9 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   exception, and it is the established pattern, not a shortcut: `data-table-cells` styles `.cell-field`
   (`_data-table.scss:44`) precisely for in-cell controls, stripping the subscript area so a row stays one
   line high. The wrappers render their own label and error subscript, which is what you want in a form and
-  wrong in a 38px table row. Call sites: `teddy-eddie-table.component.html` and
-  `cambridge-path-table.component.html`. The year-end form's two tables are gone since `S-10`.
-- **Rows of fields outside a table** (`S-10`, the year-end grades and path) use the wrappers with
+  wrong in a 38px table row. No call site since `S-11`: the year-end form's two tables went in `S-10`,
+  the Teddy Eddie form's two in `S-11`.
+- **Rows of fields outside a table** (`S-10`, the year-end grades and path; `S-11`, both Teddy Eddie paths) use the wrappers with
   `appearance="compact"`: the outlined field at 40 px (`app-select` and `app-input-text`), with no line
   reserved under it for an error. Where the row shows its label as text, `[hideLabel]="true"` drops the
   floating label and makes `label` the field's accessible name.
@@ -352,15 +356,12 @@ Recorded rather than hidden, so nobody rediscovers them as surprises.
 
 Used when a change is meant to restructure styles without moving anything on screen.
 
-1. **Populate the tables first.** `.is-empty` hides both Teddy Eddie tables' header rows
-   (`teddy-eddie-table.component.scss:25`). On a freshly loaded tab, none of the table styling is on
-   screen, so inspecting the default state proves nothing. Select an age, then add a row to the English
-   immersion table and to the Cambridge path table.
-2. **Check by eye**, on all four tabs: table header fill; header text colour, weight, size; cell padding
-   and dividers; in-cell fields still borderless; disabled-cell text colour; empty-state row; card radius
-   and shadow; section-title bar.
-3. **Clear the age** and confirm both tables return to hiding their header rows.
-4. **For anything touching module load order** — a new `@use`, a moved mixin, a changed barrel — also
+1. **Populate the paths first.** Before an age is chosen the Teddy Eddie form shows only a note in
+   both path sections, so inspecting the default state proves nothing. Select an age so both
+   `path-card` lists render.
+2. **Check by eye**, on all four tabs: card radius and shadow; section headers and summaries; field
+   heights; disabled-field text colour; the path cards' borders and the faded skipped rows.
+3. **For anything touching module load order** — a new `@use`, a moved mixin, a changed barrel — also
    compile the affected stylesheet before and after and diff the generated CSS:
 
    ```bash
@@ -375,7 +376,7 @@ Used when a change is meant to restructure styles without moving anything on scr
    resolve. This is the only check that catches a cascade-order shift in `_reset.scss`, which no amount of
    looking at the running app will reveal.
 
-5. **Record the outcome** under `## Progress` in the change's plan. An unrecorded check did not happen —
+4. **Record the outcome** under `## Progress` in the change's plan. An unrecorded check did not happen —
    the same convention `docs/pdf-fidelity-check.md` §8 establishes for PDFs.
 
 **The PDF fidelity procedure is a separate concern.** `docs/pdf-fidelity-check.md` §1 lists its triggers:
