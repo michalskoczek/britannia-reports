@@ -18,6 +18,7 @@ export const FAILURE_KEYS: Readonly<Record<TemplatesFailure, string>> = {
   'name-too-long': 'templates.errors.nameTooLong',
   'name-invalid': 'templates.errors.nameInvalid',
   'name-taken': 'templates.errors.nameTaken',
+  'not-found': 'templates.errors.notFound',
   'permission-denied': 'templates.errors.permissionDenied',
   offline: 'templates.errors.offline',
   unknown: 'templates.errors.unknown',

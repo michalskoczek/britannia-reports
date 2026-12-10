@@ -52,8 +52,8 @@ export const filterStudents = (
   );
 };
 
-/** Lower case without diacritics. `ł` is a letter of its own, so `normalize` leaves it alone. */
-const simplify = (text: string): string =>
+/** Lower case without diacritics. `ł` is a letter of its own, so `normalize` leaves it alone. Also the templates search. */
+export const simplify = (text: string): string =>
   // `String`, because a stored value's type is the document's promise, not the compiler's.
   String(text)
     .toLowerCase()

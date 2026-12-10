@@ -1,40 +1,106 @@
-<section class="template-list">
-  <h2 class="title">{{ 'templates.listTitle' | translate }}</h2>
-  <p class="lead">{{ 'templates.listLead' | translate }}</p>
+@let current = selected();
+<section class="template-list" [class.template-list--editing]="current !== null">
+  <div class="list-column">
+    <div class="heading">
+      <h2 class="title">{{ 'templates.listTitle' | translate }}</h2>
 
-  @if (loading()) {
-    <p class="note" role="status">{{ 'templates.loading' | translate }}</p>
-  } @else if (loadFailureKey(); as key) {
-    <div class="failure" role="alert">
-      <p class="error">{{ key | translate }}</p>
-
-      <app-button
-        [translateKey]="'templates.retry'"
-        [icon]="'refresh'"
-        [type]="'button'"
-        [variant]="'secondary'"
-        (clicked)="reload()"
-      ></app-button>
-    </div>
-  } @else if (templates().length === 0) {
-    <p class="note">{{ 'templates.listEmpty' | translate }}</p>
-  } @else {
-    <ul class="items">
-      @for (template of templates(); track template.id) {
-        <li class="item" [class.item--deleting]="deletingId() === template.id">
-          <span class="name">{{ template.name }}</span>
-
-          <app-button
-            [translateKey]="'templates.delete'"
-            [ariaLabel]="'templates.deleteNamed' | translate: { name: template.name }"
-            [icon]="'delete'"
-            [type]="'button'"
-            [variant]="'danger'"
-            [disabled]="deletingId() !== null"
-            (clicked)="remove(template)"
-          ></app-button>
-        </li>
+      @if (!loading() && loadFailureKey() === null) {
+        <span class="count" role="img" [attr.aria-label]="'templates.count' | translate: { count: templates().length }">
+          {{ templates().length }}
+        </span>
       }
-    </ul>
+    </div>
+
+    <p class="lead">{{ 'templates.listLead' | translate }}</p>
+
+    @if (loading()) {
+      <p class="note" role="status">{{ 'templates.loading' | translate }}</p>
+    } @else if (loadFailureKey(); as key) {
+      <div class="failure" role="alert">
+        <p class="error">{{ key | translate }}</p>
+
+        <app-button
+          [translateKey]="'templates.retry'"
+          [icon]="'refresh'"
+          [type]="'button'"
+          [variant]="'secondary'"
+          (clicked)="reload()"
+        ></app-button>
+      </div>
+    } @else if (templates().length === 0) {
+      <p class="note">{{ 'templates.listEmpty' | translate }}</p>
+    } @else {
+      <label class="search">
+        <mat-icon class="material-symbols-outlined search-icon" aria-hidden="true">search</mat-icon>
+        <input
+          class="search-input"
+          type="search"
+          [attr.aria-label]="'templates.search' | translate"
+          [placeholder]="'templates.search' | translate"
+          [value]="search()"
+          (input)="onSearch($event)"
+        />
+      </label>
+
+      @if (visibleTemplates().length === 0) {
+        <p class="no-matches" role="status">{{ 'templates.noMatches' | translate }}</p>
+      } @else {
+        <ul class="items">
+          @for (template of visibleTemplates(); track template.id) {
+            @let isCurrent = template.id === current?.id;
+            <li>
+              <button
+                class="item"
+                type="button"
+                [class.item--selected]="isCurrent"
+                [attr.aria-current]="isCurrent ? 'true' : null"
+                (click)="choose(template)"
+              >
+                <mat-icon class="material-symbols-outlined item-icon" aria-hidden="true">bookmark</mat-icon>
+
+                <span class="item-text">
+                  <span class="name">{{ template.name }}</span>
+
+                  <span class="details">
+                    <span class="detail">{{ periodKey(template) | translate }}</span>
+                    @if (template.fields.course) {
+                      <span class="detail">{{ template.fields.course }}</span>
+                    }
+                    @if (dateLabel(template); as date) {
+                      <span class="detail">{{ date }}</span>
+                    }
+                  </span>
+
+                  @if (isCurrent && editorChanged()) {
+                    <span class="unsaved-tag">
+                      <mat-icon class="material-symbols-outlined" aria-hidden="true">edit</mat-icon>
+                      {{ 'templates.unsavedTag' | translate }}
+                    </span>
+                  }
+                </span>
+
+                @if (!isDesktop()) {
+                  <mat-icon class="material-symbols-outlined chevron" aria-hidden="true">chevron_right</mat-icon>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  @if (current !== null) {
+    <app-template-editor
+      class="editor"
+      [template]="current"
+      [busy]="deleting()"
+      [showBack]="!isDesktop()"
+      (saved)="onSaved($event)"
+      (deleteRequested)="remove(current)"
+      (duplicateRequested)="duplicate(current)"
+      (useRequested)="use(current)"
+      (backRequested)="back()"
+    ></app-template-editor>
   }
 </section>

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
-import { UnsavedReportService } from './unsaved-report.service';
+import { UnsavedCopy, UnsavedReportService } from './unsaved-report.service';
 
 describe('UnsavedReportService', () => {
   let service: UnsavedReportService;
@@ -76,5 +76,62 @@ describe('UnsavedReportService', () => {
 
     expect(await service.confirmLeave()).toBeTrue();
     expect(open).not.toHaveBeenCalled();
+  });
+
+  describe('dialog copy', () => {
+    const templateCopy: UnsavedCopy = {
+      titleKey: 'unsavedTemplate.title',
+      messageKey: 'unsavedTemplate.message',
+      stayKey: 'unsavedTemplate.stay',
+      leaveKey: 'unsavedTemplate.leave',
+    };
+
+    const openedWith = (): Record<string, unknown> =>
+      (open.calls.mostRecent().args[1] as { data: Record<string, unknown> }).data;
+
+    it('words the prompt for a report by default', async () => {
+      form.markAsDirty();
+      answer(false);
+
+      await service.confirmLeave();
+
+      expect(openedWith()).toEqual(
+        jasmine.objectContaining({
+          titleKey: 'unsavedReport.title',
+          messageKey: 'unsavedReport.message',
+          confirmKey: 'unsavedReport.leave',
+          cancelKey: 'unsavedReport.stay',
+        })
+      );
+    });
+
+    it('uses the copy the registering surface brings', async () => {
+      service.register(() => form, templateCopy);
+      form.markAsDirty();
+      answer(false);
+
+      await service.confirmLeave();
+
+      expect(openedWith()).toEqual(
+        jasmine.objectContaining({
+          titleKey: 'unsavedTemplate.title',
+          messageKey: 'unsavedTemplate.message',
+          confirmKey: 'unsavedTemplate.leave',
+          cancelKey: 'unsavedTemplate.stay',
+        })
+      );
+    });
+
+    it('goes back to the report copy after a clear and a plain register', async () => {
+      service.register(() => form, templateCopy);
+      service.clear();
+      service.register(() => form);
+      form.markAsDirty();
+      answer(false);
+
+      await service.confirmLeave();
+
+      expect(openedWith()).toEqual(jasmine.objectContaining({ titleKey: 'unsavedReport.title' }));
+    });
   });
 });

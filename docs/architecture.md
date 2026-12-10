@@ -50,7 +50,7 @@ flowchart TB
     router -->|/sign-in| signin["SignInComponent<br/>auth/sign-in"]
     router -->|"'' (authGuard,<br/>unsavedReportGuard)"| shell
     router -->|/students| roster["StudentRosterComponent<br/>students/student-roster"]
-    router -->|/templates| tlist["TemplateListComponent<br/>templates/template-list"]
+    router -->|"/templates (authGuard,<br/>unsavedReportGuard)"| tlist["TemplateListComponent<br/>templates/template-list"]
 
     subgraph shell["ShellComponent: nav | report | preview"]
       direction LR
@@ -62,10 +62,15 @@ flowchart TB
     outlet --> reports["semestr-report · year-report<br/>teddy-eddie-report · cambridge-report<br/>each builds its own pdfmake PDF"]
     reports --> picker["StudentPickerComponent"]
     reports --> tpanel["TemplatePanelComponent"]
+    tlist --> editor["TemplateEditorComponent<br/>templates/template-editor"]
+    tlist -.->|"Use in a new report<br/>(ReportTemplateHandoffService)"| tpanel
   end
 ```
 
-- Leaving the shell drops the open report; `UnsavedReportService` asks first when it is dirty.
+- Leaving the shell drops the open report; `UnsavedReportService` asks first when it is dirty. The
+  templates page registers its editor with the same service, so leaving an edited template asks too.
+- "Use in a new report" hands a template id to the shell in memory (`ReportTemplateHandoffService`);
+  the shell opens the semester report and the template panel applies it once.
 - PDFs are generated in the browser by each report component. Their output is guarded by
   `docs/pdf-fidelity-check.md`.
 
@@ -79,7 +84,7 @@ flowchart LR
   subgraph ui["Components"]
     guards["guards, sign-in, header"]
     rosterui["roster, picker"]
-    tplui["template panel, template list"]
+    tplui["template panel, template page, editor"]
   end
 
   subgraph services["Services (decisions)"]
@@ -111,6 +116,7 @@ flowchart LR
   templates --> tplgw --> tplcol
 ```
 
-- `firestore.rules` gives each teacher only their own `users/{uid}` data. Students can be edited;
-  templates are write-once today (editing comes with S-13).
+- `firestore.rules` gives each teacher only their own `users/{uid}` data. Students and templates can
+  be edited by their owner. A template update must keep `createdAt`, which keeps duplicate names
+  impossible; a rename is one batch (new name key + delete old).
 - Locally, `useEmulators: true` points every gateway at the emulators, and App Check is skipped.

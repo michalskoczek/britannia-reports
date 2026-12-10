@@ -8,6 +8,7 @@ describe('TemplateNameDialogComponent', () => {
   let fixture: ComponentFixture<TemplateNameDialogComponent>;
   let save: jasmine.Spy<(name: string) => Promise<string | null>>;
   let dialogRef: { close: jasmine.Spy; disableClose: boolean | undefined };
+  let data: TemplateNameDialogData;
 
   const nameInput = (): HTMLInputElement => fixture.nativeElement.querySelector('.template-name-dialog-name input');
   const error = (): HTMLElement | null => fixture.nativeElement.querySelector('.template-name-dialog-error');
@@ -27,13 +28,14 @@ describe('TemplateNameDialogComponent', () => {
   beforeEach(async () => {
     save = jasmine.createSpy('save').and.resolveTo(null);
     dialogRef = { close: jasmine.createSpy('close'), disableClose: undefined };
+    data = { save };
 
     await TestBed.configureTestingModule({
       imports: [TemplateNameDialogComponent],
       providers: [
         ...translateTestingProviders,
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
-        { provide: MAT_DIALOG_DATA, useValue: { save } satisfies TemplateNameDialogData },
+        { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: MatDialogRef, useValue: dialogRef },
       ],
     }).compileComponents();
@@ -92,6 +94,31 @@ describe('TemplateNameDialogComponent', () => {
     await fixture.whenStable();
 
     expect(save).toHaveBeenCalledOnceWith('Klasa 6');
+  });
+
+  it('starts empty under the "Save as template" title when given no name or title', () => {
+    expect(nameInput().value).toBe('');
+    expect(fixture.nativeElement.querySelector('.template-name-dialog-title').textContent.trim()).toBe(
+      'templates.saveDialog.title',
+    );
+  });
+
+  it('prefills the given name under the given title, and saves it unchanged', async () => {
+    // The provider holds this same object, so the next dialog is opened with the extra data.
+    fixture.destroy();
+    data.initialName = 'Klasa 5 (kopia)';
+    data.titleKey = 'templates.duplicateDialog.title';
+    fixture = TestBed.createComponent(TemplateNameDialogComponent);
+    fixture.detectChanges();
+
+    expect(nameInput().value).toBe('Klasa 5 (kopia)');
+    expect(fixture.nativeElement.querySelector('.template-name-dialog-title').textContent.trim()).toBe(
+      'templates.duplicateDialog.title',
+    );
+
+    await submit();
+
+    expect(save).toHaveBeenCalledOnceWith('Klasa 5 (kopia)');
   });
 
   it('closes with nothing on cancel', () => {

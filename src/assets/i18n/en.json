@@ -289,10 +289,16 @@
     "stay": "Stay",
     "leave": "Leave without saving"
   },
+  "unsavedTemplate": {
+    "title": "Leave without saving the template?",
+    "message": "The template has unsaved changes. If you leave, they will be lost and the template stays as it was.",
+    "stay": "Stay",
+    "leave": "Discard changes"
+  },
   "templates": {
     "listTitle": "My templates",
-    "listLead": "Templates saved in the semester report. You apply them in the same report.",
-    "listEmpty": "You have no templates yet. Save the first one in the semester report with \"Save as template\".",
+    "listLead": "Fields shared by the whole class, filled in with one click in your next report. You save a new template in the semester report.",
+    "listEmpty": "You have no templates yet. Save the first one in the semester report with \"Save as template\", then change it here.",
     "sectionTitle": "Template",
     "nameLabel": "Template name",
     "namePlaceholder": "e.g. Class 5 semester",
@@ -327,7 +333,7 @@
     },
     "confirmDelete": {
       "title": "Delete this template?",
-      "message": "\"{{name}}\" will be deleted permanently. Templates cannot be edited, so this cannot be undone.",
+      "message": "\"{{name}}\" will be deleted permanently. This cannot be undone.",
       "confirm": "Delete"
     },
     "errors": {
@@ -335,6 +341,7 @@
       "nameTooLong": "The name may be at most 60 characters long.",
       "nameInvalid": "The name cannot contain \"/\" or start with \"__\".",
       "nameTaken": "You already have a template with this name. Names are compared ignoring case and extra spaces.",
+      "notFound": "This template no longer exists. It may have been deleted in another window.",
       "notSignedIn": "Your session has expired. Sign in again.",
       "permissionDenied": "You have no access to these templates. Sign in again.",
       "offline": "No connection to the server. Check your internet connection and try again.",
@@ -347,6 +354,25 @@
       "title": "Save as template",
       "lead": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
       "save": "Save"
+    },
+    "duplicateDialog": {
+      "title": "Duplicate template"
+    },
+    "copyName": "{{name}} (copy)",
+    "duplicated": "Template copy saved.",
+    "count": "Number of templates: {{count}}",
+    "search": "Search templates",
+    "noMatches": "No template matches the search.",
+    "unsavedTag": "Unsaved changes",
+    "editor": {
+      "back": "Back to the template list",
+      "duplicate": "Duplicate",
+      "duplicateNamed": "Duplicate template: {{name}}",
+      "privacyNote": "A template never holds a student's name or marks. You fill those in the report.",
+      "saveChanges": "Save changes",
+      "discard": "Discard",
+      "useInReport": "Use in a new report",
+      "updated": "Template changes saved."
     }
   },
   "students": {

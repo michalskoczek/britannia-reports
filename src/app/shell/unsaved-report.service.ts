@@ -7,8 +7,26 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../templates/confirm-
 /** Reads the form of the report that is on screen right now. */
 export type ReportFormSource = () => AbstractControl | null;
 
+/** Translation keys of the leave prompt, so each surface can word it for what is lost. */
+export interface UnsavedCopy {
+  titleKey: string;
+  messageKey: string;
+  stayKey: string;
+  leaveKey: string;
+}
+
+/** The report's wording, used unless the registering surface brings its own. */
+export const UNSAVED_REPORT_COPY: UnsavedCopy = {
+  titleKey: 'unsavedReport.title',
+  messageKey: 'unsavedReport.message',
+  stayKey: 'unsavedReport.stay',
+  leaveKey: 'unsavedReport.leave',
+};
+
 /**
  * Knows whether the report on screen has typed data, and asks before it is lost.
+ * The templates page registers its editor here too, with its own wording: there
+ * `dirty` means the editor differs from the saved template.
  *
  * "Unsaved" means `form.dirty`: the teacher typed or chose something. A student
  * or a template inserted by one click does not count, because it is written with
@@ -19,14 +37,17 @@ export class UnsavedReportService {
   private readonly dialog: MatDialog = inject(MatDialog);
 
   private formSource: ReportFormSource = () => null;
+  private copy: UnsavedCopy = UNSAVED_REPORT_COPY;
 
   /** A function, not a form: the shell swaps the report without registering again. */
-  public register(formSource: ReportFormSource): void {
+  public register(formSource: ReportFormSource, copy: UnsavedCopy = UNSAVED_REPORT_COPY): void {
     this.formSource = formSource;
+    this.copy = copy;
   }
 
   public clear(): void {
     this.formSource = () => null;
+    this.copy = UNSAVED_REPORT_COPY;
   }
 
   /**
@@ -47,10 +68,10 @@ export class UnsavedReportService {
       boolean
     >(ConfirmDialogComponent, {
       data: {
-        titleKey: 'unsavedReport.title',
-        messageKey: 'unsavedReport.message',
-        confirmKey: 'unsavedReport.leave',
-        cancelKey: 'unsavedReport.stay',
+        titleKey: this.copy.titleKey,
+        messageKey: this.copy.messageKey,
+        confirmKey: this.copy.leaveKey,
+        cancelKey: this.copy.stayKey,
         confirmVariant: 'danger',
       },
       width: '480px',

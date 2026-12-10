@@ -1,0 +1,133 @@
+@use '../../../assets/styles/utils/index' as ds;
+@use '../../../assets/styles/mixins' as *;
+
+:host {
+  display: block;
+  min-height: 0;
+}
+
+.editor {
+  @include card-surface(ds.$radius-20);
+
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px ds.$distance-8;
+  min-height: 60px;
+  padding: 6px 4px 6px ds.$distance-16;
+  background-color: ds.$britannia-background;
+}
+
+.back {
+  margin-left: -12px;
+  color: ds.$britannia-blue;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  color: ds.$britannia-blue;
+  font: 600 18px/1.3 ds.$font;
+  overflow-wrap: anywhere;
+}
+
+.unsaved-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  color: ds.$britannia-blue;
+  font: 600 12px/1.2 ds.$font;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.bar-actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.duplicate {
+  color: ds.$britannia-blue;
+}
+
+.delete {
+  color: ds.$britannia-red;
+}
+
+.fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: ds.$distance-16;
+  min-height: 0;
+  padding: 20px ds.$distance-16;
+  overflow: auto;
+}
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 ds.$distance-16;
+}
+
+.field-half {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.name-error {
+  margin: -4px 0 0;
+  color: ds.$britannia-red;
+  font: 600 13px/1.4 ds.$font;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: ds.$distance-8;
+  margin: 0;
+  padding: 12px ds.$distance-16;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+  font: 500 13px/1.4 ds.$font;
+
+  mat-icon {
+    flex: none;
+  }
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: ds.$distance-8;
+  padding: 12px ds.$distance-16 ds.$distance-16;
+  border-top: 1px solid ds.$black-06;
+}
+
+.save-actions {
+  display: flex;
+  gap: ds.$distance-8;
+  margin-left: auto;
+}

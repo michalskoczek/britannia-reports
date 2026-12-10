@@ -56,7 +56,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-10 | `year-report-redesign`       | write a year-end report in the new layout with a picked student                   | S-09, F-04    | FR-015, FR-019, FR-024                | done        |
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | done |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | done        |
-| S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | proposed |
+| S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | in-progress |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | proposed |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
@@ -82,7 +82,7 @@ What is already in place in the codebase as of 2026-12-02.
 
 - **Frontend:** present — Angular 22 (20 until F-03, 2026-12-03; 21 until F-04, 2026-12-09) with three routes (`src/app/app.routes.ts`); report types are tabs in a registry, not routes. Leaving the shell drops an unsaved report. Breakpoints are 768/1200/1600, not the mockups' 640/1024/1500 (`src/assets/styles/utils/_breakpoints.scss`).
 - **Backend / API:** absent by design — client-only app.
-- **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); template updates are denied to everyone, the owner included.
+- **Data:** present — Firestore with per-teacher templates and students (`firestore.rules`); since S-13 the owner may update a template (FR-020), as long as `createdAt` is unchanged.
 - **Auth:** present — Google sign-in, allowlist, route guards (`src/app/auth/`).
 - **Deploy / infra:** present — CI gates, automatic deploys of `develop` to staging and `master` to production (`docs/PLAN-AUTOMATYZACJI.md`).
 - **Observability:** absent — not required by the PRD.
@@ -218,7 +218,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Unknowns:**
   - How renaming works, given that a template is stored under its name today. — Owner: implementer, at planning. Block: no.
 - **Risk:** the only slice that loosens access rules. It needs rules tests (owner allowed, other teacher denied) and the rules must reach an environment before the app that uses them.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-14: Templates for all reports
 

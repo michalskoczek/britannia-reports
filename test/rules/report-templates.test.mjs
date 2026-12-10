@@ -15,6 +15,7 @@
  * a claim. `context/foundation/infrastructure.md` records the failure being
  * modelled: an over-permissive rule leaks silently and for a long time.
  */
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, afterEach, before, describe, it } from 'node:test';
 
@@ -23,7 +24,16 @@ import {
   assertSucceeds,
   initializeTestEnvironment,
 } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
+import {
+  Timestamp,
+  deleteDoc,
+  doc,
+  getDoc,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  writeBatch,
+} from 'firebase/firestore';
 
 const PROJECT_ID = 'britannia-reports';
 
@@ -38,6 +48,19 @@ const EMAIL_B = 'teacher.b@britannia.example';
 const EMAIL_OUTSIDER = 'random.person@gmail.example';
 
 const TEMPLATE_ID = 'klasa 5 semestr';
+
+/** A second template of A's, the target a rename must not overwrite. */
+const OTHER_TEMPLATE_ID = 'klasa 6 semestr';
+
+/** The free key a legitimate rename moves to. */
+const RENAMED_ID = 'klasa 5 semestr nowa';
+
+/**
+ * A fixed `createdAt`, standing in for the `serverTimestamp()` the app writes on
+ * create. The update rule compares it, so every seeded document carries one.
+ */
+const CREATED_AT = Timestamp.fromDate(new Date('2026-09-01T08:00:00Z'));
+const OTHER_CREATED_AT = Timestamp.fromDate(new Date('2026-10-01T08:00:00Z'));
 
 /** Shape the app actually writes — see `src/app/model/report-template.interface.ts`. */
 const TEMPLATE_DOCUMENT = {
@@ -58,11 +81,14 @@ const TEMPLATE_DOCUMENT = {
   },
 };
 
+/** What is stored after a create: the draft plus the server's `createdAt`. */
+const STORED_DOCUMENT = { ...TEMPLATE_DOCUMENT, createdAt: CREATED_AT };
+
 let testEnv;
 
 /** `users/{uid}/reportTemplates/{TEMPLATE_ID}` for a given caller's Firestore. */
-const templateRef = (firestore, uid) =>
-  doc(firestore, 'users', uid, 'reportTemplates', TEMPLATE_ID);
+const templateRef = (firestore, uid, templateId = TEMPLATE_ID) =>
+  doc(firestore, 'users', uid, 'reportTemplates', templateId);
 
 /**
  * A signed-in caller carrying the token claims the rules actually read.
@@ -76,10 +102,31 @@ const teacher = (uid, email, emailVerified = true) =>
   testEnv.authenticatedContext(uid, { email, email_verified: emailVerified }).firestore();
 
 /** Writes A's template past the rules, so denial tests have something to be denied. */
-const seedTemplateForA = () =>
+const seedTemplateForA = () => seedTemplate(TEACHER_A);
+
+/** Writes a stored template (with `createdAt`) under any uid, past the rules. */
+const seedTemplate = (uid, templateId = TEMPLATE_ID, document = STORED_DOCUMENT) =>
   testEnv.withSecurityRulesDisabled((context) =>
-    setDoc(templateRef(context.firestore(), TEACHER_A), TEMPLATE_DOCUMENT),
+    setDoc(templateRef(context.firestore(), uid, templateId), document),
   );
+
+/** Reads a document past the rules, to check what a denied write left behind. */
+const peek = async (uid, templateId) => {
+  // `withSecurityRulesDisabled` resolves to void, so the data leaves through a closure.
+  let data = null;
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    const snapshot = await getDoc(templateRef(context.firestore(), uid, templateId));
+    data = snapshot.exists() ? snapshot.data() : null;
+  });
+  return data;
+};
+
+/** The changes the editor sends: everything but `createdAt`, which `updateDoc` leaves alone. */
+const EDITED_CHANGES = {
+  name: 'Klasa 5 semestr',
+  nameKey: 'klasa 5 semestr',
+  fields: { ...TEMPLATE_DOCUMENT.fields, realizedMaterial: 'Units 1-10' },
+};
 
 /**
  * Puts an address on the allowlist, the way the runbook does through the Console.
@@ -144,24 +191,95 @@ describe('reportTemplates — the owning teacher', () => {
     );
   });
 
-  it('cannot update an existing template — the write-once invariant', async () => {
+  it('updates the fields and the name of their own template', async () => {
     await seedAllowlist(EMAIL_A);
     await seedTemplateForA();
 
-    await assertFails(
-      updateDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A), { name: 'Renamed' }),
+    await assertSucceeds(
+      updateDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A), {
+        ...EDITED_CHANGES,
+        name: 'KLASA 5 semestr',
+      }),
     );
+
+    const stored = await peek(TEACHER_A, TEMPLATE_ID);
+    assert.equal(stored.fields.realizedMaterial, 'Units 1-10');
+    assert.equal(stored.name, 'KLASA 5 semestr');
+    assert.ok(stored.createdAt.isEqual(CREATED_AT));
   });
 
   it('cannot overwrite an existing template with a fresh save — duplicate names', async () => {
     await seedAllowlist(EMAIL_A);
     await seedTemplateForA();
 
-    // `setDoc` over an existing document is an update in rules terms, which is
-    // what makes "the normalized name is the document id" enforce uniqueness.
+    // `setDoc` over an existing document is an update in rules terms. The create
+    // path writes a new server timestamp, so the `createdAt` guard denies it, and
+    // that is what keeps "the normalized name is the document id" unique.
     await assertFails(
-      setDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A), TEMPLATE_DOCUMENT),
+      setDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A), {
+        ...TEMPLATE_DOCUMENT,
+        createdAt: serverTimestamp(),
+      }),
     );
+  });
+
+  it('cannot change createdAt on their own template', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplateForA();
+
+    await assertFails(
+      updateDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A), {
+        createdAt: OTHER_CREATED_AT,
+      }),
+    );
+  });
+
+  it('renames their own template in one batch: create the new id, delete the old', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplateForA();
+
+    const firestore = teacher(TEACHER_A, EMAIL_A);
+    const batch = writeBatch(firestore);
+    batch.set(templateRef(firestore, TEACHER_A, RENAMED_ID), {
+      ...STORED_DOCUMENT,
+      name: 'Klasa 5 semestr nowa',
+      nameKey: RENAMED_ID,
+    });
+    batch.delete(templateRef(firestore, TEACHER_A, TEMPLATE_ID));
+
+    await assertSucceeds(batch.commit());
+
+    assert.equal(await peek(TEACHER_A, TEMPLATE_ID), null);
+    const renamed = await peek(TEACHER_A, RENAMED_ID);
+    assert.equal(renamed.name, 'Klasa 5 semestr nowa');
+    assert.ok(renamed.createdAt.isEqual(CREATED_AT));
+  });
+
+  it('cannot rename onto the id of another template, and the old one survives', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplateForA();
+    await seedTemplate(TEACHER_A, OTHER_TEMPLATE_ID, {
+      ...STORED_DOCUMENT,
+      name: 'Klasa 6 semestr',
+      nameKey: OTHER_TEMPLATE_ID,
+      createdAt: OTHER_CREATED_AT,
+    });
+
+    const firestore = teacher(TEACHER_A, EMAIL_A);
+    const batch = writeBatch(firestore);
+    batch.set(templateRef(firestore, TEACHER_A, OTHER_TEMPLATE_ID), {
+      ...STORED_DOCUMENT,
+      name: 'Klasa 6 semestr',
+      nameKey: OTHER_TEMPLATE_ID,
+    });
+    batch.delete(templateRef(firestore, TEACHER_A, TEMPLATE_ID));
+
+    await assertFails(batch.commit());
+
+    const original = await peek(TEACHER_A, TEMPLATE_ID);
+    assert.equal(original.name, 'Klasa 5 semestr');
+    const other = await peek(TEACHER_A, OTHER_TEMPLATE_ID);
+    assert.ok(other.createdAt.isEqual(OTHER_CREATED_AT));
   });
 });
 
@@ -190,6 +308,15 @@ describe('reportTemplates — another teacher', () => {
 
     await assertFails(deleteDoc(templateRef(teacher(TEACHER_B, EMAIL_B), TEACHER_A)));
   });
+
+  it('cannot update teacher A’s template', async () => {
+    await seedBothTeachers();
+    await seedTemplateForA();
+
+    await assertFails(
+      updateDoc(templateRef(teacher(TEACHER_B, EMAIL_B), TEACHER_A), EDITED_CHANGES),
+    );
+  });
 });
 
 /**
@@ -216,11 +343,17 @@ describe('reportTemplates — a signed-in account that is not on the allowlist',
   });
 
   it('cannot delete a template under its own uid', async () => {
-    await testEnv.withSecurityRulesDisabled((context) =>
-      setDoc(templateRef(context.firestore(), OUTSIDER), TEMPLATE_DOCUMENT),
-    );
+    await seedTemplate(OUTSIDER);
 
     await assertFails(deleteDoc(templateRef(teacher(OUTSIDER, EMAIL_OUTSIDER), OUTSIDER)));
+  });
+
+  it('cannot update a template under its own uid', async () => {
+    await seedTemplate(OUTSIDER);
+
+    await assertFails(
+      updateDoc(templateRef(teacher(OUTSIDER, EMAIL_OUTSIDER), OUTSIDER), EDITED_CHANGES),
+    );
   });
 
   it('is denied even once the allowlist holds a DIFFERENT address', async () => {
@@ -246,6 +379,15 @@ describe('reportTemplates — an allowlisted address with an unverified email', 
         templateRef(teacher(TEACHER_A, EMAIL_A, false), TEACHER_A),
         TEMPLATE_DOCUMENT,
       ),
+    );
+  });
+
+  it('is denied update of its own template', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplateForA();
+
+    await assertFails(
+      updateDoc(templateRef(teacher(TEACHER_A, EMAIL_A, false), TEACHER_A), EDITED_CHANGES),
     );
   });
 });
@@ -275,5 +417,14 @@ describe('reportTemplates — an unauthenticated caller', () => {
     const firestore = testEnv.unauthenticatedContext().firestore();
 
     await assertFails(deleteDoc(templateRef(firestore, TEACHER_A)));
+  });
+
+  it('cannot update a template', async () => {
+    await seedBothTeachers();
+    await seedTemplateForA();
+
+    const firestore = testEnv.unauthenticatedContext().firestore();
+
+    await assertFails(updateDoc(templateRef(firestore, TEACHER_A), EDITED_CHANGES));
   });
 });

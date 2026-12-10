@@ -8,6 +8,8 @@ import {
   getDocs,
   serverTimestamp,
   setDoc,
+  updateDoc,
+  writeBatch,
 } from '@angular/fire/firestore';
 import { ReportTemplateDocument } from '../model/report-template.interface';
 
@@ -65,8 +67,9 @@ export class TemplatesGateway {
    * `setDoc` at a known id rather than `addDoc`, because the id *is* the
    * normalized name — which is what makes duplicate names impossible without a
    * uniqueness index. A second save under the same name is a write over an
-   * existing document, and `allow update: if false` rejects it. That rejection is
-   * the backstop for two tabs racing; the service's own check is what produces a
+   * existing document — a rules *update* — and the rules deny an update that
+   * changes `createdAt`, which this write always does. That rejection is the
+   * backstop for two tabs racing; the service's own check is what produces a
    * readable message in the ordinary case.
    */
   public async create(
@@ -81,6 +84,48 @@ export class TemplatesGateway {
         createdAt: serverTimestamp(),
       }),
     );
+  }
+
+  /**
+   * Saves changes to an existing template in place.
+   *
+   * `updateDoc`, not `setDoc`: it fails with `not-found` when another tab has
+   * deleted the template instead of quietly recreating it, and it never writes
+   * `createdAt`, which is what the update rule requires to stay unchanged.
+   * `fields` is one map value, so it is replaced whole, not merged.
+   */
+  public async update(
+    uid: string,
+    templateId: string,
+    changes: Omit<ReportTemplateDocument, 'createdAt'>,
+  ): Promise<void> {
+    await runInInjectionContext(this.injector, () =>
+      updateDoc(doc(this.firestore, USERS_COLLECTION, uid, REPORT_TEMPLATES_COLLECTION, templateId), { ...changes }),
+    );
+  }
+
+  /**
+   * Moves a template to a new id — the new normalized name — in one batch.
+   *
+   * The `set` at `toId` is a create when nothing is there. When a template
+   * already holds that name it is an update whose `createdAt` differs, the
+   * rules deny it, and the whole batch fails, so a half-renamed state cannot
+   * exist. A `createdAt` of `null` (a template saved this session, whose
+   * server timestamp was never read back) becomes a new server timestamp:
+   * the SDK sentinel lives here so the service stays SDK-free.
+   */
+  public async rename(uid: string, fromId: string, toId: string, document: ReportTemplateDocument): Promise<void> {
+    await runInInjectionContext(this.injector, () => {
+      const batch = writeBatch(this.firestore);
+
+      batch.set(doc(this.firestore, USERS_COLLECTION, uid, REPORT_TEMPLATES_COLLECTION, toId), {
+        ...document,
+        createdAt: document.createdAt ?? serverTimestamp(),
+      });
+      batch.delete(doc(this.firestore, USERS_COLLECTION, uid, REPORT_TEMPLATES_COLLECTION, fromId));
+
+      return batch.commit();
+    });
   }
 
   public async remove(uid: string, templateId: string): Promise<void> {
