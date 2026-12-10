@@ -493,5 +493,26 @@
     "summary": {
       "noAge": "No age chosen"
     }
+  },
+  "cambridgeForm": {
+    "testCount": {
+      "none": "no tests",
+      "one": "{{count}} test",
+      "few": "{{count}} tests",
+      "many": "{{count}} tests"
+    },
+    "testNumber": "Test {{number}}",
+    "scorePercent": "Score in %",
+    "removeTest": "Remove test {{number}}",
+    "noTest": "No test yet — add the first result",
+    "removeComment": "Remove comment {{number}}",
+    "chooseExamType": "Choose the exam type to add tests.",
+    "summary": {
+      "fixedText": "Fixed report text",
+      "noExamType": "No exam type chosen",
+      "recommendationNextTest": "After the next mock test",
+      "recommendationNotThisYear": "Not recommended",
+      "recommendationTakeExam": "Recommended for the June session"
+    }
   }
 }

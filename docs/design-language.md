@@ -175,8 +175,8 @@ the consumer keeps its own nesting, typically a `.field-row` class holding `.fie
 children.
 
 Consumers: `semestr-report.component.scss:14`, `year-report.component.scss:14`,
-`teddy-eddie-report.component.scss:22`, `cambridge-report.component.scss:14`,
-`exam-term-rows.component.scss:20`.
+`teddy-eddie-report.component.scss:22`, `cambridge-report.component.scss:20`. Since `S-12` the
+Cambridge skill card (`exam-term-rows.component.scss`) lays its test rows out in a grid of its own.
 
 ### `data-table-empty-cell`
 
@@ -210,16 +210,16 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 | Component | Inputs | Call sites |
 | --- | --- | --- |
-| `app-form-wrapper` | `[sectionTitle]`, content projected | `cambridge-report.component.html:4` |
+| `app-form-wrapper` | `[sectionTitle]`, content projected | no report form since `S-12` |
 | `app-section-title` | `[sectionTitle]` (translate key) | no report form since `S-11` |
-| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-report.component.html:34`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:26` (`[type]="'number'"`) |
-| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-report.component.html:50`, `year-report.component.html:33` (`[multiple]`), `cambridge-report.component.html:69` (`(selectionChange)`) |
+| `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-report.component.html:34`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:28` (`[type]="'number'"`) |
+| `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-report.component.html:50`, `year-report.component.html:33` (`[multiple]`), `year-report.component.html:51` (`(selectionChange)`) |
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html` (realized material, comment), `year-report.component.html:282` |
-| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-report.component.html:42`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:19` (`[readonly]`) |
+| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-report.component.html:42`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:70` (`[readonly]`) |
 | `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:199`, `semestr-report.component.html` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
 | `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN), `semestr-report.component.html` (sex; `reportType` as "Okres", `[size]="'compact'"`) |
-| `app-choice-cards` | `formControlName`, `[options]` (`ChoiceCardOption[]` — `{ label, value, hint? }`, `hint` a translate key for a second line), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation; the book, through a component-local control — see below) |
-| `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`) |
+| `app-choice-cards` | `formControlName`, `[options]` (`ChoiceCardOption[]` — `{ label, value, hint? }`, `hint` a translate key for a second line), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation; the book, through a component-local control — see below), `cambridge-report.component.html` (exam recommendation) |
+| `app-chips` | `formControlName`, `[options]` (`SelectOptions<string>[]` or `string[]`), `[multiple]`, `[label]`, `[ariaLabel]`, `[required]` | `semestr-report.component.html` (teachers, `[multiple]`), `cambridge-report.component.html` (teachers; the exam type, single, through the component-local `examTypeChoice`) |
 | `app-rating` | `formControlName`, `[options]` (`RatingOption[]` — `{ score, label, value }`), `[label]`, `[required]`, `[errorMessage]`, `[studentName]` (display only: replaces the sentence's leading "X") | `semestr-report.component.html` (the six descriptive marks) |
 | `app-report-section` | `[title]`, `[summary]`, `[form]`, `[requiredControls]` (control names), `[expanded]`, content projected | `semestr-report.component.html` (Podstawowe informacje, Ocena opisowa, Rekomendacje egzaminacyjne, Podpis) |
 | `app-report-context` | `[studentName]`, `[classLabel]`, `[templateName]`, `[periodLabel]` (translated strings), `[form]`, `[requiredControls]`, `[expanded]`, the strip projected | `semestr-report.component.html` (picker, template panel, period, identity fields) |
@@ -310,7 +310,7 @@ re-litigated every time someone notices the duplication.
 
 | Not extracted | Where it repeats | Why not |
 | --- | --- | --- |
-| Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:48` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. |
+| Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:176` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. |
 | ~~The tab bar's copy of the elevation shadow~~ — **absorbed by `S-01`, 2026-07-28** | `tab-group.component.scss` (deleted with the tab bar in `S-09`) | It now uses `ds.$shadow-1`. Verified a visual no-op by the §7.4 CSS diff, which came back empty. The full `20px` radius stays as it was — that is app shell, not the card's bottom-only radius, and it is still not part of the language. |
 
 Three rows were removed from this table — two by `S-05b`, one by `S-09` — and the reasons are worth keeping:

@@ -13,7 +13,8 @@ import { TemplatesGateway } from '../../templates/templates.gateway';
  * `TestBed` provides, and so does `SessionService` — so any spec that creates the
  * component needs all three stubs even when it has nothing to say about either
  * panel. `semestr-report.component.spec.ts` and the PDF capture harness both do, and so does
- * `year-report.component.spec.ts` since the year-end form mounts the picker (`S-10`).
+ * `year-report.component.spec.ts` since the year-end form mounts the picker (`S-10`), and
+ * `cambridge-report.component.spec.ts` since the Cambridge form does (`S-12`).
  *
  * Widened rather than joined by a second helper on purpose: a spec that spread
  * only one of two lists would fail on a dependency it never mentions, in a file

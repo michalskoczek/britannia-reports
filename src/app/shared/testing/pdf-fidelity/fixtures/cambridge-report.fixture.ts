@@ -5,7 +5,7 @@ import { examsRecommendations, resultOfExam } from '../../../exams';
 import { classes, courses, teachers } from '../../../select-values';
 import { ReportFixture } from '../report-fixture';
 
-/** Exam-level arrays the A2/B1 table reads (`cambridge-report.component.ts:218`). */
+/** Exam-level arrays the A2/B1 table reads (`cambridge-report.component.ts:529`). */
 const A2B1_ARRAYS = ['listeningA2B1Array', 'readingA2B1Array', 'writingA2B1Array', 'speakingA2B1Array'] as const;
 
 /**

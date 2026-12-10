@@ -1,44 +1,172 @@
 @use "../../assets/styles/utils/index" as ds;
 @use "../../assets/styles/mixins" as *;
 
-.container {
-  max-width: 1400px;
+// The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
+// from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
+.report {
+  padding-bottom: 96px;
 }
 
+// The sections stack one under another, as in the semester and year-end forms.
 .form-section {
   display: block;
-  margin-top: ds.$distance-24;
+
+  & + & {
+    margin-top: ds.$distance-16;
+  }
 }
 
 .field-row {
   @include form-row;
 
+  row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
   .field-half {
     @include form-col(2);
   }
 
-  .field-third {
-    @include form-col(3);
-  }
-
   .field-full {
     @include form-col(1);
   }
+}
 
-  // The comment field takes whatever the remove button next to it leaves.
-  .field-grow {
-    flex: 1 1 320px;
-    min-width: 0;
+// A row of choice cards is followed by a form field whose label sits on its top border, so the
+// usual 8 px leaves the label touching the cards.
+.field-row--cards {
+  margin-bottom: ds.$distance-24;
+}
+
+// The context strip: one column here (the picker); the semester form's strip has three.
+.context-strip {
+  display: flex;
+  flex-direction: column;
+}
+
+.context-column--student {
+  min-width: 0;
+
+  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
+  @include ds.breakpoint-max-desktop() {
+    padding-right: 44px;
   }
 }
 
-.field-label {
-  width: 100%;
-  margin: 0 0 ds.$distance-8;
-  font-weight: 600;
+// "Edytuj dane ucznia": a text toggle under the strip, over the identity fields.
+.identity-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: ds.$distance-16;
+  padding: 4px 8px 4px 2px;
+  border: none;
+  border-radius: 4px;
+  background: none;
   color: ds.$britannia-blue;
+  font: 600 13px ds.$font;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.identity-fields {
+  margin-top: ds.$distance-16;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// The two read-only sections: the text the PDF prints, at reading size.
+.info-text {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  color: ds.$black-87;
+  font: 400 13px/1.55 ds.$font;
+
+  p {
+    margin: 0;
+  }
+}
+
+ul.info-text {
+  padding-left: 20px;
+}
+
+.empty-note {
+  margin: 0 0 ds.$distance-16;
+  color: ds.$black-60;
+  font: 400 14px ds.$font;
+}
+
+// One skill card after another, then the comments, each under a thin line (`exam-term-rows`).
+.skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: ds.$distance-8;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid ds.$britannia-light-blue;
+}
+
+.comments-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.comments-title {
+  margin: 0;
+  color: ds.$britannia-blue;
+  font: 600 15px ds.$font;
+}
+
+.comment-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.comment-field {
+  min-width: 0;
+}
+
+.icon-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: ds.$britannia-red;
+  cursor: pointer;
+
+  &:hover {
+    background: ds.$britannia-light-blue;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
 }
 
 // `bottom: 10px` where the other three forms use 30px. Recorded in `docs/design-language.md` §5 as a

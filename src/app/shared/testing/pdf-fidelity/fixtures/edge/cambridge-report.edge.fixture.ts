@@ -11,8 +11,8 @@ import { LONG_FREE_TEXT, NON_ASCII_STUDENT_NAME } from './hostile-text';
  * documents anyone reviews for layout.
  *
  * **Why `studentName` alone is the floor here.** `studentName` carries the form's one validator
- * (`cambridge-report.component.ts:444`) and the download button is
- * `[disabled]="form.invalid"` (`cambridge-report.component.html:285`), so a form with less than
+ * (`cambridge-report.component.ts:760`) and the download button is
+ * `[disabled]="form.invalid"` (`cambridge-report.component.html:245`), so a form with less than
  * this cannot be submitted through the UI at all. A test for an untouched Cambridge form would
  * therefore assert a state a teacher cannot reach — the specs call `generatePDF` directly and so
  * walk straight past the gate — which breaks the `ReportFixture` contract at
@@ -37,7 +37,7 @@ export const cambridgeEdgeFixtures: ReportFixture<CambridgeReportComponent>[] = 
     label: 'Cambridge report with an exam type picked and no exam term added — the results table is absent from the content array entirely',
     apply(component: CambridgeReportComponent): void {
       // `chooseTableOfExam` returns a bare `[]` when every array for the chosen family is empty
-      // (`cambridge-report.component.ts:208`), and that `[]` sits at a content-array position. This
+      // (`cambridge-report.component.ts:532`), and that `[]` sits at a content-array position. This
       // is one select away from the fixture above, so it is the likeliest half-filled state of all.
       component.form.patchValue({
         studentName: 'Jan Kowalski',
@@ -47,11 +47,12 @@ export const cambridgeEdgeFixtures: ReportFixture<CambridgeReportComponent>[] = 
   },
   {
     id: 'cambridge-blank-exam-term',
-    label: 'Cambridge report with an exam term row added and left blank — date, score and result all unset',
+    label: 'Cambridge report with an exam term row added and left blank — score and result unset, date at its default',
     apply(component: CambridgeReportComponent): void {
-      // `addNextExamTerm` is what the template's "add term" control calls, and every control in the
-      // pushed group starts null with no validator (`cambridge-report.component.ts:173-179`). A
-      // teacher who adds a row and then downloads before filling it reaches exactly this.
+      // `addNextExamTerm` is what the template's "add test" control calls; the pushed group carries no
+      // validator, its score and decision start null and, since S-12, its date is today
+      // (`cambridge-report.component.ts:477-496`). A teacher who adds a row and then downloads before
+      // filling it reaches exactly this.
       component.form.patchValue({
         studentName: 'Jan Kowalski',
         typeOfExam: ExamTypes.A2_KEY,
@@ -66,7 +67,7 @@ export const cambridgeEdgeFixtures: ReportFixture<CambridgeReportComponent>[] = 
       'Cambridge report with two long comments and a long signature line — asserts only that a PDF is produced, see `hostile-text.ts` for why nothing stronger is claimed',
     apply(component: CambridgeReportComponent): void {
       // `comments` is the only `FormArray` of free text in the four reports that a template actually
-      // binds (`cambridge-report.component.html:164-181`), and rows are added through the
+      // binds (`cambridge-report.component.html:144-176`), and rows are added through the
       // component's own `addNextComment` — the handler the "add comment" control calls — so this
       // reaches the state the way the UI does. Two rows rather than one because the second is what
       // shows the long text repeating down the page rather than being a one-off block.
@@ -86,7 +87,7 @@ export const cambridgeEdgeFixtures: ReportFixture<CambridgeReportComponent>[] = 
       'Cambridge report for a student whose name carries Polish diacritics — asserts only that a PDF is produced, not that any glyph rendered',
     apply(component: CambridgeReportComponent): void {
       // The name also leaves the builder through the download filename here —
-      // `form.value.studentName.split(' ').join('-')` (`cambridge-report.component.ts:424`) — so a
+      // `form.value.studentName.split(' ').join('-')` (`cambridge-report.component.ts:740`) — so a
       // non-ASCII name reaches one surface it does not reach on the year-end report.
       component.form.patchValue({ studentName: NON_ASCII_STUDENT_NAME });
     },

@@ -6,7 +6,7 @@ import { expect, test } from './fixtures/app';
  * Risk #1, delivery half — `context/foundation/test-plan.md` §2 and §3 Phase 5.
  *
  * The Cambridge report's floor is a single validated control
- * (`cambridge-report.component.ts:444` is its only `Validators.required`), which
+ * (`cambridge-report.component.ts:760` is its only `Validators.required`), which
  * makes this the shortest complete flow in the product — and that brevity is
  * exactly why the gate is worth driving here: almost nothing separates an empty
  * form from a downloadable one.
@@ -36,7 +36,7 @@ test('Risk #1 delivery: the Cambridge report download click ends in a PDF file',
 
   const downloadButton = page.getByRole('button', { name: 'Generuj PDF' });
 
-  // Bound to `form.invalid` (`cambridge-report.component.html:285`), so this
+  // Bound to `form.invalid` (`cambridge-report.component.html:245`), so this
   // waits on the app's own completeness signal rather than on a duration. The
   // enabled direction is the half no cheaper layer covers.
   await expect(downloadButton).toBeEnabled();
@@ -45,7 +45,7 @@ test('Risk #1 delivery: the Cambridge report download click ends in a PDF file',
   await downloadButton.click();
   const download = await downloadPromise;
 
-  // `cambridge-report.component.ts:424-425` names the file after the student.
+  // `cambridge-report.component.ts:740-741` names the file after the student.
   expect(download.suggestedFilename()).toBe(`${studentName.split(' ').join('-')}_cambridge_report.pdf`);
 
   // A real document was produced — not that bytes match a copy of the output.

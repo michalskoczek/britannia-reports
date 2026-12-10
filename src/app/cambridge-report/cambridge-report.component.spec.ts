@@ -2,8 +2,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
-import { CambridgeReportComponent } from './cambridge-report.component';
+import { CambridgeReportComponent, ExamSkill } from './cambridge-report.component';
+import { TODAY } from '../shared/today';
+import { ExamTypes } from '../shared/enum/exam-type.enum';
+import { Sex } from '../shared/enum/sex.enum';
+import { examsRecommendations, resultOfExam } from '../shared/exams';
+import { classes, courses, teachers } from '../shared/select-values';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -20,7 +26,12 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
 
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -73,7 +84,12 @@ describe('CambridgeReportComponent — reachable edge states', () => {
 
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -122,7 +138,12 @@ describe('CambridgeReportComponent — the submit gate', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -212,7 +233,12 @@ describe('CambridgeReportComponent — form model contract', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CambridgeReportComponent);
@@ -254,5 +280,259 @@ describe('CambridgeReportComponent — form model contract', () => {
 
     expect((component.form.get('listeningA1Array') as FormArray).length).toBe(1);
     expect((component.form.get('readingA2B1Array') as FormArray).length).toBe(1);
+  });
+});
+
+/**
+ * The S-12 behaviour (FR-024, FR-027, FR-028), pinned before the layout changes: the row factory, the
+ * proposed decision and its override rule, the exam-type seam, the picker's domain, the
+ * recommendation cards and the collapsed summaries.
+ */
+describe('CambridgeReportComponent — S-12 behaviour', () => {
+  const PINNED_TODAY = new Date(2026, 5, 12);
+  const A2B1 = ['listeningA2B1Array', 'readingA2B1Array', 'writingA2B1Array', 'speakingA2B1Array'];
+  const ALL_ARRAYS = [
+    'listeningA1Array',
+    'writingAndReadingA1Array',
+    'speakingA1Array',
+    'listeningA2B1Array',
+    'readingA2B1Array',
+    'writingA2B1Array',
+    'speakingA2B1Array',
+    'listeningB2C1Array',
+    'readingB2C1Array',
+    'useOfEnglishB2C1Array',
+    'writingB2C1Array',
+    'speakingB2C1Array',
+  ];
+
+  let component: CambridgeReportComponent;
+  let fixture: ComponentFixture<CambridgeReportComponent>;
+
+  const rows = (arrayName: string): FormArray => component.form.get(arrayName) as FormArray;
+  const row = (arrayName: string, index = 0): FormGroup => rows(arrayName).at(index) as FormGroup;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CambridgeReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CambridgeReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('a new test row', () => {
+    beforeEach(() => component.addNextExamTerm('listeningA2B1Array'));
+
+    it('is dated today', () => {
+      expect(row('listeningA2B1Array').controls['date'].value).toEqual(PINNED_TODAY);
+    });
+
+    it('proposes the decision from the score', () => {
+      row('listeningA2B1Array').controls['score'].setValue(75);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBe(resultOfExam[2]);
+    });
+
+    it('follows a proposed decision when the score changes', () => {
+      row('listeningA2B1Array').controls['score'].setValue(75);
+      row('listeningA2B1Array').controls['score'].setValue(90);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBe(resultOfExam[0]);
+    });
+
+    it('keeps a hand-picked decision when the score changes', () => {
+      row('listeningA2B1Array').controls['score'].setValue(75);
+      row('listeningA2B1Array').controls['result'].setValue(resultOfExam[4]);
+      row('listeningA2B1Array').controls['score'].setValue(76);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBe(resultOfExam[4]);
+    });
+
+    it('clears a proposed decision when the score is cleared', () => {
+      row('listeningA2B1Array').controls['score'].setValue(75);
+      row('listeningA2B1Array').controls['score'].setValue(null);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBeNull();
+    });
+
+    it('keeps a hand-picked decision when the score is cleared', () => {
+      row('listeningA2B1Array').controls['score'].setValue(75);
+      row('listeningA2B1Array').controls['result'].setValue(resultOfExam[1]);
+      row('listeningA2B1Array').controls['score'].setValue(null);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBe(resultOfExam[1]);
+    });
+
+    it('proposes nothing for a score above 100', () => {
+      row('listeningA2B1Array').controls['score'].setValue(105);
+
+      expect(row('listeningA2B1Array').controls['result'].value).toBeNull();
+    });
+  });
+
+  describe('the exam type', () => {
+    it("leaves one test dated today in each of the chosen type's skills and empties every other array", () => {
+      component.addNextExamTerm('listeningA1Array');
+      component.addNextExamTerm('speakingB2C1Array');
+
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.A2_KEY);
+      ALL_ARRAYS.forEach((arrayName: string) => {
+        const expected = A2B1.includes(arrayName) ? 1 : 0;
+
+        expect(rows(arrayName).length).withContext(arrayName).toBe(expected);
+      });
+      A2B1.forEach((arrayName: string) => {
+        expect(row(arrayName).controls['date'].value).withContext(arrayName).toEqual(PINNED_TODAY);
+      });
+      expect(component.selectedExamGroup().map((skill: ExamSkill) => skill.arrayName)).toEqual(A2B1);
+      expect(component.form.dirty).toBeTrue();
+    });
+
+    it('starts over when the teacher chooses another type after typing scores', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      row('listeningA2B1Array').controls['score'].setValue(80);
+
+      component.examTypeChoice.setValue(ExamTypes.FLYERS);
+
+      expect(rows('listeningA2B1Array').length).toBe(0);
+      ['listeningA1Array', 'writingAndReadingA1Array', 'speakingA1Array'].forEach((arrayName: string) => {
+        expect(rows(arrayName).length).withContext(arrayName).toBe(1);
+        expect(row(arrayName).controls['score'].value).withContext(arrayName).toBeNull();
+      });
+    });
+
+    it('redraws the skill cards when the teacher switches between two types that share the arrays', () => {
+      const termsOnScreen = (): number[] =>
+        Array.from(fixture.nativeElement.querySelectorAll('app-exam-term-rows') as NodeListOf<HTMLElement>).map(
+          (card: HTMLElement) => card.querySelectorAll('.term').length
+        );
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      fixture.detectChanges();
+      component.addNextExamTerm('readingA2B1Array');
+      fixture.detectChanges();
+
+      expect(termsOnScreen()).toEqual([1, 2, 1, 1]);
+
+      component.examTypeChoice.setValue(ExamTypes.B1_PRELIMINARY);
+      fixture.detectChanges();
+
+      expect(termsOnScreen()).toEqual([1, 1, 1, 1]);
+    });
+
+    it('adds and removes no rows when typeOfExam is written directly, but shows its skills', () => {
+      component.addNextExamTerm('listeningA2B1Array');
+      component.addNextExamTerm('listeningA2B1Array');
+
+      component.form.patchValue({ typeOfExam: ExamTypes.B1_PRELIMINARY });
+
+      expect(rows('listeningA2B1Array').length).toBe(2);
+      expect(rows('readingA2B1Array').length).toBe(0);
+      expect(component.examTypeChoice.value).toBe(ExamTypes.B1_PRELIMINARY);
+      expect(component.selectedExamGroup().map((skill: ExamSkill) => skill.arrayName)).toEqual(A2B1);
+    });
+
+    it('keeps the maximal fixture at two tests per skill with its own decisions', () => {
+      cambridgeFixtures.find((item) => item.id === 'cambridge-maximal')!.apply(component);
+
+      A2B1.forEach((arrayName: string) => {
+        expect(rows(arrayName).length).withContext(arrayName).toBe(2);
+        expect(row(arrayName, 0).controls['result'].value).withContext(arrayName).toBe(resultOfExam[2]);
+        expect(row(arrayName, 1).controls['result'].value).withContext(arrayName).toBe(resultOfExam[0]);
+      });
+    });
+  });
+
+  describe('the student picker', () => {
+    it('hands over the full name and the class, with name and sex at their defaults', () => {
+      component.form.patchValue({ studentName: 'Anna Nowak', name: 'Ania', sex: Sex.FEMALE, class: classes[2].value });
+
+      expect(component.studentIdentity()).toEqual({
+        studentName: 'Anna Nowak',
+        name: null,
+        sex: null,
+        class: classes[2].value,
+      });
+    });
+
+    it('writes the full name and the class only, and closes the identity fields', () => {
+      component.addNextExamTerm('listeningA1Array');
+      component.form.patchValue({ name: 'Ania', sex: Sex.FEMALE, course: courses[1] });
+      const before = component.form.getRawValue();
+
+      component.applyStudentIdentity({
+        studentName: 'Jan Kowalski',
+        name: 'Jasiek',
+        sex: Sex.MALE,
+        class: classes[4].value,
+      });
+
+      const after = component.form.getRawValue();
+
+      expect(after.studentName).toBe('Jan Kowalski');
+      expect(after.class).toBe(classes[4].value);
+      Object.keys(before)
+        .filter((key: string) => key !== 'studentName' && key !== 'class')
+        .forEach((key: string) => expect(after[key]).withContext(key).toEqual(before[key]));
+      expect(component.identityOpen()).toBeFalse();
+    });
+
+    it('writes null for a class this form does not know', () => {
+      component.applyStudentIdentity({ studentName: 'Jan Kowalski', name: null, sex: null, class: 'no such class' });
+
+      expect(component.form.controls['class'].value).toBeNull();
+    });
+  });
+
+  describe('the recommendation', () => {
+    it('clears the chosen exam when another card is chosen', () => {
+      component.form.controls['examRecommendationOptions'].setValue('3');
+      component.form.controls['examRecommendationResult'].setValue(examsRecommendations[2]);
+
+      component.form.controls['examRecommendationOptions'].setValue('1');
+
+      expect(component.form.controls['examRecommendationResult'].value).toBeNull();
+    });
+
+    it('shows the exam select when the third option is written without a click', () => {
+      const selectsOnScreen = (): number => fixture.nativeElement.querySelectorAll('app-select').length;
+      const before = selectsOnScreen();
+
+      component.form.controls['examRecommendationOptions'].setValue('3');
+      fixture.detectChanges();
+
+      expect(selectsOnScreen()).toBe(before + 1);
+    });
+  });
+
+  describe('the summaries', () => {
+    it('describe the maximal fixture', () => {
+      cambridgeFixtures.find((item) => item.id === 'cambridge-maximal')!.apply(component);
+
+      expect(component['contextSummary']()).toEqual({ studentName: 'Anna Nowak', classKey: classes[6].label });
+      expect(component['basicSummary']()).toEqual({
+        date: '12.06.2026',
+        course: courses[5],
+        teachers: `${teachers[0]}, ${teachers[3]}`,
+      });
+      expect(component['resultsSummary']()).toEqual({ examType: 'A2 Key for Schools', testCount: 8 });
+      expect(component['recommendationSummaryKey']()).toBe('cambridgeForm.summary.recommendationTakeExam');
+      expect(component['signatureSummary']()).toBe('BRITANNIA — Regina Raczyńska');
+    });
+
+    it('show no exam type and no tests on an untouched form', () => {
+      expect(component['resultsSummary']()).toEqual({ examType: '', testCount: 0 });
+      expect(component['recommendationSummaryKey']()).toBe('');
+    });
   });
 });

@@ -1,4 +1,16 @@
-import { ChangeDetectorRef, Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  ChangeDetectionStrategy,
+  Signal,
+  signal,
+  WritableSignal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfmake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -19,21 +31,111 @@ import { GenerateTableA2B1 } from '../helper/cambridge/static-function/generate-
 import { GenerateTableB2C1 } from '../helper/cambridge/static-function/generate-table-B2-C1';
 import { ExamTypes } from '../shared/enum/exam-type.enum';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  MatAccordion,
-  MatExpansionPanel,
-  MatExpansionPanelHeader,
-  MatExpansionPanelTitle,
-} from '@angular/material/expansion';
-import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatIcon } from '@angular/material/icon';
 import { ExamTermRowsComponent } from './exam-term-rows/exam-term-rows.component';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { DateComponent } from '../shared/components/form/date/date.component';
-import { FormWrapperComponent } from '../shared/components/form/form-wrapper/form-wrapper.component';
 import { InputTextComponent } from '../shared/components/form/input-text/input-text.component';
 import { SelectComponent } from '../shared/components/form/select/select.component';
+import { SelectOptions } from '../shared/components/form/select/select-options';
+import { ChipsComponent } from '../shared/components/form/chips/chips.component';
+import { ChoiceCardOption, ChoiceCardsComponent } from '../shared/components/form/choice-cards/choice-cards.component';
+import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
+import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
+import { TODAY } from '../shared/today';
+import { proposeDecision } from '../helper/cambridge/propose-decision';
+import { testCountKey } from '../helper/cambridge/test-count-key';
+import { StudentIdentity } from '../model/student.interface';
+import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 
 pdfMake.vfs = pdfFonts.vfs;
+
+/** One skill of an exam type: the `FormArray` its tests live in and the heading its card shows. */
+export interface ExamSkill {
+  arrayName: string;
+  headingKey: string;
+}
+
+/**
+ * The skills of each exam family, in the order the old template showed them. Control names are
+ * quoted from the form model; the contract spec in `cambridge-report.component.spec.ts` holds them.
+ */
+const A1_SKILLS: readonly ExamSkill[] = [
+  { arrayName: 'listeningA1Array', headingKey: 'Słuchanie' },
+  { arrayName: 'writingAndReadingA1Array', headingKey: 'Czytanie i Pisanie' },
+  { arrayName: 'speakingA1Array', headingKey: 'Mówienie' },
+];
+
+const A2B1_SKILLS: readonly ExamSkill[] = [
+  { arrayName: 'listeningA2B1Array', headingKey: 'Słuchanie' },
+  { arrayName: 'readingA2B1Array', headingKey: 'Czytanie' },
+  { arrayName: 'writingA2B1Array', headingKey: 'Pisanie' },
+  { arrayName: 'speakingA2B1Array', headingKey: 'Mówienie' },
+];
+
+const B2C1_SKILLS: readonly ExamSkill[] = [
+  { arrayName: 'listeningB2C1Array', headingKey: 'Listening' },
+  { arrayName: 'readingB2C1Array', headingKey: 'Reading' },
+  { arrayName: 'useOfEnglishB2C1Array', headingKey: 'Use of English' },
+  { arrayName: 'writingB2C1Array', headingKey: 'Writing' },
+  { arrayName: 'speakingB2C1Array', headingKey: 'Speaking' },
+];
+
+/** The skills an exam type is tested in; none while no type is chosen. */
+export const examSkillsFor = (typeOfExam: string | null | undefined): readonly ExamSkill[] => {
+  switch (typeOfExam) {
+    case ExamTypes.STARTERS:
+    case ExamTypes.MOVERS:
+    case ExamTypes.FLYERS:
+      return A1_SKILLS;
+    case ExamTypes.A2_KEY:
+    case ExamTypes.B1_PRELIMINARY:
+      return A2B1_SKILLS;
+    case ExamTypes.B2_FIRST:
+    case ExamTypes.C1_ADVANCED:
+      return B2C1_SKILLS;
+    default:
+      return [];
+  }
+};
+
+/** Every skill array of the form, the three families together. */
+const ALL_EXAM_ARRAYS: readonly string[] = [...A1_SKILLS, ...A2B1_SKILLS, ...B2C1_SKILLS].map(
+  (skill: ExamSkill) => skill.arrayName
+);
+
+/** The three recommendation cards. Values are what the old radios wrote and the PDF reads. */
+export const RECOMMENDATION_NEXT_TEST = '1';
+export const RECOMMENDATION_NOT_THIS_YEAR = '2';
+export const RECOMMENDATION_TAKE_EXAM = '3';
+
+/** The short label a collapsed "Exam recommendations" shows for each card. */
+const RECOMMENDATION_SUMMARY_KEYS: Record<string, string> = {
+  [RECOMMENDATION_NEXT_TEST]: 'cambridgeForm.summary.recommendationNextTest',
+  [RECOMMENDATION_NOT_THIS_YEAR]: 'cambridgeForm.summary.recommendationNotThisYear',
+  [RECOMMENDATION_TAKE_EXAM]: 'cambridgeForm.summary.recommendationTakeExam',
+};
+
+/** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
+const joinSummary = (parts: (string | null | undefined)[]): string =>
+  parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
+
+/**
+ * The `date` control as a native `Date`: a `Moment` in the browser (the app's moment adapter), a
+ * `Date` under Karma (the specs' native adapter). `Moment` is duck-typed, as in the year-end form.
+ */
+const toNativeDate = (value: unknown): Date | null => {
+  if (value instanceof Date) {
+    return value;
+  }
+
+  if (typeof value === 'object' && value !== null && typeof (value as { toDate?: unknown }).toDate === 'function') {
+    return (value as { toDate: () => Date }).toDate();
+  }
+
+  return null;
+};
 
 @Component({
   selector: 'app-cambridge-report',
@@ -44,22 +146,24 @@ pdfMake.vfs = pdfFonts.vfs;
   imports: [
     ReactiveFormsModule,
     TranslatePipe,
-    MatAccordion,
-    MatExpansionPanel,
-    MatExpansionPanelHeader,
-    MatExpansionPanelTitle,
-    MatRadioGroup,
-    MatRadioButton,
+    MatIcon,
     ExamTermRowsComponent,
     ButtonComponent,
-    FormWrapperComponent,
     InputTextComponent,
     SelectComponent,
     DateComponent,
+    ChipsComponent,
+    ChoiceCardsComponent,
+    ReportSectionComponent,
+    ReportContextComponent,
+    StudentPickerComponent,
   ],
 })
 export class CambridgeReportComponent implements OnInit {
   private cd = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly today: () => Date = inject(TODAY);
+
   title = 'britannia-reports';
 
   public form!: FormGroup;
@@ -71,13 +175,130 @@ export class CambridgeReportComponent implements OnInit {
 
   public readonly resultOfExam: string[] = resultOfExam;
   public readonly examsSelect: string[] = examsSelect;
-  public selectedTypeOfExam = '';
 
   public readonly examsRecommendations: string[] = examsRecommendations;
 
-  public isChecked = false;
-
   public learningRecommendations: string[] = learningRecommendations;
+
+  /**
+   * The exam type the teacher picks. Outside `form`, because only the teacher's choice starts the
+   * results over (`onExamTypeChoice`); a write to `typeOfExam` from anywhere else — the PDF-fidelity
+   * fixtures, later templates (S-14) and the CSV import (S-15) — must keep the rows it wrote. The
+   * maximal fixture adds its rows before it patches the type, so a reset keyed on `typeOfExam` would
+   * cut them. Kept in step with `typeOfExam` by `ngOnInit`.
+   */
+  public readonly examTypeChoice: FormControl<string | null> = new FormControl<string | null>(null);
+
+  /** `typeOfExam`, kept current from its `valueChanges`; which skill cards render follows it. */
+  private readonly typeOfExamValue: WritableSignal<string | null> = signal<string | null>(null);
+
+  /** The skills of the chosen exam type, one card each; none while no type is chosen. */
+  public readonly selectedExamGroup: Signal<readonly ExamSkill[]> = computed(() =>
+    examSkillsFor(this.typeOfExamValue())
+  );
+
+  private readonly identityFields: WritableSignal<StudentIdentity> = signal<StudentIdentity>({
+    ...STUDENT_IDENTITY_DEFAULTS,
+  });
+
+  /**
+   * What `app-student-picker` reads as `currentIdentity`, kept current from `form.valueChanges`.
+   * A signal because `currentIdentity` is a signal input.
+   */
+  public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
+
+  /**
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
+   * `studentName` is empty, closed after a pick that fills it (`applyStudentIdentity`).
+   */
+  public readonly identityOpen: WritableSignal<boolean> = signal(true);
+
+  /** `form.value`, kept current from `form.valueChanges`; the section summaries read it. */
+  private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>({});
+
+  /**
+   * What each collapsed section says. Translate keys stay keys here and go through the `translate`
+   * pipe in the template, so a language switch updates them.
+   */
+  protected readonly contextSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+
+    return {
+      studentName: (value['studentName'] as string | null) ?? '',
+      classKey:
+        classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
+    };
+  });
+
+  protected readonly basicSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+    const date: Date | null = toNativeDate(value['date']);
+
+    return {
+      date: date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('pl-PL') : '',
+      course: (value['course'] as string | null) ?? '',
+      teachers: ((value['teachers'] as string[] | null) ?? []).join(', '),
+    };
+  });
+
+  /** `examType` is empty while no type is chosen; the template then shows "no exam type". */
+  protected readonly resultsSummary = computed(() => {
+    const value: Record<string, any> = this.formValue();
+    const typeOfExam: string | null = (value['typeOfExam'] as string | null) ?? null;
+
+    return {
+      examType: typeOfExam ? typeOfExam.replace(/^Cambridge /, '') : '',
+      testCount: examSkillsFor(typeOfExam).reduce(
+        (count: number, skill: ExamSkill) => count + ((value[skill.arrayName] as unknown[] | undefined)?.length ?? 0),
+        0
+      ),
+    };
+  });
+
+  protected readonly recommendationSummaryKey: Signal<string> = computed(
+    () => RECOMMENDATION_SUMMARY_KEYS[this.formValue()['examRecommendationOptions'] as string] ?? ''
+  );
+
+  protected readonly signatureSummary: Signal<string> = computed(
+    () => (this.formValue()['signature'] as string | null) ?? ''
+  );
+
+  protected readonly joinSummary = joinSummary;
+
+  /**
+   * The exam select under the third card. Read from `formValue`, not from the control, so a write that
+   * is not a click in this template (a template applied by S-14) still shows it under `OnPush`.
+   */
+  protected readonly showsRecommendedExam: Signal<boolean> = computed(
+    () => this.formValue()['examRecommendationOptions'] === RECOMMENDATION_TAKE_EXAM
+  );
+
+  protected readonly testCountKey = testCountKey;
+
+  /** The exam type as chips: the value is the full name the PDF prints, the label drops "Cambridge ". */
+  protected readonly examTypeOptions: SelectOptions<string>[] = examsSelect.map((exam: string) => ({
+    label: exam.replace(/^Cambridge /, ''),
+    value: exam,
+  }));
+
+  /**
+   * The three recommendation cards. Values and labels are exactly the ones the radio buttons carried,
+   * so `examRecommendationOptions` and the PDF see no change.
+   */
+  protected readonly recommendationCards: ChoiceCardOption[] = [
+    {
+      label: 'Rekomendacje egzaminacyjne zostaną przekazane po kolejnym próbnym teście Cambridge.',
+      value: RECOMMENDATION_NEXT_TEST,
+    },
+    {
+      label: 'Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: RECOMMENDATION_NOT_THIS_YEAR,
+    },
+    {
+      label: 'Rekomenduję wzięcie udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.',
+      value: RECOMMENDATION_TAKE_EXAM,
+    },
+  ];
 
   private readonly additionalExamInformations: string[] = additionalExamInformations;
   private readonly imageLogo: string = image;
@@ -89,6 +310,94 @@ export class CambridgeReportComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.createForm();
+    this.identityFields.set(this.collectStudentIdentity());
+    this.formValue.set(this.form.value);
+    this.identityOpen.set(this.studentNameMissing());
+
+    this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.identityFields.set(this.collectStudentIdentity());
+      this.formValue.set(this.form.value);
+    });
+
+    this.form.controls['typeOfExam'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((typeOfExam: string | null) => {
+        this.typeOfExamValue.set(typeOfExam);
+        this.examTypeChoice.setValue(typeOfExam, { emitEvent: false });
+      });
+
+    this.examTypeChoice.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((typeOfExam: string | null) => this.onExamTypeChoice(typeOfExam));
+
+    // The old radios' handlers cleared the chosen exam when "next test" or "not this year" was picked.
+    this.form.controls['examRecommendationOptions'].valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((option: string | null) => {
+        if (option === RECOMMENDATION_NEXT_TEST || option === RECOMMENDATION_NOT_THIS_YEAR) {
+          this.form.controls['examRecommendationResult'].setValue(null);
+        }
+      });
+  }
+
+  /**
+   * Who the report is about, as the picker compares it (FR-024). This form shows only the full name
+   * and the class, so `name` and `sex` are handed over at their defaults: `diffIdentity` never
+   * reports a field still at its default, and a pick never writes them. `class` is the plain string
+   * of a `classes` option, as the roster stores it.
+   */
+  public collectStudentIdentity(): StudentIdentity {
+    const value = this.form.getRawValue();
+
+    return {
+      studentName: (value.studentName as string | null) ?? STUDENT_IDENTITY_DEFAULTS.studentName,
+      name: null,
+      sex: null,
+      class: (value.class as string | null) ?? null,
+    };
+  }
+
+  /**
+   * Writes a picked student into `studentName` and `class` only (FR-024); `name`, `sex` and every
+   * other control stay untouched. A class this form does not know becomes `null`.
+   */
+  public applyStudentIdentity(identity: StudentIdentity): void {
+    const nextClass: string | null = this.classes.some(
+      (item: { label: string; value: string }) => item.value === identity.class
+    )
+      ? identity.class
+      : null;
+
+    this.form.controls['studentName'].setValue(identity.studentName);
+    this.form.controls['class'].setValue(nextClass);
+
+    // A pick that fills the name has nothing left to edit by hand.
+    if (!this.studentNameMissing()) {
+      this.identityOpen.set(false);
+    }
+  }
+
+  public toggleIdentity(): void {
+    this.identityOpen.update((open: boolean) => !open);
+  }
+
+  private studentNameMissing(): boolean {
+    return ((this.form.controls['studentName'].value as string | null) ?? '').trim() === '';
+  }
+
+  /**
+   * The teacher chose an exam type: the results start over (owner decision 2026-12-10, without
+   * asking, as the mockup) with one test per skill of that type, dated today (FR-028). Every skill
+   * array is cleared, so rows of another type cannot linger in the form. Marked dirty because the
+   * choice is a control outside `form`, and the unsaved-report prompt reads `dirty`.
+   */
+  private onExamTypeChoice(typeOfExam: string | null): void {
+    this.form.controls['typeOfExam'].setValue(typeOfExam);
+
+    ALL_EXAM_ARRAYS.forEach((arrayName: string) => (this.form.get(arrayName) as FormArray).clear());
+    examSkillsFor(typeOfExam).forEach((skill: ExamSkill) => this.addNextExamTerm(skill.arrayName));
+
+    this.form.markAsDirty();
   }
 
   get comments(): FormArray {
@@ -152,32 +461,44 @@ export class CambridgeReportComponent implements OnInit {
     this.cd.detectChanges();
   }
 
-  public onSelectTypeOfExam(exam: string): void {
-    this.selectedTypeOfExam = exam;
-  }
-
-  public onCheckboxChange(): void {
-    this.isChecked = !this.isChecked;
-  }
-
-  public onCheckboxChangeRecommendation(): void {
-    this.isChecked = false;
-    this.form.get('examRecommendationResult')?.setValue(null);
-  }
-
   public onRemoveComment(index: number): void {
     this.comments.removeAt(index);
   }
 
   public addNextExamTerm(nameOfArray: string): void {
     const arr = this.form.get(nameOfArray) as FormArray;
-    arr.push(
-      new FormGroup({
-        date: new FormControl(null),
-        score: new FormControl(null),
-        result: new FormControl(null),
-      })
-    );
+    arr.push(this.createExamTerm());
+  }
+
+  /**
+   * One test row, dated today (FR-028), whose decision follows its score (FR-027). The only place a
+   * row is built, so every row is wired.
+   *
+   * The decision is rewritten only while it still holds what the previous score proposed (or
+   * nothing): a decision the teacher picked by hand stays when the score changes again. A score that
+   * becomes empty or leaves 0–100 therefore clears a proposed decision and keeps a hand-picked one.
+   * `patchValue` writes `date`, `score`, `result` in key order, so a recorded `result` written after
+   * its `score` wins over the proposal — the PDF-fidelity fixtures rely on that.
+   */
+  private createExamTerm(): FormGroup {
+    const score = new FormControl<number | string | null>(null);
+    const result = new FormControl<string | null>(null);
+    let previousScore: number | string | null = score.value;
+
+    score.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((nextScore: number | string | null) => {
+      const previousProposal: string | null = proposeDecision(previousScore);
+      previousScore = nextScore;
+
+      if (result.value === null || result.value === previousProposal) {
+        result.setValue(proposeDecision(nextScore));
+      }
+    });
+
+    return new FormGroup({
+      date: new FormControl<Date | null>(this.today()),
+      score,
+      result,
+    });
   }
 
   public onRemoveExamTerm(index: number, nameOfArray: string): void {
