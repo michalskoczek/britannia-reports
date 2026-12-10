@@ -1,9 +1,9 @@
 ---
 change_id: teddy-eddie-report-redesign
 title: Teddy Eddie report in the new layout with the roster student picker
-status: implemented
+status: impl_reviewed
 created: 2026-12-09
-updated: 2026-12-09
+updated: 2026-12-10
 archived_at: null
 ---
 
@@ -33,5 +33,14 @@ Plan approved 2026-12-09.
 Follow-up: after this change no report uses `mat-table`, so the `.mat-mdc-row { height: 38px }`
 `::ng-deep` blocks in the semester and year report SCSS have lost their stated reason. They are
 global and outside this slice; remove them in a change of their own.
+
+Follow-up: translation keys used only by the deleted tables (`wayInLevel`, `schoolPurpose`,
+`withoutThisLine`, `selectStudentsClassToShowTable`, probably `studentAge`) are still in both
+`pl.json` and `en.json`; remove them in a translation clean-up after checking every reader.
+
+Decision 2026-12-10 (owner, after the implementation review): the required asterisks the old child
+form showed on full name, age and date are not restored. They had no validators behind them, and the
+year-end form (S-10) has none either. The plan's "the form has none today" was true for validators,
+not for the markers; this note corrects it.
 
 After the last phase continue with `/task 86` from step 5.

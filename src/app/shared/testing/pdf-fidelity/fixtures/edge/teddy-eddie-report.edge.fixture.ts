@@ -67,14 +67,15 @@ export const teddyEddieEdgeFixtures: ReportFixture<TeddyEddieReportComponent>[] 
       // `studentName` is this report's ENTIRE free-text surface, and that is worth stating because
       // it is not obvious from the builder. Two things narrow it that far:
       //
-      // - The builder reads `additionalComment` and `realizedMaterial`
-      //   (`teddy-eddie-report.component.ts:185,199`), but no template binds either — the form is
+      // - The builder reads `additionalComment` and `realizedMaterial` (the methods of those names in
+      //   `teddy-eddie-report.component.ts`), but no template binds either — the form is
       //   `studentName`, `age`, `date` (`teddy-eddie-report.component.html`) plus the two path lists.
       //   Setting them would record a state no teacher can produce.
       // - The read-only cells of those lists (`schoolYear`, `studentsAge`, `classInSchool`, and
       //   `schoolExam` for most classes) are all constructed `disabled` and auto-populated
-      //   (`:96-111,128-135`), so they are read-outs, not entry points — and `patchValue` skips
-      //   disabled controls anyway, so a fixture aiming at them would silently do nothing.
+      //   (`initTableTE` and `initClassesFromFirstSelectedClass`), so they are read-outs, not entry
+      //   points — and `patchValue` skips disabled controls anyway, so a fixture aiming at them would
+      //   silently do nothing.
       //
       // Nothing caps the name's length, so a paste into it is where this report's long-text class
       // actually lives. `age` is picked so both tables exist and the text has a full document
