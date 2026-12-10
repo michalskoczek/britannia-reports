@@ -412,6 +412,24 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       });
     });
 
+    it('redraws the skill cards when the teacher switches between two types that share the arrays', () => {
+      const termsOnScreen = (): number[] =>
+        Array.from(fixture.nativeElement.querySelectorAll('app-exam-term-rows') as NodeListOf<HTMLElement>).map(
+          (card: HTMLElement) => card.querySelectorAll('.term').length
+        );
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      fixture.detectChanges();
+      component.addNextExamTerm('readingA2B1Array');
+      fixture.detectChanges();
+
+      expect(termsOnScreen()).toEqual([1, 2, 1, 1]);
+
+      component.examTypeChoice.setValue(ExamTypes.B1_PRELIMINARY);
+      fixture.detectChanges();
+
+      expect(termsOnScreen()).toEqual([1, 1, 1, 1]);
+    });
+
     it('adds and removes no rows when typeOfExam is written directly, but shows its skills', () => {
       component.addNextExamTerm('listeningA2B1Array');
       component.addNextExamTerm('listeningA2B1Array');

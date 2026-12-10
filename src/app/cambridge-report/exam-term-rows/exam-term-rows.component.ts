@@ -1,4 +1,14 @@
-import { Component, inject, input, output, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlContainer, FormArray, FormGroupDirective, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -21,6 +31,10 @@ import { testCountKey } from '../../helper/cambridge/test-count-key';
  * Add and remove are outputs rather than local mutations because the parent's `addNextExamTerm` /
  * `onRemoveExamTerm` are what the PDF-fidelity fixtures call, and the parent's row factory is what
  * dates a row today and wires its proposed decision.
+ *
+ * Rows also change from outside this card — the parent's exam-type reset, `addNextExamTerm` called by
+ * a fixture or an import — with no input of this card changing. Under `OnPush` the card would keep
+ * drawing the old rows, so it marks itself for check on every `valueChanges` of its array.
  */
 @Component({
   selector: 'app-exam-term-rows',
@@ -38,7 +52,7 @@ import { testCountKey } from '../../helper/cambridge/test-count-key';
   changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [{ provide: ControlContainer, useExisting: FormGroupDirective }],
 })
-export class ExamTermRowsComponent {
+export class ExamTermRowsComponent implements OnInit {
   arrayName = input.required<string>();
   heading = input<string>('');
 
@@ -48,6 +62,14 @@ export class ExamTermRowsComponent {
   public readonly resultOfExam: string[] = resultOfExam;
 
   private readonly parentContainer = inject(ControlContainer);
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  ngOnInit(): void {
+    this.rows.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.changeDetector.markForCheck());
+  }
 
   get rows(): FormArray {
     return this.parentContainer.control?.get(this.arrayName()) as FormArray;
