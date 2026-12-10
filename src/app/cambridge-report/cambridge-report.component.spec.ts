@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 
 import { CambridgeReportComponent, ExamSkill } from './cambridge-report.component';
 import { TODAY } from '../shared/today';
@@ -308,11 +310,16 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
 
   let component: CambridgeReportComponent;
   let fixture: ComponentFixture<CambridgeReportComponent>;
+  let dialogAnswer: boolean | undefined;
+  let dialogOpen: jasmine.Spy;
 
   const rows = (arrayName: string): FormArray => component.form.get(arrayName) as FormArray;
   const row = (arrayName: string, index = 0): FormGroup => rows(arrayName).at(index) as FormGroup;
 
   beforeEach(async () => {
+    dialogAnswer = true;
+    dialogOpen = jasmine.createSpy('open').and.callFake(() => ({ afterClosed: () => of(dialogAnswer) }));
+
     await TestBed.configureTestingModule({
       imports: [CambridgeReportComponent],
       providers: [
@@ -321,6 +328,7 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
     }).compileComponents();
 
@@ -399,17 +407,43 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       expect(component.form.dirty).toBeTrue();
     });
 
-    it('starts over when the teacher chooses another type after typing scores', () => {
+    it('asks before starting over when a test holds a score, and starts over on confirm', () => {
       component.examTypeChoice.setValue(ExamTypes.A2_KEY);
       row('listeningA2B1Array').controls['score'].setValue(80);
 
       component.examTypeChoice.setValue(ExamTypes.FLYERS);
 
+      expect(dialogOpen).toHaveBeenCalledTimes(1);
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.FLYERS);
       expect(rows('listeningA2B1Array').length).toBe(0);
       ['listeningA1Array', 'writingAndReadingA1Array', 'speakingA1Array'].forEach((arrayName: string) => {
         expect(rows(arrayName).length).withContext(arrayName).toBe(1);
         expect(row(arrayName).controls['score'].value).withContext(arrayName).toBeNull();
       });
+    });
+
+    [false, undefined].forEach((answer: boolean | undefined) => {
+      it(`keeps the tests and the previous type when the dialog closes with ${answer}`, () => {
+        component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+        row('readingA2B1Array').controls['result'].setValue(resultOfExam[1]);
+        dialogAnswer = answer;
+
+        component.examTypeChoice.setValue(ExamTypes.FLYERS);
+
+        expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.A2_KEY);
+        expect(component.examTypeChoice.value).toBe(ExamTypes.A2_KEY);
+        expect(row('readingA2B1Array').controls['result'].value).toBe(resultOfExam[1]);
+        expect(rows('listeningA1Array').length).toBe(0);
+      });
+    });
+
+    it('does not ask when the tests hold only their dates', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+
+      component.examTypeChoice.setValue(ExamTypes.B2_FIRST);
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.B2_FIRST);
     });
 
     it('redraws the skill cards when the teacher switches between two types that share the arrays', () => {

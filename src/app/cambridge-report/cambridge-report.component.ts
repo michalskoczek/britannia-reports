@@ -48,6 +48,8 @@ import { proposeDecision } from '../helper/cambridge/propose-decision';
 import { testCountKey } from '../helper/cambridge/test-count-key';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ConfirmDialogComponent, ConfirmDialogData } from '../templates/confirm-dialog/confirm-dialog.component';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -163,6 +165,7 @@ export class CambridgeReportComponent implements OnInit {
   private cd = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly today: () => Date = inject(TODAY);
+  private readonly dialog = inject(MatDialog);
 
   title = 'britannia-reports';
 
@@ -386,12 +389,58 @@ export class CambridgeReportComponent implements OnInit {
   }
 
   /**
-   * The teacher chose an exam type: the results start over (owner decision 2026-12-10, without
-   * asking, as the mockup) with one test per skill of that type, dated today (FR-028). Every skill
-   * array is cleared, so rows of another type cannot linger in the form. Marked dirty because the
-   * choice is a control outside `form`, and the unsaved-report prompt reads `dirty`.
+   * The teacher chose an exam type: the results start over with one test per skill of that type.
+   * When a test already holds a score or a decision, the teacher is asked first (owner decision
+   * 2026-12-10, after the review: the chips are radios, so arrow keys alone would wipe the results);
+   * a refusal puts the previous type back on the chips and keeps every test. Dates do not count,
+   * because the app fills them itself.
    */
   private onExamTypeChoice(typeOfExam: string | null): void {
+    if (!this.anyTestFilled()) {
+      this.startExamTypeOver(typeOfExam);
+      return;
+    }
+
+    const dialogRef: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open<
+      ConfirmDialogComponent,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialogComponent, {
+      data: {
+        titleKey: 'cambridgeForm.resetTests.title',
+        messageKey: 'cambridgeForm.resetTests.message',
+        confirmKey: 'cambridgeForm.resetTests.confirm',
+        cancelKey: 'cambridgeForm.resetTests.cancel',
+        confirmVariant: 'danger',
+      },
+      width: '480px',
+    });
+
+    // Escape and a backdrop click close with `undefined`, which keeps the tests like "cancel".
+    dialogRef.afterClosed().subscribe((confirmed: boolean | undefined) => {
+      if (confirmed === true) {
+        this.startExamTypeOver(typeOfExam);
+      } else {
+        this.examTypeChoice.setValue(this.form.controls['typeOfExam'].value, { emitEvent: false });
+      }
+    });
+  }
+
+  private anyTestFilled(): boolean {
+    return ALL_EXAM_ARRAYS.some((arrayName: string) =>
+      (this.form.get(arrayName) as FormArray).controls.some((term) => {
+        const { score, result } = (term as FormGroup).value as { score: unknown; result: unknown };
+        return (score !== null && score !== '') || (result !== null && result !== '');
+      })
+    );
+  }
+
+  /**
+   * Clears every skill array, so rows of another type cannot linger in the form, and seeds one test
+   * per skill dated today (FR-028). Marked dirty because the choice is a control outside `form`, and
+   * the unsaved-report prompt reads `dirty`.
+   */
+  private startExamTypeOver(typeOfExam: string | null): void {
     this.form.controls['typeOfExam'].setValue(typeOfExam);
 
     ALL_EXAM_ARRAYS.forEach((arrayName: string) => (this.form.get(arrayName) as FormArray).clear());

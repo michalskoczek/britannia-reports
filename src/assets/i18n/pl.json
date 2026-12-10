@@ -506,6 +506,12 @@
     "removeTest": "Usuń test {{number}}",
     "noTest": "Brak testu — dodaj pierwszy wynik",
     "removeComment": "Usuń komentarz {{number}}",
+    "resetTests": {
+      "title": "Zmienić rodzaj egzaminu?",
+      "message": "Wpisane wyniki i decyzje zostaną usunięte. Dla nowego rodzaju egzaminu pojawi się po jednym teście na umiejętność.",
+      "confirm": "Zmień i usuń wyniki",
+      "cancel": "Zostaw"
+    },
     "chooseExamType": "Wybierz rodzaj egzaminu, aby dodać testy.",
     "summary": {
       "fixedText": "Stały tekst raportu",
