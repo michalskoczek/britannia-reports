@@ -505,4 +505,4 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 7.1 `npm run lint` passes
+- [x] 7.1 `npm run lint` passes — 64d5e78
