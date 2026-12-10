@@ -437,6 +437,22 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       });
     });
 
+    it('shows the previous type checked on the chips after a refusal', () => {
+      const checkedChip = (): string | undefined =>
+        (
+          Array.from(fixture.nativeElement.querySelectorAll('app-chips input[type="radio"]')) as HTMLInputElement[]
+        ).find((radio: HTMLInputElement) => radio.checked)?.value;
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      row('listeningA2B1Array').controls['score'].setValue(70);
+      fixture.detectChanges();
+      dialogAnswer = false;
+
+      component.examTypeChoice.setValue(ExamTypes.FLYERS);
+      fixture.detectChanges();
+
+      expect(checkedChip()).toBe(ExamTypes.A2_KEY);
+    });
+
     it('does not ask when the tests hold only their dates', () => {
       component.examTypeChoice.setValue(ExamTypes.A2_KEY);
 
