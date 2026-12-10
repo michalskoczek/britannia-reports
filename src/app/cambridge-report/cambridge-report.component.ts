@@ -265,7 +265,13 @@ export class CambridgeReportComponent implements OnInit {
 
   protected readonly joinSummary = joinSummary;
 
-  protected readonly recommendationTakeExam: string = RECOMMENDATION_TAKE_EXAM;
+  /**
+   * The exam select under the third card. Read from `formValue`, not from the control, so a write that
+   * is not a click in this template (a template applied by S-14) still shows it under `OnPush`.
+   */
+  protected readonly showsRecommendedExam: Signal<boolean> = computed(
+    () => this.formValue()['examRecommendationOptions'] === RECOMMENDATION_TAKE_EXAM
+  );
 
   protected readonly testCountKey = testCountKey;
 

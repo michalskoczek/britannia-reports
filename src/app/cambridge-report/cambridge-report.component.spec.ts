@@ -503,6 +503,16 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
 
       expect(component.form.controls['examRecommendationResult'].value).toBeNull();
     });
+
+    it('shows the exam select when the third option is written without a click', () => {
+      const selectsOnScreen = (): number => fixture.nativeElement.querySelectorAll('app-select').length;
+      const before = selectsOnScreen();
+
+      component.form.controls['examRecommendationOptions'].setValue('3');
+      fixture.detectChanges();
+
+      expect(selectsOnScreen()).toBe(before + 1);
+    });
   });
 
   describe('the summaries', () => {
