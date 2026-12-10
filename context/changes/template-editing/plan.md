@@ -499,10 +499,10 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 6.1 `npm run e2e -- template-editing` passes locally, CI e2e job green
+- [x] 6.1 `npm run e2e -- template-editing` passes locally, CI e2e job green — cedd20b
 
 ### Phase 7: Documentation
 
 #### Automated
 
-- [ ] 7.1 `npm run lint` passes
+- [x] 7.1 `npm run lint` passes
