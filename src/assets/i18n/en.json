@@ -289,6 +289,12 @@
     "stay": "Stay",
     "leave": "Leave without saving"
   },
+  "unsavedTemplate": {
+    "title": "Leave without saving the template?",
+    "message": "The template has unsaved changes. If you leave, they will be lost and the template stays as it was.",
+    "stay": "Stay",
+    "leave": "Discard changes"
+  },
   "templates": {
     "listTitle": "My templates",
     "listLead": "Templates saved in the semester report. You apply them in the same report.",

@@ -19,7 +19,8 @@ import { TemplateListComponent } from './templates/template-list/template-list.c
  *
  * The consequence is deliberate and recorded: leaving the shell destroys it, so
  * navigating to another section resets the active tab and drops the report form.
- * `unsavedReportGuard` asks first when the teacher has typed something.
+ * `unsavedReportGuard` asks first when the teacher has typed something. The same
+ * guard sits on `/templates`, where the template editor registers its form.
  *
  * No lazy loading: the app is a single bundle and chunk boundaries here buy
  * nothing.
@@ -34,7 +35,12 @@ export const routes: Routes = [
     canDeactivate: [unsavedReportGuard],
   },
   { path: 'students', component: StudentRosterComponent, canActivate: [authGuard] },
-  { path: 'templates', component: TemplateListComponent, canActivate: [authGuard] },
+  {
+    path: 'templates',
+    component: TemplateListComponent,
+    canActivate: [authGuard],
+    canDeactivate: [unsavedReportGuard],
+  },
   // Must stay last: the wildcard swallows every route declared after it.
   { path: '**', redirectTo: '' },
 ];

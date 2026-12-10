@@ -460,14 +460,14 @@ MCP `firebase_get_security_rules`) contain the new `update` line.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass (service update/rename cases, helper spec)
-- [x] 2.2 Lint and types pass
+- [x] 2.1 Unit tests pass (service update/rename cases, helper spec) — 2fd657c
+- [x] 2.2 Lint and types pass — 2fd657c
 
 ### Phase 3: Unsaved-changes prompt for templates
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass (custom copy, default unchanged, shell and header green)
+- [x] 3.1 Unit tests pass (custom copy, default unchanged, shell and header green)
 
 ### Phase 4: Templates page: list, search and editor
 

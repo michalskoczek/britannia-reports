@@ -289,6 +289,12 @@
     "stay": "Zostań",
     "leave": "Wyjdź bez zapisywania"
   },
+  "unsavedTemplate": {
+    "title": "Wyjść bez zapisywania szablonu?",
+    "message": "Szablon ma niezapisane zmiany. Jeśli wyjdziesz, przepadną, a szablon zostanie taki, jak był.",
+    "stay": "Zostań",
+    "leave": "Odrzuć zmiany"
+  },
   "templates": {
     "listTitle": "Moje szablony",
     "listLead": "Szablony zapisane w raporcie semestralnym. Zastosujesz je w tym samym raporcie.",
