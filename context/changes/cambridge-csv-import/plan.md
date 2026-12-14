@@ -364,9 +364,9 @@ None: nothing is stored.
 
 #### Automated
 
-- [ ] 1.1 Unit specs for parser, reader and matching pass, covering all three fixtures and edge cases
-- [ ] 1.2 `npm test -- --watch=false --browsers=ChromeHeadless` passes
-- [ ] 1.3 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 Unit specs for parser, reader and matching pass, covering all three fixtures and edge cases
+- [x] 1.2 `npm test -- --watch=false --browsers=ChromeHeadless` passes
+- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass
 
 ### Phase 2: Form seam and PDF equivalence
 
