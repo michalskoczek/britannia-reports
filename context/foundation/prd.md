@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: draft
 created: 2026-05-23
-updated: 2026-12-04
+updated: 2026-12-14
 context_type: brownfield
 product_type: web-app
 target_scale:
@@ -208,9 +208,10 @@ Added 2026-12-02. The data contract is in `context/changes/cambridge-csv-import/
 
 - [new] **FR-025** — Teacher can upload a CSV file of Cambridge mock-exam results and see the whole group in an overview: review each student, correct the data, mark as reviewed, skip or restore. Settings common to the group are set once. Priority: must-have.
   > Replaces the one-student picker agreed on 2026-10-18. The file is processed in the browser and is not stored.
+  > **Amended 2026-12-14 by `S-15` (`cambridge-csv-import`).** The common settings are the date, the course, the teachers and the signature. The exam type is not one of them: it stays per student, from the file, because one file can mix exam types. The teacher can download the PDF of the student on screen, unless that student is skipped; the whole group in one action is FR-026.
 - [new] **FR-026** — Teacher can generate the PDFs for all students who are not skipped in one action, as one ZIP file or as separate files. Priority: must-have.
 - [new] **FR-027** — The Cambridge decision text is proposed from the percentage score. Priority: must-have.
-  > Below 60 "Jeszcze warto trochę popracować."; from 60 "Już niewiele Ci brakuje!"; from 70 "Jesteś na dobrej drodze!"; from 80 "Kciuk w górę! Powinno Ci dobrze pójść!"; from 90 "Brawo! Możesz śmiało zdawać!". A boundary score belongs to the higher band. These are the five texts the app already uses; the mockups' wording is rejected. An empty score gets no decision.
+  > Below 60 "Jeszcze warto trochę popracować."; from 60 "Już niewiele Ci brakuje!"; from 70 "Jesteś na dobrej drodze!"; from 80 "Kciuk w górę! Powinno Ci dobrze pójść!"; from 90 "Brawo! Możesz śmiało zdawać!". A boundary score belongs to the higher band. These are the five texts the app already uses; the mockups' wording is rejected. An empty score gets no decision. In an imported file the decision from the file wins over the thresholds (Open Question #6, resolved 2026-12-14).
 - [modified] **FR-028** — In the Cambridge form, choosing the exam type adds one test for each skill with today's date, and "add test" also defaults to today's date. Priority: must-have.
 
 ### Internationalization
@@ -332,8 +333,6 @@ Numbered list. Each entry names what's unknown, who needs to resolve it, and the
    What is left is a support obligation rather than an open question: someone will eventually ask why the URL stopped working, and the answer is that their address needs seeding in `allowedUsers` (`docs/teacher-allowlist-runbook.md`). A retroactive note to existing visitors is still the director's call, but it would be new work, not a resolution of this question.
 
 5. **When teachers write semester reports.** Late January is a guess. It affects only the v2 release date. Owner: user (with the client). Resolution latest: before the production release. Added 2026-12-02.
-6. **Decision in the CSV versus the thresholds (FR-027).** The spreadsheet lets a teacher override a decision by hand, so a file can disagree with the thresholds. Proposed default: the value from the file wins on import, and the thresholds apply when a score is typed or changed in the app. Owner: user. Resolution latest: planning of the CSV slice. Added 2026-12-02.
-7. **Automatic exam recommendation.** The group overview mockup preselects a recommendation from the student's average. Nobody has decided this, and it is a different rule from FR-027. Proposed default: take the recommendation from the file and calculate nothing. Owner: user (with the client). Resolution latest: planning of the CSV slice. Added 2026-12-02.
 8. **Lists of allowed courses and classes in the school's spreadsheet.** Until they match the app's lists, the import matches what it can and warns about the rest. Owner: school director. Not blocking. Added 2026-12-02.
 
 ### Resolved since this PRD was written
@@ -348,3 +347,5 @@ Kept in place, with original numbering, so that references from downstream docum
    Executed 2026-07-23 by `F-01`: the Firestore database exists in `eur3` (a one-way choice, now shut) and the Google sign-in provider is enabled. `S-01` added the first collection and the first conditional security rule on 2026-07-28. FR-005 / FR-009 are no longer gated on infrastructure.
 
    Confirmed closed 2026-07-30 by `S-02`, which added the first per-teacher collection (`users/{uid}/reportTemplates/{templateId}`), the Firebase emulator suite, and a rules-testing harness (`npm run test:rules`). FR-009…FR-012 are implemented against Firestore. Roadmap Open Question #3 — which existed only because this PRD had not yet recorded the resolution — is closed with it.
+6. **Decision in the CSV versus the thresholds (FR-027).** RESOLVED 2026-12-14 → the decision from the file wins, also when it disagrees with the thresholds. An empty decision next to a score is proposed from the thresholds. A decision that is none of the five texts stays empty and is listed as a warning. The thresholds also apply when a score is typed or changed in the app. Was owned by: user, at planning of `S-15`.
+7. **Automatic exam recommendation.** RESOLVED 2026-12-14 → the recommendation comes from the file only; the app calculates nothing from the average. Was owned by: user, at planning of `S-15`.

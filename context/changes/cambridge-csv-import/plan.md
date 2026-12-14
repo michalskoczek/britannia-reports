@@ -380,25 +380,25 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 3.1 Specs for `CambridgeGroup`, the overview component, the upload path and the leave prompt pass
-- [x] 3.2 i18n parity spec passes
-- [x] 3.3 `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
+- [x] 3.1 Specs for `CambridgeGroup`, the overview component, the upload path and the leave prompt pass — 75ca673
+- [x] 3.2 i18n parity spec passes — 75ca673
+- [x] 3.3 `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass — 75ca673
 
 #### Manual
 
-- [x] 3.4 Each fixture loads with the right skills, warnings and unmarked part
-- [x] 3.5 Skip / restore, approve and next, filters, search, shared settings
-- [x] 3.6 Single PDF identical to typed; none for a skipped student
-- [x] 3.7 Leaving asks; broken file shows a message
-- [x] 3.8 Layout at 390, 820, 1280 px, PL and EN, no console errors
+- [x] 3.4 Each fixture loads with the right skills, warnings and unmarked part — 75ca673
+- [x] 3.5 Skip / restore, approve and next, filters, search, shared settings — 75ca673
+- [x] 3.6 Single PDF identical to typed; none for a skipped student — 75ca673
+- [x] 3.7 Leaving asks; broken file shows a message — 75ca673
+- [x] 3.8 Layout at 390, 820, 1280 px, PL and EN, no console errors — 75ca673
 
 ### Phase 4: End-to-end test and documentation
 
 #### Automated
 
-- [ ] 4.1 E2E spec passes locally
-- [ ] 4.2 All gates of Phase 3 pass again
+- [x] 4.1 E2E spec passes locally
+- [x] 4.2 All gates of Phase 3 pass again
 
 #### Manual
 
-- [ ] 4.3 Owner reads the PRD and `src/CLAUDE.md` edits
+- [x] 4.3 Owner reads the PRD and `src/CLAUDE.md` edits

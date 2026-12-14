@@ -242,9 +242,9 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Whether the file's decision or the threshold wins when they differ (PRD Open Question #6). — Owner: user. Block: no, a default is proposed.
-  - Whether the app preselects a recommendation (PRD Open Question #7). — Owner: user. Block: no, a default is proposed.
-  - An unmarked part: a row with only a date, or no row. — Owner: implementer, at planning. Block: no.
+  - ~~Whether the file's decision or the threshold wins when they differ.~~ Resolved 2026-12-14: the file's decision wins; an empty one with a score is proposed from the thresholds (PRD Open Question #6).
+  - ~~Whether the app preselects a recommendation.~~ Resolved 2026-12-14: no, it comes from the file only (PRD Open Question #7).
+  - ~~An unmarked part: a row with only a date, or no row.~~ Resolved 2026-12-14: a row with its date and no score or decision.
 - **Risk:** the spreadsheet's class and course values do not match the app's lists; the import leaves unmatched fields empty and warns instead of guessing. Research and test files already exist in `context/changes/cambridge-csv-import/`.
 - **Status:** in-progress
 
