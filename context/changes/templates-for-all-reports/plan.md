@@ -361,3 +361,13 @@ Fixes from the browser check and the implementation review (`reviews/impl-review
 
 - [x] F1 Duplicate dialog shows the template kind's lead — 5eed534
 - [x] F2 Legacy semester names with `|` stay editable in place
+- [x] F4 Rules comments name the kind and the `<kind>|` id; rules scenarios for a kind-prefixed id (create beside a semester name, update in place, duplicate denied, other teacher denied)
+
+### PDF fidelity check
+
+- Date: 2026-12-14
+- Report types compared: semester, year-end, Cambridge, Teddy Eddie (both fixtures each, `npm run test:capture`, headed Chrome, pl-PL)
+- Before: worktree at 1f0929e (merge base with `origin/develop`), same machine and dependencies
+- Result: all eight pairs have the same size and differ only in the creation date and the trailer `/ID` (`cmp -l`, §7), so every content stream is byte-identical; no visible difference
+- Template apply: `src/app/shared/testing/pdf-fidelity/template-apply-fidelity.spec.ts` compares the document definition from the teacher's own choices (book and material cards, exam-type chip, age select) with the one after `applyTemplateFields` from another starting state, for the year-end (two cases), Cambridge and Teddy Eddie reports — equal. A mutation check (year apply skipping `studentBookTitle`, Cambridge apply without the reseed) turned three of the four red.
+- Verdict: no visible differences
