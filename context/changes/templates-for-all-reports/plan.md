@@ -331,26 +331,26 @@ No migration. A stored document without `kind` is a semester template, and semes
 
 #### Automated
 
-- [x] 3.1 Lint passes
-- [x] 3.2 Types pass
-- [x] 3.3 Unit tests pass
-- [x] 3.4 Build passes
+- [x] 3.1 Lint passes — 64143e9
+- [x] 3.2 Types pass — 64143e9
+- [x] 3.3 Unit tests pass — 64143e9
+- [x] 3.4 Build passes — 64143e9
 
 #### Manual
 
-- [x] 3.5 Filter chips and search work together; each card shows its type
-- [x] 3.6 Edit, rename, duplicate and delete work for each kind
-- [x] 3.7 Use in a new report opens the right report
-- [x] 3.8 Layout works at three widths in PL and EN
+- [x] 3.5 Filter chips and search work together; each card shows its type — 64143e9
+- [x] 3.6 Edit, rename, duplicate and delete work for each kind — 64143e9
+- [x] 3.7 Use in a new report opens the right report — 64143e9
+- [x] 3.8 Layout works at three widths in PL and EN — 64143e9
 
 ### Phase 4: E2E and documentation
 
 #### Automated
 
-- [ ] 4.1 New year-end template e2e passes
-- [ ] 4.2 Existing template-editing e2e passes
-- [ ] 4.3 Lint passes
+- [x] 4.1 New year-end template e2e passes
+- [x] 4.2 Existing template-editing e2e passes
+- [x] 4.3 Lint passes
 
 #### Manual
 
-- [ ] 4.4 Docs agree with the code
+- [x] 4.4 Docs agree with the code
