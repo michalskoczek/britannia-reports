@@ -1,13 +1,30 @@
 ---
 change_id: cambridge-csv-import
 title: Import wyników próbnych egzaminów Cambridge z pliku CSV do formularza raportu
-status: researched
+status: planned
 created: 2026-11-07
-updated: 2026-12-02
+updated: 2026-12-14
 archived_at: null
 ---
 
 ## Notes
+
+- **Plan approved 2026-12-14.**
+- After the last phase continue with `/task 90` from step 5.
+- **Issue:** https://github.com/michalskoczek/britannia-reports/issues/90 (roadmap S-15).
+- **Acceptance criteria (issue #90):**
+  - All three export variants are recognised from the file; there is no column mapping or separator choice
+  - The teacher sets common values once and can review, correct, skip and restore each student
+  - A value that matches no option stays empty and is listed as a warning; it never rejects the file
+  - An unmarked part stays empty and is never 0%
+  - The file is processed in the browser and is not stored
+  - Works on a phone (below 640 px), a tablet (640 to 1023 px) and a desktop (from 1024 px)
+  - Every new label exists in Polish and English
+- **Owner's planning answers (2026-12-14):** file decision wins, an empty one with a score is
+  proposed from the thresholds (PRD #6); recommendation from the file only (PRD #7); shared settings
+  are date, course, teachers, signature, exam type stays per student; the student is edited in the
+  existing Cambridge form; a single student's PDF is available in S-15 (not for a skipped student);
+  leaving an open group always asks; one E2E test.
 
 > **Zmiana 2026-12-02 — czytaj przed resztą.** Przegląd grupy zastępuje wybór jednego ucznia
 > z listy. Szczegóły w sekcji „Decyzje z 2026-12-02"; tam, gdzie reszta pliku, SPEC albo
