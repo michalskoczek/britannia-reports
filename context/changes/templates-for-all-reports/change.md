@@ -1,7 +1,7 @@
 ---
 change_id: templates-for-all-reports
 title: Templates for year-end, Teddy Eddie and Cambridge reports
-status: implementing
+status: implemented
 created: 2026-12-14
 updated: 2026-12-14
 archived_at: null

@@ -347,10 +347,10 @@ No migration. A stored document without `kind` is a semester template, and semes
 
 #### Automated
 
-- [x] 4.1 New year-end template e2e passes
-- [x] 4.2 Existing template-editing e2e passes
-- [x] 4.3 Lint passes
+- [x] 4.1 New year-end template e2e passes — 76c4e66
+- [x] 4.2 Existing template-editing e2e passes — 76c4e66
+- [x] 4.3 Lint passes — 76c4e66
 
 #### Manual
 
-- [x] 4.4 Docs agree with the code
+- [x] 4.4 Docs agree with the code — 76c4e66
