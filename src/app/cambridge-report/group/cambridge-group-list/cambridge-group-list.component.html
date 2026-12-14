@@ -1,0 +1,71 @@
+@let g = group();
+@let counts = g.counts();
+<label class="search">
+  <mat-icon class="search-icon" aria-hidden="true">search</mat-icon>
+  <input
+    class="search-input"
+    type="search"
+    [attr.aria-label]="'cambridgeGroup.search' | translate"
+    [placeholder]="'cambridgeGroup.search' | translate"
+    [value]="g.search()"
+    (input)="onSearch($event)"
+  />
+</label>
+
+<div class="filters" role="group" [attr.aria-label]="'cambridgeGroup.filter.label' | translate">
+  @for (filter of filters; track filter) {
+    <button
+      class="filter"
+      type="button"
+      [class.filter--on]="g.filter() === filter"
+      [attr.aria-pressed]="g.filter() === filter"
+      (click)="setFilter(filter)"
+    >
+      {{ 'cambridgeGroup.filter.' + filter | translate }}
+      <span class="filter-count">{{ counts[filter] }}</span>
+    </button>
+  }
+</div>
+
+@if (g.rows().length === 0) {
+  <p class="no-matches" role="status">{{ 'cambridgeGroup.noMatches' | translate }}</p>
+} @else {
+  <ul class="rows">
+    @for (row of g.rows(); track row.index) {
+      @let isCurrent = row.index === g.selectedIndex();
+      <li>
+        <button
+          class="entry"
+          type="button"
+          [class.entry--selected]="isCurrent"
+          [class.entry--skipped]="row.status === 'skipped'"
+          [attr.aria-current]="isCurrent ? 'true' : null"
+          (click)="chosen.emit(row.index)"
+        >
+          <span class="row-number">{{ row.index + 1 }}</span>
+
+          <span class="row-text">
+            <span class="row-name">{{ row.name }}</span>
+            <span class="row-scores">{{ scoresOf(row) }}</span>
+          </span>
+
+          @if (row.warningCount > 0) {
+            <mat-icon
+              class="row-warning"
+              role="img"
+              [attr.aria-label]="'cambridgeGroup.warningCount' | translate: { count: row.warningCount }"
+              >warning</mat-icon
+            >
+          }
+
+          <mat-icon
+            class="row-status row-status--{{ row.status }}"
+            role="img"
+            [attr.aria-label]="'cambridgeGroup.status.' + row.status | translate"
+            >{{ statusIcons[row.status] }}</mat-icon
+          >
+        </button>
+      </li>
+    }
+  </ul>
+}

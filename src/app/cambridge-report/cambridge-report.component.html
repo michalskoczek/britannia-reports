@@ -3,7 +3,13 @@
     The form lives in a template so that S-15's group overview can show it beside the student list;
     a single report renders it alone. One form either way: the shell's unsaved-report prompt reads it.
   -->
-  <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+  @if (group(); as openGroup) {
+    <app-cambridge-group-overview [group]="openGroup" (closeGroup)="closeGroup()">
+      <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+    </app-cambridge-group-overview>
+  } @else {
+    <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+  }
 </div>
 
 <ng-template #reportForm>
@@ -36,6 +42,12 @@
             (apply)="applyTemplateFields($event)"
             (appliedName)="appliedTemplateName.set($event)"
           ></app-template-panel>
+
+          <!-- The whole group from the CSV export of the results spreadsheet (S-15). -->
+          <app-csv-upload
+            class="context-column context-column--upload"
+            (loaded)="onFileLoaded($event)"
+          ></app-csv-upload>
         </div>
       }
 

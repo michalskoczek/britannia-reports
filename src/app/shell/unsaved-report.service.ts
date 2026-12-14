@@ -15,6 +15,9 @@ export interface UnsavedCopy {
   leaveKey: string;
 }
 
+/** The wording, or where to read it each time the prompt opens: an open Cambridge group has its own. */
+export type UnsavedCopySource = UnsavedCopy | (() => UnsavedCopy);
+
 /** The report's wording, used unless the registering surface brings its own. */
 export const UNSAVED_REPORT_COPY: UnsavedCopy = {
   titleKey: 'unsavedReport.title',
@@ -37,10 +40,13 @@ export class UnsavedReportService {
   private readonly dialog: MatDialog = inject(MatDialog);
 
   private formSource: ReportFormSource = () => null;
-  private copy: UnsavedCopy = UNSAVED_REPORT_COPY;
+  private copy: UnsavedCopySource = UNSAVED_REPORT_COPY;
 
-  /** A function, not a form: the shell swaps the report without registering again. */
-  public register(formSource: ReportFormSource, copy: UnsavedCopy = UNSAVED_REPORT_COPY): void {
+  /**
+   * A function, not a form: the shell swaps the report without registering again. The wording may be
+   * a function too, read when the prompt opens, so the report on screen can bring its own.
+   */
+  public register(formSource: ReportFormSource, copy: UnsavedCopySource = UNSAVED_REPORT_COPY): void {
     this.formSource = formSource;
     this.copy = copy;
   }
@@ -62,16 +68,17 @@ export class UnsavedReportService {
       return true;
     }
 
+    const copy: UnsavedCopy = typeof this.copy === 'function' ? this.copy() : this.copy;
     const dialogRef: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open<
       ConfirmDialogComponent,
       ConfirmDialogData,
       boolean
     >(ConfirmDialogComponent, {
       data: {
-        titleKey: this.copy.titleKey,
-        messageKey: this.copy.messageKey,
-        confirmKey: this.copy.leaveKey,
-        cancelKey: this.copy.stayKey,
+        titleKey: copy.titleKey,
+        messageKey: copy.messageKey,
+        confirmKey: copy.leaveKey,
+        cancelKey: copy.stayKey,
         confirmVariant: 'danger',
       },
       width: '480px',

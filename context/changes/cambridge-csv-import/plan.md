@@ -372,25 +372,25 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 2.1 PDF equivalence spec passes for the three fixtures
-- [x] 2.2 Existing Cambridge specs, partition spec and PDF-fidelity capture spec stay green
-- [x] 2.3 `npm test`, `npm run lint`, `npx tsc --noEmit` pass
+- [x] 2.1 PDF equivalence spec passes for the three fixtures — 7b6bc7d
+- [x] 2.2 Existing Cambridge specs, partition spec and PDF-fidelity capture spec stay green — 7b6bc7d
+- [x] 2.3 `npm test`, `npm run lint`, `npx tsc --noEmit` pass — 7b6bc7d
 
 ### Phase 3: Group overview
 
 #### Automated
 
-- [ ] 3.1 Specs for `CambridgeGroup`, the overview component, the upload path and the leave prompt pass
-- [ ] 3.2 i18n parity spec passes
-- [ ] 3.3 `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
+- [x] 3.1 Specs for `CambridgeGroup`, the overview component, the upload path and the leave prompt pass
+- [x] 3.2 i18n parity spec passes
+- [x] 3.3 `npm test`, `npm run lint`, `npx tsc --noEmit`, `npm run build` pass
 
 #### Manual
 
-- [ ] 3.4 Each fixture loads with the right skills, warnings and unmarked part
-- [ ] 3.5 Skip / restore, approve and next, filters, search, shared settings
-- [ ] 3.6 Single PDF identical to typed; none for a skipped student
-- [ ] 3.7 Leaving asks; broken file shows a message
-- [ ] 3.8 Layout at 390, 820, 1280 px, PL and EN, no console errors
+- [x] 3.4 Each fixture loads with the right skills, warnings and unmarked part
+- [x] 3.5 Skip / restore, approve and next, filters, search, shared settings
+- [x] 3.6 Single PDF identical to typed; none for a skipped student
+- [x] 3.7 Leaving asks; broken file shows a message
+- [x] 3.8 Layout at 390, 820, 1280 px, PL and EN, no console errors
 
 ### Phase 4: End-to-end test and documentation
 

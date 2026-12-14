@@ -569,5 +569,79 @@
       "recommendationNotThisYear": "Not recommended",
       "recommendationTakeExam": "Recommended for the June session"
     }
+  },
+  "cambridgeGroup": {
+    "title": "Group overview",
+    "close": "Close group",
+    "studentCount": "Students: {{count}}",
+    "progress": "Reviewed {{reviewed}} of {{total}}",
+    "search": "Search for a student",
+    "filter": {
+      "label": "Show students",
+      "all": "All",
+      "toReview": "To review",
+      "reviewed": "Reviewed"
+    },
+    "noMatches": "No students for this filter.",
+    "warningCount": "Values to fill in: {{count}}",
+    "status": {
+      "toReview": "To review",
+      "reviewed": "Reviewed",
+      "skipped": "Skipped"
+    },
+    "backToList": "Back to the list",
+    "position": "Student {{number}} of {{total}}",
+    "fileRow": "row {{row}} of the file",
+    "previous": "Previous student",
+    "next": "Next student",
+    "skip": "Skip student",
+    "restore": "Restore student",
+    "approve": "Approve and next",
+    "warnings": {
+      "title": "These values of the file were not recognised. The fields were left empty — fill them in by hand:"
+    },
+    "settings": {
+      "title": "Shared settings",
+      "lead": "For every report of the group. Each student keeps the exam type from the file.",
+      "differs": "Different in the file",
+      "hint": "An empty field leaves each student their own value.",
+      "apply": "Apply to everyone"
+    },
+    "upload": {
+      "label": "Import",
+      "button": "Whole group from a CSV file",
+      "hint": "Export of the Cambridge results spreadsheet"
+    },
+    "replace": {
+      "title": "Replace the form's data?",
+      "message": "The import will replace the data in the form. What you typed will be lost.",
+      "confirm": "Import",
+      "cancel": "Cancel"
+    },
+    "leave": {
+      "title": "Close the group overview?",
+      "message": "The group from the file is not saved anywhere. If you leave, your corrections and review progress will be lost.",
+      "stay": "Stay",
+      "leave": "Close group"
+    },
+    "error": {
+      "empty": "The file is empty.",
+      "noName": "This is not a Cambridge results export: the Imie_nazwisko column is missing.",
+      "noScores": "This is not a Cambridge results export: there are no score columns (…_wynik).",
+      "noStudents": "The file has no students.",
+      "unreadable": "The file could not be read. Choose it again."
+    },
+    "warning": {
+      "date": "Date",
+      "class": "Class",
+      "teacher": "Teacher",
+      "course": "Course",
+      "typeOfExam": "Exam type",
+      "recommendation": "Recommendation",
+      "recommendedExam": "Recommended exam",
+      "signature": "Signature",
+      "score": "Score",
+      "decision": "Decision"
+    }
   }
 }

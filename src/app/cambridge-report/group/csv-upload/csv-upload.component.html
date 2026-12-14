@@ -1,0 +1,28 @@
+<div class="csv-upload">
+  <span class="csv-upload-label">{{ 'cambridgeGroup.upload.label' | translate }}</span>
+
+  <!-- `[type]` is explicit: the column sits inside the report's `<form>`, whose submit downloads a PDF. -->
+  <app-button
+    [translateKey]="'cambridgeGroup.upload.button'"
+    [icon]="'upload_file'"
+    [type]="'button'"
+    [variant]="'secondary'"
+    (clicked)="choose()"
+  ></app-button>
+
+  <span class="csv-upload-hint">{{ 'cambridgeGroup.upload.hint' | translate }}</span>
+
+  <input
+    #fileInput
+    class="csv-upload-input"
+    type="file"
+    accept=".csv,text/csv"
+    tabindex="-1"
+    aria-hidden="true"
+    (change)="onFileChosen($event)"
+  />
+
+  @if (errorKey(); as key) {
+    <p class="csv-upload-error" role="alert">{{ key | translate }}</p>
+  }
+</div>

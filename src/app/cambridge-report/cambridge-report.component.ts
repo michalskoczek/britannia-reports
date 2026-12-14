@@ -62,6 +62,11 @@ import {
 } from '../model/cambridge-import.interface';
 import { CambridgeGroup } from './group/cambridge-group';
 import { NgTemplateOutlet } from '@angular/common';
+import { CsvUploadComponent, LoadedCambridgeFile } from './group/csv-upload/csv-upload.component';
+import { CambridgeGroupOverviewComponent } from './group/cambridge-group-overview/cambridge-group-overview.component';
+import { emptyCambridgeReport } from '../helper/cambridge/csv/read-cambridge-csv';
+import { UnsavedCopy } from '../shell/unsaved-report.service';
+import { firstValueFrom } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -124,7 +129,26 @@ export const RECOMMENDATION_NEXT_TEST = '1';
 export const RECOMMENDATION_NOT_THIS_YEAR = '2';
 export const RECOMMENDATION_TAKE_EXAM = '3';
 
+/** The prompt before a file replaces a single report the teacher has typed into. */
+const IMPORT_REPLACES_COPY: UnsavedCopy = {
+  titleKey: 'cambridgeGroup.replace.title',
+  messageKey: 'cambridgeGroup.replace.message',
+  stayKey: 'cambridgeGroup.replace.cancel',
+  leaveKey: 'cambridgeGroup.replace.confirm',
+};
+
 /** The short label a collapsed "Exam recommendations" shows for each card. */
+/**
+ * The leave prompt while a group is open (S-15): what is lost is the whole group's review, not one
+ * report. The shell reads it through `unsavedCopy`; "close group" asks with it too.
+ */
+export const CAMBRIDGE_GROUP_LEAVE_COPY: UnsavedCopy = {
+  titleKey: 'cambridgeGroup.leave.title',
+  messageKey: 'cambridgeGroup.leave.message',
+  stayKey: 'cambridgeGroup.leave.stay',
+  leaveKey: 'cambridgeGroup.leave.leave',
+};
+
 const RECOMMENDATION_SUMMARY_KEYS: Record<string, string> = {
   [RECOMMENDATION_NEXT_TEST]: 'cambridgeForm.summary.recommendationNextTest',
   [RECOMMENDATION_NOT_THIS_YEAR]: 'cambridgeForm.summary.recommendationNotThisYear',
@@ -173,6 +197,8 @@ const toNativeDate = (value: unknown): Date | null => {
     StudentPickerComponent,
     TemplatePanelComponent,
     NgTemplateOutlet,
+    CsvUploadComponent,
+    CambridgeGroupOverviewComponent,
   ],
 })
 export class CambridgeReportComponent implements OnInit {
@@ -249,6 +275,14 @@ export class CambridgeReportComponent implements OnInit {
    * "Generuj PDF".
    */
   public readonly group: WritableSignal<CambridgeGroup | null> = signal<CambridgeGroup | null>(null);
+
+  /**
+   * The wording of the shell's leave prompt, when this report has its own: an open group's. `null`
+   * keeps the report's default wording. A group keeps the form dirty, so every leave asks.
+   */
+  public readonly unsavedCopy: Signal<UnsavedCopy | null> = computed(() =>
+    this.group() ? CAMBRIDGE_GROUP_LEAVE_COPY : null
+  );
 
   /** `form.value`, kept current from `form.valueChanges`; the section summaries read it. */
   private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>({});
@@ -517,6 +551,64 @@ export class CambridgeReportComponent implements OnInit {
       teachers: settings.teachers,
       signature: settings.signature,
     });
+  }
+
+  /**
+   * A file was read (S-15). A single report the teacher has typed into is replaced only after a
+   * confirmation; a blank or untouched one is replaced at once.
+   */
+  public async onFileLoaded(file: LoadedCambridgeFile): Promise<void> {
+    if (this.form.dirty && !(await this.confirm(IMPORT_REPLACES_COPY))) {
+      return;
+    }
+
+    this.openGroup(file);
+  }
+
+  /** Opens the group and shows its first student in the form. */
+  public openGroup(file: LoadedCambridgeFile): void {
+    const group = new CambridgeGroup(file.fileName, file.students);
+
+    this.appliedTemplateName.set('');
+    this.group.set(group);
+    group.connect(this);
+  }
+
+  /**
+   * "Close group": asks as leaving does, then drops the group and returns to a blank single report.
+   * Resolves `true` when the group was closed.
+   */
+  public async closeGroup(): Promise<boolean> {
+    if (!(await this.confirm(CAMBRIDGE_GROUP_LEAVE_COPY))) {
+      return false;
+    }
+
+    this.group.set(null);
+    this.writeReport(emptyCambridgeReport());
+    this.form.markAsPristine();
+    this.identityOpen.set(true);
+
+    return true;
+  }
+
+  private async confirm(copy: UnsavedCopy): Promise<boolean> {
+    const dialogRef: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open<
+      ConfirmDialogComponent,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialogComponent, {
+      data: {
+        titleKey: copy.titleKey,
+        messageKey: copy.messageKey,
+        confirmKey: copy.leaveKey,
+        cancelKey: copy.stayKey,
+        confirmVariant: 'danger',
+      },
+      width: '480px',
+    });
+
+    // Escape and a backdrop click close with `undefined`, which keeps everything like "stay".
+    return (await firstValueFrom(dialogRef.afterClosed())) === true;
   }
 
   public toggleIdentity(): void {

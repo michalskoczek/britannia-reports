@@ -894,6 +894,15 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       expect(downloadButton()).not.toBeNull();
     });
 
+    it('offers the CSV upload in the context strip of a single report only', () => {
+      expect(fixture.nativeElement.querySelector('app-csv-upload')).not.toBeNull();
+
+      openGroup();
+
+      expect(fixture.nativeElement.querySelector('app-csv-upload')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-cambridge-group-overview')).not.toBeNull();
+    });
+
     it('shows the picker and the template panel again once the group is closed', () => {
       openGroup();
 
@@ -902,6 +911,81 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
 
       expect(fixture.debugElement.query(By.directive(StudentPickerComponent))).not.toBeNull();
       expect(fixture.debugElement.query(By.directive(TemplatePanelComponent))).not.toBeNull();
+    });
+  });
+  describe('a file read for the group', () => {
+    const file = () => ({ fileName: 'yle.csv', students: yle() });
+
+    it('opens the group at once over an untouched form and shows the first student', async () => {
+      await component.onFileLoaded(file());
+      fixture.detectChanges();
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(component.group()?.fileName).toBe('yle.csv');
+      expect(component.form.controls['studentName'].value).toBe('Anna Alaniak');
+      expect(component.form.dirty).toBeTrue();
+      expect(component.unsavedCopy()?.titleKey).toBe('cambridgeGroup.leave.title');
+    });
+
+    it('asks before it replaces a report the teacher typed, and keeps the report on cancel', async () => {
+      component.form.controls['studentName'].setValue('Jan Wpisany');
+      component.form.markAsDirty();
+      dialogOpen.and.returnValue({ afterClosed: () => of(false) });
+
+      await component.onFileLoaded(file());
+
+      expect(dialogOpen).toHaveBeenCalledTimes(1);
+      expect(dialogOpen.calls.mostRecent().args[1].data.titleKey).toBe('cambridgeGroup.replace.title');
+      expect(component.group()).toBeNull();
+      expect(component.form.controls['studentName'].value).toBe('Jan Wpisany');
+    });
+
+    it('replaces a typed report after the confirmation', async () => {
+      component.form.controls['studentName'].setValue('Jan Wpisany');
+      component.form.markAsDirty();
+
+      await component.onFileLoaded(file());
+
+      expect(component.form.controls['studentName'].value).toBe('Anna Alaniak');
+    });
+
+    it('keeps an edit of a student when the teacher goes to another and back', async () => {
+      await component.onFileLoaded(file());
+      const group = component.group()!;
+
+      component.form.controls['studentName'].setValue('Anna Poprawiona');
+      group.select(1);
+
+      expect(component.form.controls['studentName'].value).toBe('Asia Nowak');
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.MOVERS);
+
+      group.select(0);
+
+      expect(component.form.controls['studentName'].value).toBe('Anna Poprawiona');
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.STARTERS);
+    });
+
+    it('closes the group after the same question as leaving, back to a blank single report', async () => {
+      await component.onFileLoaded(file());
+
+      expect(await component.closeGroup()).toBeTrue();
+      fixture.detectChanges();
+
+      expect(dialogOpen.calls.mostRecent().args[1].data.titleKey).toBe('cambridgeGroup.leave.title');
+      expect(component.group()).toBeNull();
+      expect(component.form.controls['studentName'].value).toBeNull();
+      expect(component.form.controls['typeOfExam'].value).toBeNull();
+      expect(rows('listeningA1Array').length).toBe(0);
+      expect(component.form.dirty).toBeFalse();
+      expect(component.unsavedCopy()).toBeNull();
+    });
+
+    it('keeps the group open when closing is refused', async () => {
+      await component.onFileLoaded(file());
+      dialogOpen.and.returnValue({ afterClosed: () => of(undefined) });
+
+      expect(await component.closeGroup()).toBeFalse();
+      expect(component.group()).not.toBeNull();
     });
   });
 });

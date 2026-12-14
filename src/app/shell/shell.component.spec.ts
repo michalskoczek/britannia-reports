@@ -10,6 +10,10 @@ import { semestrReportTestingProviders } from '../shared/testing/semestr-report-
 import { translateTestingProviders } from '../shared/testing/translate-testing';
 import { ShellComponent } from './shell.component';
 import { UnsavedReportService } from './unsaved-report.service';
+import { By } from '@angular/platform-browser';
+import { CambridgeReportComponent } from '../cambridge-report/cambridge-report.component';
+import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
+import { YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
 
 /** Real report components and the real dialog: what is checked is that the pieces meet. */
 describe('ShellComponent', () => {
@@ -131,6 +135,49 @@ describe('ShellComponent', () => {
     expect(dialog()).not.toBeNull();
 
     await answer('cancel');
+  });
+
+  describe('an open Cambridge group (S-15)', () => {
+    const openGroup = async (): Promise<void> => {
+      await openTab('cambridge');
+
+      const result = readCambridgeCsv(YLE_CSV);
+      const cambridge: CambridgeReportComponent = fixture.debugElement.query(
+        By.directive(CambridgeReportComponent)
+      ).componentInstance;
+
+      if (result.ok) {
+        cambridge.openGroup({ fileName: 'yle.csv', students: result.students });
+      }
+
+      await settle();
+    };
+
+    it('asks before it is left, with wording about the group, though nothing was typed', async () => {
+      await openGroup();
+      await openTab('semester-report');
+
+      expect(dialog()).not.toBeNull();
+      expect(dialog()!.textContent).toContain('cambridgeGroup.leave.title');
+      expect(activeIds()).toEqual(['cambridge']);
+
+      await answer('confirm');
+
+      expect(activeIds()).toEqual(['semester-report']);
+    });
+
+    it('asks with the report wording again once the group is gone', async () => {
+      await openGroup();
+      await openTab('semester-report');
+      await answer('confirm');
+
+      await typeName();
+      await openTab('cambridge');
+
+      expect(dialog()!.textContent).toContain('unsavedReport.title');
+
+      await answer('cancel');
+    });
   });
 
   describe('a student handed over from the roster', () => {
