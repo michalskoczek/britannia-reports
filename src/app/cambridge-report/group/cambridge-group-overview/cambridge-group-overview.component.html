@@ -152,9 +152,7 @@
             @for (warning of selected.warnings; track $index) {
               <li>
                 <span class="warning-field">
-                  {{ warning.field | translate }}@if (warning.part) {
-                    ({{ warning.part }})
-                  }:
+                  {{ warning.field | translate }}{{ warning.part ? ' (' + warning.part + ')' : '' }}:
                 </span>
                 „{{ warning.original }}”
               </li>

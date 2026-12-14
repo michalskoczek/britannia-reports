@@ -137,7 +137,6 @@ const IMPORT_REPLACES_COPY: UnsavedCopy = {
   leaveKey: 'cambridgeGroup.replace.confirm',
 };
 
-/** The short label a collapsed "Exam recommendations" shows for each card. */
 /**
  * The leave prompt while a group is open (S-15): what is lost is the whole group's review, not one
  * report. The shell reads it through `unsavedCopy`; "close group" asks with it too.
@@ -149,6 +148,7 @@ export const CAMBRIDGE_GROUP_LEAVE_COPY: UnsavedCopy = {
   leaveKey: 'cambridgeGroup.leave.leave',
 };
 
+/** The short label a collapsed "Exam recommendations" shows for each card. */
 const RECOMMENDATION_SUMMARY_KEYS: Record<string, string> = {
   [RECOMMENDATION_NEXT_TEST]: 'cambridgeForm.summary.recommendationNextTest',
   [RECOMMENDATION_NOT_THIS_YEAR]: 'cambridgeForm.summary.recommendationNotThisYear',

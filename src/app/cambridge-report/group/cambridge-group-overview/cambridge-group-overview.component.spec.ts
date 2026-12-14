@@ -160,6 +160,28 @@ describe('CambridgeGroupOverviewComponent', () => {
     expect(group.reports().map((report) => report.typeOfExam)).toEqual(['Cambridge STARTERS', 'Cambridge MOVERS']);
   });
 
+  it('keeps a shared setting not applied yet when the teacher goes to another student', () => {
+    group.connect({ readReport: () => group.reports()[group.selectedIndex()], writeReport: () => {} });
+    create(true);
+
+    const chips = (): HTMLInputElement[] =>
+      Array.from(element().querySelectorAll<HTMLInputElement>('.settings-card app-chips input'));
+    const untouched: number = chips().findIndex((chip: HTMLInputElement) => !chip.checked);
+
+    chips()[untouched].click();
+    fixture.detectChanges();
+    group.next();
+    fixture.detectChanges();
+
+    expect(chips()[untouched].checked).toBeTrue();
+
+    element().querySelector<HTMLFormElement>('form.settings')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    const chosen: string = chips()[untouched].value;
+    expect(group.reports().every((report) => report.teachers?.includes(chosen))).toBeTrue();
+  });
+
   it('marks a setting the students disagree on', () => {
     create(true);
 

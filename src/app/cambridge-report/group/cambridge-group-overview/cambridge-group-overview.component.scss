@@ -245,6 +245,7 @@
   font: 600 14px/1.4 ds.$font;
 
   mat-icon {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
     font-size: 20px;

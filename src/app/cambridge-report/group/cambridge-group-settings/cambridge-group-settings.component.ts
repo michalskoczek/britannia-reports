@@ -54,24 +54,27 @@ export class CambridgeGroupSettingsComponent {
   );
 
   constructor() {
-    // A new group, or settings applied: the fields show what the students now share.
+    // The fields show what the students now share. A field the teacher changed and has not applied yet
+    // keeps its value: every switch to another student saves a report and runs this again.
     effect(() => {
       const { settings } = this.group().sharedSettings();
 
-      untracked(() =>
-        this.form.reset({
-          date: toControlDate(settings.date),
-          course: settings.course,
-          teachers: settings.teachers,
-          signature: settings.signature,
-        })
-      );
+      untracked(() => {
+        const { date, course, teachers, signature } = this.form.controls;
+
+        this.show(date, toControlDate(settings.date));
+        this.show(course, settings.course);
+        this.show(teachers, settings.teachers);
+        this.show(signature, settings.signature);
+      });
     });
   }
 
   protected apply(): void {
     const value = this.form.getRawValue();
 
+    // Applied, so the fields follow the students again.
+    this.form.markAsPristine();
     this.group().applySettings({
       date: toCalendarDate(value.date),
       course: value.course,
@@ -79,5 +82,11 @@ export class CambridgeGroupSettingsComponent {
       signature: value.signature,
     });
     this.applied.emit();
+  }
+
+  private show<T>(control: FormControl<T | null>, value: T | null): void {
+    if (control.pristine) {
+      control.reset(value);
+    }
   }
 }
