@@ -481,6 +481,33 @@ describe('TemplatesService', () => {
       expect(gateway.rename).not.toHaveBeenCalled();
     });
 
+    it('updates in place a semester template saved before `|` became invalid in a name', async () => {
+      gateway.list.and.resolveTo([{ id: 'klasa 5 | sem', data: { name: 'Klasa 5 | sem', fields: {} } }] satisfies StoredTemplate[]);
+      const service: TemplatesService = createService();
+      await service.load();
+
+      const result = await service.update('klasa 5 | sem', {
+        kind: 'semester',
+        name: 'Klasa 5 | sem',
+        fields: fields({ course: 'B1' }),
+      });
+
+      expect(result.ok).toBeTrue();
+      expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5 | sem', jasmine.objectContaining({ name: 'Klasa 5 | sem' }));
+      expect(gateway.rename).not.toHaveBeenCalled();
+    });
+
+    it('refuses to rename a template onto a name with `|`', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { kind: 'semester', name: 'Klasa 5 | sem', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-invalid',
+      });
+      expect(gateway.update).not.toHaveBeenCalled();
+      expect(gateway.rename).not.toHaveBeenCalled();
+    });
+
     it('maps a template deleted elsewhere to `not-found` and leaves the cache alone', async () => {
       spyOn(console, 'error');
       gateway.update.and.rejectWith(firebaseError('not-found'));

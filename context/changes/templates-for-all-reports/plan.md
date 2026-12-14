@@ -354,3 +354,10 @@ No migration. A stored document without `kind` is a semester template, and semes
 #### Manual
 
 - [x] 4.4 Docs agree with the code — 76c4e66
+
+### Review fixes
+
+Fixes from the browser check and the implementation review (`reviews/impl-review.md`), after the epilogue:
+
+- [x] F1 Duplicate dialog shows the template kind's lead — 5eed534
+- [x] F2 Legacy semester names with `|` stay editable in place

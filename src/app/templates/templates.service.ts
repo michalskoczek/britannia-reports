@@ -304,13 +304,16 @@ export class TemplatesService {
       return { ok: false, failure: 'not-signed-in' };
     }
 
+    const newId: string = this.templateId(draft.kind, draft.name);
     const nameFailure: TemplatesFailure | null = this.validateName(draft.name);
 
-    if (nameFailure !== null) {
+    // An in-place update keeps an id that already exists, so a name saved
+    // before `|` became invalid (a semester template from before S-14) stays
+    // editable. Only a new id has to be a valid one.
+    if (nameFailure !== null && !(nameFailure === 'name-invalid' && newId === templateId)) {
       return { ok: false, failure: nameFailure };
     }
 
-    const newId: string = this.templateId(draft.kind, draft.name);
     const cached: ReportTemplate | undefined = this.templates().find(
       (template: ReportTemplate) => template.id === templateId,
     );
