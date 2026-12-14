@@ -582,7 +582,9 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       component.applyTemplateFields(template({ typeOfExam: ExamTypes.A2_KEY }));
 
       ALL_ARRAYS.forEach((arrayName: string) => {
-        expect(rows(arrayName).length).withContext(arrayName).toBe(A2B1.includes(arrayName) ? 1 : 0);
+        expect(rows(arrayName).length)
+          .withContext(arrayName)
+          .toBe(A2B1.includes(arrayName) ? 1 : 0);
       });
       expect(row('readingA2B1Array').controls['date'].value).toEqual(PINNED_TODAY);
       expect(component.examTypeChoice.value).toBe(ExamTypes.A2_KEY);
@@ -817,7 +819,11 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
 
     it('clears the recommended exam with the first option', () => {
       component.writeReport(yle()[0].report);
-      const report: CambridgeReportValue = { ...yle()[1].report, examRecommendationOptions: '1', examRecommendationResult: null };
+      const report: CambridgeReportValue = {
+        ...yle()[1].report,
+        examRecommendationOptions: '1',
+        examRecommendationResult: null,
+      };
 
       component.writeReport(report);
 
@@ -828,28 +834,6 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       component.writeReport(yle()[0].report);
 
       expect(component.form.dirty).toBeTrue();
-    });
-  });
-
-  describe('applyGroupSettings', () => {
-    it('writes date, course, teachers and signature, and leaves the exam type and the tests alone', () => {
-      component.writeReport(a2b1()[0].report);
-      const before: CambridgeReportValue = component.readReport();
-
-      component.applyGroupSettings({
-        date: '2026-06-15',
-        course: courses[2],
-        teachers: [teachers[1], teachers[2]],
-        signature: teachers[1],
-      });
-
-      expect(component.readReport()).toEqual({
-        ...before,
-        date: new Date(2026, 5, 15),
-        course: courses[2],
-        teachers: [teachers[1], teachers[2]],
-        signature: teachers[1],
-      });
     });
   });
 

@@ -40,9 +40,7 @@ describe('readCambridgeCsv', () => {
     it('fills the three YLE skills, Reading into reading and writing', () => {
       const [anna] = studentsOf(YLE_CSV);
 
-      expect(anna.report.listeningA1Array).toEqual([
-        { date: JUNE_10, score: 65, result: 'Już niewiele Ci brakuje!' },
-      ]);
+      expect(anna.report.listeningA1Array).toEqual([{ date: JUNE_10, score: 65, result: 'Już niewiele Ci brakuje!' }]);
       expect(anna.report.writingAndReadingA1Array).toEqual([
         { date: JUNE_10, score: 96, result: 'Brawo! Możesz śmiało zdawać!' },
       ]);
@@ -78,7 +76,9 @@ describe('readCambridgeCsv', () => {
       const [zuza] = studentsOf(A2_B1_CSV);
 
       expect(zuza.report.typeOfExam).toBe('Cambridge A2 Key for Schools');
-      expect(zuza.report.listeningA2B1Array).toEqual([{ date: JUNE_10, score: 60, result: 'Już niewiele Ci brakuje!' }]);
+      expect(zuza.report.listeningA2B1Array).toEqual([
+        { date: JUNE_10, score: 60, result: 'Już niewiele Ci brakuje!' },
+      ]);
       expect(zuza.report.readingA2B1Array).toEqual([{ date: JUNE_12, score: 70, result: 'Jesteś na dobrej drodze!' }]);
       expect(zuza.report.writingA2B1Array).toEqual([
         { date: JUNE_10, score: 90, result: 'Brawo! Możesz śmiało zdawać!' },
@@ -145,7 +145,9 @@ describe('readCambridgeCsv', () => {
     });
 
     it('reads a score of 0 as 0% and proposes its decision; an empty one stays empty', () => {
-      const [zero, empty] = studentsOf(`${HEADER}\nOla Lis,2026-06-10,STARTERS,2026-06-10,0,\nJan Lis,2026-06-10,STARTERS,2026-06-10,,`);
+      const [zero, empty] = studentsOf(
+        `${HEADER}\nOla Lis,2026-06-10,STARTERS,2026-06-10,0,\nJan Lis,2026-06-10,STARTERS,2026-06-10,,`
+      );
 
       expect(zero.report.listeningA1Array).toEqual([
         { date: JUNE_10, score: 0, result: 'Jeszcze warto trochę popracować.' },
@@ -163,12 +165,22 @@ describe('readCambridgeCsv', () => {
       ]);
     });
 
-    it('creates no tests for an unknown exam type and lists it', () => {
+    it('lists the scores of a student without an exam type, so they are not lost', () => {
+      const [student] = studentsOf(`${HEADER}\nOla Lis,2026-06-10,,2026-06-10,70,`);
+
+      expect(student.report.listeningA1Array).toEqual([]);
+      expect(student.warnings).toEqual([{ field: WARNING_KEYS.score, original: '70', part: 'Listening' }]);
+    });
+
+    it('creates no tests for an unknown exam type and lists it with its scores', () => {
       const [student] = studentsOf(`${HEADER}\nOla Lis,2026-06-10,IELTS,2026-06-10,70,`);
 
       expect(student.report.typeOfExam).toBeNull();
       expect(student.report.listeningA1Array).toEqual([]);
-      expect(student.warnings).toEqual([{ field: WARNING_KEYS.typeOfExam, original: 'IELTS' }]);
+      expect(student.warnings).toEqual([
+        { field: WARNING_KEYS.typeOfExam, original: 'IELTS' },
+        { field: WARNING_KEYS.score, original: '70', part: 'Listening' },
+      ]);
     });
 
     it('takes the report date for a part without a date of its own', () => {
@@ -181,9 +193,7 @@ describe('readCambridgeCsv', () => {
       const header = 'Imie_nazwisko,Listening_wynik,Rekomendacja,Rekomendowany_poziom';
       const notThisYear =
         'Nie rekomenduję wzięcia udziału w czerwcowej sesji egzaminacyjnej Cambridge w tym roku szkolnym.';
-      const [later, takeExam] = studentsOf(
-        `${header}\nOla Lis,,${notThisYear},MOVERS\nJan Lis,,${TAKE_EXAM},MOVERS`
-      );
+      const [later, takeExam] = studentsOf(`${header}\nOla Lis,,${notThisYear},MOVERS\nJan Lis,,${TAKE_EXAM},MOVERS`);
 
       expect(later.report.examRecommendationOptions).toBe('2');
       expect(later.report.examRecommendationResult).toBeNull();
@@ -191,7 +201,9 @@ describe('readCambridgeCsv', () => {
     });
 
     it('reads a file re-saved with a semicolon and a BOM', () => {
-      const [student] = studentsOf('﻿Imie_nazwisko;Data;Rodzaj_egzaminu;Listening_wynik\r\nOla Lis;2026-06-10;STARTERS;"53,8"\r\n');
+      const [student] = studentsOf(
+        '﻿Imie_nazwisko;Data;Rodzaj_egzaminu;Listening_wynik\r\nOla Lis;2026-06-10;STARTERS;"53,8"\r\n'
+      );
 
       expect(student.report.listeningA1Array).toEqual([
         { date: JUNE_10, score: 53.8, result: 'Jeszcze warto trochę popracować.' },

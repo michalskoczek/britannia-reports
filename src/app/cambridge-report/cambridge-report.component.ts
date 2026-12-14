@@ -57,7 +57,6 @@ import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date
 import {
   CambridgeExamArrayName,
   CambridgeExamTermValue,
-  CambridgeGroupSettings,
   CambridgeReportValue,
 } from '../model/cambridge-import.interface';
 import { CambridgeGroup } from './group/cambridge-group';
@@ -296,8 +295,7 @@ export class CambridgeReportComponent implements OnInit {
 
     return {
       studentName: (value['studentName'] as string | null) ?? '',
-      classKey:
-        classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
+      classKey: classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
     };
   });
 
@@ -538,19 +536,6 @@ export class CambridgeReportComponent implements OnInit {
     });
 
     return report;
-  }
-
-  /**
-   * Writes the settings common to a group (S-15): date, course, teachers and signature. Never
-   * `typeOfExam` and never a test row: the exam type stays per student, from the file.
-   */
-  public applyGroupSettings(settings: CambridgeGroupSettings): void {
-    this.form.patchValue({
-      date: toControlDate(settings.date),
-      course: settings.course,
-      teachers: settings.teachers,
-      signature: settings.signature,
-    });
   }
 
   /**

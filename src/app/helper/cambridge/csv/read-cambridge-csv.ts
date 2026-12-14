@@ -9,6 +9,7 @@ import {
 import { ExamTypes } from '../../../shared/enum/exam-type.enum';
 import {
   MatchResult,
+  WARNING_KEYS,
   matchClass,
   matchCourse,
   matchDecision,
@@ -176,11 +177,20 @@ const readStudent = (cell: RowReader, parts: string[], row: number): ImportedCam
 
   const partArrays: PartArrays = partArraysFor(report.typeOfExam);
 
-  parts
-    .filter((part: string) => part in partArrays)
-    .forEach((part: string) => {
+  parts.forEach((part: string) => {
+    if (part in partArrays) {
       report[partArrays[part]] = [readPart(cell, part, report.date, warnings)];
-    });
+      return;
+    }
+
+    // No test to put the score in (an unknown exam type, or a part the type does not have), so it is
+    // listed like any other value that fits nothing: the teacher must not lose it unnoticed.
+    const score: string = cell(`${part}${SCORE_SUFFIX}`);
+
+    if (score !== '') {
+      warnings.push({ field: WARNING_KEYS.score, original: score, part });
+    }
+  });
 
   const comment: string = cell('Komentarz');
   report.comments = comment === '' ? [] : [comment];
@@ -200,7 +210,8 @@ const readStudent = (cell: RowReader, parts: string[], row: number): ImportedCam
 /**
  * Reads the CSV export of the Cambridge results spreadsheet into one report per student. The
  * variant (YLE, A2-B1, B2-C1) is not named: every `*_wynik` column is one exam part, and the
- * student's exam type decides which of them become tests. Unknown columns are ignored and a value
+ * student's exam type decides which of them become tests; a score of any other part is listed as a
+ * warning. Unknown columns are ignored and a value
  * that fits no option stays empty with a warning; only a file that is not such an export is refused.
  */
 export const readCambridgeCsv = (text: string): CambridgeCsvResult => {
