@@ -12,6 +12,12 @@ import { yearEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/y
 import { captureDownloadFileName, capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { TODAY } from '../shared/today';
+import { describeTemplatePartition } from '../shared/testing/template-partition';
+import {
+  YEAR_PER_STUDENT_FIELDS,
+  YEAR_STUDENT_IDENTITY_FIELDS,
+  YEAR_UNREACHABLE_FIELDS,
+} from '../templates/template-domain';
 
 /**
  * What every spec here needs to render the form. Since S-10 it mounts `app-student-picker`, which
@@ -172,6 +178,12 @@ describe('YearReportComponent — form model contract', () => {
 
   it('exposes exactly the expected control names', () => {
     expect(Object.keys(component.form.controls).sort()).toEqual(EXPECTED_CONTROLS);
+  });
+
+  describeTemplatePartition('year', () => component.form, {
+    identity: YEAR_STUDENT_IDENTITY_FIELDS,
+    perStudent: YEAR_PER_STUDENT_FIELDS,
+    unreachable: YEAR_UNREACHABLE_FIELDS,
   });
 
   it('keeps every expected control a FormArray', () => {

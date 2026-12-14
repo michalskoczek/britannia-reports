@@ -13,6 +13,12 @@ import {
 } from '../shared/testing/pdf-fidelity/render-pdf';
 import { TODAY } from '../shared/today';
 import { Sex } from '../shared/enum/sex.enum';
+import { describeTemplatePartition } from '../shared/testing/template-partition';
+import {
+  TEDDY_EDDIE_PER_STUDENT_FIELDS,
+  TEDDY_EDDIE_STUDENT_IDENTITY_FIELDS,
+  TEDDY_EDDIE_UNREACHABLE_FIELDS,
+} from '../templates/template-domain';
 
 /** Inside 2025-2026, like the PDF-fidelity capture, so the recorded fixtures keep their years. */
 const RECORDED_TODAY = new Date(2026, 5, 12);
@@ -185,6 +191,27 @@ describe('TeddyEddieReportComponent — school years follow today', () => {
     expect(captureDownloadFileName(() => component.generatePDF(component.form))).toBe(
       '_teddy_eddie_report_2026-27'
     );
+  });
+});
+
+describe('TeddyEddieReportComponent — template boundary', () => {
+  let component: TeddyEddieReportComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    const fixture: ComponentFixture<TeddyEddieReportComponent> = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describeTemplatePartition('teddyEddie', () => component.form, {
+    identity: TEDDY_EDDIE_STUDENT_IDENTITY_FIELDS,
+    perStudent: TEDDY_EDDIE_PER_STUDENT_FIELDS,
+    unreachable: TEDDY_EDDIE_UNREACHABLE_FIELDS,
   });
 });
 

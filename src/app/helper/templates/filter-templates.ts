@@ -3,12 +3,16 @@ import { simplify } from '../students/filter-students';
 
 /**
  * The templates whose name or course contains the search, ignoring case and Polish diacritics, the
- * way the student roster searches. An empty search keeps every template.
+ * way the student roster searches. An empty search keeps every template. A Teddy Eddie template has
+ * no course, so only its name is searched.
  */
-export const filterTemplates = (templates: readonly ReportTemplate[], search: string): readonly ReportTemplate[] => {
+export const filterTemplates = <T extends ReportTemplate>(templates: readonly T[], search: string): readonly T[] => {
   const query: string = simplify(search).trim();
 
-  return templates.filter((template: ReportTemplate) =>
-    [template.name, template.fields.course ?? ''].some((text: string) => simplify(text).includes(query)),
+  return templates.filter((template: T) =>
+    [template.name, courseOf(template) ?? ''].some((text: string) => simplify(text).includes(query)),
   );
 };
+
+const courseOf = (template: ReportTemplate): string | null =>
+  'course' in template.fields ? template.fields.course : null;

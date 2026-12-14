@@ -1,9 +1,10 @@
 /**
- * Trimester/semester report template types (FR-009…FR-012).
+ * Report template types (FR-009…FR-012, FR-021).
  *
  * Stored at `users/{uid}/reportTemplates/{templateId}`, where `templateId` is
- * the normalized name — see `TemplatesService.nameKey`. Ownership is the path
- * segment, not a field on the document; `firestore.rules` explains why.
+ * the normalized name for a semester template and `<kind>|<normalized name>`
+ * for the other kinds — see `TemplatesService.templateId`. Ownership is the
+ * path segment, not a field on the document; `firestore.rules` explains why.
  */
 
 import { ReportType } from '../shared/enum/report-type.enum';
@@ -17,7 +18,7 @@ import { ReportType } from '../shared/enum/report-type.enum';
  * not a convenience — `src/app/semestr-report/semestr-report.component.spec.ts`
  * asserts the partition of all 48 form controls and fails when it drifts.
  */
-export interface ReportTemplateFields {
+export interface SemesterTemplateFields {
   reportType: ReportType;
   /**
    * A calendar date as `YYYY-MM-DD` — no time, no zone.
@@ -47,25 +48,95 @@ export interface ReportTemplateFields {
   isExamRecommendation: boolean;
 }
 
-/** The ten control names a template owns. */
-export type TemplateField = keyof ReportTemplateFields;
+/** The semester template's fields under the name they had before the other kinds existed. */
+export type ReportTemplateFields = SemesterTemplateFields;
 
-/** A template as the app works with it. */
-export interface ReportTemplate {
-  /** The document id, which is also the normalized name. */
+/**
+ * The year-end report's template fields: the semester form's cohort fields
+ * without the period and the exam flag, plus the two "material completed"
+ * checkboxes. `ownEducationMaterial` is stored verbatim for the same reason as
+ * in the semester form.
+ */
+export interface YearTemplateFields {
+  /** `YYYY-MM-DD`, as in `SemesterTemplateFields.date`. */
+  date: string | null;
+  course: string | null;
+  teachers: string[] | null;
+  ownEducationMaterial: string | boolean;
+  studentBookTitle: string | null;
+  ownTitleStudentBook: string | null;
+  realizedMaterial: string | null;
+  allMaterialCompleted: boolean;
+  halfMaterialCompleted: boolean;
+  signature: string | null;
+}
+
+/**
+ * The Teddy Eddie report's template fields. `age` is the group's age, and
+ * writing it rebuilds both path tables — which is why it is a template field
+ * only, never one written when it already holds the same value.
+ */
+export interface TeddyEddieTemplateFields {
+  /** `YYYY-MM-DD`, as in `SemesterTemplateFields.date`. */
+  date: string | null;
+  age: string | null;
+}
+
+/** The Cambridge report's template fields. */
+export interface CambridgeTemplateFields {
+  /** `YYYY-MM-DD`, as in `SemesterTemplateFields.date`. */
+  date: string | null;
+  course: string | null;
+  teachers: string[] | null;
+  signature: string | null;
+  typeOfExam: string | null;
+}
+
+/**
+ * Which report a template belongs to. Named `kind`, not `reportType`, because
+ * `SemesterTemplateFields.reportType` already means the semester/trimester
+ * period. A stored document without `kind` is a semester template — every
+ * template saved before the other kinds existed.
+ */
+export type TemplateKind = 'semester' | 'year' | 'teddyEddie' | 'cambridge';
+
+export interface TemplateFieldsByKind {
+  semester: SemesterTemplateFields;
+  year: YearTemplateFields;
+  teddyEddie: TeddyEddieTemplateFields;
+  cambridge: CambridgeTemplateFields;
+}
+
+/** The control names a template of one kind owns. */
+export type TemplateFieldOf<K extends TemplateKind> = keyof TemplateFieldsByKind[K] & string;
+
+/** The ten control names a semester template owns. */
+export type TemplateField = TemplateFieldOf<'semester'>;
+
+/** A template of one kind, as the app works with it. */
+export interface ReportTemplateOf<K extends TemplateKind> {
+  /** The document id: the normalized name, prefixed with the kind outside the semester report. */
   id: string;
+  kind: K;
   /** The name as the teacher typed it. */
   name: string;
-  fields: ReportTemplateFields;
+  fields: TemplateFieldsByKind[K];
   /** `null` until the server timestamp written on create has materialized. */
   createdAt: Date | null;
 }
 
-/** A template on its way to being saved: no id yet, and no timestamp. */
-export interface ReportTemplateDraft {
+/** A template of any kind; `kind` narrows `fields`. */
+export type ReportTemplate = { [K in TemplateKind]: ReportTemplateOf<K> }[TemplateKind];
+
+/** A template of one kind on its way to being saved: no id yet, and no timestamp. */
+export interface ReportTemplateDraftOf<K extends TemplateKind> {
+  kind: K;
   name: string;
-  fields: ReportTemplateFields;
+  fields: TemplateFieldsByKind[K];
 }
+
+/** A draft of any kind; `kind` narrows `fields`. */
+export type ReportTemplateDraft = { [K in TemplateKind]: ReportTemplateDraftOf<K> }[TemplateKind];
 
 /**
  * The stored document.
@@ -76,8 +147,9 @@ export interface ReportTemplateDraft {
  */
 export interface ReportTemplateDocument {
   schemaVersion: number;
+  kind: TemplateKind;
   name: string;
   nameKey: string;
   createdAt: unknown;
-  fields: ReportTemplateFields;
+  fields: TemplateFieldsByKind[TemplateKind];
 }

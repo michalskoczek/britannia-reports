@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ReportTemplate, ReportTemplateDraft, ReportTemplateFields } from '../../model/report-template.interface';
+import { ReportTemplateDraftOf, ReportTemplateFields, ReportTemplateOf } from '../../model/report-template.interface';
 import { ReportType } from '../../shared/enum/report-type.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { PER_STUDENT_FIELDS, STUDENT_IDENTITY_FIELDS, TEMPLATE_DOMAIN, TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplatesResult, TemplatesService } from '../templates.service';
 import { TemplateEditorComponent } from './template-editor.component';
+
+type ReportTemplate = ReportTemplateOf<'semester'>;
+type SemesterDraft = ReportTemplateDraftOf<'semester'>;
 
 describe('TemplateEditorComponent', () => {
   const fields = (overrides: Partial<ReportTemplateFields> = {}): ReportTemplateFields => ({
@@ -22,6 +25,7 @@ describe('TemplateEditorComponent', () => {
 
   const template = (overrides: Partial<ReportTemplateFields> = {}, name = 'Klasa 5'): ReportTemplate => ({
     id: name.toLowerCase(),
+    kind: 'semester',
     name,
     fields: fields(overrides),
     createdAt: null,
@@ -55,7 +59,7 @@ describe('TemplateEditorComponent', () => {
     fixture.detectChanges();
   };
 
-  const save = async (): Promise<ReportTemplateDraft> => {
+  const save = async (): Promise<SemesterDraft> => {
     element().querySelector('form')!.dispatchEvent(new Event('submit'));
     await settle();
 
@@ -67,9 +71,9 @@ describe('TemplateEditorComponent', () => {
       update: jasmine
         .createSpy('update')
         .and.callFake(
-          async (id: string, draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> => ({
+          async (id: string, draft: SemesterDraft): Promise<TemplatesResult<ReportTemplate>> => ({
             ok: true,
-            value: { id: draft.name.toLowerCase(), name: draft.name, fields: draft.fields, createdAt: null },
+            value: { id: draft.name.toLowerCase(), kind: 'semester', name: draft.name, fields: draft.fields, createdAt: null },
           }),
         ),
     };
@@ -156,11 +160,11 @@ describe('TemplateEditorComponent', () => {
 
     component.form.controls.realizedMaterial.setValue('Unit 6');
     await settle();
-    const draft: ReportTemplateDraft = await save();
+    const draft: SemesterDraft = await save();
 
     expect(service.update).toHaveBeenCalledTimes(1);
     expect(service.update.calls.mostRecent().args[0]).toBe('klasa 5');
-    expect(draft).toEqual({ name: 'Klasa 5', fields: fields({ realizedMaterial: 'Unit 6' }) });
+    expect(draft).toEqual({ kind: 'semester', name: 'Klasa 5', fields: fields({ realizedMaterial: 'Unit 6' }) });
     expect(Object.keys(draft.fields).sort()).toEqual([...TEMPLATE_DOMAIN].sort());
 
     for (const field of [...STUDENT_IDENTITY_FIELDS, ...PER_STUDENT_FIELDS]) {

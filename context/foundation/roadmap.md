@@ -57,7 +57,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-11 | `teddy-eddie-report-redesign` | write a Teddy Eddie report in the new layout with a picked student                | S-09          | FR-017, FR-019, FR-024                | done |
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | done        |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | done        |
-| S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | planning |
+| S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | in-progress |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | proposed |
@@ -231,7 +231,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Unknowns:**
   - Whether two report types may have templates with the same name. — Owner: implementer, at planning. Block: no.
 - **Risk:** each form needs its own split into template, student and assessment fields, checked by tests as in the semester form; existing semester templates must keep working. Second client demo follows.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-15: Cambridge group from a CSV file
 

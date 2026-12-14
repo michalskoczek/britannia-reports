@@ -20,7 +20,12 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
-import { ReportTemplate, ReportTemplateFields, TemplateField } from '../../model/report-template.interface';
+import {
+  ReportTemplate,
+  ReportTemplateOf,
+  ReportTemplateFields,
+  TemplateField,
+} from '../../model/report-template.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
@@ -32,6 +37,12 @@ import {
   TemplateNameDialogData,
 } from '../template-name-dialog/template-name-dialog.component';
 import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
+
+/**
+ * Only semester templates reach this panel until the other reports get their own (S-14 phases 2
+ * and 3); no other kind can be saved before then.
+ */
+type SemesterTemplate = ReportTemplateOf<'semester'>;
 
 /** The label a field is listed under in the confirmation dialog. */
 const fieldLabelKey = (field: TemplateField): string => `templates.fields.${field}`;
@@ -97,7 +108,7 @@ export class TemplatePanelComponent implements OnInit {
    */
   protected readonly templateControl: FormControl<string | null> = new FormControl<string | null>(null);
 
-  protected readonly templates: Signal<readonly ReportTemplate[]> = this.templatesService.templates;
+  protected readonly templates: Signal<readonly SemesterTemplate[]> = this.templatesService.templatesOf('semester');
 
   /**
    * The templates as `app-select` options — computed so the array reference is stable across
@@ -105,7 +116,7 @@ export class TemplatePanelComponent implements OnInit {
    * select's `translate` pipe returns verbatim, as the picker's student names.
    */
   protected readonly options: Signal<SelectOptions<string>[]> = computed<SelectOptions<string>[]>(() =>
-    this.templates().map((template: ReportTemplate) => ({ label: template.name, value: template.id }))
+    this.templates().map((template: SemesterTemplate) => ({ label: template.name, value: template.id }))
   );
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
@@ -176,8 +187,8 @@ export class TemplatePanelComponent implements OnInit {
     }
 
     const templateId: string | null = this.handoff.take();
-    const template: ReportTemplate | undefined = this.templates().find(
-      (candidate: ReportTemplate) => candidate.id === templateId
+    const template: SemesterTemplate | undefined = this.templates().find(
+      (candidate: SemesterTemplate) => candidate.id === templateId
     );
 
     if (template === undefined) {
@@ -195,8 +206,8 @@ export class TemplatePanelComponent implements OnInit {
    * the same question again.
    */
   protected async choose(templateId: string | null): Promise<void> {
-    const template: ReportTemplate | undefined = this.templates().find(
-      (candidate: ReportTemplate) => candidate.id === templateId
+    const template: SemesterTemplate | undefined = this.templates().find(
+      (candidate: SemesterTemplate) => candidate.id === templateId
     );
 
     if (template !== undefined && (await this.applyTemplate(template))) {
@@ -231,7 +242,8 @@ export class TemplatePanelComponent implements OnInit {
       return FAILURE_KEYS[nameFailure];
     }
 
-    const result: TemplatesResult<ReportTemplate> = await this.templatesService.save({
+    const result: TemplatesResult<SemesterTemplate> = await this.templatesService.save({
+      kind: 'semester',
       name,
       fields: this.currentFields(),
     });
@@ -263,18 +275,18 @@ export class TemplatePanelComponent implements OnInit {
   }
 
   /** Returns whether the template's fields were emitted. */
-  private async applyTemplate(template: ReportTemplate): Promise<boolean> {
+  private async applyTemplate(template: SemesterTemplate): Promise<boolean> {
     const fields: ReportTemplateFields = template.fields;
 
     // US-01: an all-defaults template applies as a no-op. Said out loud, because a
     // choice that silently does nothing reads as broken rather than as obedient.
-    if (this.templatesService.isEmpty(fields)) {
+    if (this.templatesService.isEmpty('semester', fields)) {
       this.notify('templates.nothingToApply');
 
       return false;
     }
 
-    const diff: TemplateApplyDiff = this.templatesService.diff(fields, this.currentFields());
+    const diff: TemplateApplyDiff<'semester'> = this.templatesService.diff('semester', fields, this.currentFields());
 
     // Nothing the teacher typed is at stake, so FR-011's prompt would be noise.
     if (diff.overwritten.length === 0 && diff.cleared.length === 0) {
@@ -302,7 +314,7 @@ export class TemplatePanelComponent implements OnInit {
     return confirmed;
   }
 
-  private markApplied(template: ReportTemplate): void {
+  private markApplied(template: SemesterTemplate): void {
     this.appliedId = template.id;
     this.appliedName.emit(template.name);
   }

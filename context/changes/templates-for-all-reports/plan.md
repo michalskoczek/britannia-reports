@@ -303,14 +303,14 @@ No migration. A stored document without `kind` is a semester template, and semes
 
 #### Automated
 
-- [ ] 1.1 Lint passes
-- [ ] 1.2 Types pass
-- [ ] 1.3 Unit tests pass
-- [ ] 1.4 Build passes
+- [x] 1.1 Lint passes
+- [x] 1.2 Types pass
+- [x] 1.3 Unit tests pass
+- [x] 1.4 Build passes
 
 #### Manual
 
-- [ ] 1.5 An existing semester template still applies in the semester report
+- [x] 1.5 An existing semester template still applies in the semester report
 
 ### Phase 2: Template panel in the year-end, Teddy Eddie and Cambridge reports
 

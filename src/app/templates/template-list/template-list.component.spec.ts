@@ -7,7 +7,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { ReportTemplate } from '../../model/report-template.interface';
+import { ReportTemplateOf } from '../../model/report-template.interface';
+
+type ReportTemplate = ReportTemplateOf<'semester'>;
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ReportFormSource, UnsavedReportService } from '../../shell/unsaved-report.service';
@@ -21,6 +23,7 @@ import { TemplateListComponent, UNSAVED_TEMPLATE_COPY } from './template-list.co
 describe('TemplateListComponent', () => {
   const template = (id: string, name = `Template ${id}`, course: string | null = null): ReportTemplate => ({
     id,
+    kind: 'semester',
     name,
     fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course },
     createdAt: null,
@@ -28,7 +31,7 @@ describe('TemplateListComponent', () => {
 
   let templates: WritableSignal<readonly ReportTemplate[]>;
   let service: {
-    templates: typeof templates;
+    templatesOf: jasmine.Spy;
     hasFreshTemplates: jasmine.Spy;
     load: jasmine.Spy;
     remove: jasmine.Spy;
@@ -82,7 +85,7 @@ describe('TemplateListComponent', () => {
       template('b', 'Zajęcia łączone'),
     ]);
     service = {
-      templates,
+      templatesOf: jasmine.createSpy('templatesOf').and.returnValue(templates),
       hasFreshTemplates: jasmine.createSpy('hasFreshTemplates').and.returnValue(false),
       load: jasmine.createSpy('load').and.callFake(async () => ({ ok: true, value: templates() })),
       remove: jasmine.createSpy('remove').and.callFake(async (id: string) => {
@@ -402,6 +405,7 @@ describe('TemplateListComponent', () => {
       await settle();
 
       expect(service.save).toHaveBeenCalledOnceWith({
+        kind: 'semester',
         name: 'Klasa 5 (wieczór)',
         fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course: 'Angielski ogólny' },
       });

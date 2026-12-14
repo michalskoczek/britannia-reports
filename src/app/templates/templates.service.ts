@@ -4,11 +4,13 @@ import { SessionState } from '../model/auth.interface';
 import {
   ReportTemplate,
   ReportTemplateDocument,
-  ReportTemplateDraft,
-  ReportTemplateFields,
-  TemplateField,
+  ReportTemplateDraftOf,
+  ReportTemplateOf,
+  TemplateFieldOf,
+  TemplateFieldsByKind,
+  TemplateKind,
 } from '../model/report-template.interface';
-import { TEMPLATE_DOMAIN, TEMPLATE_DOMAIN_DEFAULTS, TEMPLATE_SCHEMA_VERSION } from './template-domain';
+import { isTemplateKind, TEMPLATE_DOMAINS, TEMPLATE_SCHEMA_VERSION } from './template-domain';
 import { StoredTemplate, TemplatesGateway } from './templates.gateway';
 
 /**
@@ -49,10 +51,17 @@ export type TemplatesResult<T> = { ok: true; value: T } | { ok: false; failure: 
  * `TRIMESTER` — so the dialog wording for `cleared` has to mean "reset", not
  * "emptied".
  */
-export interface TemplateApplyDiff {
-  overwritten: TemplateField[];
-  cleared: TemplateField[];
+export interface TemplateApplyDiff<K extends TemplateKind = TemplateKind> {
+  overwritten: TemplateFieldOf<K>[];
+  cleared: TemplateFieldOf<K>[];
 }
+
+/**
+ * Separates the kind from the normalized name in a non-semester template's id.
+ * Refused inside a name, so a semester id (the bare name key) can never equal a
+ * prefixed one.
+ */
+const KIND_SEPARATOR = '|';
 
 /**
  * Long enough for "Klasa 5B semestr 2 — poziom rozszerzony", short enough that
@@ -96,6 +105,19 @@ export class TemplatesService {
     return uid !== null && uid === this.loadedFor() ? this.loaded() : [];
   });
 
+  /** One signal per kind, made once, so every caller of `templatesOf` shares it. */
+  private readonly byKind: { readonly [K in TemplateKind]: Signal<readonly ReportTemplateOf<K>[]> } = {
+    semester: this.filterKind('semester'),
+    year: this.filterKind('year'),
+    teddyEddie: this.filterKind('teddyEddie'),
+    cambridge: this.filterKind('cambridge'),
+  };
+
+  /** The templates of one report kind — what that report's dropdown lists. Sorted by name. */
+  public templatesOf<K extends TemplateKind>(kind: K): Signal<readonly ReportTemplateOf<K>[]> {
+    return this.byKind[kind];
+  }
+
   /**
    * The uniqueness key and the document id, in one value.
    *
@@ -105,6 +127,20 @@ export class TemplatesService {
    */
   public nameKey(name: string): string {
     return name.trim().replace(/\s+/g, ' ').toLowerCase();
+  }
+
+  /**
+   * The document id of a template of `kind` called `name`.
+   *
+   * A semester template's id is its name key, as it was before the other kinds
+   * existed — which is what keeps every stored semester template valid without a
+   * migration. The other kinds prefix the kind, so the same name may exist once
+   * per kind.
+   */
+  public templateId(kind: TemplateKind, name: string): string {
+    const key: string = this.nameKey(name);
+
+    return kind === 'semester' ? key : `${kind}${KIND_SEPARATOR}${key}`;
   }
 
   /**
@@ -129,8 +165,8 @@ export class TemplatesService {
     const key: string = this.nameKey(name);
 
     // `/` splits a Firestore path; `__…` is reserved; `.` and `..` are path
-    // segments with a meaning of their own.
-    if (key.includes('/') || key.startsWith('__') || key === '.' || key === '..') {
+    // segments with a meaning of their own. `|` separates the kind in an id.
+    if (key.includes('/') || key.includes(KIND_SEPARATOR) || key.startsWith('__') || key === '.' || key === '..') {
       return 'name-invalid';
     }
 
@@ -183,7 +219,9 @@ export class TemplatesService {
    * which a write over an existing id always does, and that covers the
    * two-tabs race this check cannot see.
    */
-  public async save(draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> {
+  public async save<K extends TemplateKind>(
+    draft: ReportTemplateDraftOf<K>,
+  ): Promise<TemplatesResult<ReportTemplateOf<K>>> {
     const uid: string | null = this.currentUid();
 
     if (uid === null) {
@@ -196,19 +234,22 @@ export class TemplatesService {
       return { ok: false, failure: nameFailure };
     }
 
-    const templateId: string = this.nameKey(draft.name);
+    const templateId: string = this.templateId(draft.kind, draft.name);
 
-    if (this.templates().some((template: ReportTemplate) => template.id === templateId)) {
+    // Within one kind only: two reports may each have a template called "Klasa 5".
+    if (this.isTaken(draft.kind, templateId)) {
       return { ok: false, failure: 'name-taken' };
     }
 
+    // Normalized on the way out too, so a caller that hands over an object
+    // carrying an extra key cannot write one into the document.
+    const fields: TemplateFieldsByKind[K] = this.normalizeFields(draft.kind, draft.fields);
     const document: Omit<ReportTemplateDocument, 'createdAt'> = {
       schemaVersion: TEMPLATE_SCHEMA_VERSION,
+      kind: draft.kind,
       name: draft.name.trim(),
-      nameKey: templateId,
-      // Normalized on the way out too, so a caller that hands over an object
-      // carrying an extra key cannot write one into the document.
-      fields: this.normalizeFields(draft.fields),
+      nameKey: this.nameKey(draft.name),
+      fields,
     };
 
     try {
@@ -221,16 +262,17 @@ export class TemplatesService {
       return this.fail('Saving a report template failed', error);
     }
 
-    const saved: ReportTemplate = {
+    const saved: ReportTemplateOf<K> = {
       id: templateId,
+      kind: draft.kind,
       name: document.name,
-      fields: document.fields,
+      fields,
       // The server timestamp is not readable without re-reading the document,
       // and nothing in the UI needs it. It arrives on the next `load()`.
       createdAt: null,
     };
 
-    this.loaded.set([...this.templates(), saved].sort(byName));
+    this.loaded.set([...this.templates(), saved as ReportTemplate].sort(byName));
     this.loadedFor.set(uid);
 
     return { ok: true, value: saved };
@@ -239,18 +281,23 @@ export class TemplatesService {
   /**
    * Saves an edited template (FR-020), in place or under a new name.
    *
-   * The id is the normalized name, so a name whose key is unchanged — a fixed
-   * typo, a different case — is an in-place update, and a new key is a rename:
+   * The id is the normalized name (prefixed with the kind outside the semester
+   * report), so a name whose key is unchanged — a fixed typo, a different case —
+   * is an in-place update, and a new key is a rename:
    * one batch that writes the new id and deletes the old one, keeping
-   * `createdAt`. A rename onto a name another cached template holds is refused
-   * here with a message; the rules refuse the one this list cannot see.
+   * `createdAt`. A rename onto a name another cached template of the same kind
+   * holds is refused here with a message; the rules refuse the one this list
+   * cannot see. The kind is the draft's and never changes on an update.
    *
    * `not-found` means the template is gone, typically deleted in another tab.
    * It is reported for the in-place path only: a delete in a batch succeeds on a
    * missing document, so a rename of a deleted template recreates it under the
    * new name, which is what the teacher just asked to keep.
    */
-  public async update(templateId: string, draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> {
+  public async update<K extends TemplateKind>(
+    templateId: string,
+    draft: ReportTemplateDraftOf<K>,
+  ): Promise<TemplatesResult<ReportTemplateOf<K>>> {
     const uid: string | null = this.currentUid();
 
     if (uid === null) {
@@ -263,15 +310,17 @@ export class TemplatesService {
       return { ok: false, failure: nameFailure };
     }
 
-    const newId: string = this.nameKey(draft.name);
+    const newId: string = this.templateId(draft.kind, draft.name);
     const cached: ReportTemplate | undefined = this.templates().find(
       (template: ReportTemplate) => template.id === templateId,
     );
+    const fields: TemplateFieldsByKind[K] = this.normalizeFields(draft.kind, draft.fields);
     const changes: Omit<ReportTemplateDocument, 'createdAt'> = {
       schemaVersion: TEMPLATE_SCHEMA_VERSION,
+      kind: draft.kind,
       name: draft.name.trim(),
-      nameKey: newId,
-      fields: this.normalizeFields(draft.fields),
+      nameKey: this.nameKey(draft.name),
+      fields,
     };
     const createdAt: Date | null = cached?.createdAt ?? null;
 
@@ -282,7 +331,7 @@ export class TemplatesService {
         return this.fail('Updating a report template failed', error);
       }
     } else {
-      if (this.templates().some((template: ReportTemplate) => template.id === newId)) {
+      if (this.isTaken(draft.kind, newId)) {
         return { ok: false, failure: 'name-taken' };
       }
 
@@ -294,10 +343,13 @@ export class TemplatesService {
       }
     }
 
-    const saved: ReportTemplate = { id: newId, name: changes.name, fields: changes.fields, createdAt };
+    const saved: ReportTemplateOf<K> = { id: newId, kind: draft.kind, name: changes.name, fields, createdAt };
 
     this.loaded.set(
-      [...this.templates().filter((template: ReportTemplate) => template.id !== templateId), saved].sort(byName),
+      [
+        ...this.templates().filter((template: ReportTemplate) => template.id !== templateId),
+        saved as ReportTemplate,
+      ].sort(byName),
     );
     this.loadedFor.set(uid);
 
@@ -323,36 +375,46 @@ export class TemplatesService {
   }
 
   /**
-   * True when every domain field still holds the form's default.
+   * True when every field of the kind's domain still holds the form's default.
    *
    * US-01 requires that applying such a template is a no-op. "Empty" cannot mean
-   * "blank" here: `reportType` and the two booleans carry defaults rather than
-   * blanks, so the comparison is against `TEMPLATE_DOMAIN_DEFAULTS`.
+   * "blank" here: `reportType` and the booleans carry defaults rather than
+   * blanks, so the comparison is against the kind's defaults in `TEMPLATE_DOMAINS`.
    */
-  public isEmpty(fields: ReportTemplateFields): boolean {
-    return TEMPLATE_DOMAIN.every((field: TemplateField) => this.isDefault(field, fields[field]));
+  public isEmpty<K extends TemplateKind>(kind: K, fields: TemplateFieldsByKind[K]): boolean {
+    const values: Record<string, unknown> = fields as unknown as Record<string, unknown>;
+
+    return TEMPLATE_DOMAINS[kind].fields.every((field: TemplateFieldOf<K>) =>
+      this.isDefault(kind, field, values[field]),
+    );
   }
 
   /** What the FR-011 confirmation dialog lists. Empty lists mean "apply freely". */
-  public diff(fields: ReportTemplateFields, current: ReportTemplateFields): TemplateApplyDiff {
-    const overwritten: TemplateField[] = [];
-    const cleared: TemplateField[] = [];
+  public diff<K extends TemplateKind>(
+    kind: K,
+    fields: TemplateFieldsByKind[K],
+    current: TemplateFieldsByKind[K],
+  ): TemplateApplyDiff<K> {
+    const overwritten: TemplateFieldOf<K>[] = [];
+    const cleared: TemplateFieldOf<K>[] = [];
+    const templateValues: Record<string, unknown> = fields as unknown as Record<string, unknown>;
+    const currentValues: Record<string, unknown> = current as unknown as Record<string, unknown>;
 
-    for (const field of TEMPLATE_DOMAIN) {
-      const currentValue: unknown = current[field];
+    for (const field of TEMPLATE_DOMAINS[kind].fields) {
+      const currentValue: unknown = currentValues[field];
 
       // Nothing to lose: the teacher has not filled this one.
-      if (this.isDefault(field, currentValue)) {
+      if (this.isDefault(kind, field, currentValue)) {
         continue;
       }
 
-      const templateValue: unknown = fields[field];
+      const templateValue: unknown = templateValues[field];
 
       if (sameValue(currentValue, templateValue)) {
         continue;
       }
 
-      if (this.isDefault(field, templateValue)) {
+      if (this.isDefault(kind, field, templateValue)) {
         cleared.push(field);
       } else {
         overwritten.push(field);
@@ -362,8 +424,22 @@ export class TemplatesService {
     return { overwritten, cleared };
   }
 
-  private isDefault(field: TemplateField, value: unknown): boolean {
-    return sameValue(value, TEMPLATE_DOMAIN_DEFAULTS[field]);
+  private isDefault<K extends TemplateKind>(kind: K, field: TemplateFieldOf<K>, value: unknown): boolean {
+    const defaults: Record<string, unknown> = TEMPLATE_DOMAINS[kind].defaults as unknown as Record<string, unknown>;
+
+    return sameValue(value, defaults[field]);
+  }
+
+  /** Whether a cached template of `kind` already holds `templateId`. */
+  private isTaken(kind: TemplateKind, templateId: string): boolean {
+    return this.templates().some((template: ReportTemplate) => template.kind === kind && template.id === templateId);
+  }
+
+  private filterKind<K extends TemplateKind>(kind: K): Signal<readonly ReportTemplateOf<K>[]> {
+    // `kind` narrows the union only for a literal, not for a type parameter, hence the cast.
+    return computed<readonly ReportTemplateOf<K>[]>(
+      () => this.templates().filter((template: ReportTemplate) => template.kind === kind) as ReportTemplateOf<K>[],
+    );
   }
 
   private currentUid(): string | null {
@@ -381,52 +457,56 @@ export class TemplatesService {
   /**
    * Reads one stored document tolerantly.
    *
-   * A key the document lacks becomes that key's default and a key
-   * `TEMPLATE_DOMAIN` does not know is dropped — which is the whole of the
-   * forward compatibility `schemaVersion: 1` promises. Values that *are* present
-   * are kept verbatim, `ownEducationMaterial`'s string/boolean mix included:
-   * coercing it here would change what the PDF prints.
+   * The kind comes first: a document without `kind` — every template saved
+   * before the other reports had templates — is a semester one, and so is one
+   * whose `kind` this app does not know. Then a key the document lacks becomes
+   * that key's default and a key the kind's domain does not know is dropped —
+   * which is the whole of the forward compatibility `schemaVersion: 1` promises.
+   * Values that *are* present are kept verbatim, `ownEducationMaterial`'s
+   * string/boolean mix included: coercing it here would change what the PDF
+   * prints.
    */
   private toTemplate(stored: StoredTemplate): ReportTemplate {
     const name: unknown = stored.data['name'];
-    const fields: unknown = stored.data['fields'];
+    const storedKind: unknown = stored.data['kind'];
+    const kind: TemplateKind = isTemplateKind(storedKind) ? storedKind : 'semester';
 
     return {
       id: stored.id,
-      // Falls back to the id, which is the normalized name — a listed template
-      // with a blank label would be unusable, and unnameable is worse than
-      // lowercased.
+      kind,
+      // Falls back to the id — the normalized name, with the kind in front outside
+      // the semester report. A listed template with a blank label would be
+      // unusable, and unnameable is worse than lowercased.
       name: typeof name === 'string' && name.trim().length > 0 ? name : stored.id,
-      fields: this.normalizeFields(fields),
+      fields: this.normalizeFields(kind, stored.data['fields']),
       createdAt: toDate(stored.data['createdAt']),
-    };
+    } as ReportTemplate;
   }
 
-  private normalizeFields(raw: unknown): ReportTemplateFields {
+  private normalizeFields<K extends TemplateKind>(kind: K, raw: unknown): TemplateFieldsByKind[K] {
     const source: Record<string, unknown> = isRecord(raw) ? raw : {};
-    const fields: ReportTemplateFields = { ...TEMPLATE_DOMAIN_DEFAULTS };
+    const fields: Record<string, unknown> = { ...TEMPLATE_DOMAINS[kind].defaults };
 
-    for (const field of TEMPLATE_DOMAIN) {
+    for (const field of TEMPLATE_DOMAINS[kind].fields) {
       const value: unknown = source[field];
 
       // `undefined` is the only "absent": a stored `null` is a real value here,
       // and several of these fields default to exactly that.
       if (value !== undefined) {
-        // The domain constant guarantees `field` indexes `fields`. What the
-        // stored value's *type* is remains the schema's promise, not something
-        // TypeScript can check across a Firestore round-trip.
-        (fields as Record<TemplateField, unknown>)[field] = value;
+        // What the stored value's *type* is remains the schema's promise, not
+        // something TypeScript can check across a Firestore round-trip.
+        fields[field] = value;
       }
     }
 
-    return fields;
+    return fields as unknown as TemplateFieldsByKind[K];
   }
 }
 
 /** Polish collation, because that is what the names are written in. */
 const byName = (a: ReportTemplate, b: ReportTemplate): number => a.name.localeCompare(b.name, 'pl');
 
-/** `teachers` is an array; everything else in the domain is a primitive. */
+/** `teachers` is an array; everything else in every domain is a primitive. */
 const sameValue = (a: unknown, b: unknown): boolean => {
   if (Array.isArray(a) || Array.isArray(b)) {
     return (

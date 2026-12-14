@@ -22,7 +22,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { toCalendarDate, toControlDate } from '../../helper/templates/calendar-date';
-import { ReportTemplate, ReportTemplateFields, TemplateField } from '../../model/report-template.interface';
+import { ReportTemplateOf, ReportTemplateFields, TemplateField } from '../../model/report-template.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { ChipsComponent } from '../../shared/components/form/chips/chips.component';
 import {
@@ -49,6 +49,12 @@ import { books, courses, teachers } from '../../shared/select-values';
 import { FAILURE_KEYS } from '../template-failure-keys';
 import { TEMPLATE_DOMAIN, TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
+
+/**
+ * Only semester templates reach this editor until the other reports get their own (S-14 phases 2
+ * and 3); no other kind can be saved before then.
+ */
+type SemesterTemplate = ReportTemplateOf<'semester'>;
 
 /** Long enough to read one sentence. */
 const SNACKBAR_DURATION_MS = 4000;
@@ -98,7 +104,7 @@ export class TemplateEditorComponent {
   private readonly snackBar: MatSnackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
 
-  public readonly template = input.required<ReportTemplate>();
+  public readonly template = input.required<SemesterTemplate>();
 
   /** Another action of the page is in flight (a delete), so nothing here may start. */
   public readonly busy = input<boolean>(false);
@@ -106,7 +112,7 @@ export class TemplateEditorComponent {
   /** Below 1024 px the editor is a full screen with a back arrow. */
   public readonly showBack = input<boolean>(false);
 
-  public readonly saved = output<ReportTemplate>();
+  public readonly saved = output<SemesterTemplate>();
   public readonly deleteRequested = output<void>();
   public readonly duplicateRequested = output<void>();
   public readonly useRequested = output<void>();
@@ -171,7 +177,7 @@ export class TemplateEditorComponent {
   constructor() {
     // A new template, or the same one saved again, starts the editor from its saved values.
     effect(() => {
-      const template: ReportTemplate = this.template();
+      const template: SemesterTemplate = this.template();
 
       untracked(() => this.load(template.name, template.fields));
     });
@@ -221,7 +227,8 @@ export class TemplateEditorComponent {
     this.saving.set(true);
 
     try {
-      const result: TemplatesResult<ReportTemplate> = await this.templatesService.update(this.template().id, {
+      const result: TemplatesResult<SemesterTemplate> = await this.templatesService.update(this.template().id, {
+        kind: 'semester',
         name: current.name,
         fields: current.fields,
       });

@@ -5,6 +5,7 @@ import { filterTemplates } from './filter-templates';
 describe('filterTemplates', () => {
   const template = (name: string, course: string | null = null): ReportTemplate => ({
     id: name.toLowerCase(),
+    kind: 'semester',
     name,
     fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course },
     createdAt: null,

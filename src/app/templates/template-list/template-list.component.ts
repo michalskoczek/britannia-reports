@@ -18,7 +18,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { toNativeDate } from '../../helper/templates/calendar-date';
 import { filterTemplates } from '../../helper/templates/filter-templates';
-import { ReportTemplate, ReportTemplateFields } from '../../model/report-template.interface';
+import { ReportTemplate, ReportTemplateOf, ReportTemplateFields } from '../../model/report-template.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { ReportType } from '../../shared/enum/report-type.enum';
 import { LayoutService } from '../../shared/services/layout.service';
@@ -32,6 +32,12 @@ import {
   TemplateNameDialogData,
 } from '../template-name-dialog/template-name-dialog.component';
 import { TEMPLATE_NAME_MAX_LENGTH, TemplatesResult, TemplatesService } from '../templates.service';
+
+/**
+ * Only semester templates reach this list until the other reports get their own (S-14 phases 2
+ * and 3); no other kind can be saved before then.
+ */
+type SemesterTemplate = ReportTemplateOf<'semester'>;
 
 /** Long enough to read one sentence, short enough not to sit on the list. */
 const SNACKBAR_DURATION_MS = 4000;
@@ -73,11 +79,11 @@ export class TemplateListComponent implements OnInit, OnDestroy {
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
 
-  protected readonly templates: Signal<readonly ReportTemplate[]> = this.templatesService.templates;
+  protected readonly templates: Signal<readonly SemesterTemplate[]> = this.templatesService.templatesOf('semester');
 
   protected readonly search: WritableSignal<string> = signal('');
 
-  protected readonly visibleTemplates: Signal<readonly ReportTemplate[]> = computed(() =>
+  protected readonly visibleTemplates: Signal<readonly SemesterTemplate[]> = computed(() =>
     filterTemplates(this.templates(), this.search()),
   );
 
@@ -85,10 +91,10 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   private readonly selectedId: WritableSignal<string | null> = signal<string | null>(null);
 
   /** The template in the editor. On a desktop there is always one while the list has any. */
-  protected readonly selected: Signal<ReportTemplate | null> = computed(() => {
-    const templates: readonly ReportTemplate[] = this.templates();
-    const chosen: ReportTemplate | undefined = templates.find(
-      (template: ReportTemplate) => template.id === this.selectedId(),
+  protected readonly selected: Signal<SemesterTemplate | null> = computed(() => {
+    const templates: readonly SemesterTemplate[] = this.templates();
+    const chosen: SemesterTemplate | undefined = templates.find(
+      (template: SemesterTemplate) => template.id === this.selectedId(),
     );
 
     return chosen ?? (this.isDesktop() ? (templates[0] ?? null) : null);
@@ -142,7 +148,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
     this.search.set((event.target as HTMLInputElement).value);
   }
 
-  protected async choose(template: ReportTemplate): Promise<void> {
+  protected async choose(template: SemesterTemplate): Promise<void> {
     if (template.id === this.selected()?.id || !(await this.unsaved.confirmLeave())) {
       return;
     }
@@ -157,11 +163,11 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   }
 
   /** A rename gives the template a new id; the editor stays on it. */
-  protected onSaved(template: ReportTemplate): void {
+  protected onSaved(template: SemesterTemplate): void {
     this.selectedId.set(template.id);
   }
 
-  protected async remove(template: ReportTemplate): Promise<void> {
+  protected async remove(template: SemesterTemplate): Promise<void> {
     const dialogRef: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open<
       ConfirmDialogComponent,
       ConfirmDialogData,
@@ -205,7 +211,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
    * The copy is made from the saved fields, never from the editor's form, so it first asks to drop
    * any unsaved edits — the same question as switching to another template.
    */
-  protected async duplicate(template: ReportTemplate): Promise<void> {
+  protected async duplicate(template: SemesterTemplate): Promise<void> {
     if (!(await this.unsaved.confirmLeave())) {
       return;
     }
@@ -224,7 +230,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
    * Hands the saved template to a new semester report. The navigation runs the route's leave
    * prompt; a teacher who stays keeps the editor, and nothing is left waiting.
    */
-  protected async use(template: ReportTemplate): Promise<void> {
+  protected async use(template: SemesterTemplate): Promise<void> {
     this.handoff.request(template.id);
 
     if (!(await this.router.navigateByUrl('/'))) {
@@ -232,11 +238,11 @@ export class TemplateListComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected periodKey(template: ReportTemplate): string {
+  protected periodKey(template: SemesterTemplate): string {
     return template.fields.reportType === ReportType.SEMESTER ? 'semester' : 'firstTrimesterReport';
   }
 
-  protected dateLabel(template: ReportTemplate): string {
+  protected dateLabel(template: SemesterTemplate): string {
     const date: Date | null = toNativeDate(template.fields.date);
 
     return date === null ? '' : date.toLocaleDateString('pl-PL');
@@ -244,7 +250,11 @@ export class TemplateListComponent implements OnInit, OnDestroy {
 
   /** Resolves to `null` after the copy is saved and opened, or to the key the dialog shows. */
   private async saveCopy(name: string, fields: ReportTemplateFields): Promise<string | null> {
-    const result: TemplatesResult<ReportTemplate> = await this.templatesService.save({ name, fields });
+    const result: TemplatesResult<SemesterTemplate> = await this.templatesService.save({
+      kind: 'semester',
+      name,
+      fields,
+    });
 
     if (!result.ok) {
       return FAILURE_KEYS[result.failure];

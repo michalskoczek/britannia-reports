@@ -15,6 +15,12 @@ import { semestrReportTestingProviders } from '../shared/testing/semestr-report-
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
+import { describeTemplatePartition } from '../shared/testing/template-partition';
+import {
+  CAMBRIDGE_PER_STUDENT_FIELDS,
+  CAMBRIDGE_STUDENT_IDENTITY_FIELDS,
+  CAMBRIDGE_UNREACHABLE_FIELDS,
+} from '../templates/template-domain';
 
 describe('CambridgeReportComponent — PDF fidelity smoke', () => {
   let component: CambridgeReportComponent;
@@ -250,6 +256,12 @@ describe('CambridgeReportComponent — form model contract', () => {
 
   it('exposes exactly the expected control names', () => {
     expect(Object.keys(component.form.controls).sort()).toEqual(EXPECTED_CONTROLS);
+  });
+
+  describeTemplatePartition('cambridge', () => component.form, {
+    identity: CAMBRIDGE_STUDENT_IDENTITY_FIELDS,
+    perStudent: CAMBRIDGE_PER_STUDENT_FIELDS,
+    unreachable: CAMBRIDGE_UNREACHABLE_FIELDS,
   });
 
   it('declares exactly the expected FormArrays', () => {
