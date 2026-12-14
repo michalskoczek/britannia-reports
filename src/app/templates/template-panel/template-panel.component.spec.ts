@@ -8,13 +8,18 @@ import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
-import { ReportTemplateFields } from '../../model/report-template.interface';
+import {
+  ReportTemplateFields,
+  TeddyEddieTemplateFields,
+  TemplateFieldsByKind,
+  TemplateKind,
+} from '../../model/report-template.interface';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
-import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
+import { TEDDY_EDDIE_TEMPLATE_DEFAULTS, TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
 import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
 import { StoredTemplate, TemplatesGateway } from '../templates.gateway';
 import { TemplatePanelComponent } from './template-panel.component';
@@ -39,9 +44,9 @@ describe('TemplatePanelComponent', () => {
   let gateway: { list: jasmine.Spy; create: jasmine.Spy; remove: jasmine.Spy };
   let snackBar: { open: jasmine.Spy };
   let dialogOpen: jasmine.Spy;
-  let applied: ReportTemplateFields[];
+  let applied: TemplateFieldsByKind[TemplateKind][];
   let appliedNames: string[];
-  let fixture: ComponentFixture<TemplatePanelComponent>;
+  let fixture: ComponentFixture<TemplatePanelComponent<TemplateKind>>;
 
   const fields = (overrides: Partial<ReportTemplateFields> = {}): ReportTemplateFields => ({
     ...TEMPLATE_DOMAIN_DEFAULTS,
@@ -53,19 +58,38 @@ describe('TemplatePanelComponent', () => {
     data: { name, fields: templateFields },
   });
 
+  const teddyFields = (overrides: Partial<TeddyEddieTemplateFields> = {}): TeddyEddieTemplateFields => ({
+    ...TEDDY_EDDIE_TEMPLATE_DEFAULTS,
+    ...overrides,
+  });
+
+  const storedOf = (
+    kind: TemplateKind,
+    id: string,
+    name: string,
+    templateFields: TemplateFieldsByKind[TemplateKind]
+  ): StoredTemplate => ({
+    id,
+    data: { kind, name, fields: templateFields },
+  });
+
   const firebaseError = (code: string): Error => Object.assign(new Error(code), { code });
 
   /** Escape and a backdrop click close with `undefined`; only `true` is a yes. */
   const dialogClosingWith = (result: boolean | undefined): MatDialogRef<ConfirmDialogComponent, boolean> =>
     ({ afterClosed: () => of(result) }) as unknown as MatDialogRef<ConfirmDialogComponent, boolean>;
 
-  const render = async (currentFields: ReportTemplateFields = fields()): Promise<void> => {
-    fixture = TestBed.createComponent(TemplatePanelComponent);
+  const render = async (
+    currentFields: TemplateFieldsByKind[TemplateKind] = fields(),
+    kind: TemplateKind = 'semester'
+  ): Promise<void> => {
+    fixture = TestBed.createComponent<TemplatePanelComponent<TemplateKind>>(TemplatePanelComponent);
+    fixture.componentRef.setInput('kind', kind);
     fixture.componentRef.setInput('currentFields', currentFields);
 
     applied = [];
     appliedNames = [];
-    fixture.componentInstance.apply.subscribe((payload: ReportTemplateFields) => applied.push(payload));
+    fixture.componentInstance.apply.subscribe((payload: TemplateFieldsByKind[TemplateKind]) => applied.push(payload));
     fixture.componentInstance.appliedName.subscribe((name: string) => appliedNames.push(name));
 
     fixture.detectChanges();
@@ -180,6 +204,27 @@ describe('TemplatePanelComponent', () => {
       expect(listedNames()).toEqual(['Klasa 5', 'Klasa 6']);
     });
 
+    it('offers only the templates of its own report kind', async () => {
+      gateway.list.and.resolveTo([
+        stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
+        storedOf('teddyEddie', 'teddyEddie|maluchy', 'Maluchy', teddyFields({ age: '3' })),
+        storedOf('year', 'year|klasa 5', 'Klasa 5', fields({ course: 'B1' })),
+      ]);
+
+      await render(teddyFields(), 'teddyEddie');
+
+      expect(listedNames()).toEqual(['Maluchy']);
+      expect(text('.template-panel-hint')).toBe('templates.fills.teddyEddie');
+    });
+
+    it('lists a semester template without a stored kind in the semester report only', async () => {
+      gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
+
+      await render(teddyFields(), 'teddyEddie');
+
+      expect(text('.template-panel-note')).toBe('templates.empty');
+    });
+
     it('offers no delete: deleting a template lives on /templates', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
 
@@ -255,6 +300,26 @@ describe('TemplatePanelComponent', () => {
       expect(listedNames()).toEqual(['Klasa 5   Semestr']);
       expect(chosenId()).toBe('klasa 5 semestr');
       expect(appliedNames).toEqual(['Klasa 5   Semestr']);
+    });
+
+    it('saves under its own kind, with that kind`s lead text in the dialog', async () => {
+      gateway.list.and.resolveTo([stored('maluchy', 'Maluchy', fields({ course: 'A2' }))]);
+
+      await render(teddyFields({ age: '4' }), 'teddyEddie');
+
+      // A semester template of the same name does not block a Teddy Eddie one.
+      expect(await saveAs('Maluchy')).toBeNull();
+
+      expect((dialogOpen.calls.mostRecent().args[1].data as TemplateNameDialogData).leadKey).toBe(
+        'templates.saveDialog.lead.teddyEddie'
+      );
+      expect(gateway.create).toHaveBeenCalledWith(
+        UID,
+        'teddyEddie|maluchy',
+        jasmine.objectContaining({ kind: 'teddyEddie', name: 'Maluchy', fields: teddyFields({ age: '4' }) })
+      );
+      expect(listedNames()).toEqual(['Maluchy']);
+      expect(chosenId()).toBe('teddyEddie|maluchy');
     });
 
     it('refuses a duplicate name that differs only in case and spacing', async () => {
@@ -412,7 +477,7 @@ describe('TemplatePanelComponent', () => {
 
     it('applies it once after the list loads, without a prompt on a blank report', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      handoff.request('klasa 5');
+      handoff.request('klasa 5', 'semester');
 
       await render();
       await settle();
@@ -426,7 +491,7 @@ describe('TemplatePanelComponent', () => {
 
     it('drops an id that is not among the teacher`s templates', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      handoff.request('usuniety');
+      handoff.request('usuniety', 'semester');
 
       await render();
       await settle();
@@ -436,9 +501,34 @@ describe('TemplatePanelComponent', () => {
       expect(handoff.templateId()).toBeNull();
     });
 
+    it('leaves an id of another report`s template waiting for that report', async () => {
+      gateway.list.and.resolveTo([
+        stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
+        storedOf('year', 'year|klasa 5', 'Klasa 5', fields({ course: 'B1' })),
+      ]);
+      handoff.request('year|klasa 5', 'year');
+
+      await render(fields(), 'semester');
+      await settle();
+
+      expect(applied).toEqual([]);
+      expect(handoff.templateId()).toBe('year|klasa 5');
+    });
+
+    it('takes an id of its own kind', async () => {
+      gateway.list.and.resolveTo([storedOf('teddyEddie', 'teddyEddie|maluchy', 'Maluchy', teddyFields({ age: '3' }))]);
+      handoff.request('teddyEddie|maluchy', 'teddyEddie');
+
+      await render(teddyFields(), 'teddyEddie');
+      await settle();
+
+      expect(applied).toEqual([teddyFields({ age: '3' })]);
+      expect(handoff.templateId()).toBeNull();
+    });
+
     it('still applies an empty template as a no-op', async () => {
       gateway.list.and.resolveTo([stored('pusty', 'Pusty', fields())]);
-      handoff.request('pusty');
+      handoff.request('pusty', 'semester');
 
       await render();
       await settle();
@@ -450,7 +540,7 @@ describe('TemplatePanelComponent', () => {
     it('waits for the retry when the load fails', async () => {
       spyOn(console, 'error');
       gateway.list.and.rejectWith(firebaseError('unavailable'));
-      handoff.request('klasa 5');
+      handoff.request('klasa 5', 'semester');
 
       await render();
       await settle();

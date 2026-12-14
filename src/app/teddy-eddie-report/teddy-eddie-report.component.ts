@@ -41,6 +41,9 @@ import { StudentPickerComponent } from '../students/student-picker/student-picke
 import { SelectOptions } from '../shared/components/form/select/select-options';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { TeddyEddieTemplateFields } from '../model/report-template.interface';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -90,6 +93,7 @@ const rowsInReport = (age: unknown, rows: { shouldDeleteRow: boolean }[] | undef
     ReportSectionComponent,
     ReportContextComponent,
     StudentPickerComponent,
+    TemplatePanelComponent,
   ],
 })
 export class TeddyEddieReportComponent {
@@ -145,6 +149,19 @@ export class TeddyEddieReportComponent {
 
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
 
+  private readonly domainFields: WritableSignal<TeddyEddieTemplateFields> = signal<TeddyEddieTemplateFields>(
+    this.collectTemplateFields()
+  );
+
+  /**
+   * What `app-template-panel` reads as `currentFields` — the left-hand side of the FR-011 diff, kept
+   * current from `form.valueChanges`. A signal for the reason `studentIdentity` is one.
+   */
+  public readonly templateFields: Signal<TeddyEddieTemplateFields> = this.domainFields.asReadonly();
+
+  /** The template the report follows, as the panel names it; shown in the collapsed context line. */
+  protected readonly appliedTemplateName: WritableSignal<string> = signal('');
+
   /** `form.getRawValue()`, kept current from `form.valueChanges`; the section summaries read it. */
   private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>(
     this.form.getRawValue()
@@ -189,6 +206,7 @@ export class TeddyEddieReportComponent {
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
+      this.domainFields.set(this.collectTemplateFields());
       this.formValue.set(this.form.getRawValue());
     });
 
@@ -231,6 +249,28 @@ export class TeddyEddieReportComponent {
       sex: null,
       class: null,
     };
+  }
+
+  /** Reads the Teddy Eddie template domain (`date`, `age`) out of `form` (FR-021). */
+  public collectTemplateFields(): TeddyEddieTemplateFields {
+    return {
+      date: toCalendarDate(this.form.controls['date'].value),
+      age: (this.form.controls['age'].value as string | null) ?? null,
+    };
+  }
+
+  /**
+   * Writes a template payload into `form` (FR-021): `date`, then `age` — and `age` only when it
+   * differs from the form's. Every write of `age`, even of the same value, rebuilds both paths and
+   * drops the rows the teacher filled; the panel's confirmation has already listed a filled age
+   * that changes, so a write here is one the teacher agreed to.
+   */
+  public applyTemplateFields(fields: TeddyEddieTemplateFields): void {
+    this.form.controls['date'].setValue(toControlDate(fields.date));
+
+    if (fields.age !== ((this.form.controls['age'].value as string | null) ?? null)) {
+      this.form.controls['age'].setValue(fields.age);
+    }
   }
 
   /** Writes a picked student into `studentName` only (FR-024); every other control stays untouched. */

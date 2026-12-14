@@ -15,6 +15,15 @@ import { semestrReportTestingProviders } from '../shared/testing/semestr-report-
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
+import { describeTemplatePartition } from '../shared/testing/template-partition';
+import {
+  CAMBRIDGE_PER_STUDENT_FIELDS,
+  CAMBRIDGE_STUDENT_IDENTITY_FIELDS,
+  CAMBRIDGE_UNREACHABLE_FIELDS,
+} from '../templates/template-domain';
+import { By } from '@angular/platform-browser';
+import { CambridgeTemplateFields } from '../model/report-template.interface';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 
 describe('CambridgeReportComponent — PDF fidelity smoke', () => {
   let component: CambridgeReportComponent;
@@ -250,6 +259,12 @@ describe('CambridgeReportComponent — form model contract', () => {
 
   it('exposes exactly the expected control names', () => {
     expect(Object.keys(component.form.controls).sort()).toEqual(EXPECTED_CONTROLS);
+  });
+
+  describeTemplatePartition('cambridge', () => component.form, {
+    identity: CAMBRIDGE_STUDENT_IDENTITY_FIELDS,
+    perStudent: CAMBRIDGE_PER_STUDENT_FIELDS,
+    unreachable: CAMBRIDGE_UNREACHABLE_FIELDS,
   });
 
   it('declares exactly the expected FormArrays', () => {
@@ -503,6 +518,104 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
     });
   });
 
+  describe('the template panel', () => {
+    const template = (overrides: Partial<CambridgeTemplateFields> = {}): CambridgeTemplateFields => ({
+      date: '2026-06-12',
+      course: courses[0],
+      teachers: [teachers[0]],
+      signature: 'Anna Nowak',
+      typeOfExam: null,
+      ...overrides,
+    });
+
+    /** Every control a Cambridge template does not own, the tests included. */
+    const outsideTemplate = (): Record<string, unknown> => {
+      const value: Record<string, unknown> = { ...component.form.getRawValue() };
+
+      ['date', 'course', 'teachers', 'signature', 'typeOfExam'].forEach((field: string) => delete value[field]);
+
+      return value;
+    };
+
+    it('is mounted beside the picker, for Cambridge templates', () => {
+      const panel = fixture.debugElement.query(By.directive(TemplatePanelComponent));
+
+      expect(panel).not.toBeNull();
+      expect((panel.componentInstance as TemplatePanelComponent<'cambridge'>).kind()).toBe('cambridge');
+    });
+
+    it('is handed the template fields the form holds, kept current', () => {
+      component.form.patchValue({ studentName: 'Jan', course: courses[1], typeOfExam: ExamTypes.FLYERS });
+
+      expect(component.templateFields()).toEqual({
+        date: null,
+        course: courses[1],
+        teachers: null,
+        signature: null,
+        typeOfExam: ExamTypes.FLYERS,
+      });
+    });
+
+    it('writes the plain fields and leaves identity, tests and the recommendation untouched', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      row('listeningA2B1Array').controls['score'].setValue(80);
+      component.form.patchValue({
+        studentName: 'Jan Kowalski',
+        class: classes[0].value,
+        examRecommendationOptions: '1',
+      });
+      const before: Record<string, unknown> = outsideTemplate();
+
+      component.applyTemplateFields(template({ typeOfExam: ExamTypes.A2_KEY }));
+
+      expect(outsideTemplate()).toEqual(before);
+      expect(component.collectTemplateFields()).toEqual(template({ typeOfExam: ExamTypes.A2_KEY }));
+      expect(dialogOpen).not.toHaveBeenCalled();
+    });
+
+    it('seeds one test per skill dated today when it brings an exam type to an empty form', () => {
+      component.applyTemplateFields(template({ typeOfExam: ExamTypes.A2_KEY }));
+
+      ALL_ARRAYS.forEach((arrayName: string) => {
+        expect(rows(arrayName).length).withContext(arrayName).toBe(A2B1.includes(arrayName) ? 1 : 0);
+      });
+      expect(row('readingA2B1Array').controls['date'].value).toEqual(PINNED_TODAY);
+      expect(component.examTypeChoice.value).toBe(ExamTypes.A2_KEY);
+      expect(component.selectedExamGroup().map((skill: ExamSkill) => skill.arrayName)).toEqual(A2B1);
+    });
+
+    it('starts the tests over for another type without asking a second time', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+      row('listeningA2B1Array').controls['score'].setValue(80);
+
+      component.applyTemplateFields(template({ typeOfExam: ExamTypes.FLYERS }));
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(rows('listeningA2B1Array').length).toBe(0);
+      ['listeningA1Array', 'writingAndReadingA1Array', 'speakingA1Array'].forEach((arrayName: string) => {
+        expect(rows(arrayName).length).withContext(arrayName).toBe(1);
+      });
+      expect(component.examTypeChoice.value).toBe(ExamTypes.FLYERS);
+    });
+
+    it('clears every test for a template without an exam type', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+
+      component.applyTemplateFields(template({ typeOfExam: null }));
+
+      ALL_ARRAYS.forEach((arrayName: string) => {
+        expect(rows(arrayName).length).withContext(arrayName).toBe(0);
+      });
+      expect(component.examTypeChoice.value).toBeNull();
+    });
+
+    it('does not count an applied template as typing', () => {
+      component.applyTemplateFields(template({ typeOfExam: ExamTypes.FLYERS }));
+
+      expect(component.form.dirty).toBeFalse();
+    });
+  });
+
   describe('the student picker', () => {
     it('hands over the full name and the class, with name and sex at their defaults', () => {
       component.form.patchValue({ studentName: 'Anna Nowak', name: 'Ania', sex: Sex.FEMALE, class: classes[2].value });
@@ -534,7 +647,7 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       Object.keys(before)
         .filter((key: string) => key !== 'studentName' && key !== 'class')
         .forEach((key: string) => expect(after[key]).withContext(key).toEqual(before[key]));
-      expect(component.identityOpen()).toBeFalse();
+      expect(component.identityOpen()).toBeTrue();
     });
 
     it('writes null for a class this form does not know', () => {

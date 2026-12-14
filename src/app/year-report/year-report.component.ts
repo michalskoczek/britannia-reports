@@ -53,53 +53,28 @@ import {
   BOOK_CARD_LIST,
   BOOK_CARD_TITLE,
   BOOK_CARDS,
+  BOOK_FROM_LIST,
   bookMaterialValue,
+  OWN_BOOK_TITLE,
   toBookCard,
 } from '../shared/report-book-choice';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { TemplateFieldOf, YearTemplateFields } from '../model/report-template.interface';
+import { YEAR_TEMPLATE_DEFAULTS, YEAR_TEMPLATE_DOMAIN } from '../templates/template-domain';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 import { merge } from 'rxjs';
+import {
+  MATERIAL_ALL,
+  MATERIAL_CARDS,
+  MATERIAL_FIRST_HALF,
+  MATERIAL_OWN_TEXT,
+  toMaterialChoice,
+  toMaterialFlags,
+} from '../shared/report-material-choice';
 
 pdfMake.vfs = pdfFonts.vfs;
-
-/**
- * The three options of the material cards. Its own values, never in `form`: a choice is written
- * into the two checkbox controls the PDF reads (`realizedMaterial`), see `toMaterialFlags`.
- */
-export const MATERIAL_FIRST_HALF = 'firstHalf';
-export const MATERIAL_ALL = 'all';
-export const MATERIAL_OWN_TEXT = 'ownText';
-
-/**
- * What the two checkboxes held for each material card. The labels were crossed in the old form:
- * `allMaterialCompleted` is the "first half" box and prints "Pierwsza połowa materiału",
- * `halfMaterialCompleted` the "all" box and prints "Cały materiał". The flags keep that meaning so
- * the PDF cannot tell the cards from the checkboxes.
- */
-const toMaterialFlags = (
-  choice: string | null
-): { allMaterialCompleted: boolean; halfMaterialCompleted: boolean } => {
-  switch (choice) {
-    case MATERIAL_FIRST_HALF:
-      return { allMaterialCompleted: true, halfMaterialCompleted: false };
-    case MATERIAL_ALL:
-      return { allMaterialCompleted: false, halfMaterialCompleted: true };
-    default:
-      return { allMaterialCompleted: false, halfMaterialCompleted: false };
-  }
-};
-
-/**
- * The option that shows the two checkboxes. Both ticked printed "Pierwsza połowa materiału", the
- * same as the first box alone (`realizedMaterial` tests it first), so that state shows first half.
- */
-const toMaterialChoice = (allMaterialCompleted: unknown, halfMaterialCompleted: unknown): string => {
-  if (allMaterialCompleted) {
-    return MATERIAL_FIRST_HALF;
-  }
-
-  return halfMaterialCompleted ? MATERIAL_ALL : MATERIAL_OWN_TEXT;
-};
 
 /** The card label a collapsed "Basic information" shows; own text shows the text itself. */
 const MATERIAL_SUMMARY_KEYS: Record<string, string> = {
@@ -156,6 +131,7 @@ interface GradeRow {
     ReportSectionComponent,
     ReportContextComponent,
     StudentPickerComponent,
+    TemplatePanelComponent,
   ],
 })
 export class YearReportComponent implements OnInit {
@@ -268,6 +244,19 @@ export class YearReportComponent implements OnInit {
    */
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
 
+  private readonly domainFields: WritableSignal<YearTemplateFields> = signal<YearTemplateFields>({
+    ...YEAR_TEMPLATE_DEFAULTS,
+  });
+
+  /**
+   * What `app-template-panel` reads as `currentFields` — the left-hand side of the FR-011 diff, kept
+   * current from `form.valueChanges`. A signal for the reason `studentIdentity` is one.
+   */
+  public readonly templateFields: Signal<YearTemplateFields> = this.domainFields.asReadonly();
+
+  /** The template the report follows, as the panel names it; shown in the collapsed context line. */
+  protected readonly appliedTemplateName: WritableSignal<string> = signal('');
+
   /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
   protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
 
@@ -279,11 +268,7 @@ export class YearReportComponent implements OnInit {
   protected readonly bookChoice: FormControl<string | null> = new FormControl<string | null>(null);
 
   /** The material cards; the labels are translate keys. */
-  protected readonly materialOptions: ChoiceCardOption[] = [
-    { label: 'firstHalfOfMaterial', value: MATERIAL_FIRST_HALF },
-    { label: 'allMaterial', value: MATERIAL_ALL },
-    { label: 'yearForm.material.ownText', value: MATERIAL_OWN_TEXT },
-  ];
+  protected readonly materialOptions: ChoiceCardOption[] = MATERIAL_CARDS;
 
   /**
    * The chosen material option. Outside `form`, like `bookChoice`: one set of cards stands for two
@@ -364,9 +349,8 @@ export class YearReportComponent implements OnInit {
   protected readonly examPathsOpen: WritableSignal<boolean> = signal(false);
 
   /**
-   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
-   * `studentName` is empty — this form has no validators, so emptiness stands in for "missing" —
-   * and closed after a pick that fills it (`applyStudentIdentity`).
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open on a
+   * blank form and after a pick too (owner's decision 2026-12-14); only the toggle closes it.
    */
   protected readonly identityOpen: WritableSignal<boolean> = signal(true);
 
@@ -383,6 +367,7 @@ export class YearReportComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.createForm();
     this.identityFields.set(this.collectStudentIdentity());
+    this.domainFields.set(this.collectTemplateFields());
     this.formValue.set(this.form.value);
     this.identityOpen.set(this.studentNameMissing());
     this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
@@ -390,6 +375,7 @@ export class YearReportComponent implements OnInit {
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
+      this.domainFields.set(this.collectTemplateFields());
       this.formValue.set(this.form.value);
     });
 
@@ -441,11 +427,6 @@ export class YearReportComponent implements OnInit {
     this.form.controls['studentName'].setValue(identity.studentName);
     this.form.controls['class'].setValue(nextClass);
 
-    // A pick that fills the name has nothing left to edit by hand.
-    if (!this.studentNameMissing()) {
-      this.identityOpen.set(false);
-    }
-
     if ((nextClass?.value ?? null) === previousClass) {
       return;
     }
@@ -455,6 +436,64 @@ export class YearReportComponent implements OnInit {
     } else {
       this.initClassesFromFirstSelectedClass(nextClass.value);
     }
+  }
+
+  /**
+   * Reads the year-end template domain out of `form` (FR-021). Driven by `YEAR_TEMPLATE_DOMAIN`, so
+   * no identity or assessment control is read at all.
+   */
+  public collectTemplateFields(): YearTemplateFields {
+    const fields: Record<string, unknown> = { ...YEAR_TEMPLATE_DEFAULTS };
+
+    for (const field of YEAR_TEMPLATE_DOMAIN) {
+      fields[field] = this.toStoredTemplateValue(field, this.form.controls[field].value);
+    }
+
+    return fields as unknown as YearTemplateFields;
+  }
+
+  /**
+   * Writes a template payload into `form` (FR-021): the ten domain controls through one
+   * `patchValue`, so no identity, grade or path control is named. Writing `ownEducationMaterial` and
+   * the two material flags moves the book and material cards through their own subscriptions; the
+   * book-title fields, which render behind `isCheckedBook` / `isCheckedOwnTitle`, are synced last.
+   */
+  public applyTemplateFields(fields: YearTemplateFields): void {
+    const patch: Record<string, unknown> = {};
+
+    for (const field of YEAR_TEMPLATE_DOMAIN) {
+      patch[field] = field === 'date' ? toControlDate(fields.date) : fields[field];
+    }
+
+    this.form.patchValue(patch);
+    this.syncBookVisibility(fields);
+  }
+
+  /**
+   * One domain value on its way out of `form`. `ownEducationMaterial` is stored verbatim (`'1'`,
+   * `'2'`, `null` after a card choice, `false` untouched), because the PDF's book-title fallback reads
+   * the mix; only `undefined`, which Firestore rejects, becomes the `true` the old radio meant.
+   */
+  private toStoredTemplateValue(field: TemplateFieldOf<'year'>, value: unknown): unknown {
+    switch (field) {
+      case 'date':
+        return toCalendarDate(value);
+      case 'ownEducationMaterial':
+        return value === undefined ? true : value;
+      default:
+        return value ?? YEAR_TEMPLATE_DEFAULTS[field];
+    }
+  }
+
+  /**
+   * `studentBookTitle` and `ownTitleStudentBook` render behind booleans outside `form`, so an apply
+   * that fills one without raising its flag would print a title the teacher cannot see. A stored
+   * title shows its field even when the book choice disagrees, as in the semester form: showing a
+   * field is recoverable, printing a hidden value is not.
+   */
+  private syncBookVisibility(fields: YearTemplateFields): void {
+    this.isCheckedBook = fields.studentBookTitle !== null || fields.ownEducationMaterial === BOOK_FROM_LIST;
+    this.isCheckedOwnTitle = fields.ownTitleStudentBook !== null || fields.ownEducationMaterial === OWN_BOOK_TITLE;
   }
 
   /**

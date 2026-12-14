@@ -69,8 +69,9 @@ flowchart TB
 
 - Leaving the shell drops the open report; `UnsavedReportService` asks first when it is dirty. The
   templates page registers its editor with the same service, so leaving an edited template asks too.
-- "Use in a new report" hands a template id to the shell in memory (`ReportTemplateHandoffService`);
-  the shell opens the semester report and the template panel applies it once.
+- Every report has a template panel (since S-14), listing only templates of its own kind. "Use in a
+  new report" hands a template id and its kind to the shell in memory (`ReportTemplateHandoffService`);
+  the shell opens the report of that kind and its template panel applies it once.
 - PDFs are generated in the browser by each report component. Their output is guarded by
   `docs/pdf-fidelity-check.md`.
 
@@ -118,5 +119,7 @@ flowchart LR
 
 - `firestore.rules` gives each teacher only their own `users/{uid}` data. Students and templates can
   be edited by their owner. A template update must keep `createdAt`, which keeps duplicate names
-  impossible; a rename is one batch (new name key + delete old).
+  impossible; a rename is one batch (new name key + delete old). A template's id is its normalized
+  name, prefixed with `<kind>|` outside the semester report, so two kinds may share a name; a
+  document without `kind` is a semester template.
 - Locally, `useEmulators: true` points every gateway at the emulators, and App Check is skipped.

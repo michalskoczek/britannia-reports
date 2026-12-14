@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { TemplateKind } from '../model/report-template.interface';
 import { LayoutService } from '../shared/services/layout.service';
 import { TabData } from '../shared/static-data/tab-data';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
@@ -170,9 +171,9 @@ describe('ShellComponent', () => {
     let handoff: ReportTemplateHandoffService;
 
     /** The page's side: the id is written, then the shell is mounted by the navigation. */
-    const arriveWith = async (templateId: string): Promise<void> => {
+    const arriveWith = async (templateId: string, kind: TemplateKind = 'semester'): Promise<void> => {
       fixture.destroy();
-      handoff.request(templateId);
+      handoff.request(templateId, kind);
       fixture = TestBed.createComponent(ShellComponent);
       await settle();
     };
@@ -186,6 +187,21 @@ describe('ShellComponent', () => {
 
       expect(activeIds()).toEqual(['semester-report']);
       expect(element().querySelector('app-template-panel')).not.toBeNull();
+    });
+
+    const reportsByKind: [TemplateKind, string][] = [
+      ['year', 'end-of-year-report'],
+      ['teddyEddie', 'teddy-eddie-report'],
+      ['cambridge', 'cambridge'],
+    ];
+
+    reportsByKind.forEach(([kind, tabId]: [TemplateKind, string]) => {
+      it(`opens the report of a ${kind} template, whose template panel takes it`, async () => {
+        await arriveWith(`${kind}|klasa 5`, kind);
+
+        expect(activeIds()).toEqual([tabId]);
+        expect(element().querySelector('app-template-panel')).not.toBeNull();
+      });
     });
 
     it('is dropped when the teacher leaves the shell before it is taken', async () => {

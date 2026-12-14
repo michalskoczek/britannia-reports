@@ -121,19 +121,47 @@ class Roster {
 }
 
 /**
- * A saved semester-report template the test is free to edit. The name carries a
- * per-run stamp, so "exactly one template with this name" can only be satisfied
- * by this run's document, and two runs cannot collide in one teacher's list.
+ * The report kinds the seed can write: the two whose template carries
+ * `realizedMaterial`, the field the specs assert on.
+ */
+export type SeedTemplateKind = 'semester' | 'year';
+
+/**
+ * A saved template the test is free to edit. The name carries a per-run stamp,
+ * so "exactly one template with this name" can only be satisfied by this run's
+ * document, and two runs cannot collide in one teacher's list. `kind` defaults
+ * to the semester report.
  */
 export interface TestTemplate {
   name: string;
   realizedMaterial: string;
+  kind?: SeedTemplateKind;
 }
 
 /** One template as the emulator holds it, reduced to what the specs assert on. */
 export interface StoredTestTemplate {
   path: string;
+  /** `null` for a document written before templates had a kind, which is a semester template. */
+  kind: string | null;
   realizedMaterial: string | null;
+}
+
+/** The `fields` map of a seeded template, in Firestore REST shape, per kind. */
+function seedFields(kind: SeedTemplateKind, realizedMaterial: string): Record<string, unknown> {
+  const shared = {
+    date: { stringValue: '2026-01-30' },
+    teachers: { nullValue: null },
+    ownEducationMaterial: { booleanValue: false },
+    studentBookTitle: { nullValue: null },
+    ownTitleStudentBook: { nullValue: null },
+    course: { nullValue: null },
+    realizedMaterial: { stringValue: realizedMaterial },
+    signature: { nullValue: null },
+  };
+
+  return kind === 'semester'
+    ? { ...shared, reportType: { stringValue: 'SEMESTER' }, isExamRecommendation: { booleanValue: false } }
+    : { ...shared, allMaterialCompleted: { booleanValue: false }, halfMaterialCompleted: { booleanValue: false } };
 }
 
 /**
@@ -151,35 +179,24 @@ class TemplateStore {
   /**
    * Writes a template in the stored shape `TemplatesService.save` produces
    * (`src/app/model/report-template.interface.ts`), at the id the app derives
-   * from the name (`TemplatesService.nameKey`).
+   * from the kind and the name (`TemplatesService.templateId`): the normalized
+   * name for a semester template, `<kind>|<normalized name>` for the others.
    */
   public async seed(template: TestTemplate): Promise<void> {
+    const kind: SeedTemplateKind = template.kind ?? 'semester';
     const nameKey = template.name.trim().replace(/\s+/g, ' ').toLowerCase();
-    const response = await fetch(`${this.collection}?documentId=${encodeURIComponent(nameKey)}`, {
+    const id = kind === 'semester' ? nameKey : `${kind}|${nameKey}`;
+    const response = await fetch(`${this.collection}?documentId=${encodeURIComponent(id)}`, {
       method: 'POST',
       headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
       body: JSON.stringify({
         fields: {
           schemaVersion: { integerValue: '1' },
+          kind: { stringValue: kind },
           name: { stringValue: template.name },
           nameKey: { stringValue: nameKey },
           createdAt: { timestampValue: new Date().toISOString() },
-          fields: {
-            mapValue: {
-              fields: {
-                reportType: { stringValue: 'SEMESTER' },
-                date: { stringValue: '2026-01-30' },
-                teachers: { nullValue: null },
-                ownEducationMaterial: { booleanValue: false },
-                studentBookTitle: { nullValue: null },
-                ownTitleStudentBook: { nullValue: null },
-                course: { nullValue: null },
-                realizedMaterial: { stringValue: template.realizedMaterial },
-                signature: { nullValue: null },
-                isExamRecommendation: { booleanValue: false },
-              },
-            },
-          },
+          fields: { mapValue: { fields: seedFields(kind, template.realizedMaterial) } },
         },
       }),
     });
@@ -203,13 +220,19 @@ class TemplateStore {
       .filter((document) => document.fields?.name?.stringValue === name)
       .map((document) => ({
         path: document.name,
+        kind: document.fields?.kind?.stringValue ?? null,
         realizedMaterial: document.fields?.fields?.mapValue?.fields?.realizedMaterial?.stringValue ?? null,
       }));
   }
 
   public async deleteByName(name: string): Promise<void> {
     for (const { path } of await this.findByName(name)) {
-      await fetch(`${FIRESTORE_ORIGIN}/v1/${path}`, {
+      // The id is encoded: a non-semester id holds `|`, which the URL keeps raw
+      // and which makes the emulator leave the request hanging.
+      const slash = path.lastIndexOf('/');
+      const url = `${FIRESTORE_ORIGIN}/v1/${path.slice(0, slash)}/${encodeURIComponent(path.slice(slash + 1))}`;
+
+      await fetch(url, {
         method: 'DELETE',
         headers: { Authorization: 'Bearer owner' },
       });
@@ -256,6 +279,7 @@ export const test = base.extend<{
   student: TestStudent;
   templateStore: TemplateStore;
   template: TestTemplate;
+  newTemplateName: string;
   uncaughtErrors: string[];
 }>({
   /** Auto: every test in this suite needs both processes, none of them starts one. */
@@ -318,6 +342,20 @@ export const test = base.extend<{
 
     await templateStore.deleteByName(template.name);
     expect(await templateStore.findByName(template.name), 'teardown left a test template behind').toEqual([]);
+  },
+
+  /**
+   * A unique name for a template the test saves through the app itself. Nothing
+   * is seeded; every document carrying the name, of any kind, is deleted when the
+   * test ends, so a run that failed after the save still cleans up.
+   */
+  newTemplateName: async ({ templateStore }, use, testInfo) => {
+    const name = `E2E Nowy szablon ${Date.now().toString(36)}-${testInfo.workerIndex}`;
+
+    await use(name);
+
+    await templateStore.deleteByName(name);
+    expect(await templateStore.findByName(name), 'teardown left a test template behind').toEqual([]);
   },
 
   /** Uncaught exceptions seen by the browser, collected for the test to assert on. */

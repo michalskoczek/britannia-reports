@@ -67,7 +67,10 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // FR-009..FR-012 — per-teacher trimester/semester report templates.
+    // FR-009..FR-012, FR-021 — per-teacher report templates, one kind per report
+    // type (`semester`, `year`, `teddyEddie`, `cambridge`, a top-level `kind`
+    // field; a document without it is a semester template). These rules read
+    // neither the kind nor the field shape.
     //
     // Ownership is the `{uid}` path segment, compared against the caller's own
     // `request.auth.uid`. Note this is a DIFFERENT identifier from the email the
@@ -85,7 +88,9 @@ service cloud.firestore {
     // and `name` in place.
     //
     // The `createdAt` condition is what keeps duplicate names impossible. The
-    // document id is the normalized name, and a `setDoc` over an existing id is
+    // document id is the normalized name (prefixed `<kind>|` outside the
+    // semester report since S-14, so names are unique within one kind; the app
+    // refuses `|` in a new name), and a `setDoc` over an existing id is
     // evaluated as an UPDATE, not a create. The create path in the app always
     // writes `createdAt: serverTimestamp()`, so a second save under a taken name
     // arrives as an update with a new `createdAt` and is denied. A real edit

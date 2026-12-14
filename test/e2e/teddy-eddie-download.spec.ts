@@ -28,10 +28,10 @@ test('Risk #1 delivery: the Teddy Eddie report download click ends in a PDF file
   // file came from this run's data rather than from a leftover.
   const studentName = `E2E Delivery ${Date.now().toString(36)}`;
 
-  // Clicked explicitly even though `tab-data.ts:33` makes this tab
-  // `defaultActive: true`. Relying on the default would make this spec depend on
-  // configuration it has no opinion about, and would let it break silently the
-  // day the default moves to another report.
+  // Clicked explicitly, whichever tab `tab-data.ts` makes `defaultActive` (Teddy
+  // Eddie until 2026-12-14, the semester report since). Relying on the default
+  // would make this spec depend on configuration it has no opinion about, and
+  // would let it break silently the day the default moves — as it did.
   await page.getByRole('button', { name: 'Raport Teddy Eddie' }).click();
 
   // In "Podstawowe informacje" (`teddy-eddie-report.component.html:34-38`) since

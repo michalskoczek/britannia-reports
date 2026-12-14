@@ -62,60 +62,93 @@
       }
     </div>
 
-    <app-segment
-      formControlName="reportType"
-      [label]="'templates.fields.reportType'"
-      [options]="reportTypeOptions"
-    ></app-segment>
+    @let editedKind = kind();
+    <!-- The kind's own controls, with the option lists its report uses. The kind never changes here. -->
+    @if (editedKind === 'semester') {
+      <app-segment
+        formControlName="reportType"
+        [label]="'templates.fields.reportType'"
+        [options]="reportTypeOptions"
+      ></app-segment>
+    }
 
     <div class="field-row">
       <app-date class="field-half" formControlName="date" [label]="'templates.fields.date'" [hint]="'DD.M.RRRR'"></app-date>
 
-      <app-select
-        class="field-half"
-        formControlName="course"
-        [label]="'templates.fields.course'"
-        [itemList]="courses"
-      ></app-select>
+      @if (editedKind === 'teddyEddie') {
+        <app-select class="field-half" formControlName="age" [label]="'age'" [itemList]="ages"></app-select>
+      } @else {
+        <app-select
+          class="field-half"
+          formControlName="course"
+          [label]="'templates.fields.course'"
+          [itemList]="courses"
+        ></app-select>
+      }
     </div>
 
-    <app-chips
-      formControlName="teachers"
-      [label]="'templates.fields.teachers'"
-      [multiple]="true"
-      [options]="teachers"
-    ></app-chips>
-
-    <!-- The cards bind `bookChoice`, not `ownEducationMaterial`. See `onBookChoice`. -->
-    <app-choice-cards
-      [formControl]="bookChoice"
-      [label]="'Podręcznik:'"
-      [options]="bookCards"
-      (selectionChange)="onBookChoice($event)"
-    ></app-choice-cards>
-
-    @if (showBookTitle()) {
-      <app-select
-        formControlName="studentBookTitle"
-        [label]="'templates.fields.studentBookTitle'"
-        [itemList]="books"
-      ></app-select>
+    @if (editedKind !== 'teddyEddie') {
+      <app-chips
+        formControlName="teachers"
+        [label]="'templates.fields.teachers'"
+        [multiple]="true"
+        [options]="teachers"
+      ></app-chips>
     }
 
-    @if (showOwnTitle()) {
-      <app-input-text
-        formControlName="ownTitleStudentBook"
-        [label]="'templates.fields.ownTitleStudentBook'"
-      ></app-input-text>
+    @if (editedKind === 'cambridge') {
+      <app-chips formControlName="typeOfExam" [label]="'Rodzaj egzaminu'" [options]="examTypeOptions"></app-chips>
     }
 
-    <app-textarea formControlName="realizedMaterial" [label]="'templates.fields.realizedMaterial'"></app-textarea>
+    @if (editedKind === 'semester' || editedKind === 'year') {
+      <!-- The cards bind `bookChoice`, not `ownEducationMaterial`. See `onBookChoice`. -->
+      <app-choice-cards
+        [formControl]="bookChoice"
+        [label]="'Podręcznik:'"
+        [options]="bookCards"
+        (selectionChange)="onBookChoice($event)"
+      ></app-choice-cards>
 
-    <app-select formControlName="signature" [label]="'templates.fields.signature'" [itemList]="teachers"></app-select>
+      @if (showBookTitle()) {
+        <app-select
+          formControlName="studentBookTitle"
+          [label]="'templates.fields.studentBookTitle'"
+          [itemList]="books"
+        ></app-select>
+      }
 
-    <mat-checkbox formControlName="isExamRecommendation">
-      {{ 'Dodaj rekomendację egzaminacyjną' | translate }}
-    </mat-checkbox>
+      @if (showOwnTitle()) {
+        <app-input-text
+          formControlName="ownTitleStudentBook"
+          [label]="'templates.fields.ownTitleStudentBook'"
+        ></app-input-text>
+      }
+    }
+
+    @if (editedKind === 'year') {
+      <!-- The cards bind `materialChoice`, not the two flags. See `onMaterialChoice`. -->
+      <app-choice-cards
+        class="material-cards"
+        [formControl]="materialChoice"
+        [label]="'Zrealizowany materiał'"
+        [options]="materialCards"
+        (selectionChange)="onMaterialChoice($event)"
+      ></app-choice-cards>
+    }
+
+    @if ((editedKind === 'semester' || editedKind === 'year') && showRealizedMaterial()) {
+      <app-textarea formControlName="realizedMaterial" [label]="'templates.fields.realizedMaterial'"></app-textarea>
+    }
+
+    @if (editedKind !== 'teddyEddie') {
+      <app-select formControlName="signature" [label]="'templates.fields.signature'" [itemList]="teachers"></app-select>
+    }
+
+    @if (editedKind === 'semester') {
+      <mat-checkbox formControlName="isExamRecommendation">
+        {{ 'Dodaj rekomendację egzaminacyjną' | translate }}
+      </mat-checkbox>
+    }
 
     <p class="privacy-note">
       <mat-icon class="material-symbols-outlined" aria-hidden="true">shield_person</mat-icon>

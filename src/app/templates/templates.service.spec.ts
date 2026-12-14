@@ -2,9 +2,26 @@ import { signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SessionService } from '../auth/session.service';
 import { SessionState } from '../model/auth.interface';
-import { ReportTemplate, ReportTemplateFields, TemplateField } from '../model/report-template.interface';
+import {
+  CambridgeTemplateFields,
+  ReportTemplate,
+  ReportTemplateFields,
+  ReportTemplateOf,
+  TeddyEddieTemplateFields,
+  TemplateField,
+  TemplateKind,
+  YearTemplateFields,
+} from '../model/report-template.interface';
 import { ReportType } from '../shared/enum/report-type.enum';
-import { TEMPLATE_DOMAIN, TEMPLATE_DOMAIN_DEFAULTS, TEMPLATE_SCHEMA_VERSION } from './template-domain';
+import {
+  CAMBRIDGE_TEMPLATE_DEFAULTS,
+  TEDDY_EDDIE_TEMPLATE_DEFAULTS,
+  TEMPLATE_DOMAIN,
+  TEMPLATE_DOMAIN_DEFAULTS,
+  TEMPLATE_DOMAINS,
+  TEMPLATE_SCHEMA_VERSION,
+  YEAR_TEMPLATE_DEFAULTS,
+} from './template-domain';
 import { StoredTemplate, TemplatesGateway } from './templates.gateway';
 import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService } from './templates.service';
 
@@ -130,7 +147,7 @@ describe('TemplatesService', () => {
       expect(gateway.list).toHaveBeenCalledWith(UID);
       expect(result.ok).toBeTrue();
       expect(service.templates().map((template: ReportTemplate) => template.name)).toEqual(['Klasa 5', 'Klasa 6']);
-      expect(service.templates()[0].fields.course).toBe('A2');
+      expect(service.templatesOf('semester')()[0].fields.course).toBe('A2');
       expect(service.templates()[0].createdAt).toEqual(new Date('2026-07-02'));
     });
 
@@ -150,7 +167,7 @@ describe('TemplatesService', () => {
       const service: TemplatesService = createService();
       await service.load();
 
-      const loaded: ReportTemplateFields = service.templates()[0].fields;
+      const loaded: ReportTemplateFields = service.templatesOf('semester')()[0].fields;
 
       expect(loaded.course).toBe('A1');
       expect(loaded.signature).toBeNull();
@@ -167,8 +184,10 @@ describe('TemplatesService', () => {
       const service: TemplatesService = createService();
       await service.load();
 
-      const byId = (id: string): ReportTemplate =>
-        service.templates().find((template: ReportTemplate) => template.id === id)!;
+      const byId = (id: string): ReportTemplateOf<'semester'> =>
+        service
+          .templatesOf('semester')()
+          .find((template) => template.id === id)!;
 
       expect(byId('z listy').fields.ownEducationMaterial).toBe('1');
       expect(byId('wlasne').fields.ownEducationMaterial).toBe(true);
@@ -262,11 +281,16 @@ describe('TemplatesService', () => {
     it('writes the schema version, the normalized id and the trimmed name', async () => {
       const service: TemplatesService = createService();
 
-      const result = await service.save({ name: '  Klasa 5   Semestr  ', fields: fields({ course: 'A2' }) });
+      const result = await service.save({
+        kind: 'semester',
+        name: '  Klasa 5   Semestr  ',
+        fields: fields({ course: 'A2' }),
+      });
 
       expect(result.ok).toBeTrue();
       expect(gateway.create).toHaveBeenCalledWith(UID, 'klasa 5 semestr', {
         schemaVersion: TEMPLATE_SCHEMA_VERSION,
+        kind: 'semester',
         name: 'Klasa 5   Semestr',
         nameKey: 'klasa 5 semestr',
         fields: fields({ course: 'A2' }),
@@ -277,7 +301,7 @@ describe('TemplatesService', () => {
     it('refuses when nobody is signed in, without reaching the gateway', async () => {
       sessionState.set({ status: 'denied', reason: 'not-allowlisted' });
 
-      expect(await createService().save({ name: 'Klasa 5', fields: fields() })).toEqual({
+      expect(await createService().save({ kind: 'semester', name: 'Klasa 5', fields: fields() })).toEqual({
         ok: false,
         failure: 'not-signed-in',
       });
@@ -287,8 +311,14 @@ describe('TemplatesService', () => {
     it('never reaches the gateway with an invalid name', async () => {
       const service: TemplatesService = createService();
 
-      expect(await service.save({ name: '  ', fields: fields() })).toEqual({ ok: false, failure: 'name-required' });
-      expect(await service.save({ name: 'a/b', fields: fields() })).toEqual({ ok: false, failure: 'name-invalid' });
+      expect(await service.save({ kind: 'semester', name: '  ', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-required',
+      });
+      expect(await service.save({ kind: 'semester', name: 'a/b', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-invalid',
+      });
       expect(gateway.create).not.toHaveBeenCalled();
     });
 
@@ -300,7 +330,7 @@ describe('TemplatesService', () => {
       const service: TemplatesService = createService();
       await service.load();
 
-      expect(await service.save({ name: 'KLASA  5   Semestr', fields: fields() })).toEqual({
+      expect(await service.save({ kind: 'semester', name: 'KLASA  5   Semestr', fields: fields() })).toEqual({
         ok: false,
         failure: 'name-taken',
       });
@@ -313,7 +343,7 @@ describe('TemplatesService', () => {
 
       const service: TemplatesService = createService();
 
-      expect(await service.save({ name: 'Klasa 5', fields: fields() })).toEqual({
+      expect(await service.save({ kind: 'semester', name: 'Klasa 5', fields: fields() })).toEqual({
         ok: false,
         failure: 'permission-denied',
       });
@@ -324,6 +354,7 @@ describe('TemplatesService', () => {
       const service: TemplatesService = createService();
 
       await service.save({
+        kind: 'semester',
         name: 'Klasa 5',
         fields: { ...fields(), studentName: 'Jan Kowalski' } as ReportTemplateFields,
       });
@@ -356,10 +387,15 @@ describe('TemplatesService', () => {
     it('saves changes in place when the name key is unchanged and keeps one entry', async () => {
       const service: TemplatesService = await loadTwo();
 
-      const result = await service.update('klasa 5', { name: 'Klasa 5', fields: fields({ course: 'B1' }) });
+      const result = await service.update('klasa 5', {
+        kind: 'semester',
+        name: 'Klasa 5',
+        fields: fields({ course: 'B1' }),
+      });
 
       expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5', {
         schemaVersion: TEMPLATE_SCHEMA_VERSION,
+        kind: 'semester',
         name: 'Klasa 5',
         nameKey: 'klasa 5',
         fields: fields({ course: 'B1' }),
@@ -367,16 +403,22 @@ describe('TemplatesService', () => {
       expect(gateway.rename).not.toHaveBeenCalled();
       expect(result).toEqual({
         ok: true,
-        value: { id: 'klasa 5', name: 'Klasa 5', fields: fields({ course: 'B1' }), createdAt: new Date(CREATED) },
+        value: {
+          id: 'klasa 5',
+          kind: 'semester',
+          name: 'Klasa 5',
+          fields: fields({ course: 'B1' }),
+          createdAt: new Date(CREATED),
+        },
       });
       expect(ids(service)).toEqual(['klasa 5', 'klasa 6']);
-      expect(service.templates()[0].fields.course).toBe('B1');
+      expect(service.templatesOf('semester')()[0].fields.course).toBe('B1');
     });
 
     it('treats a rename that only changes case and spacing as an in-place update', async () => {
       const service: TemplatesService = await loadTwo();
 
-      const result = await service.update('klasa 5', { name: '  KLASA   5 ', fields: fields() });
+      const result = await service.update('klasa 5', { kind: 'semester', name: '  KLASA   5 ', fields: fields() });
 
       expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5', jasmine.objectContaining({ name: 'KLASA   5' }));
       expect(gateway.rename).not.toHaveBeenCalled();
@@ -387,10 +429,15 @@ describe('TemplatesService', () => {
     it('renames under the new key in one gateway call, keeping `createdAt`, and replaces the cached entry', async () => {
       const service: TemplatesService = await loadTwo();
 
-      const result = await service.update('klasa 5', { name: 'Klasa 5A', fields: fields({ course: 'A1' }) });
+      const result = await service.update('klasa 5', {
+        kind: 'semester',
+        name: 'Klasa 5A',
+        fields: fields({ course: 'A1' }),
+      });
 
       expect(gateway.rename).toHaveBeenCalledWith(UID, 'klasa 5', 'klasa 5a', {
         schemaVersion: TEMPLATE_SCHEMA_VERSION,
+        kind: 'semester',
         name: 'Klasa 5A',
         nameKey: 'klasa 5a',
         fields: fields({ course: 'A1' }),
@@ -403,9 +450,9 @@ describe('TemplatesService', () => {
 
     it('hands a `null` createdAt to the gateway when the template was saved this session', async () => {
       const service: TemplatesService = createService();
-      await service.save({ name: 'Klasa 7', fields: fields() });
+      await service.save({ kind: 'semester', name: 'Klasa 7', fields: fields() });
 
-      await service.update('klasa 7', { name: 'Klasa 7B', fields: fields() });
+      await service.update('klasa 7', { kind: 'semester', name: 'Klasa 7B', fields: fields() });
 
       expect(gateway.rename.calls.mostRecent().args[3].createdAt).toBeNull();
       expect(ids(service)).toEqual(['klasa 7b']);
@@ -414,7 +461,7 @@ describe('TemplatesService', () => {
     it('refuses a rename onto a name another template holds, without reaching the gateway', async () => {
       const service: TemplatesService = await loadTwo();
 
-      expect(await service.update('klasa 5', { name: 'KLASA 6', fields: fields() })).toEqual({
+      expect(await service.update('klasa 5', { kind: 'semester', name: 'KLASA 6', fields: fields() })).toEqual({
         ok: false,
         failure: 'name-taken',
       });
@@ -426,9 +473,36 @@ describe('TemplatesService', () => {
     it('never reaches the gateway with an invalid name', async () => {
       const service: TemplatesService = await loadTwo();
 
-      expect(await service.update('klasa 5', { name: ' ', fields: fields() })).toEqual({
+      expect(await service.update('klasa 5', { kind: 'semester', name: ' ', fields: fields() })).toEqual({
         ok: false,
         failure: 'name-required',
+      });
+      expect(gateway.update).not.toHaveBeenCalled();
+      expect(gateway.rename).not.toHaveBeenCalled();
+    });
+
+    it('updates in place a semester template saved before `|` became invalid in a name', async () => {
+      gateway.list.and.resolveTo([{ id: 'klasa 5 | sem', data: { name: 'Klasa 5 | sem', fields: {} } }] satisfies StoredTemplate[]);
+      const service: TemplatesService = createService();
+      await service.load();
+
+      const result = await service.update('klasa 5 | sem', {
+        kind: 'semester',
+        name: 'Klasa 5 | sem',
+        fields: fields({ course: 'B1' }),
+      });
+
+      expect(result.ok).toBeTrue();
+      expect(gateway.update).toHaveBeenCalledWith(UID, 'klasa 5 | sem', jasmine.objectContaining({ name: 'Klasa 5 | sem' }));
+      expect(gateway.rename).not.toHaveBeenCalled();
+    });
+
+    it('refuses to rename a template onto a name with `|`', async () => {
+      const service: TemplatesService = await loadTwo();
+
+      expect(await service.update('klasa 5', { kind: 'semester', name: 'Klasa 5 | sem', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-invalid',
       });
       expect(gateway.update).not.toHaveBeenCalled();
       expect(gateway.rename).not.toHaveBeenCalled();
@@ -439,11 +513,13 @@ describe('TemplatesService', () => {
       gateway.update.and.rejectWith(firebaseError('not-found'));
       const service: TemplatesService = await loadTwo();
 
-      expect(await service.update('klasa 5', { name: 'Klasa 5', fields: fields({ course: 'B1' }) })).toEqual({
+      expect(
+        await service.update('klasa 5', { kind: 'semester', name: 'Klasa 5', fields: fields({ course: 'B1' }) })
+      ).toEqual({
         ok: false,
         failure: 'not-found',
       });
-      expect(service.templates()[0].fields.course).toBe('A1');
+      expect(service.templatesOf('semester')()[0].fields.course).toBe('A1');
     });
 
     it('maps a denied rename to `permission-denied` and keeps the old entry', async () => {
@@ -451,7 +527,7 @@ describe('TemplatesService', () => {
       gateway.rename.and.rejectWith(firebaseError('firestore/permission-denied'));
       const service: TemplatesService = await loadTwo();
 
-      expect(await service.update('klasa 5', { name: 'Klasa 9', fields: fields() })).toEqual({
+      expect(await service.update('klasa 5', { kind: 'semester', name: 'Klasa 9', fields: fields() })).toEqual({
         ok: false,
         failure: 'permission-denied',
       });
@@ -461,7 +537,7 @@ describe('TemplatesService', () => {
     it('refuses when nobody is signed in', async () => {
       sessionState.set({ status: 'anonymous' });
 
-      expect(await createService().update('klasa 5', { name: 'Klasa 5', fields: fields() })).toEqual({
+      expect(await createService().update('klasa 5', { kind: 'semester', name: 'Klasa 5', fields: fields() })).toEqual({
         ok: false,
         failure: 'not-signed-in',
       });
@@ -472,6 +548,7 @@ describe('TemplatesService', () => {
       const service: TemplatesService = await loadTwo();
 
       await service.update('klasa 5', {
+        kind: 'semester',
         name: 'Klasa 5',
         fields: { ...fields(), studentName: 'Jan Kowalski' } as ReportTemplateFields,
       });
@@ -521,7 +598,7 @@ describe('TemplatesService', () => {
 
   describe('isEmpty', () => {
     it('is true for a template holding nothing but the form defaults', () => {
-      expect(createService().isEmpty(fields())).toBeTrue();
+      expect(createService().isEmpty('semester', fields())).toBeTrue();
     });
 
     it('is false as soon as any single domain field differs from its default', () => {
@@ -543,20 +620,21 @@ describe('TemplatesService', () => {
         const single: ReportTemplateFields = { ...TEMPLATE_DOMAIN_DEFAULTS };
         (single as Record<TemplateField, unknown>)[field] = nonDefaults[field];
 
-        expect(service.isEmpty(single)).withContext(field).toBeFalse();
+        expect(service.isEmpty('semester', single)).withContext(field).toBeFalse();
       });
     });
   });
 
   describe('diff', () => {
     it('reports nothing when the form is untouched', () => {
-      const diff: TemplateApplyDiff = createService().diff(fields({ course: 'A2', realizedMaterial: 'Units 1-8' }), fields());
+      const diff: TemplateApplyDiff<'semester'> = createService().diff('semester', fields({ course: 'A2', realizedMaterial: 'Units 1-8' }), fields());
 
       expect(diff).toEqual({ overwritten: [], cleared: [] });
     });
 
     it('classifies a replaced value as overwritten and a defaulted one as cleared', () => {
-      const diff: TemplateApplyDiff = createService().diff(
+      const diff: TemplateApplyDiff<'semester'> = createService().diff( 
+        'semester',
         fields({ course: 'A2', realizedMaterial: null }),
         fields({ course: 'B1', realizedMaterial: 'Units 1-8', signature: null }),
       );
@@ -566,18 +644,18 @@ describe('TemplatesService', () => {
     });
 
     it('leaves a field alone when the template carries the same value', () => {
-      const diff: TemplateApplyDiff = createService().diff(fields({ course: 'A2' }), fields({ course: 'A2' }));
+      const diff: TemplateApplyDiff<'semester'> = createService().diff('semester', fields({ course: 'A2' }), fields({ course: 'A2' }));
 
       expect(diff).toEqual({ overwritten: [], cleared: [] });
     });
 
     it('compares `teachers` by contents, not by reference', () => {
       const service: TemplatesService = createService();
-      const same: TemplateApplyDiff = service.diff(
+      const same: TemplateApplyDiff<'semester'> = service.diff('semester', 
         fields({ teachers: ['Regina Raczyńska'] }),
         fields({ teachers: ['Regina Raczyńska'] }),
       );
-      const changed: TemplateApplyDiff = service.diff(
+      const changed: TemplateApplyDiff<'semester'> = service.diff('semester', 
         fields({ teachers: ['Regina Raczyńska', 'Marek Nowak'] }),
         fields({ teachers: ['Regina Raczyńska'] }),
       );
@@ -587,9 +665,324 @@ describe('TemplatesService', () => {
     });
 
     it('reports a boolean the template turns off as cleared', () => {
-      const diff: TemplateApplyDiff = createService().diff(fields(), fields({ isExamRecommendation: true }));
+      const diff: TemplateApplyDiff<'semester'> = createService().diff( 
+        'semester',
+        fields(),
+        fields({ isExamRecommendation: true })
+      );
 
       expect(diff.cleared).toEqual(['isExamRecommendation']);
+    });
+  });
+
+  describe('report kinds', () => {
+    const year = (overrides: Partial<YearTemplateFields> = {}): YearTemplateFields => ({
+      ...YEAR_TEMPLATE_DEFAULTS,
+      ...overrides,
+    });
+    const teddyEddie = (overrides: Partial<TeddyEddieTemplateFields> = {}): TeddyEddieTemplateFields => ({
+      ...TEDDY_EDDIE_TEMPLATE_DEFAULTS,
+      ...overrides,
+    });
+    const cambridge = (overrides: Partial<CambridgeTemplateFields> = {}): CambridgeTemplateFields => ({
+      ...CAMBRIDGE_TEMPLATE_DEFAULTS,
+      ...overrides,
+    });
+
+    const loadMixed = async (): Promise<TemplatesService> => {
+      gateway.list.and.resolveTo([
+        // Saved before templates had a kind: a semester one, under its bare name key.
+        { id: 'klasa 5', data: { name: 'Klasa 5', fields: { course: 'A1' } } },
+        { id: 'year|klasa 5', data: { kind: 'year', name: 'Klasa 5', fields: { allMaterialCompleted: true } } },
+        { id: 'teddyEddie|maluchy', data: { kind: 'teddyEddie', name: 'Maluchy', fields: { age: '5 lat' } } },
+        { id: 'cambridge|fce', data: { kind: 'cambridge', name: 'FCE', fields: { typeOfExam: 'FCE' } } },
+      ] satisfies StoredTemplate[]);
+
+      const service: TemplatesService = createService();
+      await service.load();
+
+      return service;
+    };
+
+    describe('the domain registry', () => {
+      it('names, for every kind, exactly the fields its defaults declare', () => {
+        (Object.keys(TEMPLATE_DOMAINS) as TemplateKind[]).forEach((kind: TemplateKind) => {
+          expect(Object.keys(TEMPLATE_DOMAINS[kind].defaults).sort())
+            .withContext(kind)
+            .toEqual([...TEMPLATE_DOMAINS[kind].fields].sort());
+        });
+      });
+
+      it('keeps the semester entry identical to the semester constants', () => {
+        expect(TEMPLATE_DOMAINS.semester.fields).toBe(TEMPLATE_DOMAIN);
+        expect(TEMPLATE_DOMAINS.semester.defaults).toBe(TEMPLATE_DOMAIN_DEFAULTS);
+      });
+    });
+
+    describe('templateId', () => {
+      it('keeps the bare name key for a semester template and prefixes the kind for the others', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.templateId('semester', ' Klasa  5 ')).toBe('klasa 5');
+        expect(service.templateId('year', ' Klasa  5 ')).toBe('year|klasa 5');
+        expect(service.templateId('teddyEddie', 'Maluchy')).toBe('teddyEddie|maluchy');
+        expect(service.templateId('cambridge', 'FCE')).toBe('cambridge|fce');
+      });
+    });
+
+    it('refuses `|` in a name, so a semester id can never equal a prefixed one', async () => {
+      const service: TemplatesService = createService();
+
+      expect(service.validateName('year|klasa 5')).toBe('name-invalid');
+      expect(await service.save({ kind: 'semester', name: 'year|klasa 5', fields: fields() })).toEqual({
+        ok: false,
+        failure: 'name-invalid',
+      });
+      expect(gateway.create).not.toHaveBeenCalled();
+    });
+
+    describe('reading', () => {
+      it('reads a document without `kind` as a semester template, with semester fields', async () => {
+        const service: TemplatesService = await loadMixed();
+        const semester = service.templatesOf('semester')();
+
+        expect(semester.map((template) => template.id)).toEqual(['klasa 5']);
+        expect(semester[0].kind).toBe('semester');
+        expect(semester[0].fields).toEqual(fields({ course: 'A1' }));
+      });
+
+      it('reads a document whose `kind` this app does not know as a semester template', async () => {
+        gateway.list.and.resolveTo([
+          { id: 'x', data: { kind: 'kindergarten', name: 'X', fields: {} } },
+        ] satisfies StoredTemplate[]);
+
+        const service: TemplatesService = createService();
+        await service.load();
+
+        expect(service.templates()[0].kind).toBe('semester');
+      });
+
+      it('normalizes each kind`s fields with that kind`s domain', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        expect(service.templatesOf('year')()[0].fields).toEqual(year({ allMaterialCompleted: true }));
+        expect(service.templatesOf('teddyEddie')()[0].fields).toEqual(teddyEddie({ age: '5 lat' }));
+        expect(service.templatesOf('cambridge')()[0].fields).toEqual(cambridge({ typeOfExam: 'FCE' }));
+      });
+
+      it('lists each kind under `templatesOf` and every kind under `templates`', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        expect(service.templates().length).toBe(4);
+        expect(
+          service
+            .templatesOf('year')()
+            .map((template) => template.id)
+        ).toEqual(['year|klasa 5']);
+        expect(
+          service
+            .templatesOf('teddyEddie')()
+            .map((template) => template.name)
+        ).toEqual(['Maluchy']);
+        expect(
+          service
+            .templatesOf('cambridge')()
+            .map((template) => template.name)
+        ).toEqual(['FCE']);
+      });
+
+      it('returns the same signal for a kind on every call', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.templatesOf('year')).toBe(service.templatesOf('year'));
+      });
+    });
+
+    describe('save', () => {
+      it('writes the kind and the prefixed id, and keeps the bare name key', async () => {
+        const service: TemplatesService = createService();
+
+        const result = await service.save({ kind: 'year', name: 'Klasa 5', fields: year({ course: 'A2' }) });
+
+        expect(gateway.create).toHaveBeenCalledWith(UID, 'year|klasa 5', {
+          schemaVersion: TEMPLATE_SCHEMA_VERSION,
+          kind: 'year',
+          name: 'Klasa 5',
+          nameKey: 'klasa 5',
+          fields: year({ course: 'A2' }),
+        });
+        expect(result).toEqual({
+          ok: true,
+          value: { id: 'year|klasa 5', kind: 'year', name: 'Klasa 5', fields: year({ course: 'A2' }), createdAt: null },
+        });
+        expect(service.templatesOf('year')().length).toBe(1);
+        expect(service.templatesOf('semester')()).toEqual([]);
+      });
+
+      it('allows a name another kind already uses', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        const result = await service.save({ kind: 'cambridge', name: 'Klasa 5', fields: cambridge() });
+
+        expect(result.ok).toBeTrue();
+        expect(gateway.create).toHaveBeenCalledWith(UID, 'cambridge|klasa 5', jasmine.anything());
+      });
+
+      it('refuses a name its own kind already uses', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        expect(await service.save({ kind: 'year', name: 'KLASA 5', fields: year() })).toEqual({
+          ok: false,
+          failure: 'name-taken',
+        });
+        expect(await service.save({ kind: 'semester', name: 'klasa 5', fields: fields() })).toEqual({
+          ok: false,
+          failure: 'name-taken',
+        });
+        expect(gateway.create).not.toHaveBeenCalled();
+      });
+
+      it('refuses a second template of one kind under the same name', async () => {
+        const service: TemplatesService = createService();
+
+        expect((await service.save({ kind: 'teddyEddie', name: 'Maluchy', fields: teddyEddie() })).ok).toBeTrue();
+        expect(await service.save({ kind: 'teddyEddie', name: ' maluchy ', fields: teddyEddie() })).toEqual({
+          ok: false,
+          failure: 'name-taken',
+        });
+      });
+
+      it('drops a key the kind`s domain does not know, a semester one included', async () => {
+        const service: TemplatesService = createService();
+
+        await service.save({
+          kind: 'teddyEddie',
+          name: 'Maluchy',
+          fields: { ...teddyEddie({ age: '5 lat' }), course: 'A1', studentName: 'Jan' } as TeddyEddieTemplateFields,
+        });
+
+        const written = gateway.create.calls.mostRecent().args[2] as { fields: Record<string, unknown> };
+
+        expect(written.fields).toEqual({ date: null, age: '5 lat' });
+      });
+    });
+
+    describe('update', () => {
+      it('updates a template of another kind in place under its prefixed id', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        const result = await service.update('year|klasa 5', { kind: 'year', name: 'Klasa 5', fields: year() });
+
+        expect(result.ok).toBeTrue();
+        expect(gateway.update).toHaveBeenCalledWith(UID, 'year|klasa 5', jasmine.objectContaining({ kind: 'year' }));
+        expect(gateway.rename).not.toHaveBeenCalled();
+      });
+
+      it('renames within the kind, onto the prefixed id of the new name', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        await service.update('cambridge|fce', { kind: 'cambridge', name: 'FCE 2027', fields: cambridge() });
+
+        expect(gateway.rename).toHaveBeenCalledWith(
+          UID,
+          'cambridge|fce',
+          'cambridge|fce 2027',
+          jasmine.objectContaining({ kind: 'cambridge', nameKey: 'fce 2027' })
+        );
+        expect(
+          service
+            .templatesOf('cambridge')()
+            .map((template) => template.id)
+        ).toEqual(['cambridge|fce 2027']);
+      });
+
+      it('allows a rename onto a name only another kind uses', async () => {
+        const service: TemplatesService = await loadMixed();
+
+        const result = await service.update('teddyEddie|maluchy', {
+          kind: 'teddyEddie',
+          name: 'Klasa 5',
+          fields: teddyEddie(),
+        });
+
+        expect(result.ok).toBeTrue();
+        expect(gateway.rename).toHaveBeenCalledWith(
+          UID,
+          'teddyEddie|maluchy',
+          'teddyEddie|klasa 5',
+          jasmine.anything()
+        );
+      });
+
+      it('refuses a rename onto a name its own kind uses', async () => {
+        const service: TemplatesService = await loadMixed();
+        await service.save({ kind: 'year', name: 'Klasa 6', fields: year() });
+
+        expect(await service.update('year|klasa 6', { kind: 'year', name: 'klasa 5', fields: year() })).toEqual({
+          ok: false,
+          failure: 'name-taken',
+        });
+        expect(gateway.rename).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('isEmpty', () => {
+      it('is true for each kind`s defaults', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.isEmpty('year', year())).toBeTrue();
+        expect(service.isEmpty('teddyEddie', teddyEddie())).toBeTrue();
+        expect(service.isEmpty('cambridge', cambridge())).toBeTrue();
+      });
+
+      it('is false as soon as one field of the kind differs from its default', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.isEmpty('year', year({ halfMaterialCompleted: true }))).toBeFalse();
+        expect(service.isEmpty('year', year({ ownEducationMaterial: '2' }))).toBeFalse();
+        expect(service.isEmpty('teddyEddie', teddyEddie({ age: '4 lata' }))).toBeFalse();
+        expect(service.isEmpty('teddyEddie', teddyEddie({ date: '2026-06-12' }))).toBeFalse();
+        expect(service.isEmpty('cambridge', cambridge({ typeOfExam: 'KET' }))).toBeFalse();
+        expect(service.isEmpty('cambridge', cambridge({ teachers: ['Regina Raczyńska'] }))).toBeFalse();
+      });
+    });
+
+    describe('diff', () => {
+      it('compares the year-end fields, the material checkboxes included', () => {
+        const diff: TemplateApplyDiff<'year'> = createService().diff( 
+          'year',
+          year({ course: 'A2', allMaterialCompleted: false, halfMaterialCompleted: true }),
+          year({ course: 'B1', allMaterialCompleted: true })
+        );
+
+        expect(diff).toEqual({ overwritten: ['course'], cleared: ['allMaterialCompleted'] });
+      });
+
+      it('lists a changed Teddy Eddie age as overwritten and an equal one not at all', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.diff( 'teddyEddie', teddyEddie({ age: '4 lata' }), teddyEddie({ age: '5 lat' }))).toEqual({
+          overwritten: ['age'],
+          cleared: [],
+        });
+        expect(service.diff( 'teddyEddie', teddyEddie({ age: '5 lat' }), teddyEddie({ age: '5 lat' }))).toEqual({
+          overwritten: [],
+          cleared: [],
+        });
+      });
+
+      it('lists a Cambridge exam type the template changes or clears', () => {
+        const service: TemplatesService = createService();
+
+        expect(service.diff( 'cambridge', cambridge({ typeOfExam: 'KET' }), cambridge({ typeOfExam: 'FCE' }))).toEqual({
+          overwritten: ['typeOfExam'],
+          cleared: [],
+        });
+        expect(service.diff( 'cambridge', cambridge(), cambridge({ typeOfExam: 'FCE', signature: 'X' }))).toEqual({
+          overwritten: [],
+          cleared: ['signature', 'typeOfExam'],
+        });
+      });
     });
   });
 });

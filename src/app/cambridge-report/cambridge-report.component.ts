@@ -50,6 +50,10 @@ import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../templates/confirm-dialog/confirm-dialog.component';
+import { CambridgeTemplateFields } from '../model/report-template.interface';
+import { CAMBRIDGE_TEMPLATE_DEFAULTS } from '../templates/template-domain';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -159,6 +163,7 @@ const toNativeDate = (value: unknown): Date | null => {
     ReportSectionComponent,
     ReportContextComponent,
     StudentPickerComponent,
+    TemplatePanelComponent,
   ],
 })
 export class CambridgeReportComponent implements OnInit {
@@ -210,9 +215,22 @@ export class CambridgeReportComponent implements OnInit {
    */
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
 
+  private readonly domainFields: WritableSignal<CambridgeTemplateFields> = signal<CambridgeTemplateFields>({
+    ...CAMBRIDGE_TEMPLATE_DEFAULTS,
+  });
+
   /**
-   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
-   * `studentName` is empty, closed after a pick that fills it (`applyStudentIdentity`).
+   * What `app-template-panel` reads as `currentFields` — the left-hand side of the FR-011 diff, kept
+   * current from `form.valueChanges`. A signal because `currentFields` is a signal input.
+   */
+  public readonly templateFields: Signal<CambridgeTemplateFields> = this.domainFields.asReadonly();
+
+  /** The template the report follows, as the panel names it; shown in the collapsed context line. */
+  protected readonly appliedTemplateName: WritableSignal<string> = signal('');
+
+  /**
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open on a
+   * blank form and after a pick too (owner's decision 2026-12-14); only the toggle closes it.
    */
   public readonly identityOpen: WritableSignal<boolean> = signal(true);
 
@@ -314,11 +332,13 @@ export class CambridgeReportComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.createForm();
     this.identityFields.set(this.collectStudentIdentity());
+    this.domainFields.set(this.collectTemplateFields());
     this.formValue.set(this.form.value);
     this.identityOpen.set(this.studentNameMissing());
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
+      this.domainFields.set(this.collectTemplateFields());
       this.formValue.set(this.form.value);
     });
 
@@ -373,10 +393,40 @@ export class CambridgeReportComponent implements OnInit {
 
     this.form.controls['studentName'].setValue(identity.studentName);
     this.form.controls['class'].setValue(nextClass);
+  }
 
-    // A pick that fills the name has nothing left to edit by hand.
-    if (!this.studentNameMissing()) {
-      this.identityOpen.set(false);
+  /** Reads the Cambridge template domain out of `form` (FR-021); no identity or test is read. */
+  public collectTemplateFields(): CambridgeTemplateFields {
+    const value = this.form.getRawValue();
+
+    return {
+      date: toCalendarDate(value.date),
+      course: (value.course as string | null) ?? null,
+      teachers: (value.teachers as string[] | null) ?? null,
+      signature: (value.signature as string | null) ?? null,
+      typeOfExam: (value.typeOfExam as string | null) ?? null,
+    };
+  }
+
+  /**
+   * Writes a template payload into `form` (FR-021): the four plain fields first, then the exam type.
+   *
+   * An exam type equal to the form's touches no row. A different one starts the tests over exactly as
+   * a chip click does (every skill array cleared, one test per skill of the new type, none for no
+   * type), but without the chips' own dialog: the panel's confirmation has already listed a filled
+   * exam type that changes, so a second question would ask the same thing twice. Writing
+   * `typeOfExam` moves the chips (`examTypeChoice`) through its subscription.
+   */
+  public applyTemplateFields(fields: CambridgeTemplateFields): void {
+    this.form.patchValue({
+      date: toControlDate(fields.date),
+      course: fields.course,
+      teachers: fields.teachers,
+      signature: fields.signature,
+    });
+
+    if (fields.typeOfExam !== ((this.form.controls['typeOfExam'].value as string | null) ?? null)) {
+      this.reseedExamType(fields.typeOfExam);
     }
   }
 
@@ -441,12 +491,20 @@ export class CambridgeReportComponent implements OnInit {
    * the unsaved-report prompt reads `dirty`.
    */
   private startExamTypeOver(typeOfExam: string | null): void {
+    this.reseedExamType(typeOfExam);
+
+    this.form.markAsDirty();
+  }
+
+  /**
+   * The start-over itself, shared by the chips and a template apply. Not marked dirty here: a template
+   * inserted by one click does not count as typing for the unsaved-report prompt.
+   */
+  private reseedExamType(typeOfExam: string | null): void {
     this.form.controls['typeOfExam'].setValue(typeOfExam);
 
     ALL_EXAM_ARRAYS.forEach((arrayName: string) => (this.form.get(arrayName) as FormArray).clear());
     examSkillsFor(typeOfExam).forEach((skill: ExamSkill) => this.addNextExamTerm(skill.arrayName));
-
-    this.form.markAsDirty();
   }
 
   get comments(): FormArray {

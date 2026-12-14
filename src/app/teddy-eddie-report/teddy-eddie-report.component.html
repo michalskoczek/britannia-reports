@@ -5,14 +5,16 @@
   -->
   <form [formGroup]="form">
     <!--
-      Who the report is about. The picker writes `studentName` only (FR-024); the full name itself is
-      edited in "Basic information". This form has no template panel (S-14) and no period.
+      Who the report is about, and which boilerplate to pull in. The picker writes `studentName` only
+      (FR-024); the full name itself is edited in "Basic information". The template panel writes the
+      date and the age only (FR-021). This form has no period.
     -->
     @let context = contextSummary();
     <app-report-context
       class="form-section"
       [studentName]="context.studentName"
       [classLabel]="context.age"
+      [templateName]="appliedTemplateName()"
       [form]="form"
     >
       <div class="context-strip">
@@ -21,6 +23,14 @@
           [currentIdentity]="studentIdentity()"
           (apply)="applyStudentIdentity($event)"
         ></app-student-picker>
+
+        <app-template-panel
+          class="context-column context-column--template"
+          [kind]="'teddyEddie'"
+          [currentFields]="templateFields()"
+          (apply)="applyTemplateFields($event)"
+          (appliedName)="appliedTemplateName.set($event)"
+        ></app-template-panel>
       </div>
     </app-report-context>
 

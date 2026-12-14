@@ -1,12 +1,33 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ReportTemplate, ReportTemplateDraft, ReportTemplateFields } from '../../model/report-template.interface';
+import {
+  ReportTemplate as AnyTemplate,
+  ReportTemplateDraft,
+  ReportTemplateDraftOf,
+  ReportTemplateFields,
+  ReportTemplateOf,
+} from '../../model/report-template.interface';
+import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../../shared/report-material-choice';
 import { ReportType } from '../../shared/enum/report-type.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
-import { PER_STUDENT_FIELDS, STUDENT_IDENTITY_FIELDS, TEMPLATE_DOMAIN, TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
+import {
+  CAMBRIDGE_TEMPLATE_DEFAULTS,
+  CAMBRIDGE_TEMPLATE_DOMAIN,
+  PER_STUDENT_FIELDS,
+  STUDENT_IDENTITY_FIELDS,
+  TEDDY_EDDIE_TEMPLATE_DEFAULTS,
+  TEDDY_EDDIE_TEMPLATE_DOMAIN,
+  TEMPLATE_DOMAIN,
+  TEMPLATE_DOMAIN_DEFAULTS,
+  YEAR_TEMPLATE_DEFAULTS,
+  YEAR_TEMPLATE_DOMAIN,
+} from '../template-domain';
 import { TemplatesResult, TemplatesService } from '../templates.service';
 import { TemplateEditorComponent } from './template-editor.component';
+
+type ReportTemplate = ReportTemplateOf<'semester'>;
+type SemesterDraft = ReportTemplateDraftOf<'semester'>;
 
 describe('TemplateEditorComponent', () => {
   const fields = (overrides: Partial<ReportTemplateFields> = {}): ReportTemplateFields => ({
@@ -22,6 +43,7 @@ describe('TemplateEditorComponent', () => {
 
   const template = (overrides: Partial<ReportTemplateFields> = {}, name = 'Klasa 5'): ReportTemplate => ({
     id: name.toLowerCase(),
+    kind: 'semester',
     name,
     fields: fields(overrides),
     createdAt: null,
@@ -38,11 +60,11 @@ describe('TemplateEditorComponent', () => {
   const card = (value: string): HTMLInputElement =>
     element().querySelector(`app-choice-cards input[value="${value}"]`)!;
 
-  const render = async (source: ReportTemplate): Promise<void> => {
+  const render = async (source: AnyTemplate): Promise<void> => {
     fixture = TestBed.createComponent(TemplateEditorComponent);
     component = fixture.componentInstance;
     savedEvents = [];
-    component.saved.subscribe((saved: ReportTemplate) => savedEvents.push(saved));
+    component.saved.subscribe((saved: AnyTemplate) => savedEvents.push(saved as ReportTemplate));
     fixture.componentRef.setInput('template', source);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -55,7 +77,7 @@ describe('TemplateEditorComponent', () => {
     fixture.detectChanges();
   };
 
-  const save = async (): Promise<ReportTemplateDraft> => {
+  const save = async (): Promise<SemesterDraft> => {
     element().querySelector('form')!.dispatchEvent(new Event('submit'));
     await settle();
 
@@ -67,9 +89,9 @@ describe('TemplateEditorComponent', () => {
       update: jasmine
         .createSpy('update')
         .and.callFake(
-          async (id: string, draft: ReportTemplateDraft): Promise<TemplatesResult<ReportTemplate>> => ({
+          async (id: string, draft: ReportTemplateDraft): Promise<TemplatesResult<AnyTemplate>> => ({
             ok: true,
-            value: { id: draft.name.toLowerCase(), name: draft.name, fields: draft.fields, createdAt: null },
+            value: { id: draft.name.toLowerCase(), ...draft, createdAt: null } as AnyTemplate,
           }),
         ),
     };
@@ -156,11 +178,11 @@ describe('TemplateEditorComponent', () => {
 
     component.form.controls.realizedMaterial.setValue('Unit 6');
     await settle();
-    const draft: ReportTemplateDraft = await save();
+    const draft: SemesterDraft = await save();
 
     expect(service.update).toHaveBeenCalledTimes(1);
     expect(service.update.calls.mostRecent().args[0]).toBe('klasa 5');
-    expect(draft).toEqual({ name: 'Klasa 5', fields: fields({ realizedMaterial: 'Unit 6' }) });
+    expect(draft).toEqual({ kind: 'semester', name: 'Klasa 5', fields: fields({ realizedMaterial: 'Unit 6' }) });
     expect(Object.keys(draft.fields).sort()).toEqual([...TEMPLATE_DOMAIN].sort());
 
     for (const field of [...STUDENT_IDENTITY_FIELDS, ...PER_STUDENT_FIELDS]) {
@@ -305,5 +327,150 @@ describe('TemplateEditorComponent', () => {
     expect(component.form.getRawValue().course).toBe('Cambridge');
     expect(component.form.getRawValue().name).toBe('Grupa B');
     expect(component.form.dirty).toBeFalse();
+  });
+
+  describe('a year-end template', () => {
+    const yearTemplate = (overrides: Partial<AnyTemplate['fields']> = {}): AnyTemplate => ({
+      id: 'year|klasa 6',
+      kind: 'year',
+      name: 'Klasa 6',
+      fields: {
+        ...YEAR_TEMPLATE_DEFAULTS,
+        date: '2026-06-20',
+        course: 'Angielski ogólny',
+        teachers: ['Anna Nowak'],
+        signature: 'Anna Nowak',
+        ...overrides,
+      } as typeof YEAR_TEMPLATE_DEFAULTS,
+      createdAt: null,
+    });
+
+    it('shows the book and material cards, without the period or the exam checkbox', async () => {
+      await render(yearTemplate({ halfMaterialCompleted: true }));
+
+      expect(element().querySelector('app-segment')).toBeNull();
+      expect(element().querySelector('mat-checkbox')).toBeNull();
+      expect(card('list')).not.toBeNull();
+      expect(card(MATERIAL_ALL).checked).toBeTrue();
+      expect(element().querySelector('app-textarea[formcontrolname="realizedMaterial"]')).toBeNull();
+      expect(component.form.dirty).toBeFalse();
+    });
+
+    it('shows the material text only with the own-text card, as the year-end form does', async () => {
+      await render(yearTemplate({ realizedMaterial: 'Unit 1-5' }));
+
+      expect(card(MATERIAL_OWN_TEXT).checked).toBeTrue();
+      expect(element().querySelector('app-textarea[formcontrolname="realizedMaterial"]')).not.toBeNull();
+    });
+
+    it('writes a material card into the two flags as the year-end form does, and saves its own domain', async () => {
+      await render(yearTemplate());
+
+      card(MATERIAL_FIRST_HALF).click();
+      await settle();
+
+      expect(component.form.dirty).toBeTrue();
+
+      const draft = (await save()) as unknown as ReportTemplateDraftOf<'year'>;
+
+      expect(service.update.calls.mostRecent().args[0]).toBe('year|klasa 6');
+      expect(draft.kind).toBe('year');
+      expect(draft.fields.allMaterialCompleted).toBeTrue();
+      expect(draft.fields.halfMaterialCompleted).toBeFalse();
+      expect(Object.keys(draft.fields).sort()).toEqual([...YEAR_TEMPLATE_DOMAIN].sort());
+    });
+
+    it('marks the form pristine again when the material card goes back', async () => {
+      await render(yearTemplate({ halfMaterialCompleted: true }));
+
+      card(MATERIAL_FIRST_HALF).click();
+      await settle();
+      card(MATERIAL_ALL).click();
+      await settle();
+
+      expect(component.form.dirty).toBeFalse();
+    });
+  });
+
+  describe('a Teddy Eddie template', () => {
+    const teddyTemplate: AnyTemplate = {
+      id: 'teddyEddie|maluchy',
+      kind: 'teddyEddie',
+      name: 'Maluchy',
+      fields: { ...TEDDY_EDDIE_TEMPLATE_DEFAULTS, date: '2026-06-20', age: '5 lat' },
+      createdAt: null,
+    };
+
+    it('shows only the date and the age', async () => {
+      await render(teddyTemplate);
+
+      expect(component.form.getRawValue().age).toBe('5 lat');
+      expect(element().querySelector('app-select[formcontrolname="age"]')).not.toBeNull();
+      expect(element().querySelector('[formcontrolname="course"]')).toBeNull();
+      expect(element().querySelector('[formcontrolname="teachers"]')).toBeNull();
+      expect(element().querySelector('[formcontrolname="signature"]')).toBeNull();
+      expect(element().querySelector('app-choice-cards')).toBeNull();
+      expect(component.form.dirty).toBeFalse();
+    });
+
+    it('saves the date and the age only', async () => {
+      await render(teddyTemplate);
+
+      component.form.controls.age.setValue('6 lat');
+      await settle();
+      const draft = (await save()) as unknown as ReportTemplateDraftOf<'teddyEddie'>;
+
+      expect(draft).toEqual({ kind: 'teddyEddie', name: 'Maluchy', fields: { date: '2026-06-20', age: '6 lat' } });
+      expect(Object.keys(draft.fields).sort()).toEqual([...TEDDY_EDDIE_TEMPLATE_DOMAIN].sort());
+    });
+  });
+
+  describe('a Cambridge template', () => {
+    const cambridgeTemplate: AnyTemplate = {
+      id: 'cambridge|klasa 7',
+      kind: 'cambridge',
+      name: 'Klasa 7',
+      fields: { ...CAMBRIDGE_TEMPLATE_DEFAULTS, course: 'Angielski ogólny', typeOfExam: 'Cambridge A2 Key for Schools' },
+      createdAt: null,
+    };
+
+    it('shows the exam type as chips, without book cards', async () => {
+      await render(cambridgeTemplate);
+
+      expect(element().querySelector('app-chips[formcontrolname="typeOfExam"]')).not.toBeNull();
+      expect(element().querySelector('app-choice-cards')).toBeNull();
+      expect(element().querySelector('app-segment')).toBeNull();
+      expect(component.form.dirty).toBeFalse();
+    });
+
+    it('saves its own domain, the exam type included', async () => {
+      await render(cambridgeTemplate);
+
+      component.form.controls.typeOfExam.setValue('Cambridge B1 Preliminary for Schools');
+      await settle();
+      const draft = (await save()) as unknown as ReportTemplateDraftOf<'cambridge'>;
+
+      expect(draft.kind).toBe('cambridge');
+      expect(draft.fields.typeOfExam).toBe('Cambridge B1 Preliminary for Schools');
+      expect(Object.keys(draft.fields).sort()).toEqual([...CAMBRIDGE_TEMPLATE_DOMAIN].sort());
+    });
+  });
+
+  it('switches its controls when the next template is of another kind', async () => {
+    await render(template());
+
+    fixture.componentRef.setInput('template', {
+      id: 'teddyEddie|maluchy',
+      kind: 'teddyEddie',
+      name: 'Maluchy',
+      fields: { ...TEDDY_EDDIE_TEMPLATE_DEFAULTS, age: '4 lata' },
+      createdAt: null,
+    } satisfies AnyTemplate);
+    await settle();
+
+    expect(element().querySelector('app-select[formcontrolname="age"]')).not.toBeNull();
+    expect(element().querySelector('app-segment')).toBeNull();
+    expect(component.form.dirty).toBeFalse();
+    expect(component.changed()).toBeFalse();
   });
 });

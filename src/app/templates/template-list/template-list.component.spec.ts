@@ -7,28 +7,36 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { ReportTemplate } from '../../model/report-template.interface';
+import { ReportTemplate as AnyTemplate, ReportTemplateOf } from '../../model/report-template.interface';
+
+type ReportTemplate = ReportTemplateOf<'semester'>;
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
 import { ReportFormSource, UnsavedReportService } from '../../shell/unsaved-report.service';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TemplateEditorComponent } from '../template-editor/template-editor.component';
 import { TemplateNameDialogComponent, TemplateNameDialogData } from '../template-name-dialog/template-name-dialog.component';
-import { TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
+import {
+  CAMBRIDGE_TEMPLATE_DEFAULTS,
+  TEDDY_EDDIE_TEMPLATE_DEFAULTS,
+  TEMPLATE_DOMAIN_DEFAULTS,
+  YEAR_TEMPLATE_DEFAULTS,
+} from '../template-domain';
 import { TemplatesResult, TemplatesService } from '../templates.service';
 import { TemplateListComponent, UNSAVED_TEMPLATE_COPY } from './template-list.component';
 
 describe('TemplateListComponent', () => {
   const template = (id: string, name = `Template ${id}`, course: string | null = null): ReportTemplate => ({
     id,
+    kind: 'semester',
     name,
     fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course },
     createdAt: null,
   });
 
-  let templates: WritableSignal<readonly ReportTemplate[]>;
+  let templates: WritableSignal<readonly AnyTemplate[]>;
   let service: {
-    templates: typeof templates;
+    templates: WritableSignal<readonly AnyTemplate[]>;
     hasFreshTemplates: jasmine.Spy;
     load: jasmine.Spy;
     remove: jasmine.Spy;
@@ -77,7 +85,7 @@ describe('TemplateListComponent', () => {
   };
 
   beforeEach(() => {
-    templates = signal<readonly ReportTemplate[]>([
+    templates = signal<readonly AnyTemplate[]>([
       template('a', 'Klasa 5 semestr', 'Angielski ogólny'),
       template('b', 'Zajęcia łączone'),
     ]);
@@ -86,7 +94,7 @@ describe('TemplateListComponent', () => {
       hasFreshTemplates: jasmine.createSpy('hasFreshTemplates').and.returnValue(false),
       load: jasmine.createSpy('load').and.callFake(async () => ({ ok: true, value: templates() })),
       remove: jasmine.createSpy('remove').and.callFake(async (id: string) => {
-        templates.set(templates().filter((item: ReportTemplate) => item.id !== id));
+        templates.set(templates().filter((item: AnyTemplate) => item.id !== id));
 
         return { ok: true, value: undefined };
       }),
@@ -138,7 +146,7 @@ describe('TemplateListComponent', () => {
   });
 
   it('says it is loading until the list arrives', async () => {
-    let finish!: (result: TemplatesResult<readonly ReportTemplate[]>) => void;
+    let finish!: (result: TemplatesResult<readonly AnyTemplate[]>) => void;
     service.load.and.returnValue(new Promise((resolve) => (finish = resolve)));
 
     fixture = TestBed.createComponent(TemplateListComponent);
@@ -154,7 +162,7 @@ describe('TemplateListComponent', () => {
     expect(names().length).toBe(2);
   });
 
-  it('points to the semester report when there are no templates', async () => {
+  it('says where to save the first template when there are none', async () => {
     templates.set([]);
 
     await render();
@@ -197,6 +205,149 @@ describe('TemplateListComponent', () => {
 
       expect(names()).toEqual([]);
       expect(text()).toContain('templates.noMatches');
+    });
+  });
+
+  describe('report kinds', () => {
+    const yearTemplate: AnyTemplate = {
+      id: 'year|klasa 6',
+      kind: 'year',
+      name: 'Klasa 6 całoroczny',
+      fields: { ...YEAR_TEMPLATE_DEFAULTS, course: 'Konwersacje', date: '2026-06-20' },
+      createdAt: null,
+    };
+    const teddyTemplate: AnyTemplate = {
+      id: 'teddyEddie|maluchy',
+      kind: 'teddyEddie',
+      name: 'Maluchy',
+      fields: { ...TEDDY_EDDIE_TEMPLATE_DEFAULTS, age: '5 lat' },
+      createdAt: null,
+    };
+    const cambridgeTemplate: AnyTemplate = {
+      id: 'cambridge|klasa 7',
+      kind: 'cambridge',
+      name: 'Klasa 7 egzamin',
+      fields: { ...CAMBRIDGE_TEMPLATE_DEFAULTS, course: 'Angielski ogólny' },
+      createdAt: null,
+    };
+
+    const chip = (kind: string): HTMLInputElement => element().querySelector(`.kind-filter input[value="${kind}"]`)!;
+    const chooseKind = async (kind: string): Promise<void> => {
+      chip(kind).click();
+      await settle();
+    };
+    const cardText = (name: string): string =>
+      items()
+        .find((item: HTMLButtonElement) => item.querySelector('.name')?.textContent?.trim() === name)!
+        .querySelector('.details')!.textContent!;
+
+    beforeEach(() => {
+      templates.set([...templates(), yearTemplate, teddyTemplate, cambridgeTemplate]);
+    });
+
+    it('lists every kind, each card labelled with its type', async () => {
+      await render();
+
+      expect(names().length).toBe(5);
+      expect(element().querySelector('.count')?.textContent?.trim()).toBe('5');
+      expect(cardText('Klasa 5 semestr')).toContain('templates.kinds.semester');
+      expect(cardText('Klasa 6 całoroczny')).toContain('templates.kinds.year');
+      expect(cardText('Maluchy')).toContain('templates.kinds.teddyEddie');
+      expect(cardText('Klasa 7 egzamin')).toContain('templates.kinds.cambridge');
+    });
+
+    it("shows each kind's details: period and course, course, age", async () => {
+      await render();
+
+      expect(cardText('Klasa 5 semestr')).toContain('firstTrimesterReport');
+      expect(cardText('Klasa 5 semestr')).toContain('Angielski ogólny');
+      expect(cardText('Klasa 6 całoroczny')).toContain('Konwersacje');
+      expect(cardText('Klasa 6 całoroczny')).toContain(new Date(2026, 5, 20).toLocaleDateString('pl-PL'));
+      expect(cardText('Klasa 6 całoroczny')).not.toContain('firstTrimesterReport');
+      expect(cardText('Maluchy')).toContain('5 lat');
+    });
+
+    it('offers "all" and the four kinds as chips, "all" chosen', async () => {
+      await render();
+
+      const values: string[] = Array.from<HTMLInputElement>(element().querySelectorAll('.kind-filter input')).map(
+        (input: HTMLInputElement) => input.value,
+      );
+
+      expect(values).toEqual(['all', 'semester', 'year', 'cambridge', 'teddyEddie']);
+      expect(chip('all').checked).toBeTrue();
+    });
+
+    it('narrows the list to the chosen kind, together with the search', async () => {
+      await render();
+
+      await chooseKind('year');
+      expect(names()).toEqual(['Klasa 6 całoroczny']);
+
+      await chooseKind('all');
+      await searchFor('klasa');
+      expect(names()).toEqual(['Klasa 5 semestr', 'Klasa 6 całoroczny', 'Klasa 7 egzamin']);
+
+      await chooseKind('cambridge');
+      expect(names()).toEqual(['Klasa 7 egzamin']);
+
+      await searchFor('maluchy');
+      expect(names()).toEqual([]);
+      expect(text()).toContain('templates.noMatches');
+    });
+
+    it('says when there is no template of the chosen kind yet', async () => {
+      templates.set(templates().filter((item: AnyTemplate) => item.kind !== 'teddyEddie'));
+      await render();
+
+      await chooseKind('teddyEddie');
+
+      expect(names()).toEqual([]);
+      expect(text()).toContain('templates.noneOfKind');
+    });
+
+    it('opens a template of another kind in the editor', async () => {
+      await render();
+
+      items()
+        .find((item: HTMLButtonElement) => item.textContent?.includes('Maluchy'))!
+        .click();
+      await settle();
+
+      expect(editorTitle()).toBe('Maluchy');
+      expect(element().querySelector('app-template-editor app-select[formcontrolname="age"]')).not.toBeNull();
+    });
+
+    it('duplicates a template with its kind', async () => {
+      service.save.and.resolveTo({ ok: true, value: { ...yearTemplate, id: 'year|kopia', name: 'Kopia' } });
+      await render();
+      items()
+        .find((item: HTMLButtonElement) => item.textContent?.includes('Klasa 6 całoroczny'))!
+        .click();
+      await settle();
+
+      button('app-template-editor .duplicate').click();
+      await settle();
+      const data = dialog.open.calls.mostRecent().args[1].data as TemplateNameDialogData;
+      expect(data.leadKey).toBe('templates.saveDialog.lead.year');
+      await data.save('Kopia');
+
+      expect(service.save).toHaveBeenCalledOnceWith({ kind: 'year', name: 'Kopia', fields: yearTemplate.fields });
+    });
+
+    it('hands a template to the report of its kind', async () => {
+      await render();
+      items()
+        .find((item: HTMLButtonElement) => item.textContent?.includes('Klasa 7 egzamin'))!
+        .click();
+      await settle();
+
+      button('app-template-editor .use button').click();
+      await settle();
+
+      const handoff: ReportTemplateHandoffService = TestBed.inject(ReportTemplateHandoffService);
+      expect(handoff.templateId()).toBe('cambridge|klasa 7');
+      expect(handoff.kind()).toBe('cambridge');
     });
   });
 
@@ -397,11 +548,13 @@ describe('TemplateListComponent', () => {
       const data: TemplateNameDialogData = nameDialog();
       expect(data.initialName).toBe('Klasa 5 semestr (kopia)');
       expect(data.titleKey).toBe('templates.duplicateDialog.title');
+      expect(data.leadKey).toBe('templates.saveDialog.lead.semester');
 
       expect(await data.save('Klasa 5 (wieczór)')).toBeNull();
       await settle();
 
       expect(service.save).toHaveBeenCalledOnceWith({
+        kind: 'semester',
         name: 'Klasa 5 (wieczór)',
         fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course: 'Angielski ogólny' },
       });
@@ -452,6 +605,7 @@ describe('TemplateListComponent', () => {
 
       expect(router.navigateByUrl).toHaveBeenCalledOnceWith('/');
       expect(TestBed.inject(ReportTemplateHandoffService).templateId()).toBe('a');
+      expect(TestBed.inject(ReportTemplateHandoffService).kind()).toBe('semester');
     });
 
     it('leaves nothing waiting when the teacher stays on the page', async () => {

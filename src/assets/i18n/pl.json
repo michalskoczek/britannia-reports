@@ -297,8 +297,8 @@
   },
   "templates": {
     "listTitle": "Moje szablony",
-    "listLead": "Pola wspólne dla całej klasy, które wypełnisz jednym kliknięciem przy kolejnym raporcie. Nowy szablon zapiszesz w raporcie semestralnym.",
-    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w raporcie semestralnym przyciskiem „Zapisz jako szablon”, a potem zmienisz go tutaj.",
+    "listLead": "Pola wspólne dla całej klasy, które wypełnisz jednym kliknięciem przy kolejnym raporcie. Nowy szablon zapiszesz w raporcie, z którego ma korzystać.",
+    "listEmpty": "Nie masz jeszcze żadnych szablonów. Pierwszy zapiszesz w dowolnym raporcie przyciskiem „Zapisz jako szablon”, a potem zmienisz go tutaj.",
     "sectionTitle": "Szablon",
     "nameLabel": "Nazwa szablonu",
     "namePlaceholder": "np. Klasa 5 semestr",
@@ -322,7 +322,11 @@
       "course": "Kurs",
       "realizedMaterial": "Zrealizowany materiał",
       "signature": "Podpis",
-      "isExamRecommendation": "Sekcja rekomendacji egzaminacyjnej"
+      "isExamRecommendation": "Sekcja rekomendacji egzaminacyjnej",
+      "allMaterialCompleted": "Zrealizowany materiał: pierwsza połowa",
+      "halfMaterialCompleted": "Zrealizowany materiał: cały",
+      "age": "Wiek grupy (obie ścieżki zaczną się od nowa)",
+      "typeOfExam": "Typ egzaminu (testy zaczną się od nowa)"
     },
     "confirmApply": {
       "title": "Zastosować ten szablon?",
@@ -339,7 +343,7 @@
     "errors": {
       "nameRequired": "Wpisz nazwę szablonu.",
       "nameTooLong": "Nazwa może mieć najwyżej 60 znaków.",
-      "nameInvalid": "Nazwa nie może zawierać znaku „/” ani zaczynać się od „__”.",
+      "nameInvalid": "Nazwa nie może zawierać znaków „/” ani „|” ani zaczynać się od „__”.",
       "nameTaken": "Masz już szablon o tej nazwie. Nazwy porównujemy bez rozróżniania wielkości liter i nadmiarowych spacji.",
       "notFound": "Ten szablon już nie istnieje. Mógł zostać usunięty w innym oknie.",
       "notSignedIn": "Twoja sesja wygasła. Zaloguj się ponownie.",
@@ -349,10 +353,20 @@
     },
     "selectLabel": "Szablon",
     "selectPlaceholder": "Wybierz szablon",
-    "fills": "Wypełnia: datę, kurs, podręcznik, lektorów, materiał i podpis",
+    "fills": {
+      "semester": "Wypełnia: datę, kurs, podręcznik, lektorów, materiał i podpis",
+      "year": "Wypełnia: datę, kurs, podręcznik, lektorów, materiał i podpis",
+      "teddyEddie": "Wypełnia: datę i wiek grupy",
+      "cambridge": "Wypełnia: datę, kurs, lektorów, typ egzaminu i podpis"
+    },
     "saveDialog": {
       "title": "Zapisz jako szablon",
-      "lead": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał, podpis i typ raportu. Nigdy nie zawiera imienia ani ocen ucznia.",
+      "lead": {
+        "semester": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał, podpis i typ raportu. Nigdy nie zawiera imienia ani ocen ucznia.",
+        "year": "Szablon zapamięta datę, kurs, podręcznik, lektorów, zrealizowany materiał i podpis. Nigdy nie zawiera imienia ani ocen ucznia.",
+        "teddyEddie": "Szablon zapamięta datę i wiek grupy. Nigdy nie zawiera imienia ucznia ani jego ścieżek.",
+        "cambridge": "Szablon zapamięta datę, kurs, lektorów, typ egzaminu i podpis. Nigdy nie zawiera imienia ani wyników ucznia."
+      },
       "save": "Zapisz"
     },
     "duplicateDialog": {
@@ -363,6 +377,15 @@
     "count": "Liczba szablonów: {{count}}",
     "search": "Szukaj szablonu",
     "noMatches": "Żaden szablon nie pasuje do wyszukiwania.",
+    "kindFilter": "Typ raportu",
+    "noneOfKind": "Nie masz jeszcze szablonów typu „{{kind}}”. Zapiszesz je w tym raporcie przyciskiem „Zapisz jako szablon”.",
+    "kinds": {
+      "all": "Wszystkie",
+      "semester": "Semestralny",
+      "year": "Całoroczny",
+      "cambridge": "Cambridge",
+      "teddyEddie": "Teddy Eddie"
+    },
     "unsavedTag": "Niezapisane zmiany",
     "editor": {
       "back": "Wróć do listy szablonów",

@@ -100,13 +100,9 @@ test('Risk #1: a teacher who fills the semester report for a roster student rece
   // The picker writing the identity into the report is the state that says both
   // the Firestore write and the apply landed — and it is asserted against the
   // unique name, so a student left over from an earlier run cannot satisfy it.
-  // A pick that leaves nothing missing folds the identity fields away, so they are
-  // opened the way a teacher would check them: "Edytuj dane ucznia". The fold is
-  // waited for first: on the blank form the fields start open, and a click before
-  // the pick lands would close them instead.
+  // The identity fields start open and stay open after a pick (owner's decision
+  // 2026-12-14), so the written name is checked where the teacher sees it.
   const editIdentity = page.getByRole('button', { name: 'Edytuj dane ucznia' });
-  await expect(editIdentity).toHaveAttribute('aria-expanded', 'false');
-  await editIdentity.click();
   await expect(editIdentity).toHaveAttribute('aria-expanded', 'true');
   await expect(page.getByRole('textbox', { name: 'Imię i nazwisko ucznia' })).toHaveValue(student.studentName);
   // `expect.poll`, not a bare `expect`: this is the one assertion that leaves

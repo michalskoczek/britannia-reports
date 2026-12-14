@@ -283,6 +283,79 @@ describe('reportTemplates — the owning teacher', () => {
   });
 });
 
+/**
+ * Since S-14 the year-end, Teddy Eddie and Cambridge templates live under
+ * `<kind>|<nameKey>` (`TemplatesService.templateId`) and carry a top-level
+ * `kind`. The rules read neither the id nor the shape, so these scenarios pin
+ * that the same ownership and duplicate-name backstop hold for those ids.
+ */
+describe('reportTemplates — a template of another report kind (`<kind>|<nameKey>` id)', () => {
+  const YEAR_ID = 'year|klasa 5 semestr';
+  const YEAR_DOCUMENT = {
+    schemaVersion: 1,
+    kind: 'year',
+    name: 'Klasa 5 semestr',
+    nameKey: 'klasa 5 semestr',
+    fields: {
+      date: '2026-06-12',
+      course: 'English Emeralds 6 / A2.1',
+      teachers: ['Regina Raczyńska'],
+      ownEducationMaterial: '1',
+      studentBookTitle: 'Prepare, level 3, wydawnictwo Cambridge',
+      ownTitleStudentBook: null,
+      realizedMaterial: null,
+      allMaterialCompleted: false,
+      halfMaterialCompleted: true,
+      signature: null,
+    },
+  };
+
+  it('is created beside a semester template of the same name', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplateForA();
+
+    await assertSucceeds(
+      setDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A, YEAR_ID), {
+        ...YEAR_DOCUMENT,
+        createdAt: serverTimestamp(),
+      }),
+    );
+
+    assert.equal((await peek(TEACHER_A, TEMPLATE_ID)).name, 'Klasa 5 semestr');
+    assert.equal((await peek(TEACHER_A, YEAR_ID)).kind, 'year');
+  });
+
+  it('is updated in place while createdAt is unchanged', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplate(TEACHER_A, YEAR_ID, { ...YEAR_DOCUMENT, createdAt: CREATED_AT });
+
+    await assertSucceeds(
+      updateDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A, YEAR_ID), {
+        fields: { ...YEAR_DOCUMENT.fields, signature: 'BRITANNIA — Regina Raczyńska' },
+      }),
+    );
+  });
+
+  it('cannot be overwritten by a fresh save under the same name and kind', async () => {
+    await seedAllowlist(EMAIL_A);
+    await seedTemplate(TEACHER_A, YEAR_ID, { ...YEAR_DOCUMENT, createdAt: CREATED_AT });
+
+    await assertFails(
+      setDoc(templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A, YEAR_ID), {
+        ...YEAR_DOCUMENT,
+        createdAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('cannot be read by another teacher', async () => {
+    await seedBothTeachers();
+    await seedTemplate(TEACHER_A, YEAR_ID, { ...YEAR_DOCUMENT, createdAt: CREATED_AT });
+
+    await assertFails(getDoc(templateRef(teacher(TEACHER_B, EMAIL_B), TEACHER_A, YEAR_ID)));
+  });
+});
+
 describe('reportTemplates — another teacher', () => {
   // B is deliberately allowlisted throughout: these assertions are about path
   // ownership, and they would be worthless if B were denied for being an
