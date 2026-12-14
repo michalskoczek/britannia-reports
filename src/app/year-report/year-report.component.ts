@@ -364,9 +364,8 @@ export class YearReportComponent implements OnInit {
   protected readonly examPathsOpen: WritableSignal<boolean> = signal(false);
 
   /**
-   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
-   * `studentName` is empty — this form has no validators, so emptiness stands in for "missing" —
-   * and closed after a pick that fills it (`applyStudentIdentity`).
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open on a
+   * blank form and after a pick too (owner's decision 2026-12-14); only the toggle closes it.
    */
   protected readonly identityOpen: WritableSignal<boolean> = signal(true);
 
@@ -440,11 +439,6 @@ export class YearReportComponent implements OnInit {
 
     this.form.controls['studentName'].setValue(identity.studentName);
     this.form.controls['class'].setValue(nextClass);
-
-    // A pick that fills the name has nothing left to edit by hand.
-    if (!this.studentNameMissing()) {
-      this.identityOpen.set(false);
-    }
 
     if ((nextClass?.value ?? null) === previousClass) {
       return;

@@ -609,16 +609,16 @@ describe('YearReportComponent — new layout', () => {
       expect(identityHidden()).toBeFalse();
     });
 
-    it('hides them after a pick that fills the name, and the toggle opens them again', () => {
+    it('keeps them open after a pick that fills the name, and the toggle closes them', () => {
       component.applyStudentIdentity({ studentName: 'Anna Nowak', name: null, sex: null, class: null });
       fixture.detectChanges();
 
-      expect(identityHidden()).toBeTrue();
+      expect(identityHidden()).toBeFalse();
 
       query<HTMLButtonElement>('.identity-toggle').click();
       fixture.detectChanges();
 
-      expect(identityHidden()).toBeFalse();
+      expect(identityHidden()).toBeTrue();
     });
 
     it('stays open after a pick without a name', () => {

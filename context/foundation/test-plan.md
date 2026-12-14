@@ -410,8 +410,8 @@ exemplar for everything they have in common. To add a fifth:
    the store** (step 7); none of the four delivery specs does.
 
 4. **Click the report's tab explicitly, even when it is the default.**
-   Teddy Eddie is `defaultActive: true` in `tab-data.ts`, and its spec
-   clicks its tab anyway: relying on the default couples the spec to
+   Teddy Eddie was `defaultActive: true` in `tab-data.ts` (the semester
+   report is since 2026-12-14), and its spec clicked its tab anyway: relying on the default couples the spec to
    configuration it has no opinion about and breaks silently when the
    default moves. Do **not** navigate away from the shell mid-test — leaving
    to `/students` destroys the form and resets the tab bar.

@@ -372,8 +372,8 @@ export class SemestrReportComponent implements OnInit {
 
   /**
    * Whether the four identity fields under the context strip are on screen. Open on a blank form;
-   * opens by itself whenever a required one becomes invalid; never closes by itself while the teacher
-   * types; closes after a pick that leaves nothing missing (`applyStudentIdentity`).
+   * opens by itself whenever a required one becomes invalid; never closes by itself — not while the
+   * teacher types, not after a pick (owner's decision 2026-12-14). Only the toggle closes it.
    */
   protected readonly identityOpen: WritableSignal<boolean> = signal(true);
 
@@ -582,11 +582,6 @@ export class SemestrReportComponent implements OnInit {
     }
 
     this.form.patchValue(patch);
-
-    // A pick that fills both required fields has nothing left to edit by hand.
-    if (!this.identityMissing()) {
-      this.identityOpen.set(false);
-    }
   }
 
   /** One domain value on its way out of `form`. */

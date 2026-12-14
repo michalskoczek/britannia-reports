@@ -546,7 +546,7 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       Object.keys(before)
         .filter((key: string) => key !== 'studentName' && key !== 'class')
         .forEach((key: string) => expect(after[key]).withContext(key).toEqual(before[key]));
-      expect(component.identityOpen()).toBeFalse();
+      expect(component.identityOpen()).toBeTrue();
     });
 
     it('writes null for a class this form does not know', () => {

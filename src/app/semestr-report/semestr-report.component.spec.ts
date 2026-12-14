@@ -1233,12 +1233,12 @@ describe('SemestrReportComponent — the identity toggle', () => {
     expect(toggle().getAttribute('aria-controls')).toBe(fields().id);
   });
 
-  it('closes after a pick that fills both required fields', () => {
+  it('stays open after a pick that fills both required fields', () => {
     component.applyStudentIdentity(JAN);
     fixture.detectChanges();
 
-    expect(isOpen()).toBeFalse();
-    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+    expect(isOpen()).toBeTrue();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
   });
 
   it('stays open after a pick that leaves a required field missing', () => {
@@ -1258,7 +1258,9 @@ describe('SemestrReportComponent — the identity toggle', () => {
 
   it('opens by itself when a required field becomes invalid', () => {
     component.applyStudentIdentity(JAN);
+    toggle().click();
     fixture.detectChanges();
+    expect(isOpen()).toBeFalse();
 
     component.form.controls['studentName'].setValue('');
     fixture.detectChanges();

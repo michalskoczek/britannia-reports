@@ -10,7 +10,7 @@ export class TabData {
       id: 'semester-report',
       name: 'semesterReport',
       icon: 'description',
-      defaultActive: false,
+      defaultActive: true,
       component: SemestrReportComponent,
     },
     {
@@ -31,7 +31,7 @@ export class TabData {
       id: 'teddy-eddie-report',
       name: 'teddyEddieReport',
       icon: 'child_care',
-      defaultActive: true,
+      defaultActive: false,
       component: TeddyEddieReportComponent,
     },
   ];

@@ -211,8 +211,8 @@ export class CambridgeReportComponent implements OnInit {
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
 
   /**
-   * Whether the identity fields (full name, class) under the context strip are on screen. Open while
-   * `studentName` is empty, closed after a pick that fills it (`applyStudentIdentity`).
+   * Whether the identity fields (full name, class) under the context strip are on screen. Open on a
+   * blank form and after a pick too (owner's decision 2026-12-14); only the toggle closes it.
    */
   public readonly identityOpen: WritableSignal<boolean> = signal(true);
 
@@ -373,11 +373,6 @@ export class CambridgeReportComponent implements OnInit {
 
     this.form.controls['studentName'].setValue(identity.studentName);
     this.form.controls['class'].setValue(nextClass);
-
-    // A pick that fills the name has nothing left to edit by hand.
-    if (!this.studentNameMissing()) {
-      this.identityOpen.set(false);
-    }
   }
 
   public toggleIdentity(): void {
