@@ -79,6 +79,17 @@ export interface CambridgeReportValue {
   signature: string | null;
 }
 
+/**
+ * The settings common to a whole group: the Cambridge template domain without `typeOfExam`, which
+ * stays per student, from the file (owner, 2026-12-14). `date` is `YYYY-MM-DD`, as in a template.
+ */
+export interface CambridgeGroupSettings {
+  date: string | null;
+  course: string | null;
+  teachers: string[] | null;
+  signature: string | null;
+}
+
 /** The names of the skill arrays of `CambridgeReportValue`. */
 export type CambridgeExamArrayName = {
   [K in keyof CambridgeReportValue]: CambridgeReportValue[K] extends CambridgeExamTermValue[] ? K : never;

@@ -364,17 +364,17 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 1.1 Unit specs for parser, reader and matching pass, covering all three fixtures and edge cases
-- [x] 1.2 `npm test -- --watch=false --browsers=ChromeHeadless` passes
-- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass
+- [x] 1.1 Unit specs for parser, reader and matching pass, covering all three fixtures and edge cases — 9f5fd82
+- [x] 1.2 `npm test -- --watch=false --browsers=ChromeHeadless` passes — 9f5fd82
+- [x] 1.3 `npm run lint` and `npx tsc --noEmit` pass — 9f5fd82
 
 ### Phase 2: Form seam and PDF equivalence
 
 #### Automated
 
-- [ ] 2.1 PDF equivalence spec passes for the three fixtures
-- [ ] 2.2 Existing Cambridge specs, partition spec and PDF-fidelity capture spec stay green
-- [ ] 2.3 `npm test`, `npm run lint`, `npx tsc --noEmit` pass
+- [x] 2.1 PDF equivalence spec passes for the three fixtures
+- [x] 2.2 Existing Cambridge specs, partition spec and PDF-fidelity capture spec stay green
+- [x] 2.3 `npm test`, `npm run lint`, `npx tsc --noEmit` pass
 
 ### Phase 3: Group overview
 
