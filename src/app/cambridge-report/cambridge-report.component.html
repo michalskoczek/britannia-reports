@@ -1,14 +1,16 @@
 <div class="report">
   <form [formGroup]="form" (ngSubmit)="generatePDF(form)">
     <!--
-      Who the report is about. The picker writes `studentName` and `class` only (FR-024); this form
-      has no template panel (S-14) and no CSV import (S-15) yet, so the strip holds one column.
+      Who the report is about, and which boilerplate to pull in. The picker writes `studentName` and
+      `class` only (FR-024), the template panel the Cambridge template fields only (FR-021); this
+      form has no CSV import (S-15) yet.
     -->
     @let context = contextSummary();
     <app-report-context
       class="form-section"
       [studentName]="context.studentName"
       [classLabel]="context.classKey | translate"
+      [templateName]="appliedTemplateName()"
       [form]="form"
     >
       <div class="context-strip">
@@ -17,6 +19,14 @@
           [currentIdentity]="studentIdentity()"
           (apply)="applyStudentIdentity($event)"
         ></app-student-picker>
+
+        <app-template-panel
+          class="context-column context-column--template"
+          [kind]="'cambridge'"
+          [currentFields]="templateFields()"
+          (apply)="applyTemplateFields($event)"
+          (appliedName)="appliedTemplateName.set($event)"
+        ></app-template-panel>
       </div>
 
       <!--

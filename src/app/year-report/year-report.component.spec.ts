@@ -16,8 +16,13 @@ import { describeTemplatePartition } from '../shared/testing/template-partition'
 import {
   YEAR_PER_STUDENT_FIELDS,
   YEAR_STUDENT_IDENTITY_FIELDS,
+  YEAR_TEMPLATE_DEFAULTS,
+  YEAR_TEMPLATE_DOMAIN,
   YEAR_UNREACHABLE_FIELDS,
 } from '../templates/template-domain';
+import { YearTemplateFields } from '../model/report-template.interface';
+import { By } from '@angular/platform-browser';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 
 /**
  * What every spec here needs to render the form. Since S-10 it mounts `app-student-picker`, which
@@ -800,5 +805,129 @@ describe('YearReportComponent — school years follow today', () => {
     component.form.patchValue({ studentName: null });
 
     expect(captureDownloadFileName(() => component.generatePDF(component.form))).toBe('_year_report_2026-27');
+  });
+});
+
+describe('YearReportComponent — template panel wiring', () => {
+  let component: YearReportComponent;
+  let fixture: ComponentFixture<YearReportComponent>;
+
+  const fields = (overrides: Partial<YearTemplateFields> = {}): YearTemplateFields => ({
+    ...YEAR_TEMPLATE_DEFAULTS,
+    ...overrides,
+  });
+
+  /** Every control a year-end template does not own, as `getRawValue` reads it. */
+  const outsideTemplate = (): Record<string, unknown> => {
+    const value: Record<string, unknown> = { ...component.form.getRawValue() };
+
+    YEAR_TEMPLATE_DOMAIN.forEach((field: string) => delete value[field]);
+
+    return value;
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [YearReportComponent],
+      providers: yearReportProviders(),
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(YearReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('mounts the year-end template panel beside the picker', () => {
+    const panel = fixture.debugElement.query(By.directive(TemplatePanelComponent));
+
+    expect(panel).not.toBeNull();
+    expect((panel.componentInstance as TemplatePanelComponent<'year'>).kind()).toBe('year');
+  });
+
+  it('hands the panel the template fields the form holds, kept current', () => {
+    expect(component.templateFields()).toEqual(fields());
+
+    component.form.patchValue({ course: 'B1', signature: 'Anna', studentName: 'Jan Kowalski' });
+
+    expect(component.templateFields()).toEqual(fields({ course: 'B1', signature: 'Anna' }));
+  });
+
+  it('writes the ten template fields and nothing else', () => {
+    component.form.patchValue({ studentName: 'Jan Kowalski', eofEvaluation: 'bardzo dobra', frequency: '95%' });
+    component.setClasses('Klasa 5 szkoły podstawowej');
+    component.developmentLanguageSkillsArray.at(0).patchValue({ courseLevel: 'A2' });
+    component.form.patchValue({ additionalComment: 'Brawo' });
+
+    const before: Record<string, unknown> = outsideTemplate();
+    const payload: YearTemplateFields = fields({
+      date: '2026-06-12',
+      course: 'A2',
+      teachers: ['Anna'],
+      ownEducationMaterial: '1',
+      studentBookTitle: 'Brainy 5',
+      realizedMaterial: null,
+      allMaterialCompleted: false,
+      halfMaterialCompleted: true,
+      signature: 'Anna Nowak',
+    });
+
+    component.applyTemplateFields(payload);
+
+    expect(outsideTemplate()).toEqual(before);
+    expect(component.collectTemplateFields()).toEqual(payload);
+  });
+
+  it('shows the book select and the matching cards after an apply', () => {
+    component.applyTemplateFields(fields({ ownEducationMaterial: '1', studentBookTitle: 'Brainy 5', halfMaterialCompleted: true }));
+    fixture.detectChanges();
+
+    expect(component.isCheckedBook).toBeTrue();
+    expect(component.isCheckedOwnTitle).toBeFalse();
+    expect(fixture.nativeElement.querySelector('app-select[formControlName="studentBookTitle"]')).not.toBeNull();
+    expect(component['bookChoice'].value).toBe(BOOK_CARD_LIST);
+    expect(component['materialChoice'].value).toBe(MATERIAL_ALL);
+  });
+
+  it('shows the own-title input for a template that carries one', () => {
+    component.applyTemplateFields(fields({ ownEducationMaterial: '2', ownTitleStudentBook: 'Nasze materiały' }));
+    fixture.detectChanges();
+
+    expect(component.isCheckedOwnTitle).toBeTrue();
+    expect(fixture.nativeElement.querySelector('app-input-text[formControlName="ownTitleStudentBook"]')).not.toBeNull();
+  });
+
+  it('hides both title fields again for an own-materials template', () => {
+    component.applyTemplateFields(fields({ ownEducationMaterial: '1', studentBookTitle: 'Brainy 5' }));
+    component.applyTemplateFields(fields({ ownEducationMaterial: null as unknown as boolean }));
+
+    expect(component.isCheckedBook).toBeFalse();
+    expect(component.isCheckedOwnTitle).toBeFalse();
+    expect(component.form.controls['studentBookTitle'].value).toBeNull();
+    expect(component['bookChoice'].value).toBe(BOOK_CARD_OWN);
+  });
+
+  it('never leaves a book title behind a hidden field', () => {
+    component.applyTemplateFields(fields({ ownEducationMaterial: false, studentBookTitle: 'Brainy 5' }));
+
+    expect(component.isCheckedBook).toBeTrue();
+  });
+
+  it('stores the book choice verbatim, as the PDF reads it', () => {
+    component['onBookChoice'](BOOK_CARD_OWN);
+
+    expect(component.collectTemplateFields().ownEducationMaterial).toBeNull();
+  });
+
+  it('does not count an applied template as typing', () => {
+    component.applyTemplateFields(fields({ course: 'A2' }));
+
+    expect(component.form.dirty).toBeFalse();
+  });
+
+  it('round-trips the date into the PDF`s reading of it', () => {
+    component.applyTemplateFields(fields({ date: '2026-06-12' }));
+
+    expect(new Date(component.form.controls['date'].value).toLocaleDateString('pl-PL')).toBe('12.06.2026');
+    expect(component.collectTemplateFields().date).toBe('2026-06-12');
   });
 });

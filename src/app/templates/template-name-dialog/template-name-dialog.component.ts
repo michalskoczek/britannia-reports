@@ -18,15 +18,18 @@ import { InputTextComponent } from '../../shared/components/form/input-text/inpu
  * `save` resolves to `null` when the template was saved, or to a translate key that says why not
  * (empty, duplicate or a failed write) — the dialog shows it under the field and waits.
  * `initialName` prefills the field and `titleKey` replaces the "Save as template" title; the
- * Templates page's "Duplicate" passes both.
+ * Templates page's "Duplicate" passes both. `leadKey` says what a template of the report at hand
+ * keeps; the template panel passes its kind's.
  */
 export interface TemplateNameDialogData {
   save: (name: string) => Promise<string | null>;
   initialName?: string;
   titleKey?: string;
+  leadKey?: string;
 }
 
 const DEFAULT_TITLE_KEY = 'templates.saveDialog.title';
+const DEFAULT_LEAD_KEY = 'templates.saveDialog.lead.semester';
 
 /**
  * The template name field, and the save the caller hands in: "Save as template" in the template
@@ -60,6 +63,8 @@ export class TemplateNameDialogComponent {
   });
 
   protected readonly titleKey: string = this.data.titleKey ?? DEFAULT_TITLE_KEY;
+
+  protected readonly leadKey: string = this.data.leadKey ?? DEFAULT_LEAD_KEY;
 
   /** Why the name was refused, as a translate key. Cleared as soon as it changes. */
   protected readonly failureKey: WritableSignal<string | null> = signal<string | null>(null);

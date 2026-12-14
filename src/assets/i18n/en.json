@@ -322,7 +322,11 @@
       "course": "Course",
       "realizedMaterial": "Material covered",
       "signature": "Signature",
-      "isExamRecommendation": "Exam recommendation section"
+      "isExamRecommendation": "Exam recommendation section",
+      "allMaterialCompleted": "Material covered: first half",
+      "halfMaterialCompleted": "Material covered: all",
+      "age": "Group age (both paths start over)",
+      "typeOfExam": "Exam type (the tests start over)"
     },
     "confirmApply": {
       "title": "Apply this template?",
@@ -339,7 +343,7 @@
     "errors": {
       "nameRequired": "Enter a name for the template.",
       "nameTooLong": "The name may be at most 60 characters long.",
-      "nameInvalid": "The name cannot contain \"/\" or start with \"__\".",
+      "nameInvalid": "The name cannot contain \"/\" or \"|\" or start with \"__\".",
       "nameTaken": "You already have a template with this name. Names are compared ignoring case and extra spaces.",
       "notFound": "This template no longer exists. It may have been deleted in another window.",
       "notSignedIn": "Your session has expired. Sign in again.",
@@ -349,10 +353,20 @@
     },
     "selectLabel": "Template",
     "selectPlaceholder": "Choose a template",
-    "fills": "Fills in: date, course, book, teachers, material and signature",
+    "fills": {
+      "semester": "Fills in: date, course, book, teachers, material and signature",
+      "year": "Fills in: date, course, book, teachers, material and signature",
+      "teddyEddie": "Fills in: date and the group's age",
+      "cambridge": "Fills in: date, course, teachers, exam type and signature"
+    },
     "saveDialog": {
       "title": "Save as template",
-      "lead": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
+      "lead": {
+        "semester": "The template keeps the date, course, book, teachers, covered material, signature and report type. It never holds the student's name or marks.",
+        "year": "The template keeps the date, course, book, teachers, covered material and signature. It never holds the student's name or marks.",
+        "teddyEddie": "The template keeps the date and the group's age. It never holds the student's name or paths.",
+        "cambridge": "The template keeps the date, course, teachers, exam type and signature. It never holds the student's name or results."
+      },
       "save": "Save"
     },
     "duplicateDialog": {

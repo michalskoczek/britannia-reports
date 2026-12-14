@@ -303,29 +303,29 @@ No migration. A stored document without `kind` is a semester template, and semes
 
 #### Automated
 
-- [x] 1.1 Lint passes
-- [x] 1.2 Types pass
-- [x] 1.3 Unit tests pass
-- [x] 1.4 Build passes
+- [x] 1.1 Lint passes — 56d1202
+- [x] 1.2 Types pass — 56d1202
+- [x] 1.3 Unit tests pass — 56d1202
+- [x] 1.4 Build passes — 56d1202
 
 #### Manual
 
-- [x] 1.5 An existing semester template still applies in the semester report
+- [x] 1.5 An existing semester template still applies in the semester report — 56d1202
 
 ### Phase 2: Template panel in the year-end, Teddy Eddie and Cambridge reports
 
 #### Automated
 
-- [ ] 2.1 Lint passes
-- [ ] 2.2 Types pass
-- [ ] 2.3 Unit tests pass
-- [ ] 2.4 Build passes
-- [ ] 2.5 i18n parity spec passes
+- [x] 2.1 Lint passes
+- [x] 2.2 Types pass
+- [x] 2.3 Unit tests pass
+- [x] 2.4 Build passes
+- [x] 2.5 i18n parity spec passes
 
 #### Manual
 
-- [ ] 2.6 Templates save, list per report, apply and confirm in the three reports
-- [ ] 2.7 Semester templates still work in the semester report
+- [x] 2.6 Templates save, list per report, apply and confirm in the three reports
+- [x] 2.7 Semester templates still work in the semester report
 
 ### Phase 3: Templates page for all kinds
 

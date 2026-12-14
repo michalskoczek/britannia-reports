@@ -23,8 +23,8 @@ import { firstValueFrom } from 'rxjs';
 import {
   ReportTemplate,
   ReportTemplateOf,
-  ReportTemplateFields,
-  TemplateField,
+  TemplateFieldsByKind,
+  TemplateKind,
 } from '../../model/report-template.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
@@ -39,13 +39,10 @@ import {
 import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
 
 /**
- * Only semester templates reach this panel until the other reports get their own (S-14 phases 2
- * and 3); no other kind can be saved before then.
+ * The label a field is listed under in the confirmation dialog. One namespace for every kind: a field
+ * that two reports share (`date`, `course`…) means the same thing in both.
  */
-type SemesterTemplate = ReportTemplateOf<'semester'>;
-
-/** The label a field is listed under in the confirmation dialog. */
-const fieldLabelKey = (field: TemplateField): string => `templates.fields.${field}`;
+const fieldLabelKey = (field: string): string => `templates.fields.${field}`;
 
 /** Long enough to read one sentence, short enough not to sit on the form. */
 const SNACKBAR_DURATION_MS = 4000;
@@ -55,9 +52,10 @@ const SNACKBAR_DURATION_MS = 4000;
  * report's context strip: a dropdown that applies a template, and "Save as template", which asks for
  * the name in `TemplateNameDialogComponent`. Deleting a template lives on `/templates` only.
  *
- * Deliberately knows nothing about `SemestrReportComponent.form`. It takes the
- * ten domain values as an input and emits them as an output; the report owns the
- * translation between those values and its 48 controls. That seam is what keeps
+ * Deliberately knows nothing about any report's `form`. It takes the kind's
+ * domain values as an input and emits them as an output; the report owns the
+ * translation between those values and its controls, including its own side
+ * effects (the year-end book visibility, Teddy Eddie's `age`, Cambridge's exam type). That seam is what keeps
  * the frozen form contract and the PDF-fidelity fixtures honest, and it is the
  * one `S-04` reuses for the student picker.
  */
@@ -69,7 +67,14 @@ const SNACKBAR_DURATION_MS = 4000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, MatIcon, MatTooltip, SelectComponent, ButtonComponent],
 })
-export class TemplatePanelComponent implements OnInit {
+export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
+  /**
+   * Which report this panel sits in. It lists, saves, compares and applies templates of this kind
+   * only, so a template can never write another report's fields. Fixed for the panel's life: a report
+   * mounts its own panel.
+   */
+  public readonly kind: InputSignal<K> = input.required<K>();
+
   /**
    * What the report form holds right now — the left-hand side of the FR-011 diff.
    *
@@ -77,7 +82,7 @@ export class TemplatePanelComponent implements OnInit {
    * already run change detection for the keystroke that preceded the click, so
    * the value is current.
    */
-  public readonly currentFields: InputSignal<ReportTemplateFields> = input.required<ReportTemplateFields>();
+  public readonly currentFields: InputSignal<TemplateFieldsByKind[K]> = input.required<TemplateFieldsByKind[K]>();
 
   /**
    * The domain payload the report should write into its form.
@@ -85,7 +90,7 @@ export class TemplatePanelComponent implements OnInit {
    * Emitted only after the teacher has agreed to it — and not at all for an empty
    * template, which US-01 requires to be a no-op.
    */
-  public readonly apply: OutputEmitterRef<ReportTemplateFields> = output<ReportTemplateFields>();
+  public readonly apply: OutputEmitterRef<TemplateFieldsByKind[K]> = output<TemplateFieldsByKind[K]>();
 
   /**
    * The name of the template the report now follows — after an apply the teacher agreed to, and after
@@ -108,7 +113,13 @@ export class TemplatePanelComponent implements OnInit {
    */
   protected readonly templateControl: FormControl<string | null> = new FormControl<string | null>(null);
 
-  protected readonly templates: Signal<readonly SemesterTemplate[]> = this.templatesService.templatesOf('semester');
+  /** This report's templates; the service shares one signal per kind. */
+  protected readonly templates: Signal<readonly ReportTemplateOf<K>[]> = computed<readonly ReportTemplateOf<K>[]>(
+    () => this.templatesService.templatesOf(this.kind())()
+  );
+
+  /** What the hint under the dropdown says this report's templates fill. */
+  protected readonly fillsKey: Signal<string> = computed(() => `templates.fills.${this.kind()}`);
 
   /**
    * The templates as `app-select` options — computed so the array reference is stable across
@@ -116,7 +127,7 @@ export class TemplatePanelComponent implements OnInit {
    * select's `translate` pipe returns verbatim, as the picker's student names.
    */
   protected readonly options: Signal<SelectOptions<string>[]> = computed<SelectOptions<string>[]>(() =>
-    this.templates().map((template: SemesterTemplate) => ({ label: template.name, value: template.id }))
+    this.templates().map((template: ReportTemplateOf<K>) => ({ label: template.name, value: template.id }))
   );
 
   protected readonly loading: WritableSignal<boolean> = signal(false);
@@ -172,7 +183,10 @@ export class TemplatePanelComponent implements OnInit {
    * would write it: the report is new and blank, so nothing is at stake and no prompt appears, and
    * an empty template is still a no-op. A microtask later than the load, for the reason the student
    * picker gives: the emit makes the report write its form inside the pass that checks this panel.
-   * An id that is not among the teacher's templates is dropped.
+   *
+   * Taken only by the panel of the template's own kind: an id of another report's template is left
+   * waiting for that report's panel. An id that is not among the teacher's templates at all is
+   * dropped.
    */
   private async applyHandoff(): Promise<void> {
     if (this.handoff.templateId() === null) {
@@ -186,9 +200,18 @@ export class TemplatePanelComponent implements OnInit {
       return;
     }
 
+    const waitingId: string | null = this.handoff.templateId();
+    const owner: ReportTemplate | undefined = this.templatesService
+      .templates()
+      .find((candidate: ReportTemplate) => candidate.id === waitingId);
+
+    if (owner !== undefined && owner.kind !== this.kind()) {
+      return;
+    }
+
     const templateId: string | null = this.handoff.take();
-    const template: SemesterTemplate | undefined = this.templates().find(
-      (candidate: SemesterTemplate) => candidate.id === templateId
+    const template: ReportTemplateOf<K> | undefined = this.templates().find(
+      (candidate: ReportTemplateOf<K>) => candidate.id === templateId
     );
 
     if (template === undefined) {
@@ -206,8 +229,8 @@ export class TemplatePanelComponent implements OnInit {
    * the same question again.
    */
   protected async choose(templateId: string | null): Promise<void> {
-    const template: SemesterTemplate | undefined = this.templates().find(
-      (candidate: SemesterTemplate) => candidate.id === templateId
+    const template: ReportTemplateOf<K> | undefined = this.templates().find(
+      (candidate: ReportTemplateOf<K>) => candidate.id === templateId
     );
 
     if (template !== undefined && (await this.applyTemplate(template))) {
@@ -224,7 +247,7 @@ export class TemplatePanelComponent implements OnInit {
   /** Opens the name dialog; the save runs inside it, so a refused name keeps it open. */
   protected openSaveDialog(): void {
     this.dialog.open<TemplateNameDialogComponent, TemplateNameDialogData, boolean>(TemplateNameDialogComponent, {
-      data: { save: (name: string) => this.save(name) },
+      data: { save: (name: string) => this.save(name), leadKey: `templates.saveDialog.lead.${this.kind()}` },
       width: '420px',
     });
   }
@@ -242,8 +265,8 @@ export class TemplatePanelComponent implements OnInit {
       return FAILURE_KEYS[nameFailure];
     }
 
-    const result: TemplatesResult<SemesterTemplate> = await this.templatesService.save({
-      kind: 'semester',
+    const result: TemplatesResult<ReportTemplateOf<K>> = await this.templatesService.save<K>({
+      kind: this.kind(),
       name,
       fields: this.currentFields(),
     });
@@ -275,18 +298,19 @@ export class TemplatePanelComponent implements OnInit {
   }
 
   /** Returns whether the template's fields were emitted. */
-  private async applyTemplate(template: SemesterTemplate): Promise<boolean> {
-    const fields: ReportTemplateFields = template.fields;
+  private async applyTemplate(template: ReportTemplateOf<K>): Promise<boolean> {
+    const kind: K = this.kind();
+    const fields: TemplateFieldsByKind[K] = template.fields;
 
     // US-01: an all-defaults template applies as a no-op. Said out loud, because a
     // choice that silently does nothing reads as broken rather than as obedient.
-    if (this.templatesService.isEmpty('semester', fields)) {
+    if (this.templatesService.isEmpty(kind, fields)) {
       this.notify('templates.nothingToApply');
 
       return false;
     }
 
-    const diff: TemplateApplyDiff<'semester'> = this.templatesService.diff('semester', fields, this.currentFields());
+    const diff: TemplateApplyDiff<K> = this.templatesService.diff(kind, fields, this.currentFields());
 
     // Nothing the teacher typed is at stake, so FR-011's prompt would be noise.
     if (diff.overwritten.length === 0 && diff.cleared.length === 0) {
@@ -314,7 +338,7 @@ export class TemplatePanelComponent implements OnInit {
     return confirmed;
   }
 
-  private markApplied(template: SemesterTemplate): void {
+  private markApplied(template: ReportTemplateOf<K>): void {
     this.appliedId = template.id;
     this.appliedName.emit(template.name);
   }

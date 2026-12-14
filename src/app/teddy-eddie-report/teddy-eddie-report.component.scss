@@ -33,19 +33,54 @@
   }
 }
 
-// The context strip: one column here (the picker); the semester form's strip has three.
+// The context strip: the picker and the template panel, side by side from 1024 px and stacked below,
+// as in the semester form (which adds the period).
 .context-strip {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: ds.$distance-16 ds.$distance-24;
+
+  @include ds.breakpoint-max-desktop() {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+
+    // Stacked, a column's flex basis would become its height.
+    > .context-column {
+      flex: none;
+    }
+  }
+}
+
+.context-column {
+  min-width: 0;
+
+  @include ds.breakpoint-max-desktop() {
+    padding: 12px 0;
+
+    & + & {
+      border-top: 1px solid ds.$black-06;
+    }
+  }
 }
 
 .context-column--student {
-  min-width: 0;
+  flex: 1 1 260px;
 
   // Below 1024 px the card's collapse button sits over the top right corner of the strip.
   @include ds.breakpoint-max-desktop() {
     padding-right: 44px;
   }
+}
+
+.context-column--template {
+  flex: 1 1 300px;
+}
+
+// The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
+.context-strip:has(.student-picker-quick-add) .context-column--student {
+  flex-basis: 100%;
 }
 
 // A year left out of the report fades, so the teacher sees at a glance what the PDF will not show;

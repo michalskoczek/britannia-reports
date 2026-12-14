@@ -19,6 +19,9 @@ import {
   TEDDY_EDDIE_STUDENT_IDENTITY_FIELDS,
   TEDDY_EDDIE_UNREACHABLE_FIELDS,
 } from '../templates/template-domain';
+import { FormArray } from '@angular/forms';
+import { By } from '@angular/platform-browser';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 
 /** Inside 2025-2026, like the PDF-fidelity capture, so the recorded fixtures keep their years. */
 const RECORDED_TODAY = new Date(2026, 5, 12);
@@ -390,5 +393,74 @@ describe('TeddyEddieReportComponent — section summaries', () => {
 
     expect(component['immersionYearsInReport']()).toBe(2);
     expect(component['cambridgeYearsInReport']()).toBe(1);
+  });
+});
+
+describe('TeddyEddieReportComponent — template panel wiring', () => {
+  let component: TeddyEddieReportComponent;
+  let fixture: ComponentFixture<TeddyEddieReportComponent>;
+
+  const immersionRows = (): FormArray => component.form.get('teddyEddieArray') as FormArray;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('mounts the Teddy Eddie template panel beside the picker', () => {
+    const panel = fixture.debugElement.query(By.directive(TemplatePanelComponent));
+
+    expect(panel).not.toBeNull();
+    expect((panel.componentInstance as TemplatePanelComponent<'teddyEddie'>).kind()).toBe('teddyEddie');
+  });
+
+  it('hands the panel the date and the age the form holds, kept current', () => {
+    expect(component.templateFields()).toEqual({ date: null, age: null });
+
+    component.form.patchValue({ studentName: 'Ola', age: '4 lata', date: new Date(2026, 5, 12) });
+
+    expect(component.templateFields()).toEqual({ date: '2026-06-12', age: '4 lata' });
+  });
+
+  it('writes the date and the age, leaving the name untouched, and builds the paths', () => {
+    component.form.patchValue({ studentName: 'Ola Nowak' });
+
+    component.applyTemplateFields({ date: '2026-06-12', age: '4 lata' });
+
+    expect(component.form.controls['studentName'].value).toBe('Ola Nowak');
+    expect(component.collectTemplateFields()).toEqual({ date: '2026-06-12', age: '4 lata' });
+    expect(immersionRows().length).toBeGreaterThan(0);
+  });
+
+  it('keeps the path rows the teacher filled when the age is the same', () => {
+    component.form.patchValue({ age: '4 lata' });
+    immersionRows().at(0).patchValue({ course: 'Teddy Eddie 1' });
+
+    component.applyTemplateFields({ date: '2026-06-12', age: '4 lata' });
+
+    expect(immersionRows().at(0).value.course).toBe('Teddy Eddie 1');
+  });
+
+  it('rebuilds the paths when the age differs', () => {
+    component.form.patchValue({ age: '4 lata' });
+    immersionRows().at(0).patchValue({ course: 'Teddy Eddie 1' });
+    const rowsAtFour: number = immersionRows().length;
+
+    component.applyTemplateFields({ date: null, age: '5 lat' });
+
+    expect(immersionRows().length).toBe(rowsAtFour - 1);
+    expect(immersionRows().at(0).value.course).toBeNull();
+  });
+
+  it('does not count an applied template as typing', () => {
+    component.applyTemplateFields({ date: '2026-06-12', age: '4 lata' });
+
+    expect(component.form.dirty).toBeFalse();
   });
 });

@@ -25,6 +25,7 @@
 
         <app-template-panel
           class="context-column context-column--template"
+          [kind]="'semester'"
           [currentFields]="templateFields()"
           (apply)="applyTemplateFields($event)"
           (appliedName)="appliedTemplateName.set($event)"

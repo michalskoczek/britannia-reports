@@ -53,11 +53,17 @@ import {
   BOOK_CARD_LIST,
   BOOK_CARD_TITLE,
   BOOK_CARDS,
+  BOOK_FROM_LIST,
   bookMaterialValue,
+  OWN_BOOK_TITLE,
   toBookCard,
 } from '../shared/report-book-choice';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
+import { TemplateFieldOf, YearTemplateFields } from '../model/report-template.interface';
+import { YEAR_TEMPLATE_DEFAULTS, YEAR_TEMPLATE_DOMAIN } from '../templates/template-domain';
+import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 import { merge } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
@@ -156,6 +162,7 @@ interface GradeRow {
     ReportSectionComponent,
     ReportContextComponent,
     StudentPickerComponent,
+    TemplatePanelComponent,
   ],
 })
 export class YearReportComponent implements OnInit {
@@ -267,6 +274,19 @@ export class YearReportComponent implements OnInit {
    * pass would leave it permanently dirty.
    */
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
+
+  private readonly domainFields: WritableSignal<YearTemplateFields> = signal<YearTemplateFields>({
+    ...YEAR_TEMPLATE_DEFAULTS,
+  });
+
+  /**
+   * What `app-template-panel` reads as `currentFields` — the left-hand side of the FR-011 diff, kept
+   * current from `form.valueChanges`. A signal for the reason `studentIdentity` is one.
+   */
+  public readonly templateFields: Signal<YearTemplateFields> = this.domainFields.asReadonly();
+
+  /** The template the report follows, as the panel names it; shown in the collapsed context line. */
+  protected readonly appliedTemplateName: WritableSignal<string> = signal('');
 
   /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
   protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
@@ -382,6 +402,7 @@ export class YearReportComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.createForm();
     this.identityFields.set(this.collectStudentIdentity());
+    this.domainFields.set(this.collectTemplateFields());
     this.formValue.set(this.form.value);
     this.identityOpen.set(this.studentNameMissing());
     this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
@@ -389,6 +410,7 @@ export class YearReportComponent implements OnInit {
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
+      this.domainFields.set(this.collectTemplateFields());
       this.formValue.set(this.form.value);
     });
 
@@ -449,6 +471,64 @@ export class YearReportComponent implements OnInit {
     } else {
       this.initClassesFromFirstSelectedClass(nextClass.value);
     }
+  }
+
+  /**
+   * Reads the year-end template domain out of `form` (FR-021). Driven by `YEAR_TEMPLATE_DOMAIN`, so
+   * no identity or assessment control is read at all.
+   */
+  public collectTemplateFields(): YearTemplateFields {
+    const fields: Record<string, unknown> = { ...YEAR_TEMPLATE_DEFAULTS };
+
+    for (const field of YEAR_TEMPLATE_DOMAIN) {
+      fields[field] = this.toStoredTemplateValue(field, this.form.controls[field].value);
+    }
+
+    return fields as unknown as YearTemplateFields;
+  }
+
+  /**
+   * Writes a template payload into `form` (FR-021): the ten domain controls through one
+   * `patchValue`, so no identity, grade or path control is named. Writing `ownEducationMaterial` and
+   * the two material flags moves the book and material cards through their own subscriptions; the
+   * book-title fields, which render behind `isCheckedBook` / `isCheckedOwnTitle`, are synced last.
+   */
+  public applyTemplateFields(fields: YearTemplateFields): void {
+    const patch: Record<string, unknown> = {};
+
+    for (const field of YEAR_TEMPLATE_DOMAIN) {
+      patch[field] = field === 'date' ? toControlDate(fields.date) : fields[field];
+    }
+
+    this.form.patchValue(patch);
+    this.syncBookVisibility(fields);
+  }
+
+  /**
+   * One domain value on its way out of `form`. `ownEducationMaterial` is stored verbatim (`'1'`,
+   * `'2'`, `null` after a card choice, `false` untouched), because the PDF's book-title fallback reads
+   * the mix; only `undefined`, which Firestore rejects, becomes the `true` the old radio meant.
+   */
+  private toStoredTemplateValue(field: TemplateFieldOf<'year'>, value: unknown): unknown {
+    switch (field) {
+      case 'date':
+        return toCalendarDate(value);
+      case 'ownEducationMaterial':
+        return value === undefined ? true : value;
+      default:
+        return value ?? YEAR_TEMPLATE_DEFAULTS[field];
+    }
+  }
+
+  /**
+   * `studentBookTitle` and `ownTitleStudentBook` render behind booleans outside `form`, so an apply
+   * that fills one without raising its flag would print a title the teacher cannot see. A stored
+   * title shows its field even when the book choice disagrees, as in the semester form: showing a
+   * field is recoverable, printing a hidden value is not.
+   */
+  private syncBookVisibility(fields: YearTemplateFields): void {
+    this.isCheckedBook = fields.studentBookTitle !== null || fields.ownEducationMaterial === BOOK_FROM_LIST;
+    this.isCheckedOwnTitle = fields.ownTitleStudentBook !== null || fields.ownEducationMaterial === OWN_BOOK_TITLE;
   }
 
   /**
