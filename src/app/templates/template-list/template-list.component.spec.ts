@@ -328,7 +328,9 @@ describe('TemplateListComponent', () => {
 
       button('app-template-editor .duplicate').click();
       await settle();
-      await (dialog.open.calls.mostRecent().args[1].data as TemplateNameDialogData).save('Kopia');
+      const data = dialog.open.calls.mostRecent().args[1].data as TemplateNameDialogData;
+      expect(data.leadKey).toBe('templates.saveDialog.lead.year');
+      await data.save('Kopia');
 
       expect(service.save).toHaveBeenCalledOnceWith({ kind: 'year', name: 'Kopia', fields: yearTemplate.fields });
     });
@@ -546,6 +548,7 @@ describe('TemplateListComponent', () => {
       const data: TemplateNameDialogData = nameDialog();
       expect(data.initialName).toBe('Klasa 5 semestr (kopia)');
       expect(data.titleKey).toBe('templates.duplicateDialog.title');
+      expect(data.leadKey).toBe('templates.saveDialog.lead.semester');
 
       expect(await data.save('Klasa 5 (wieczór)')).toBeNull();
       await settle();

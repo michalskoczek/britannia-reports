@@ -259,6 +259,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
         save: (name: string) => this.saveCopy(template, name),
         initialName: this.copyName(template.name),
         titleKey: 'templates.duplicateDialog.title',
+        leadKey: `templates.saveDialog.lead.${template.kind}`,
       },
       width: '420px',
     });
