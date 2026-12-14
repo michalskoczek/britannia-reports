@@ -396,9 +396,9 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 4.1 E2E spec passes locally
-- [x] 4.2 All gates of Phase 3 pass again
+- [x] 4.1 E2E spec passes locally — 6def1e1
+- [x] 4.2 All gates of Phase 3 pass again — 6def1e1
 
 #### Manual
 
-- [x] 4.3 Owner reads the PRD and `src/CLAUDE.md` edits
+- [x] 4.3 Owner reads the PRD and `src/CLAUDE.md` edits — 6def1e1
