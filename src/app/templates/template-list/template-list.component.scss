@@ -97,6 +97,27 @@
   font: 400 16px/1.4 ds.$font;
 }
 
+// Below 640 px the chips stay on one line and scroll sideways inside themselves, never the page.
+// The padding leaves room for the focus ring, which `overflow` would cut.
+.kind-filter {
+  flex: none;
+
+  @include ds.breakpoint-max-tablet() {
+    ::ng-deep .chips {
+      flex-wrap: nowrap;
+      margin: -4px;
+      padding: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    ::ng-deep .chip {
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+}
+
 .items {
   display: flex;
   flex-direction: column;
@@ -156,6 +177,16 @@
   color: ds.$black-60;
   font: 400 12px/1.4 ds.$font;
   overflow-wrap: anywhere;
+}
+
+.kind-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-background;
+  color: ds.$britannia-blue;
+  font-weight: 600;
 }
 
 .detail + .detail::before {

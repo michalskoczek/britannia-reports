@@ -65,47 +65,16 @@ import { YEAR_TEMPLATE_DEFAULTS, YEAR_TEMPLATE_DOMAIN } from '../templates/templ
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 import { merge } from 'rxjs';
+import {
+  MATERIAL_ALL,
+  MATERIAL_CARDS,
+  MATERIAL_FIRST_HALF,
+  MATERIAL_OWN_TEXT,
+  toMaterialChoice,
+  toMaterialFlags,
+} from '../shared/report-material-choice';
 
 pdfMake.vfs = pdfFonts.vfs;
-
-/**
- * The three options of the material cards. Its own values, never in `form`: a choice is written
- * into the two checkbox controls the PDF reads (`realizedMaterial`), see `toMaterialFlags`.
- */
-export const MATERIAL_FIRST_HALF = 'firstHalf';
-export const MATERIAL_ALL = 'all';
-export const MATERIAL_OWN_TEXT = 'ownText';
-
-/**
- * What the two checkboxes held for each material card. The labels were crossed in the old form:
- * `allMaterialCompleted` is the "first half" box and prints "Pierwsza połowa materiału",
- * `halfMaterialCompleted` the "all" box and prints "Cały materiał". The flags keep that meaning so
- * the PDF cannot tell the cards from the checkboxes.
- */
-const toMaterialFlags = (
-  choice: string | null
-): { allMaterialCompleted: boolean; halfMaterialCompleted: boolean } => {
-  switch (choice) {
-    case MATERIAL_FIRST_HALF:
-      return { allMaterialCompleted: true, halfMaterialCompleted: false };
-    case MATERIAL_ALL:
-      return { allMaterialCompleted: false, halfMaterialCompleted: true };
-    default:
-      return { allMaterialCompleted: false, halfMaterialCompleted: false };
-  }
-};
-
-/**
- * The option that shows the two checkboxes. Both ticked printed "Pierwsza połowa materiału", the
- * same as the first box alone (`realizedMaterial` tests it first), so that state shows first half.
- */
-const toMaterialChoice = (allMaterialCompleted: unknown, halfMaterialCompleted: unknown): string => {
-  if (allMaterialCompleted) {
-    return MATERIAL_FIRST_HALF;
-  }
-
-  return halfMaterialCompleted ? MATERIAL_ALL : MATERIAL_OWN_TEXT;
-};
 
 /** The card label a collapsed "Basic information" shows; own text shows the text itself. */
 const MATERIAL_SUMMARY_KEYS: Record<string, string> = {
@@ -299,11 +268,7 @@ export class YearReportComponent implements OnInit {
   protected readonly bookChoice: FormControl<string | null> = new FormControl<string | null>(null);
 
   /** The material cards; the labels are translate keys. */
-  protected readonly materialOptions: ChoiceCardOption[] = [
-    { label: 'firstHalfOfMaterial', value: MATERIAL_FIRST_HALF },
-    { label: 'allMaterial', value: MATERIAL_ALL },
-    { label: 'yearForm.material.ownText', value: MATERIAL_OWN_TEXT },
-  ];
+  protected readonly materialOptions: ChoiceCardOption[] = MATERIAL_CARDS;
 
   /**
    * The chosen material option. Outside `form`, like `bookChoice`: one set of cards stands for two

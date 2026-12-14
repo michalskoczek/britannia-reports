@@ -42,8 +42,18 @@
         />
       </label>
 
+      <!-- One line that scrolls sideways below 640 px; the chips' own control, not part of any form. -->
+      <app-chips
+        class="kind-filter"
+        [formControl]="kindControl"
+        [ariaLabel]="'templates.kindFilter'"
+        [options]="kindOptions"
+      ></app-chips>
+
       @if (visibleTemplates().length === 0) {
-        <p class="no-matches" role="status">{{ 'templates.noMatches' | translate }}</p>
+        <p class="no-matches" role="status">
+          {{ noMatchesKey() | translate: { kind: (kindLabelKey(kindFilter()) | translate) } }}
+        </p>
       } @else {
         <ul class="items">
           @for (template of visibleTemplates(); track template.id) {
@@ -62,12 +72,9 @@
                   <span class="name">{{ template.name }}</span>
 
                   <span class="details">
-                    <span class="detail">{{ periodKey(template) | translate }}</span>
-                    @if (template.fields.course) {
-                      <span class="detail">{{ template.fields.course }}</span>
-                    }
-                    @if (dateLabel(template); as date) {
-                      <span class="detail">{{ date }}</span>
+                    <span class="kind-tag">{{ kindLabelKey(template.kind) | translate }}</span>
+                    @for (detail of details(template); track $index) {
+                      <span class="detail">{{ detail.translate ? (detail.text | translate) : detail.text }}</span>
                     }
                   </span>
 

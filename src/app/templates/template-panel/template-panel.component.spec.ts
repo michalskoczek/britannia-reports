@@ -477,7 +477,7 @@ describe('TemplatePanelComponent', () => {
 
     it('applies it once after the list loads, without a prompt on a blank report', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      handoff.request('klasa 5');
+      handoff.request('klasa 5', 'semester');
 
       await render();
       await settle();
@@ -491,7 +491,7 @@ describe('TemplatePanelComponent', () => {
 
     it('drops an id that is not among the teacher`s templates', async () => {
       gateway.list.and.resolveTo([stored('klasa 5', 'Klasa 5', fields({ course: 'A2' }))]);
-      handoff.request('usuniety');
+      handoff.request('usuniety', 'semester');
 
       await render();
       await settle();
@@ -506,7 +506,7 @@ describe('TemplatePanelComponent', () => {
         stored('klasa 5', 'Klasa 5', fields({ course: 'A2' })),
         storedOf('year', 'year|klasa 5', 'Klasa 5', fields({ course: 'B1' })),
       ]);
-      handoff.request('year|klasa 5');
+      handoff.request('year|klasa 5', 'year');
 
       await render(fields(), 'semester');
       await settle();
@@ -517,7 +517,7 @@ describe('TemplatePanelComponent', () => {
 
     it('takes an id of its own kind', async () => {
       gateway.list.and.resolveTo([storedOf('teddyEddie', 'teddyEddie|maluchy', 'Maluchy', teddyFields({ age: '3' }))]);
-      handoff.request('teddyEddie|maluchy');
+      handoff.request('teddyEddie|maluchy', 'teddyEddie');
 
       await render(teddyFields(), 'teddyEddie');
       await settle();
@@ -528,7 +528,7 @@ describe('TemplatePanelComponent', () => {
 
     it('still applies an empty template as a no-op', async () => {
       gateway.list.and.resolveTo([stored('pusty', 'Pusty', fields())]);
-      handoff.request('pusty');
+      handoff.request('pusty', 'semester');
 
       await render();
       await settle();
@@ -540,7 +540,7 @@ describe('TemplatePanelComponent', () => {
     it('waits for the retry when the load fails', async () => {
       spyOn(console, 'error');
       gateway.list.and.rejectWith(firebaseError('unavailable'));
-      handoff.request('klasa 5');
+      handoff.request('klasa 5', 'semester');
 
       await render();
       await settle();

@@ -316,32 +316,32 @@ No migration. A stored document without `kind` is a semester template, and semes
 
 #### Automated
 
-- [x] 2.1 Lint passes
-- [x] 2.2 Types pass
-- [x] 2.3 Unit tests pass
-- [x] 2.4 Build passes
-- [x] 2.5 i18n parity spec passes
+- [x] 2.1 Lint passes — 8a2292c
+- [x] 2.2 Types pass — 8a2292c
+- [x] 2.3 Unit tests pass — 8a2292c
+- [x] 2.4 Build passes — 8a2292c
+- [x] 2.5 i18n parity spec passes — 8a2292c
 
 #### Manual
 
-- [x] 2.6 Templates save, list per report, apply and confirm in the three reports
-- [x] 2.7 Semester templates still work in the semester report
+- [x] 2.6 Templates save, list per report, apply and confirm in the three reports — 8a2292c
+- [x] 2.7 Semester templates still work in the semester report — 8a2292c
 
 ### Phase 3: Templates page for all kinds
 
 #### Automated
 
-- [ ] 3.1 Lint passes
-- [ ] 3.2 Types pass
-- [ ] 3.3 Unit tests pass
-- [ ] 3.4 Build passes
+- [x] 3.1 Lint passes
+- [x] 3.2 Types pass
+- [x] 3.3 Unit tests pass
+- [x] 3.4 Build passes
 
 #### Manual
 
-- [ ] 3.5 Filter chips and search work together; each card shows its type
-- [ ] 3.6 Edit, rename, duplicate and delete work for each kind
-- [ ] 3.7 Use in a new report opens the right report
-- [ ] 3.8 Layout works at three widths in PL and EN
+- [x] 3.5 Filter chips and search work together; each card shows its type
+- [x] 3.6 Edit, rename, duplicate and delete work for each kind
+- [x] 3.7 Use in a new report opens the right report
+- [x] 3.8 Layout works at three widths in PL and EN
 
 ### Phase 4: E2E and documentation
 

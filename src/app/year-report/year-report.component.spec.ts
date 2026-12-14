@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
-import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT, YearReportComponent } from './year-report.component';
+import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../shared/report-material-choice';
+import { YearReportComponent } from './year-report.component';
 import { StudentIdentity } from '../model/student.interface';
 import { BOOK_CARD_LIST, BOOK_CARD_OWN, BOOK_CARD_TITLE } from '../shared/report-book-choice';
 import { translateTestingProviders } from '../shared/testing/translate-testing';

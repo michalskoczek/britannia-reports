@@ -16,9 +16,18 @@ import { ReportNavComponent } from '../shared/components/UI/report-nav/report-na
 import { UnsavedReportService } from './unsaved-report.service';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
 import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
+import { TemplateKind } from '../model/report-template.interface';
 
-/** The tab whose picker takes a student handed over from the roster, and whose panel takes a template. */
+/** The tab whose picker takes a student handed over from the roster. */
 const SEMESTER_TAB_ID = 'semester-report';
+
+/** The tab whose template panel takes a handed-over template of each kind. */
+export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
+  semester: SEMESTER_TAB_ID,
+  year: 'end-of-year-report',
+  teddyEddie: 'teddy-eddie-report',
+  cambridge: 'cambridge',
+};
 
 /**
  * The signed-in surface: the report-type nav, the active report, and an empty
@@ -43,7 +52,10 @@ export class ShellComponent implements OnInit, OnDestroy {
   /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
 
-  /** The semester report when a student or a template was handed over, the default tab otherwise. */
+  /**
+   * The report of a handed-over template's kind, the semester report when a student was handed over,
+   * the default tab otherwise.
+   */
   protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
 
   public ngOnInit(): void {
@@ -64,9 +76,16 @@ export class ShellComponent implements OnInit, OnDestroy {
   }
 
   private initialTab(): Tab {
+    const templateKind: TemplateKind | null = this.templateHandoff.kind();
+    const preferredId: string | null =
+      templateKind !== null
+        ? TEMPLATE_KIND_TAB_IDS[templateKind]
+        : this.handoff.studentId() !== null
+          ? SEMESTER_TAB_ID
+          : null;
     const preferred: Tab | undefined =
-      this.handoff.studentId() !== null || this.templateHandoff.templateId() !== null
-        ? TabData.tabs.find((tab: Tab) => tab.id === SEMESTER_TAB_ID)
+      preferredId !== null
+        ? TabData.tabs.find((tab: Tab) => tab.id === preferredId)
         : TabData.tabs.find((tab: Tab) => tab.defaultActive);
 
     return preferred ?? TabData.tabs[0];
