@@ -157,7 +157,9 @@ const readPart = (
   reportDate: Date | null,
   warnings: ImportWarning[]
 ): CambridgeExamTermValue => {
-  const date: Date | null = take(readDate(cell(`${part}_data`)), warnings, part) ?? reportDate;
+  const dateCell: string = cell(`${part}_data`);
+  // Only an empty cell takes the report's date: an unreadable one stays empty, as its warning says.
+  const date: Date | null = dateCell === '' ? reportDate : take(readDate(dateCell), warnings, part);
   const score: number | null = take(readScore(cell(`${part}${SCORE_SUFFIX}`)), warnings, part);
   const result: string | null = take(matchDecision(cell(`${part}_decyzja`), score), warnings, part);
 
@@ -198,8 +200,13 @@ const readStudent = (cell: RowReader, parts: string[], row: number): ImportedCam
   report.examRecommendationOptions = take(matchRecommendation(cell('Rekomendacja')), warnings);
 
   // The recommended exam means something only with "I recommend the exam"; the form clears it otherwise.
+  const recommendedExam: string = cell('Rekomendowany_poziom');
+
   if (report.examRecommendationOptions === RECOMMENDATION_TAKE_EXAM) {
-    report.examRecommendationResult = take(matchRecommendedExam(cell('Rekomendowany_poziom')), warnings);
+    report.examRecommendationResult = take(matchRecommendedExam(recommendedExam), warnings);
+  } else if (report.examRecommendationOptions === null && recommendedExam !== '') {
+    // No recommendation to put it under (empty or unrecognised): listed, so it is not lost.
+    warnings.push({ field: WARNING_KEYS.recommendedExam, original: recommendedExam });
   }
 
   report.signature = take(matchSignature(cell('Podpis')), warnings);

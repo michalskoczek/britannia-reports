@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, ElementRef, output, signal, viewChild, WritableSignal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  output,
+  signal,
+  viewChild,
+  WritableSignal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { readCambridgeCsv } from '../../../helper/cambridge/csv/read-cambridge-csv';
+import { decodeCsv } from '../../../helper/cambridge/csv/decode-csv';
 import { CambridgeCsvResult, ImportedCambridgeStudent } from '../../../model/cambridge-import.interface';
 
 /** A file the import read: its name and its students, at least one. */
@@ -54,7 +63,7 @@ export class CsvUploadComponent {
     let text: string;
 
     try {
-      text = await file.text();
+      text = decodeCsv(await file.arrayBuffer());
     } catch {
       this.errorKey.set(CSV_UNREADABLE_KEY);
       return;

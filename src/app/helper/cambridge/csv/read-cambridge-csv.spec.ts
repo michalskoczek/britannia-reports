@@ -183,6 +183,13 @@ describe('readCambridgeCsv', () => {
       ]);
     });
 
+    it('leaves an unreadable part date empty instead of taking the report date', () => {
+      const [student] = studentsOf(`${HEADER}\nOla Lis,2026-06-10,STARTERS,12.06.2026,70,`);
+
+      expect(student.report.listeningA1Array[0].date).toBeNull();
+      expect(student.warnings).toEqual([{ field: WARNING_KEYS.date, original: '12.06.2026', part: 'Listening' }]);
+    });
+
     it('takes the report date for a part without a date of its own', () => {
       const [student] = studentsOf(`${HEADER}\nOla Lis,2026-06-10,STARTERS,,70,`);
 
@@ -198,6 +205,18 @@ describe('readCambridgeCsv', () => {
       expect(later.report.examRecommendationOptions).toBe('2');
       expect(later.report.examRecommendationResult).toBeNull();
       expect(takeExam.report.examRecommendationResult).toBe('Cambridge MOVERS.');
+      expect(later.warnings).toEqual([]);
+    });
+
+    it('lists the recommended exam when the recommendation is empty or unrecognised', () => {
+      const header = 'Imie_nazwisko,Listening_wynik,Rekomendacja,Rekomendowany_poziom';
+      const [empty, typo] = studentsOf(`${header}\nOla Lis,,,MOVERS\nJan Lis,,Rekomenduje,MOVERS`);
+
+      expect(empty.warnings).toEqual([{ field: WARNING_KEYS.recommendedExam, original: 'MOVERS' }]);
+      expect(typo.warnings).toEqual([
+        { field: WARNING_KEYS.recommendation, original: 'Rekomenduje' },
+        { field: WARNING_KEYS.recommendedExam, original: 'MOVERS' },
+      ]);
     });
 
     it('reads a file re-saved with a semicolon and a BOM', () => {

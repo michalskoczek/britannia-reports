@@ -47,6 +47,29 @@ describe('CsvUploadComponent', () => {
     expect(error()).toBe(CSV_ERROR_KEYS.noName);
   });
 
+  it('reads a file re-saved as Windows-1250', async () => {
+    const header = 'Imie_nazwisko,Listening_wynik\n';
+    const bytes = new Uint8Array([
+      ...new TextEncoder().encode(header),
+      0x41,
+      0x6e,
+      0x69,
+      0x61,
+      0x20,
+      0xa3,
+      0xf3,
+      0x64,
+      0x9f,
+      0x2c,
+      0x37,
+      0x30,
+    ]);
+
+    await fixture.componentInstance.read(new File([bytes], 'excel.csv'));
+
+    expect(loaded[0].students[0].report.studentName).toBe('Ania Łódź');
+  });
+
   it('refuses a file without students', async () => {
     await fixture.componentInstance.read(new File([A2_B1_CSV.split('\n')[0] + '\n'], 'header.csv'));
     fixture.detectChanges();
@@ -57,7 +80,7 @@ describe('CsvUploadComponent', () => {
 
   it('says so when the browser cannot read the file', async () => {
     const broken = new File([''], 'gone.csv');
-    spyOn(broken, 'text').and.returnValue(Promise.reject(new Error('NotReadableError')));
+    spyOn(broken, 'arrayBuffer').and.returnValue(Promise.reject(new Error('NotReadableError')));
 
     await fixture.componentInstance.read(broken);
     fixture.detectChanges();

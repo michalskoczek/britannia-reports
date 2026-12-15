@@ -60,3 +60,22 @@
 - **Detail**: The warnings icon was clipped at 390 px, a space stood before the colon of a warning with a part, and a JSDoc comment sat above the wrong constant.
 - **Fix**: Corrected.
 - **Decision**: FIXED
+
+## pr-reviewer (2026-12-15)
+
+No Blocking findings. Fixed:
+
+- **Should fix — Windows-1250 file corrupted without a warning.** A file re-saved by Excel on a Polish Windows was read as UTF-8, so Polish letters became `�` in names and the PDF. Now decoded strictly as UTF-8 with Windows-1250 as the fallback (`helper/cambridge/csv/decode-csv.ts`, specs).
+- **Should fix — an unreadable part date took the report date.** Only an empty part date takes the report date now; an unreadable one stays empty with its warning.
+- **Should fix — a recommended exam was dropped without a warning** when the recommendation was empty or unrecognised. Now listed.
+- **Nit — `<progress>` had no accessible name**; now labelled by "Przejrzane N z M".
+- **Nit — part names printed as column tokens** (`Use_of_English`); now `Use of English`.
+
+Left open (Nits), with reason:
+
+- The list and the shared settings show a student's edit only after a switch: cosmetic, the switch saves; live saving on every keystroke is not worth the extra state.
+- Warnings stay after the teacher fixed the field: they describe the file, which does not change.
+- Focus is lost when the list hides below 1024 px: an accessibility improvement for the whole list/detail pattern, better done once for the roster and templates page too.
+- `identityOpen` is not reset when a group opens: the class field is one click away and the warning names it.
+- A quote after leading whitespace in a field is not treated as quoting: Google Sheets never writes it.
+- Row subscriptions of cleared rows live until the component is destroyed: the existing `onRemoveExamTerm` pattern, harmless at 100 rows.

@@ -80,6 +80,11 @@ export class CambridgeGroupOverviewComponent {
     this.view.set('list');
   }
 
+  /** A part as the file names its columns, readable: `Use_of_English` → `Use of English`. */
+  protected partName(part: string): string {
+    return part.replace(/_/g, ' ');
+  }
+
   protected toggleSettings(): void {
     this.settingsOpen.update((open: boolean) => !open);
   }

@@ -26,10 +26,15 @@
     </div>
 
     <div class="review-progress">
-      <span class="review-progress-text">
+      <span class="review-progress-text" id="cambridge-group-progress">
         {{ 'cambridgeGroup.progress' | translate: { reviewed: counts.reviewed, total: g.activeCount() } }}
       </span>
-      <progress class="review-progress-bar" max="100" [value]="progressPercent()"></progress>
+      <progress
+        class="review-progress-bar"
+        aria-labelledby="cambridge-group-progress"
+        max="100"
+        [value]="progressPercent()"
+      ></progress>
     </div>
 
     @if (!isDesktop()) {
@@ -152,7 +157,7 @@
             @for (warning of selected.warnings; track $index) {
               <li>
                 <span class="warning-field">
-                  {{ warning.field | translate }}{{ warning.part ? ' (' + warning.part + ')' : '' }}:
+                  {{ warning.field | translate }}{{ warning.part ? ' (' + partName(warning.part) + ')' : '' }}:
                 </span>
                 „{{ warning.original }}”
               </li>
