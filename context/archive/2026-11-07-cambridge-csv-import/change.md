@@ -1,10 +1,10 @@
 ---
 change_id: cambridge-csv-import
 title: Import wyników próbnych egzaminów Cambridge z pliku CSV do formularza raportu
-status: impl_reviewed
+status: archived
 created: 2026-11-07
-updated: 2026-12-14
-archived_at: null
+updated: 2026-12-15
+archived_at: 2026-12-15T12:56:08Z
 ---
 
 ## Notes
