@@ -339,26 +339,26 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 1.1 Unit tests pass
-- [x] 1.2 Lint passes
-- [x] 1.3 Types pass
-- [x] 1.4 Build passes
+- [x] 1.1 Unit tests pass — 470f57c
+- [x] 1.2 Lint passes — 470f57c
+- [x] 1.3 Types pass — 470f57c
+- [x] 1.4 Build passes — 470f57c
 
 #### Manual
 
-- [x] 1.5 PDF-fidelity check for cambridge-minimal and cambridge-maximal
-- [x] 1.6 Single "Generuj PDF" still downloads the same file name
+- [x] 1.5 PDF-fidelity check for cambridge-minimal and cambridge-maximal — 470f57c
+- [x] 1.6 Single "Generuj PDF" still downloads the same file name — 470f57c
 
 ### Phase 2: Rendering, ZIP and saving
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass
-- [ ] 2.2 Lint, types and build pass
+- [x] 2.1 Unit tests pass
+- [x] 2.2 Lint, types and build pass
 
 #### Manual
 
-- [ ] 2.3 Bundle grows by only a few kB
+- [x] 2.3 Bundle grows by only a few kB
 
 ### Phase 3: The generate button and dialog
 
