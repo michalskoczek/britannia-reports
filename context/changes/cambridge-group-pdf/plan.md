@@ -378,9 +378,9 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 4.1 E2E passes locally
-- [x] 4.2 Unit tests, lint, types and build pass
+- [x] 4.1 E2E passes locally — 9676379
+- [x] 4.2 Unit tests, lint, types and build pass — 9676379
 
 #### Manual
 
-- [x] 4.3 src/CLAUDE.md and the PRD agree with what was built
+- [x] 4.3 src/CLAUDE.md and the PRD agree with what was built — 9676379

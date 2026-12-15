@@ -1,7 +1,7 @@
 ---
 change_id: cambridge-group-pdf
 title: Download the PDFs of a whole Cambridge group in one action
-status: implementing
+status: implemented
 created: 2026-12-15
 updated: 2026-12-15
 archived_at: null
