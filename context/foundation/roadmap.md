@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-14
+updated: 2026-12-15
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -58,7 +58,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | done        |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | done        |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | done        |
-| S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | in-progress |
+| S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | done |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | proposed |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | proposed |
@@ -246,7 +246,7 @@ Everything else the slices need is present, or enters with the first slice that 
   - ~~Whether the app preselects a recommendation.~~ Resolved 2026-12-14: no, it comes from the file only (PRD Open Question #7).
   - ~~An unmarked part: a row with only a date, or no row.~~ Resolved 2026-12-14: a row with its date and no score or decision.
 - **Risk:** the spreadsheet's class and course values do not match the app's lists; the import leaves unmatched fields empty and warns instead of guessing. Research and test files already exist in `context/changes/cambridge-csv-import/`.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-16: PDFs for the whole group
 
@@ -371,3 +371,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-12: user can write a Cambridge report in the new layout, with tests pre-added for the exam type and the decision proposed from the score.** — Archived 2026-12-10 → `context/archive/2026-12-10-cambridge-report-redesign/`. Lesson: —.
 - **S-13: user can find, edit and delete their saved templates on a separate page, and save or discard changes.** — Archived 2026-12-10 → `context/archive/2026-12-10-template-editing/`. Lesson: —.
 - **S-14: user can save, apply and edit templates for the year-end, Teddy Eddie and Cambridge reports.** — Archived 2026-12-14 → `context/archive/2026-12-14-templates-for-all-reports/`. Lesson: —.
+- **S-15: user can upload a group's results, set what is common once, and review, correct or skip each student.** — Archived 2026-12-15 → `context/archive/2026-11-07-cambridge-csv-import/`. Lesson: —.
