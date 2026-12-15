@@ -339,15 +339,15 @@ None: nothing is stored.
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass
-- [ ] 1.2 Lint passes
-- [ ] 1.3 Types pass
-- [ ] 1.4 Build passes
+- [x] 1.1 Unit tests pass
+- [x] 1.2 Lint passes
+- [x] 1.3 Types pass
+- [x] 1.4 Build passes
 
 #### Manual
 
-- [ ] 1.5 PDF-fidelity check for cambridge-minimal and cambridge-maximal
-- [ ] 1.6 Single "Generuj PDF" still downloads the same file name
+- [x] 1.5 PDF-fidelity check for cambridge-minimal and cambridge-maximal
+- [x] 1.6 Single "Generuj PDF" still downloads the same file name
 
 ### Phase 2: Rendering, ZIP and saving
 

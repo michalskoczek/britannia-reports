@@ -25,7 +25,12 @@ import { By } from '@angular/platform-browser';
 import { CambridgeTemplateFields } from '../model/report-template.interface';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
-import { CambridgeReportValue, ImportedCambridgeStudent } from '../model/cambridge-import.interface';
+import {
+  CambridgePdfDocument,
+  CambridgeReportValue,
+  GroupPdfDocument,
+  ImportedCambridgeStudent,
+} from '../model/cambridge-import.interface';
 import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
 import { A2_B1_CSV, B2_C1_CSV, YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
 import { CambridgeGroup } from './group/cambridge-group';
@@ -1047,6 +1052,43 @@ describe('CambridgeReportComponent — PDF of an imported student', () => {
       imported.writeReport(firstStudent(csv));
 
       expect(pdf(imported)).toEqual(pdf(byHand));
+    });
+  });
+
+  /**
+   * S-16: the group download prints every student through the same builder as the single button.
+   * Each collected definition equals `pdfDocument` of the same student selected on screen.
+   */
+  [
+    { name: 'YLE', csv: YLE_CSV },
+    { name: 'A2-B1', csv: A2_B1_CSV },
+    { name: 'B2-C1', csv: B2_C1_CSV },
+  ].forEach(({ name, csv }) => {
+    it(`collects every ${name} student's PDF the same as printing them one by one`, () => {
+      const result = readCambridgeCsv(csv);
+
+      if (!result.ok) {
+        throw new Error(result.errorKey);
+      }
+
+      const component = create();
+      component.openGroup({ fileName: `${name}.csv`, students: result.students });
+      const group: CambridgeGroup = component.group()!;
+
+      const { documents, unnamed } = group.collectPdfs();
+
+      expect(unnamed).toEqual([]);
+      expect(documents.length).toBe(result.students.length);
+      expect(group.selectedIndex()).toBe(0);
+      expect(component.form.controls['studentName'].value).toBe(result.students[0].report.studentName);
+
+      documents.forEach((collected: GroupPdfDocument) => {
+        group.select(collected.index);
+        const printed: CambridgePdfDocument = component.pdfDocument(component.form);
+
+        expect(collected.document.fileName).toBe(printed.fileName);
+        expect(JSON.stringify(collected.document.definition)).toEqual(JSON.stringify(printed.definition));
+      });
     });
   });
 

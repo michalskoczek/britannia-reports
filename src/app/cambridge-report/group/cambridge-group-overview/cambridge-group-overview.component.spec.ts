@@ -161,7 +161,11 @@ describe('CambridgeGroupOverviewComponent', () => {
   });
 
   it('keeps a shared setting not applied yet when the teacher goes to another student', () => {
-    group.connect({ readReport: () => group.reports()[group.selectedIndex()], writeReport: () => {} });
+    group.connect({
+      readReport: () => group.reports()[group.selectedIndex()],
+      writeReport: () => {},
+      buildPdf: () => null,
+    });
     create(true);
 
     const chips = (): HTMLInputElement[] =>

@@ -1,5 +1,10 @@
 import { CambridgeGroup, CambridgeGroupForm } from './cambridge-group';
-import { CambridgeReportValue, ImportedCambridgeStudent } from '../../model/cambridge-import.interface';
+import {
+  CambridgePdfDocument,
+  CambridgeReportValue,
+  GroupPdfDocument,
+  ImportedCambridgeStudent,
+} from '../../model/cambridge-import.interface';
 import { emptyCambridgeReport } from '../../helper/cambridge/csv/read-cambridge-csv';
 import { courses, teachers } from '../../shared/select-values';
 
@@ -31,6 +36,13 @@ class FakeForm implements CambridgeGroupForm {
   public writeReport(report: CambridgeReportValue): void {
     this.shown = { ...report };
     this.writes++;
+  }
+
+  /** A "PDF" of what the form shows; `null` for a student without a name, as the real form is invalid. */
+  public buildPdf(): CambridgePdfDocument | null {
+    const name: string | null = this.shown?.studentName ?? null;
+
+    return name ? { definition: { ...this.shown }, fileName: name } : null;
   }
 }
 
@@ -229,6 +241,57 @@ describe('CambridgeGroup', () => {
       group.applySettings({ date: null, course: courses[2], teachers: null, signature: null });
 
       expect(form.shown?.studentName).toBe('Anna Poprawiona');
+    });
+  });
+  describe('collecting the PDFs', () => {
+    const names = (documents: GroupPdfDocument[]): string[] =>
+      documents.map((document: GroupPdfDocument) => document.name);
+
+    it('builds one PDF per student in file order', () => {
+      const { documents, unnamed } = group.collectPdfs();
+
+      expect(names(documents)).toEqual(['Anna Alaniak', 'Łukasz Żak', 'Zuza Adamska']);
+      expect(documents.map((document: GroupPdfDocument) => document.index)).toEqual([0, 1, 2]);
+      expect(documents[2].document.fileName).toBe('Zuza Adamska');
+      expect(unnamed).toEqual([]);
+    });
+
+    it('leaves skipped students out', () => {
+      group.select(1);
+      group.skip();
+
+      expect(names(group.collectPdfs().documents)).toEqual(['Anna Alaniak', 'Zuza Adamska']);
+      expect(group.pdfCount()).toBe(2);
+    });
+
+    it('lists a student without a name instead of building their PDF', () => {
+      group.select(1);
+      form.shown = { ...form.shown!, studentName: null };
+
+      const { documents, unnamed } = group.collectPdfs();
+
+      expect(names(documents)).toEqual(['Anna Alaniak', 'Zuza Adamska']);
+      expect(unnamed).toEqual([1]);
+    });
+
+    it('prints the unsaved edit of the student on screen and shows them again afterwards', () => {
+      group.select(2);
+      form.shown = { ...form.shown!, course: courses[3] };
+
+      const { documents } = group.collectPdfs();
+
+      expect((documents[2].document.definition as CambridgeReportValue).course).toBe(courses[3]);
+      expect(group.selectedIndex()).toBe(2);
+      expect(form.shown?.studentName).toBe('Zuza Adamska');
+      expect(form.shown?.course).toBe(courses[3]);
+    });
+
+    it('shows the selected student again when building a PDF throws', () => {
+      group.select(1);
+      spyOn(form, 'buildPdf').and.throwError('pdf');
+
+      expect(() => group.collectPdfs()).toThrowError('pdf');
+      expect(form.shown?.studentName).toBe('Łukasz Żak');
     });
   });
 });

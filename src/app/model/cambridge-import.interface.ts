@@ -120,3 +120,19 @@ export interface ImportedCambridgeStudent {
 export type CambridgeCsvResult =
   | { ok: true; students: ImportedCambridgeStudent[] }
   | { ok: false; errorKey: string };
+
+/** One Cambridge report's PDF before rendering (S-16): what `CambridgeReportComponent.pdfDocument` builds. */
+export interface CambridgePdfDocument {
+  /** The pdfmake document definition. */
+  definition: unknown;
+  /** The download name without `.pdf`; the browser adds it from the blob's type. */
+  fileName: string;
+}
+
+/** The PDF of one student of a group (S-16). */
+export interface GroupPdfDocument {
+  /** The student's index in the group, in file order. */
+  index: number;
+  name: string;
+  document: CambridgePdfDocument;
+}
