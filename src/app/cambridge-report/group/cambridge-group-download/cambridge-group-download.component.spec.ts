@@ -185,6 +185,25 @@ describe('CambridgeGroupDownloadComponent', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
+  it('opens in the failed state when a PDF cannot be built, and can start again', async () => {
+    spyOn(console, 'error');
+    const group: CambridgeGroup = TestBed.inject(MAT_DIALOG_DATA).group;
+    const collect = spyOn(group, 'collectPdfs').and.throwError(new Error('builder'));
+
+    fixture = TestBed.createComponent(CambridgeGroupDownloadComponent);
+    fixture.detectChanges();
+
+    expect(text('.download-title')).toBe('cambridgeGroup.download.title.failed');
+    expect(text('[role="alert"]')).toBe('cambridgeGroup.download.failedGroupMessage');
+
+    collect.and.callThrough();
+    click('.download-retry');
+    await settle();
+
+    expect(text('.download-title')).toBe('cambridgeGroup.download.title.done');
+    expect(render).toHaveBeenCalledTimes(2);
+  });
+
   it('closes from the done state without downloading', async () => {
     click('.download-start');
     await settle();

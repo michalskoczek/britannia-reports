@@ -213,6 +213,18 @@ describe('CambridgeGroupOverviewComponent', () => {
     );
   });
 
+  it('names the group download in the form its count takes', () => {
+    create(true);
+
+    expect(text('.download-open button')).toContain('cambridgeGroup.download.open.few');
+
+    group.skip();
+    fixture.detectChanges();
+
+    expect(group.pdfCount()).toBe(1);
+    expect(text('.download-open button')).toContain('cambridgeGroup.download.open.one');
+  });
+
   it('disables the group download when every student is skipped', () => {
     create(true);
 

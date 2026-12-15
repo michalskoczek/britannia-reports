@@ -40,7 +40,7 @@
     @if (isDesktop()) {
       <app-button
         class="download-open"
-        [translateKey]="'cambridgeGroup.download.open'"
+        [translateKey]="openKey()"
         [translateParams]="{ count: g.pdfCount() }"
         [icon]="'picture_as_pdf'"
         [type]="'button'"

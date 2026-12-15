@@ -644,7 +644,11 @@
       "decision": "Decision"
     },
     "download": {
-      "open": "Generate {{count}} PDFs",
+      "open": {
+        "one": "Generate {{count}} PDF",
+        "few": "Generate {{count}} PDFs",
+        "many": "Generate {{count}} PDFs"
+      },
       "openIcon": "Download the whole group's PDFs",
       "close": "Close",
       "title": {
@@ -669,7 +673,11 @@
         "zip": "One ZIP file",
         "files": "Separate files"
       },
-      "start": "Generate {{count}} PDFs",
+      "start": {
+        "one": "Generate {{count}} PDF",
+        "few": "Generate {{count}} PDFs",
+        "many": "Generate {{count}} PDFs"
+      },
       "current": "Creating: {{name}}",
       "count": "{{done}} of {{total}}",
       "stop": "Stop",
@@ -688,6 +696,7 @@
       },
       "cancelledMessage": "Stopped. No file was downloaded.",
       "failedMessage": "The PDF of {{name}} could not be created. No file was downloaded.",
+      "failedGroupMessage": "The group's reports could not be prepared. No file was downloaded.",
       "retry": "Try again"
     }
   }

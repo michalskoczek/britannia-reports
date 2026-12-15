@@ -644,7 +644,11 @@
       "decision": "Decyzja"
     },
     "download": {
-      "open": "Generuj {{count}} PDF",
+      "open": {
+        "one": "Generuj {{count}} PDF",
+        "few": "Generuj {{count}} PDF",
+        "many": "Generuj {{count}} PDF"
+      },
       "openIcon": "Pobierz PDF-y całej grupy",
       "close": "Zamknij",
       "title": {
@@ -669,7 +673,11 @@
         "zip": "Jeden plik ZIP",
         "files": "Osobne pliki"
       },
-      "start": "Generuj {{count}} PDF",
+      "start": {
+        "one": "Generuj {{count}} PDF",
+        "few": "Generuj {{count}} PDF",
+        "many": "Generuj {{count}} PDF"
+      },
       "current": "Tworzę: {{name}}",
       "count": "{{done}} z {{total}}",
       "stop": "Przerwij",
@@ -688,6 +696,7 @@
       },
       "cancelledMessage": "Przerwano. Żaden plik nie został pobrany.",
       "failedMessage": "Nie udało się utworzyć PDF ucznia {{name}}. Żaden plik nie został pobrany.",
+      "failedGroupMessage": "Nie udało się przygotować raportów grupy. Żaden plik nie został pobrany.",
       "retry": "Spróbuj ponownie"
     }
   }

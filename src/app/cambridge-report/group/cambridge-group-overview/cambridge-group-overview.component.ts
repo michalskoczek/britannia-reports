@@ -16,6 +16,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CambridgeGroup } from '../cambridge-group';
+import { pluralForm } from '../../../helper/cambridge/group-pdf/plural-form';
 import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-group-list.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { LayoutService } from '../../../shared/services/layout.service';
@@ -53,6 +54,11 @@ export class CambridgeGroupOverviewComponent {
   public readonly closeGroup = output<void>();
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** "Generuj N PDF" in the form the count takes ("Generate 1 PDF", "Generate 2 PDFs"). */
+  protected readonly openKey: Signal<string> = computed(
+    () => `cambridgeGroup.download.open.${pluralForm(this.group().pdfCount())}`
+  );
 
   /** Below 1024 px: whether the list or the selected student is on screen. */
   protected readonly view: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');

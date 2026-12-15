@@ -41,7 +41,7 @@
         <div class="download-actions">
           <app-button
             class="download-start"
-            [translateKey]="'cambridgeGroup.download.start'"
+            [translateKey]="startKey"
             [translateParams]="{ count: pdfCount }"
             [icon]="'picture_as_pdf'"
             [type]="'button'"
@@ -142,7 +142,11 @@
 
       @case ('failed') {
         <p class="download-message download-message--error" role="alert">
-          {{ 'cambridgeGroup.download.failedMessage' | translate: { name: failedName() } }}
+          @if (failedName()) {
+            {{ 'cambridgeGroup.download.failedMessage' | translate: { name: failedName() } }}
+          } @else {
+            {{ 'cambridgeGroup.download.failedGroupMessage' | translate }}
+          }
         </p>
 
         <div class="download-actions">

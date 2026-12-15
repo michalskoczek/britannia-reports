@@ -100,9 +100,9 @@ export class CambridgeGroupDownloadComponent {
   /** The student whose PDF failed, for the failed state. */
   protected readonly failedName: WritableSignal<string> = signal('');
 
-  private readonly collected: CollectedGroupPdfs = this.data.group.collectPdfs();
   /** False once a run has rendered the definitions collected at opening. */
   private collectedUnused = true;
+  private readonly collected: CollectedGroupPdfs = this.collectOrFail();
   private controller: AbortController | null = null;
 
   protected readonly pdfCount: number = this.collected.documents.length;
@@ -124,6 +124,8 @@ export class CambridgeGroupDownloadComponent {
         return `cambridgeGroup.download.title.confirm.${pluralForm(this.pdfCount)}`;
     }
   });
+
+  protected readonly startKey: string = `cambridgeGroup.download.start.${pluralForm(this.pdfCount)}`;
 
   protected readonly progressPercent: Signal<number> = computed(() => {
     const progress: RenderProgress | null = this.progress();
@@ -163,18 +165,20 @@ export class CambridgeGroupDownloadComponent {
   protected async generate(): Promise<void> {
     const format: DownloadFormat = this.formatControl.value === 'files' ? 'files' : 'zip';
     const controller = new AbortController();
-    const documents: GroupPdfDocument[] = this.collectedUnused
-      ? this.collected.documents
-      : this.data.group.collectPdfs().documents;
 
-    this.collectedUnused = false;
     this.controller = controller;
     this.result.set(null);
-    this.progress.set({ done: 0, total: documents.length, currentName: documents[0]?.name ?? null });
+    this.failedName.set('');
     this.state.set('running');
     this.dialogRef.disableClose = true;
 
     try {
+      const documents: GroupPdfDocument[] = this.collectedUnused
+        ? this.collected.documents
+        : this.data.group.collectPdfs().documents;
+
+      this.collectedUnused = false;
+      this.progress.set({ done: 0, total: documents.length, currentName: documents[0]?.name ?? null });
       const files: PdfFile[] = await renderPdfs(
         documents,
         (progress: RenderProgress) => {
@@ -227,6 +231,19 @@ export class CambridgeGroupDownloadComponent {
 
   protected close(): void {
     this.dialogRef.close();
+  }
+
+  /** The PDFs to make; when a student's PDF cannot even be built, the dialog opens in `failed`. */
+  private collectOrFail(): CollectedGroupPdfs {
+    try {
+      return this.data.group.collectPdfs();
+    } catch (error: unknown) {
+      console.error(error);
+      this.collectedUnused = false;
+      this.state.set('failed');
+
+      return { documents: [], unnamed: [] };
+    }
   }
 
   private countLines(): { icon: string; key: string; count: number; muted: boolean }[] {
