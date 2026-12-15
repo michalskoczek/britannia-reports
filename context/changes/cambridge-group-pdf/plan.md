@@ -364,23 +364,23 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 3.1 Unit tests, lint, types and build pass
-- [x] 3.2 i18n parity
+- [x] 3.1 Unit tests, lint, types and build pass — 2e81798
+- [x] 3.2 i18n parity — 2e81798
 
 #### Manual
 
-- [x] 3.3 Three widths, PL and EN
-- [x] 3.4 ZIP and separate files download and match the single PDF
-- [x] 3.5 Time per PDF measured and recorded
-- [x] 3.6 No console errors
+- [x] 3.3 Three widths, PL and EN — 2e81798
+- [x] 3.4 ZIP and separate files download and match the single PDF — 2e81798
+- [x] 3.5 Time per PDF measured and recorded — 2e81798
+- [x] 3.6 No console errors — 2e81798
 
 ### Phase 4: E2E and documents
 
 #### Automated
 
-- [ ] 4.1 E2E passes locally
-- [ ] 4.2 Unit tests, lint, types and build pass
+- [x] 4.1 E2E passes locally
+- [x] 4.2 Unit tests, lint, types and build pass
 
 #### Manual
 
-- [ ] 4.3 src/CLAUDE.md and the PRD agree with what was built
+- [x] 4.3 src/CLAUDE.md and the PRD agree with what was built

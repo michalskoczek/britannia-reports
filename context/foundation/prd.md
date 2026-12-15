@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: draft
 created: 2026-05-23
-updated: 2026-12-14
+updated: 2026-12-15
 context_type: brownfield
 product_type: web-app
 target_scale:
@@ -210,6 +210,7 @@ Added 2026-12-02. The data contract is in `context/changes/cambridge-csv-import/
   > Replaces the one-student picker agreed on 2026-10-18. The file is processed in the browser and is not stored.
   > **Amended 2026-12-14 by `S-15` (`cambridge-csv-import`).** The common settings are the date, the course, the teachers and the signature. The exam type is not one of them: it stays per student, from the file, because one file can mix exam types. The teacher can download the PDF of the student on screen, unless that student is skipped; the whole group in one action is FR-026.
 - [new] **FR-026** — Teacher can generate the PDFs for all students who are not skipped in one action, as one ZIP file or as separate files. Priority: must-have.
+  > **Amended 2026-12-15 by `S-16` (`cambridge-group-pdf`).** The teacher chooses ZIP (the default) or separate files in the confirm dialog, each time; the choice is not stored and is not a shared setting. A student without a name gets no PDF, like a skipped one, and the dialog counts both. Generating shows the student being made and "N of M", and can be stopped between files. Nothing downloads on its own: the files are saved when the teacher clicks the download button at the end, because a phone browser drops a download that no click started. Every PDF is made by the same builder as the single "Generate PDF" for that student. The ZIP is named `Raporty_Cambridge_<CSV file name>.zip`.
 - [new] **FR-027** — The Cambridge decision text is proposed from the percentage score. Priority: must-have.
   > Below 60 "Jeszcze warto trochę popracować."; from 60 "Już niewiele Ci brakuje!"; from 70 "Jesteś na dobrej drodze!"; from 80 "Kciuk w górę! Powinno Ci dobrze pójść!"; from 90 "Brawo! Możesz śmiało zdawać!". A boundary score belongs to the higher band. These are the five texts the app already uses; the mockups' wording is rejected. An empty score gets no decision. In an imported file the decision from the file wins over the thresholds (Open Question #6, resolved 2026-12-14).
 - [modified] **FR-028** — In the Cambridge form, choosing the exam type adds one test for each skill with today's date, and "add test" also defaults to today's date. Priority: must-have.
