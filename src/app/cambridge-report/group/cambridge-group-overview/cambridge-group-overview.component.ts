@@ -111,6 +111,7 @@ export class CambridgeGroupOverviewComponent {
       width: '560px',
       maxWidth: 'calc(100vw - 32px)',
       autoFocus: 'dialog',
+      ariaLabelledBy: 'cambridge-group-download-title',
     });
   }
 }

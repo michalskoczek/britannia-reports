@@ -70,7 +70,9 @@ const isAbort = (error: unknown): boolean => error instanceof DOMException && er
  * error in `failed`; both can start again.
  *
  * The PDFs are collected when the dialog opens: the dialog is modal, so nothing in the group can
- * change before "Generuj", and the counts it shows are those of the PDFs it will make. The download
+ * change before "Generuj", and the counts it shows are those of the PDFs it will make. pdfmake writes
+ * into a definition while it renders it, so a run after "Przerwij" or a failure collects fresh ones
+ * instead of rendering the used definitions again. The download
  * runs only from the click in the done state, because iOS Safari drops one without a user gesture.
  * Escape and the backdrop do not close the dialog while it renders; closing it otherwise (navigation)
  * aborts the run.
@@ -99,6 +101,8 @@ export class CambridgeGroupDownloadComponent {
   protected readonly failedName: WritableSignal<string> = signal('');
 
   private readonly collected: CollectedGroupPdfs = this.data.group.collectPdfs();
+  /** False once a run has rendered the definitions collected at opening. */
+  private collectedUnused = true;
   private controller: AbortController | null = null;
 
   protected readonly pdfCount: number = this.collected.documents.length;
@@ -159,8 +163,11 @@ export class CambridgeGroupDownloadComponent {
   protected async generate(): Promise<void> {
     const format: DownloadFormat = this.formatControl.value === 'files' ? 'files' : 'zip';
     const controller = new AbortController();
-    const documents: GroupPdfDocument[] = this.collected.documents;
+    const documents: GroupPdfDocument[] = this.collectedUnused
+      ? this.collected.documents
+      : this.data.group.collectPdfs().documents;
 
+    this.collectedUnused = false;
     this.controller = controller;
     this.result.set(null);
     this.progress.set({ done: 0, total: documents.length, currentName: documents[0]?.name ?? null });

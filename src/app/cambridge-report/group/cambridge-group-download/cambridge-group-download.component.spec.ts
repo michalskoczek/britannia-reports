@@ -167,6 +167,9 @@ describe('CambridgeGroupDownloadComponent', () => {
     await settle();
 
     expect(text('.download-title')).toBe('cambridgeGroup.download.title.done');
+    // pdfmake writes into a definition it renders, so the second run must not get the used object.
+    expect(render.calls.argsFor(1)[0]).not.toBe(render.calls.argsFor(0)[0]);
+    expect(render.calls.argsFor(1)[0]).toEqual({ content: ['Anna Nowak'] });
   });
 
   it('shows the failed state when a PDF cannot be made', async () => {

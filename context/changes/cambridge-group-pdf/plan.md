@@ -384,3 +384,24 @@ None: nothing is stored.
 #### Manual
 
 - [x] 4.3 src/CLAUDE.md and the PRD agree with what was built — 9676379
+
+### PDF fidelity check
+
+- Date: 2026-12-15
+- Report types compared: all four, both fixtures each (`semestr`, `year`, `cambridge`, `teddy-eddie`)
+- Before: clean worktree at `c15ee18` (merge base with `develop`); after: clean worktree at `4625d0b`;
+  both captured with `npm run test:capture` on the same machine and dependencies, `pl-PL` locale
+- `cmp -l`: every pair has the same size, and the only differing bytes are the `CreationDate` digits and
+  the two trailer `/ID` strings (§7), so all content streams are byte-identical
+- Verdict: no visible differences
+
+### Notes from the full review (2026-12-15)
+
+- **Time per PDF** (3.5): desktop, 25-student file in the browser pane, about 1 s for all 25 (around
+  40 ms per PDF, progress sampled every 150 ms). The 4× CPU throttling run was not measured: the pane
+  has no throttling control. At this speed a Worker is not needed; re-measure on a real phone if a
+  teacher reports a stall.
+- **Deviation, collect step:** the PDFs are collected when the dialog opens, not on "Generuj" (line
+  231), so the confirm counts are those of the PDFs made; the dialog is modal, so nothing changes in
+  between. pdfmake writes into a definition while it renders it, so every run after "Przerwij" or a
+  failure collects fresh definitions (review finding F1).
