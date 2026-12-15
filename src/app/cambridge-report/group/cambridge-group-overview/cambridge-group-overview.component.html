@@ -37,6 +37,29 @@
       ></progress>
     </div>
 
+    @if (isDesktop()) {
+      <app-button
+        class="download-open"
+        [translateKey]="openKey()"
+        [translateParams]="{ count: g.pdfCount() }"
+        [icon]="'picture_as_pdf'"
+        [type]="'button'"
+        [disabled]="g.pdfCount() === 0"
+        (clicked)="openDownload()"
+      ></app-button>
+    } @else {
+      <button
+        class="icon-button download-open-icon"
+        type="button"
+        [disabled]="g.pdfCount() === 0"
+        [attr.aria-label]="'cambridgeGroup.download.openIcon' | translate"
+        [title]="'cambridgeGroup.download.openIcon' | translate"
+        (click)="openDownload()"
+      >
+        <mat-icon aria-hidden="true">download</mat-icon>
+      </button>
+    }
+
     @if (!isDesktop()) {
       <app-button
         class="settings-open"

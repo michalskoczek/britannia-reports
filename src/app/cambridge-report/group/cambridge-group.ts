@@ -3,7 +3,9 @@ import {
   CambridgeExamArrayName,
   CambridgeExamTermValue,
   CambridgeGroupSettings,
+  CambridgePdfDocument,
   CambridgeReportValue,
+  GroupPdfDocument,
   ImportedCambridgeStudent,
 } from '../../model/cambridge-import.interface';
 import { simplify } from '../../helper/students/filter-students';
@@ -19,6 +21,15 @@ export type CambridgeStudentStatus = 'toReview' | 'reviewed' | 'skipped';
 export interface CambridgeGroupForm {
   readReport(): CambridgeReportValue;
   writeReport(report: CambridgeReportValue): void;
+  /** The PDF of the report the form holds, or `null` when the form is invalid. */
+  buildPdf(): CambridgePdfDocument | null;
+}
+
+/** What `collectPdfs` gives: the PDFs, and the students who get none because their form is invalid. */
+export interface CollectedGroupPdfs {
+  documents: GroupPdfDocument[];
+  /** Indexes of non-skipped students without a PDF (no name), in file order. */
+  unnamed: number[];
 }
 
 /** The shared settings as the group's students hold them; a field the students disagree on is listed in `differing`. */
@@ -123,6 +134,9 @@ export class CambridgeGroup {
 
   /** The students who get a report: everyone but the skipped. "Reviewed N of M" counts against it. */
   public readonly activeCount: Signal<number> = computed(() => this.total - this.skipped().size);
+
+  /** How many PDFs the group download makes at most: one per student who is not skipped. */
+  public readonly pdfCount: Signal<number> = this.activeCount;
 
   /** The list as filtered and searched, in file order. */
   public readonly rows: Signal<readonly CambridgeGroupRow[]> = computed(() => {
@@ -293,6 +307,47 @@ export class CambridgeGroup {
       reports.map((report: CambridgeReportValue) => ({ ...report, ...patch }))
     );
     this.form?.writeReport(this.reports()[this.selectedIndex()]);
+  }
+
+  /**
+   * The PDFs of every student who is not skipped, in file order (S-16). Saves the form into the
+   * selected student first, writes each student into the form and builds their PDF, then writes the
+   * selected student back, all in one task, so the screen never shows another student. A student
+   * whose form is invalid gets no PDF and is listed in `unnamed`.
+   */
+  public collectPdfs(): CollectedGroupPdfs {
+    const collected: CollectedGroupPdfs = { documents: [], unnamed: [] };
+    const form: CambridgeGroupForm | null = this.form;
+
+    if (!form) {
+      return collected;
+    }
+
+    this.saveSelected();
+
+    const reports: readonly CambridgeReportValue[] = this.reports();
+    const skipped: ReadonlySet<number> = this.skipped();
+
+    try {
+      reports.forEach((report: CambridgeReportValue, index: number) => {
+        if (skipped.has(index)) {
+          return;
+        }
+
+        form.writeReport(report);
+        const document: CambridgePdfDocument | null = form.buildPdf();
+
+        if (document) {
+          collected.documents.push({ index, name: report.studentName ?? '', document });
+        } else {
+          collected.unnamed.push(index);
+        }
+      });
+    } finally {
+      form.writeReport(reports[this.selectedIndex()]);
+    }
+
+    return collected;
   }
 
   /** Saves the form into the selected student's report. */

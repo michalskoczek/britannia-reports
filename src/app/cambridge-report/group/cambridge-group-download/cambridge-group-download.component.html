@@ -1,0 +1,171 @@
+<section class="download" aria-labelledby="cambridge-group-download-title">
+  <header class="download-header">
+    <mat-icon class="download-header-icon" aria-hidden="true">picture_as_pdf</mat-icon>
+    <h2 class="download-title" id="cambridge-group-download-title">
+      {{ titleKey() | translate: { count: pdfCount } }}
+    </h2>
+    @if (state() !== 'running') {
+      <button
+        class="download-close"
+        type="button"
+        [attr.aria-label]="'cambridgeGroup.download.close' | translate"
+        [title]="'cambridgeGroup.download.close' | translate"
+        (click)="close()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+  </header>
+
+  <div class="download-body">
+    @switch (state()) {
+      @case ('confirm') {
+        <ul class="download-lines">
+          @for (line of lines; track line.key) {
+            <li class="download-line" [class.download-line--muted]="line.muted">
+              <mat-icon class="download-line-icon" aria-hidden="true">{{ line.icon }}</mat-icon>
+              <span class="download-line-text">{{ line.key | translate }}</span>
+              <span class="download-line-count">{{ line.count }}</span>
+            </li>
+          }
+        </ul>
+
+        <app-segment
+          class="download-format"
+          [formControl]="formatControl"
+          [options]="formatOptions"
+          [label]="'cambridgeGroup.download.format.label'"
+          [size]="'touch'"
+        ></app-segment>
+
+        <div class="download-actions">
+          <app-button
+            class="download-start"
+            [translateKey]="startKey"
+            [translateParams]="{ count: pdfCount }"
+            [icon]="'picture_as_pdf'"
+            [type]="'button'"
+            [disabled]="pdfCount === 0"
+            (clicked)="generate()"
+          ></app-button>
+        </div>
+      }
+
+      @case ('running') {
+        @let p = progress();
+        <div class="download-progress-text">
+          <span class="download-current" aria-live="polite">
+            {{ 'cambridgeGroup.download.current' | translate: { name: p?.currentName ?? '' } }}
+          </span>
+          <span class="download-count" id="cambridge-group-download-count">
+            {{ 'cambridgeGroup.download.count' | translate: { done: p?.done ?? 0, total: p?.total ?? 0 } }}
+          </span>
+        </div>
+        <progress
+          class="download-bar"
+          max="100"
+          aria-labelledby="cambridge-group-download-count"
+          [value]="progressPercent()"
+        ></progress>
+
+        <div class="download-actions">
+          <app-button
+            class="download-stop"
+            [translateKey]="'cambridgeGroup.download.stop'"
+            [icon]="'stop_circle'"
+            [type]="'button'"
+            [variant]="'secondary'"
+            (clicked)="stop()"
+          ></app-button>
+        </div>
+      }
+
+      @case ('done') {
+        @let r = result();
+        <div class="download-file">
+          <span class="download-file-icon" aria-hidden="true">
+            <mat-icon>{{ r?.format === 'zip' ? 'folder_zip' : 'file_copy' }}</mat-icon>
+          </span>
+          <div class="download-file-text">
+            <span class="download-file-name">
+              @if (r?.format === 'zip') {
+                {{ zipName }}
+              } @else {
+                {{ filesKey() | translate: { count: r?.files?.length ?? 0 } }}
+              }
+            </span>
+            <span class="download-file-meta">
+              {{ 'cambridgeGroup.download.meta' | translate: { count: r?.files?.length ?? 0, size: sizeMb() } }}
+            </span>
+          </div>
+        </div>
+
+        <div class="download-actions">
+          <app-button
+            class="download-back"
+            [translateKey]="'cambridgeGroup.download.back'"
+            [type]="'button'"
+            [variant]="'secondary'"
+            (clicked)="close()"
+          ></app-button>
+          <app-button
+            class="download-save"
+            [translateKey]="downloadKey()"
+            [translateParams]="{ count: r?.files?.length ?? 0 }"
+            [icon]="'download'"
+            [type]="'button'"
+            (clicked)="download()"
+          ></app-button>
+        </div>
+      }
+
+      @case ('cancelled') {
+        <p class="download-message">{{ 'cambridgeGroup.download.cancelledMessage' | translate }}</p>
+
+        <div class="download-actions">
+          <app-button
+            class="download-back"
+            [translateKey]="'cambridgeGroup.download.back'"
+            [type]="'button'"
+            [variant]="'secondary'"
+            (clicked)="close()"
+          ></app-button>
+          <app-button
+            class="download-retry"
+            [translateKey]="'cambridgeGroup.download.retry'"
+            [icon]="'refresh'"
+            [type]="'button'"
+            (clicked)="generate()"
+          ></app-button>
+        </div>
+      }
+
+      @case ('failed') {
+        <p class="download-message download-message--error" role="alert">
+          @if (failedName()) {
+            {{ 'cambridgeGroup.download.failedMessage' | translate: { name: failedName() } }}
+          } @else {
+            {{ 'cambridgeGroup.download.failedGroupMessage' | translate }}
+          }
+        </p>
+
+        <div class="download-actions">
+          <app-button
+            class="download-back"
+            [translateKey]="'cambridgeGroup.download.back'"
+            [type]="'button'"
+            [variant]="'secondary'"
+            (clicked)="close()"
+          ></app-button>
+          <app-button
+            class="download-retry"
+            [translateKey]="'cambridgeGroup.download.retry'"
+            [icon]="'refresh'"
+            [type]="'button'"
+            (clicked)="generate()"
+          ></app-button>
+        </div>
+      }
+    }
+  </div>
+</section>

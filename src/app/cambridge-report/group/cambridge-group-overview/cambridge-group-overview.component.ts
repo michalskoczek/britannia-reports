@@ -12,13 +12,19 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CambridgeGroup } from '../cambridge-group';
+import { pluralForm } from '../../../helper/cambridge/group-pdf/plural-form';
 import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-group-list.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cambridge-group-settings.component';
+import {
+  CambridgeGroupDownloadComponent,
+  CambridgeGroupDownloadData,
+} from '../cambridge-group-download/cambridge-group-download.component';
 
 /**
  * The overview of a group read from a CSV file (S-15): a header with the file and the progress, the
@@ -29,7 +35,7 @@ import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cam
  * From 1024 px the list is a 300 px column beside the student and the shared settings are a card
  * above them. Below it the overview shows either the list or the student, with a back arrow, and the
  * shared settings open in a bottom sheet. Both views stay in the DOM: the projected form is hidden,
- * never destroyed.
+ * never destroyed. The header's "Generuj N PDF" (an icon below 1024 px) opens the group download (S-16).
  */
 @Component({
   selector: 'app-cambridge-group-overview',
@@ -40,6 +46,7 @@ import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cam
 })
 export class CambridgeGroupOverviewComponent {
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
+  private readonly dialog: MatDialog = inject(MatDialog);
 
   public readonly group = input.required<CambridgeGroup>();
 
@@ -47,6 +54,11 @@ export class CambridgeGroupOverviewComponent {
   public readonly closeGroup = output<void>();
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** "Generuj N PDF" in the form the count takes ("Generate 1 PDF", "Generate 2 PDFs"). */
+  protected readonly openKey: Signal<string> = computed(
+    () => `cambridgeGroup.download.open.${pluralForm(this.group().pdfCount())}`
+  );
 
   /** Below 1024 px: whether the list or the selected student is on screen. */
   protected readonly view: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');
@@ -96,5 +108,16 @@ export class CambridgeGroupOverviewComponent {
 
   protected closeSettingsSheet(): void {
     this.sheetRef?.dismiss();
+  }
+
+  /** Opens the download of the whole group's PDFs (S-16). */
+  protected openDownload(): void {
+    this.dialog.open<CambridgeGroupDownloadComponent, CambridgeGroupDownloadData>(CambridgeGroupDownloadComponent, {
+      data: { group: this.group() },
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'dialog',
+      ariaLabelledBy: 'cambridge-group-download-title',
+    });
   }
 }

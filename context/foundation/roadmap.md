@@ -59,7 +59,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | done        |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | done        |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | done |
-| S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
+| S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | in-progress |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | proposed |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | proposed |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | proposed |
@@ -259,7 +259,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Unknowns:**
   - Which ZIP library to add; a new dependency needs approval. — Owner: user. Block: no, it is decided at planning.
 - **Risk:** generating dozens of PDFs in the browser can be slow, especially on a phone. Third client demo follows; the production decision waits for S-20.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-17: Semester report PDF preview
 

@@ -57,6 +57,7 @@ import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date
 import {
   CambridgeExamArrayName,
   CambridgeExamTermValue,
+  CambridgePdfDocument,
   CambridgeReportValue,
 } from '../model/cambridge-import.interface';
 import { CambridgeGroup } from './group/cambridge-group';
@@ -779,7 +780,27 @@ export class CambridgeReportComponent implements OnInit {
     control.removeAt(index);
   }
 
+  /** Builds the report's PDF and downloads it. */
   public generatePDF(form: FormGroup): void {
+    const { definition, fileName }: CambridgePdfDocument = this.pdfDocument(form);
+
+    pdfMake.createPdf(definition).download(fileName);
+  }
+
+  /**
+   * The group's seam (S-16): the PDF of the student the form shows, or `null` when the form is
+   * invalid (a student without a name gets no PDF).
+   */
+  public buildPdf(): CambridgePdfDocument | null {
+    return this.form.valid ? this.pdfDocument(this.form) : null;
+  }
+
+  /**
+   * The one PDF builder of the Cambridge report (S-16): the pdfmake definition and the file name
+   * (without `.pdf`) of the report `form` holds. The single "Generuj PDF" and the group download
+   * both print through it.
+   */
+  public pdfDocument(form: FormGroup): CambridgePdfDocument {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
     const commentsArray: string[] = [];
@@ -1017,7 +1038,8 @@ export class CambridgeReportComponent implements OnInit {
     };
 
     const fileName: string = form.value.studentName.split(' ').join('-') + '_cambridge_report';
-    pdfMake.createPdf(docDefinition).download(fileName);
+
+    return { definition: docDefinition, fileName };
   }
 
   private commentAfterExaResults(form: FormGroup): any {

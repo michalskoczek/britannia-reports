@@ -2,6 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatDialog } from '@angular/material/dialog';
 import { CambridgeGroupOverviewComponent } from './cambridge-group-overview.component';
 import { CambridgeGroup } from '../cambridge-group';
 import { readCambridgeCsv } from '../../../helper/cambridge/csv/read-cambridge-csv';
@@ -12,12 +13,14 @@ import { courses } from '../../../shared/select-values';
 import { ImportedCambridgeStudent } from '../../../model/cambridge-import.interface';
 import { By } from '@angular/platform-browser';
 import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cambridge-group-settings.component';
+import { CambridgeGroupDownloadComponent } from '../cambridge-group-download/cambridge-group-download.component';
 
 describe('CambridgeGroupOverviewComponent', () => {
   let fixture: ComponentFixture<CambridgeGroupOverviewComponent>;
   let group: CambridgeGroup;
   let isDesktop: WritableSignal<boolean>;
   let sheetOpen: jasmine.Spy;
+  let dialogOpen: jasmine.Spy;
 
   const element = (): HTMLElement => fixture.nativeElement;
   const text = (selector: string): string => element().querySelector(selector)?.textContent?.trim() ?? '';
@@ -48,6 +51,7 @@ describe('CambridgeGroupOverviewComponent', () => {
   beforeEach(async () => {
     isDesktop = signal(true);
     sheetOpen = jasmine.createSpy('open').and.returnValue({ afterDismissed: () => ({ subscribe: () => {} }) });
+    dialogOpen = jasmine.createSpy('dialogOpen');
 
     await TestBed.configureTestingModule({
       imports: [CambridgeGroupOverviewComponent],
@@ -57,6 +61,7 @@ describe('CambridgeGroupOverviewComponent', () => {
         provideNativeDateAdapter(),
         { provide: LayoutService, useValue: { isDesktop } },
         { provide: MatBottomSheet, useValue: { open: sheetOpen } },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
     }).compileComponents();
 
@@ -161,7 +166,11 @@ describe('CambridgeGroupOverviewComponent', () => {
   });
 
   it('keeps a shared setting not applied yet when the teacher goes to another student', () => {
-    group.connect({ readReport: () => group.reports()[group.selectedIndex()], writeReport: () => {} });
+    group.connect({
+      readReport: () => group.reports()[group.selectedIndex()],
+      writeReport: () => {},
+      buildPdf: () => null,
+    });
     create(true);
 
     const chips = (): HTMLInputElement[] =>
@@ -189,7 +198,58 @@ describe('CambridgeGroupOverviewComponent', () => {
     expect(element().querySelectorAll('.differs').length).toBeGreaterThan(0);
   });
 
+  it('offers the group download with the number of PDFs and opens it with the group', () => {
+    create(true);
+
+    const download: HTMLButtonElement = element().querySelector('.download-open button')!;
+    expect(download.textContent).toContain('cambridgeGroup.download.open');
+    expect(download.disabled).toBeFalse();
+
+    download.click();
+
+    expect(dialogOpen).toHaveBeenCalledOnceWith(
+      CambridgeGroupDownloadComponent,
+      jasmine.objectContaining({ data: { group } })
+    );
+  });
+
+  it('names the group download in the form its count takes', () => {
+    create(true);
+
+    expect(text('.download-open button')).toContain('cambridgeGroup.download.open.few');
+
+    group.skip();
+    fixture.detectChanges();
+
+    expect(group.pdfCount()).toBe(1);
+    expect(text('.download-open button')).toContain('cambridgeGroup.download.open.one');
+  });
+
+  it('disables the group download when every student is skipped', () => {
+    create(true);
+
+    group.skip();
+    group.select(1);
+    group.skip();
+    fixture.detectChanges();
+
+    expect(group.pdfCount()).toBe(0);
+    expect(element().querySelector<HTMLButtonElement>('.download-open button')!.disabled).toBeTrue();
+  });
+
   describe('below 1024 px', () => {
+    it('offers the group download as an icon with its own name', () => {
+      create(false);
+
+      expect(element().querySelector('.download-open')).toBeNull();
+      const icon: HTMLButtonElement = element().querySelector('.download-open-icon')!;
+      expect(icon.getAttribute('aria-label')).toBe('cambridgeGroup.download.openIcon');
+
+      icon.click();
+
+      expect(dialogOpen).toHaveBeenCalled();
+    });
+
     it('shows the list first, then the student, with a way back', () => {
       create(false);
 
