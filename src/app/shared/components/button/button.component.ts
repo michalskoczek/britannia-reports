@@ -15,6 +15,8 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
 })
 export class ButtonComponent {
   translateKey = input.required<string>();
+  /** Values for the label's `{{ }}` placeholders, e.g. `{ count: 3 }`. */
+  translateParams = input<Record<string, unknown>>();
   type = input<string>('text');
   icon = input<string>();
   disabled = input<boolean>(false);

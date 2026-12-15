@@ -642,6 +642,53 @@
       "signature": "Podpis",
       "score": "Wynik",
       "decision": "Decyzja"
+    },
+    "download": {
+      "open": "Generuj {{count}} PDF",
+      "openIcon": "Pobierz PDF-y całej grupy",
+      "close": "Zamknij",
+      "title": {
+        "confirm": {
+          "one": "Wygenerować {{count}} raport PDF?",
+          "few": "Wygenerować {{count}} raporty PDF?",
+          "many": "Wygenerować {{count}} raportów PDF?"
+        },
+        "running": "Generowanie raportów…",
+        "done": "Raporty gotowe",
+        "cancelled": "Generowanie przerwane",
+        "failed": "Nie udało się wygenerować raportów"
+      },
+      "lines": {
+        "reviewed": "Przejrzane i zatwierdzone",
+        "toReview": "Nieprzejrzane — wygenerują się z danymi z pliku",
+        "skipped": "Pominięte — bez PDF",
+        "unnamed": "Bez imienia i nazwiska — bez PDF"
+      },
+      "format": {
+        "label": "Pobieranie",
+        "zip": "Jeden plik ZIP",
+        "files": "Osobne pliki"
+      },
+      "start": "Generuj {{count}} PDF",
+      "current": "Tworzę: {{name}}",
+      "count": "{{done}} z {{total}}",
+      "stop": "Przerwij",
+      "files": {
+        "one": "{{count}} plik PDF",
+        "few": "{{count}} osobne pliki PDF",
+        "many": "{{count}} osobnych plików PDF"
+      },
+      "meta": "Raportów: {{count}} · {{size}} MB",
+      "back": "Wróć do przeglądu",
+      "saveZip": "Pobierz ZIP",
+      "saveFiles": {
+        "one": "Pobierz plik",
+        "few": "Pobierz {{count}} pliki",
+        "many": "Pobierz {{count}} plików"
+      },
+      "cancelledMessage": "Przerwano. Żaden plik nie został pobrany.",
+      "failedMessage": "Nie udało się utworzyć PDF ucznia {{name}}. Żaden plik nie został pobrany.",
+      "retry": "Spróbuj ponownie"
     }
   }
 }

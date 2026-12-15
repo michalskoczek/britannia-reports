@@ -353,26 +353,26 @@ None: nothing is stored.
 
 #### Automated
 
-- [x] 2.1 Unit tests pass
-- [x] 2.2 Lint, types and build pass
+- [x] 2.1 Unit tests pass — ac416f5
+- [x] 2.2 Lint, types and build pass — ac416f5
 
 #### Manual
 
-- [x] 2.3 Bundle grows by only a few kB
+- [x] 2.3 Bundle grows by only a few kB — ac416f5
 
 ### Phase 3: The generate button and dialog
 
 #### Automated
 
-- [ ] 3.1 Unit tests, lint, types and build pass
-- [ ] 3.2 i18n parity
+- [x] 3.1 Unit tests, lint, types and build pass
+- [x] 3.2 i18n parity
 
 #### Manual
 
-- [ ] 3.3 Three widths, PL and EN
-- [ ] 3.4 ZIP and separate files download and match the single PDF
-- [ ] 3.5 Time per PDF measured and recorded
-- [ ] 3.6 No console errors
+- [x] 3.3 Three widths, PL and EN
+- [x] 3.4 ZIP and separate files download and match the single PDF
+- [x] 3.5 Time per PDF measured and recorded
+- [x] 3.6 No console errors
 
 ### Phase 4: E2E and documents
 

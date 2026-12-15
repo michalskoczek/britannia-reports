@@ -12,6 +12,7 @@ import {
   WritableSignal,
 } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CambridgeGroup } from '../cambridge-group';
@@ -19,6 +20,10 @@ import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-g
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cambridge-group-settings.component';
+import {
+  CambridgeGroupDownloadComponent,
+  CambridgeGroupDownloadData,
+} from '../cambridge-group-download/cambridge-group-download.component';
 
 /**
  * The overview of a group read from a CSV file (S-15): a header with the file and the progress, the
@@ -29,7 +34,7 @@ import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cam
  * From 1024 px the list is a 300 px column beside the student and the shared settings are a card
  * above them. Below it the overview shows either the list or the student, with a back arrow, and the
  * shared settings open in a bottom sheet. Both views stay in the DOM: the projected form is hidden,
- * never destroyed.
+ * never destroyed. The header's "Generuj N PDF" (an icon below 1024 px) opens the group download (S-16).
  */
 @Component({
   selector: 'app-cambridge-group-overview',
@@ -40,6 +45,7 @@ import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cam
 })
 export class CambridgeGroupOverviewComponent {
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
+  private readonly dialog: MatDialog = inject(MatDialog);
 
   public readonly group = input.required<CambridgeGroup>();
 
@@ -96,5 +102,15 @@ export class CambridgeGroupOverviewComponent {
 
   protected closeSettingsSheet(): void {
     this.sheetRef?.dismiss();
+  }
+
+  /** Opens the download of the whole group's PDFs (S-16). */
+  protected openDownload(): void {
+    this.dialog.open<CambridgeGroupDownloadComponent, CambridgeGroupDownloadData>(CambridgeGroupDownloadComponent, {
+      data: { group: this.group() },
+      width: '560px',
+      maxWidth: 'calc(100vw - 32px)',
+      autoFocus: 'dialog',
+    });
   }
 }
