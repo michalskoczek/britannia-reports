@@ -1,0 +1,221 @@
+import { signal, WritableSignal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { CambridgeGroupOverviewComponent } from './cambridge-group-overview.component';
+import { CambridgeGroup } from '../cambridge-group';
+import { readCambridgeCsv } from '../../../helper/cambridge/csv/read-cambridge-csv';
+import { YLE_CSV } from '../../../shared/testing/cambridge-csv-fixtures';
+import { translateTestingProviders } from '../../../shared/testing/translate-testing';
+import { LayoutService } from '../../../shared/services/layout.service';
+import { courses } from '../../../shared/select-values';
+import { ImportedCambridgeStudent } from '../../../model/cambridge-import.interface';
+import { By } from '@angular/platform-browser';
+import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cambridge-group-settings.component';
+
+describe('CambridgeGroupOverviewComponent', () => {
+  let fixture: ComponentFixture<CambridgeGroupOverviewComponent>;
+  let group: CambridgeGroup;
+  let isDesktop: WritableSignal<boolean>;
+  let sheetOpen: jasmine.Spy;
+
+  const element = (): HTMLElement => fixture.nativeElement;
+  const text = (selector: string): string => element().querySelector(selector)?.textContent?.trim() ?? '';
+  const rowNames = (): string[] =>
+    Array.from(element().querySelectorAll('.row-name')).map((name: Element) => name.textContent!.trim());
+  const button = (label: string): HTMLButtonElement =>
+    Array.from(element().querySelectorAll<HTMLButtonElement>('button')).find((each: HTMLButtonElement) =>
+      (each.textContent ?? '').includes(label)
+    )!;
+
+  const yle = (): ImportedCambridgeStudent[] => {
+    const result = readCambridgeCsv(YLE_CSV);
+
+    if (!result.ok) {
+      throw new Error(result.errorKey);
+    }
+
+    return result.students;
+  };
+
+  const create = (desktop: boolean): void => {
+    isDesktop.set(desktop);
+    fixture = TestBed.createComponent(CambridgeGroupOverviewComponent);
+    fixture.componentRef.setInput('group', group);
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    isDesktop = signal(true);
+    sheetOpen = jasmine.createSpy('open').and.returnValue({ afterDismissed: () => ({ subscribe: () => {} }) });
+
+    await TestBed.configureTestingModule({
+      imports: [CambridgeGroupOverviewComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        { provide: LayoutService, useValue: { isDesktop } },
+        { provide: MatBottomSheet, useValue: { open: sheetOpen } },
+      ],
+    }).compileComponents();
+
+    group = new CambridgeGroup('yle.csv', yle());
+  });
+
+  it('names the file, its exam types and the progress', () => {
+    create(true);
+
+    expect(text('.file-name')).toBe('yle.csv');
+    expect(text('.file')).toContain('STARTERS, MOVERS');
+    expect(element().querySelector('progress')!.value).toBe(0);
+  });
+
+  it('lists every student with their scores, an unmarked part as a dash', () => {
+    group.reports.update((reports) =>
+      reports.map((report, index) =>
+        index === 1 ? { ...report, speakingA1Array: [{ date: null, score: null, result: null }] } : report
+      )
+    );
+    create(true);
+
+    expect(rowNames()).toEqual(['Anna Alaniak', 'Asia Nowak']);
+    expect(element().querySelectorAll('.row-scores')[1].textContent).toContain('–');
+  });
+
+  it('marks a student with warnings in the list and lists the values with their original text', () => {
+    create(true);
+
+    // "3b" matches no class of the form unambiguously.
+    expect(element().querySelectorAll('.row-warning').length).toBe(2);
+    expect(text('.warnings-list')).toContain('„3b”');
+  });
+
+  it('filters and searches the list', () => {
+    create(true);
+
+    group.approve();
+    fixture.detectChanges();
+
+    button('cambridgeGroup.filter.reviewed').click();
+    fixture.detectChanges();
+    expect(rowNames()).toEqual(['Anna Alaniak']);
+
+    button('cambridgeGroup.filter.all').click();
+    const search: HTMLInputElement = element().querySelector('.search-input')!;
+    search.value = 'asia';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(rowNames()).toEqual(['Asia Nowak']);
+  });
+
+  it('skips and restores the student on screen', () => {
+    create(true);
+
+    button('cambridgeGroup.skip').click();
+    fixture.detectChanges();
+
+    expect(group.selectedSkipped()).toBeTrue();
+    expect(element().querySelector('.entry--skipped')).not.toBeNull();
+
+    button('cambridgeGroup.restore').click();
+    fixture.detectChanges();
+
+    expect(group.selectedSkipped()).toBeFalse();
+  });
+
+  it('approves and moves to the next student', () => {
+    create(true);
+
+    button('cambridgeGroup.approve').click();
+    fixture.detectChanges();
+
+    expect(group.statusOf(0)).toBe('reviewed');
+    expect(group.selectedIndex()).toBe(1);
+    expect(text('.student-position')).toContain('cambridgeGroup.position');
+  });
+
+  it('asks the report to close the group', () => {
+    create(true);
+    const closed = jasmine.createSpy('closed');
+    fixture.componentInstance.closeGroup.subscribe(closed);
+
+    element().querySelector<HTMLButtonElement>('.overview-header .icon-button')!.click();
+
+    expect(closed).toHaveBeenCalled();
+  });
+
+  it('applies the shared settings to every student from the card', () => {
+    create(true);
+
+    const settings: CambridgeGroupSettingsComponent = fixture.debugElement.query(
+      By.directive(CambridgeGroupSettingsComponent)
+    ).componentInstance;
+    settings['form'].controls.course.setValue(courses[4]);
+    element().querySelector<HTMLFormElement>('form.settings')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(group.reports().map((report) => report.course)).toEqual([courses[4], courses[4]]);
+    expect(group.reports().map((report) => report.typeOfExam)).toEqual(['Cambridge STARTERS', 'Cambridge MOVERS']);
+  });
+
+  it('keeps a shared setting not applied yet when the teacher goes to another student', () => {
+    group.connect({ readReport: () => group.reports()[group.selectedIndex()], writeReport: () => {} });
+    create(true);
+
+    const chips = (): HTMLInputElement[] =>
+      Array.from(element().querySelectorAll<HTMLInputElement>('.settings-card app-chips input'));
+    const untouched: number = chips().findIndex((chip: HTMLInputElement) => !chip.checked);
+
+    chips()[untouched].click();
+    fixture.detectChanges();
+    group.next();
+    fixture.detectChanges();
+
+    expect(chips()[untouched].checked).toBeTrue();
+
+    element().querySelector<HTMLFormElement>('form.settings')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    const chosen: string = chips()[untouched].value;
+    expect(group.reports().every((report) => report.teachers?.includes(chosen))).toBeTrue();
+  });
+
+  it('marks a setting the students disagree on', () => {
+    create(true);
+
+    // The two YLE students have different courses in the file.
+    expect(element().querySelectorAll('.differs').length).toBeGreaterThan(0);
+  });
+
+  describe('below 1024 px', () => {
+    it('shows the list first, then the student, with a way back', () => {
+      create(false);
+
+      const overview: HTMLElement = element().querySelector('.overview')!;
+      expect(overview.classList).not.toContain('overview--detail');
+
+      element().querySelectorAll<HTMLButtonElement>('.entry')[1].click();
+      fixture.detectChanges();
+
+      expect(group.selectedIndex()).toBe(1);
+      expect(overview.classList).toContain('overview--detail');
+
+      button('arrow_back').click();
+      fixture.detectChanges();
+
+      expect(overview.classList).not.toContain('overview--detail');
+    });
+
+    it('opens the shared settings in a bottom sheet', () => {
+      create(false);
+
+      expect(element().querySelector('.settings-card')).toBeNull();
+
+      button('cambridgeGroup.settings.title').click();
+
+      expect(sheetOpen).toHaveBeenCalled();
+    });
+  });
+});

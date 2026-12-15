@@ -1,0 +1,182 @@
+@use '../../../../assets/styles/utils/index' as ds;
+@use '../../../../assets/styles/mixins' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  box-shadow: ds.$shadow-1;
+
+  &:focus-within {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.search-icon {
+  flex: none;
+  color: ds.$britannia-blue;
+}
+
+.search-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: ds.$black-87;
+  // 16px: iOS zooms the page into a field with smaller text.
+  font: 400 16px/1.4 ds.$font;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: ds.$distance-8;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid ds.$black-12;
+  border-radius: ds.$radius-20;
+  background-color: ds.$white;
+  color: ds.$britannia-blue;
+  font: 600 13px/1.2 ds.$font;
+  cursor: pointer;
+
+  &--on {
+    border-color: ds.$britannia-blue;
+    background-color: ds.$britannia-blue;
+    color: ds.$white;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}
+
+.filter-count {
+  padding: 0 6px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-light-blue;
+  color: ds.$britannia-blue;
+  font-size: 12px;
+}
+
+.no-matches {
+  margin: 0;
+  padding: ds.$distance-24 ds.$distance-16;
+  color: ds.$black-87;
+  font: 400 14px/1.5 ds.$font;
+  text-align: center;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  @include card-surface(ds.$radius-20);
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+
+  &--selected {
+    outline: 2px solid ds.$britannia-blue;
+    outline-offset: -2px;
+    background-color: ds.$britannia-light-blue;
+  }
+
+  &--skipped .row-name {
+    color: ds.$black-38;
+    text-decoration: line-through;
+  }
+}
+
+.row-number {
+  flex: none;
+  width: 24px;
+  color: ds.$black-38;
+  font: 600 12px/1 ds.$font;
+  text-align: right;
+}
+
+.row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.row-name {
+  color: ds.$britannia-blue;
+  font: 600 14px/1.3 ds.$font;
+  overflow-wrap: anywhere;
+}
+
+.row-scores {
+  color: ds.$black-60;
+  font: 400 12px/1.3 ds.$font;
+}
+
+.row-warning {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+  color: ds.$britannia-red;
+}
+
+.row-status {
+  flex: none;
+  color: ds.$black-38;
+
+  &--reviewed {
+    color: ds.$britannia-blue;
+  }
+}
+
+// From 1024 px the list is a column of its own height, and its rows scroll inside it.
+@include ds.breakpoint-desktop() {
+  .rows {
+    min-height: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow: auto;
+  }
+}

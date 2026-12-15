@@ -58,7 +58,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-12 | `cambridge-report-redesign`  | write a Cambridge report in the new layout, with the decision proposed from the score | S-09      | FR-016, FR-019, FR-024, FR-027, FR-028 | done        |
 | S-13 | `template-editing`           | manage and edit saved templates on their own page                                 | S-09          | US-03, FR-010, FR-012, FR-019, FR-020 | done        |
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | done        |
-| S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | proposed |
+| S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | in-progress |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | proposed |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | proposed |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | proposed |
@@ -242,11 +242,11 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:**
-  - Whether the file's decision or the threshold wins when they differ (PRD Open Question #6). — Owner: user. Block: no, a default is proposed.
-  - Whether the app preselects a recommendation (PRD Open Question #7). — Owner: user. Block: no, a default is proposed.
-  - An unmarked part: a row with only a date, or no row. — Owner: implementer, at planning. Block: no.
+  - ~~Whether the file's decision or the threshold wins when they differ.~~ Resolved 2026-12-14: the file's decision wins; an empty one with a score is proposed from the thresholds (PRD Open Question #6).
+  - ~~Whether the app preselects a recommendation.~~ Resolved 2026-12-14: no, it comes from the file only (PRD Open Question #7).
+  - ~~An unmarked part: a row with only a date, or no row.~~ Resolved 2026-12-14: a row with its date and no score or decision.
 - **Risk:** the spreadsheet's class and course values do not match the app's lists; the import leaves unmatched fields empty and warns instead of guessing. Research and test files already exist in `context/changes/cambridge-csv-import/`.
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-16: PDFs for the whole group
 

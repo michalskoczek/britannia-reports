@@ -54,6 +54,18 @@ import { CambridgeTemplateFields } from '../model/report-template.interface';
 import { CAMBRIDGE_TEMPLATE_DEFAULTS } from '../templates/template-domain';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
 import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
+import {
+  CambridgeExamArrayName,
+  CambridgeExamTermValue,
+  CambridgeReportValue,
+} from '../model/cambridge-import.interface';
+import { CambridgeGroup } from './group/cambridge-group';
+import { NgTemplateOutlet } from '@angular/common';
+import { CsvUploadComponent, LoadedCambridgeFile } from './group/csv-upload/csv-upload.component';
+import { CambridgeGroupOverviewComponent } from './group/cambridge-group-overview/cambridge-group-overview.component';
+import { emptyCambridgeReport } from '../helper/cambridge/csv/read-cambridge-csv';
+import { UnsavedCopy } from '../shell/unsaved-report.service';
+import { firstValueFrom } from 'rxjs';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -107,14 +119,33 @@ export const examSkillsFor = (typeOfExam: string | null | undefined): readonly E
 };
 
 /** Every skill array of the form, the three families together. */
-const ALL_EXAM_ARRAYS: readonly string[] = [...A1_SKILLS, ...A2B1_SKILLS, ...B2C1_SKILLS].map(
-  (skill: ExamSkill) => skill.arrayName
+const ALL_EXAM_ARRAYS: readonly CambridgeExamArrayName[] = [...A1_SKILLS, ...A2B1_SKILLS, ...B2C1_SKILLS].map(
+  (skill: ExamSkill) => skill.arrayName as CambridgeExamArrayName
 );
 
 /** The three recommendation cards. Values are what the old radios wrote and the PDF reads. */
 export const RECOMMENDATION_NEXT_TEST = '1';
 export const RECOMMENDATION_NOT_THIS_YEAR = '2';
 export const RECOMMENDATION_TAKE_EXAM = '3';
+
+/** The prompt before a file replaces a single report the teacher has typed into. */
+const IMPORT_REPLACES_COPY: UnsavedCopy = {
+  titleKey: 'cambridgeGroup.replace.title',
+  messageKey: 'cambridgeGroup.replace.message',
+  stayKey: 'cambridgeGroup.replace.cancel',
+  leaveKey: 'cambridgeGroup.replace.confirm',
+};
+
+/**
+ * The leave prompt while a group is open (S-15): what is lost is the whole group's review, not one
+ * report. The shell reads it through `unsavedCopy`; "close group" asks with it too.
+ */
+export const CAMBRIDGE_GROUP_LEAVE_COPY: UnsavedCopy = {
+  titleKey: 'cambridgeGroup.leave.title',
+  messageKey: 'cambridgeGroup.leave.message',
+  stayKey: 'cambridgeGroup.leave.stay',
+  leaveKey: 'cambridgeGroup.leave.leave',
+};
 
 /** The short label a collapsed "Exam recommendations" shows for each card. */
 const RECOMMENDATION_SUMMARY_KEYS: Record<string, string> = {
@@ -164,6 +195,9 @@ const toNativeDate = (value: unknown): Date | null => {
     ReportContextComponent,
     StudentPickerComponent,
     TemplatePanelComponent,
+    NgTemplateOutlet,
+    CsvUploadComponent,
+    CambridgeGroupOverviewComponent,
   ],
 })
 export class CambridgeReportComponent implements OnInit {
@@ -234,6 +268,21 @@ export class CambridgeReportComponent implements OnInit {
    */
   public readonly identityOpen: WritableSignal<boolean> = signal(true);
 
+  /**
+   * The group uploaded from a CSV file (S-15), or `null` for a single report. While a group is open
+   * the strip shows neither the picker nor the template panel, and a skipped student has no
+   * "Generuj PDF".
+   */
+  public readonly group: WritableSignal<CambridgeGroup | null> = signal<CambridgeGroup | null>(null);
+
+  /**
+   * The wording of the shell's leave prompt, when this report has its own: an open group's. `null`
+   * keeps the report's default wording. A group keeps the form dirty, so every leave asks.
+   */
+  public readonly unsavedCopy: Signal<UnsavedCopy | null> = computed(() =>
+    this.group() ? CAMBRIDGE_GROUP_LEAVE_COPY : null
+  );
+
   /** `form.value`, kept current from `form.valueChanges`; the section summaries read it. */
   private readonly formValue: WritableSignal<Record<string, any>> = signal<Record<string, any>>({});
 
@@ -246,8 +295,7 @@ export class CambridgeReportComponent implements OnInit {
 
     return {
       studentName: (value['studentName'] as string | null) ?? '',
-      classKey:
-        classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
+      classKey: classes.find((item: { label: string; value: string }) => item.value === value['class'])?.label ?? '',
     };
   });
 
@@ -428,6 +476,124 @@ export class CambridgeReportComponent implements OnInit {
     if (fields.typeOfExam !== ((this.form.controls['typeOfExam'].value as string | null) ?? null)) {
       this.reseedExamType(fields.typeOfExam);
     }
+  }
+
+  /**
+   * Replaces everything the form holds with one student's report (S-15). The order is the seam:
+   *
+   * 1. Every skill array, the comments and the recommendations are cleared and get one row per stored
+   *    row, through `addNextExamTerm`, because `patchValue` fills rows but never creates them.
+   * 2. Each test row is written as `date`, `score`, `result`, in that key order: the score proposes a
+   *    decision (`createExamTerm`), and the recorded decision written after it wins.
+   * 3. `typeOfExam` is written as a value, never through `examTypeChoice`, so no row is reset and no
+   *    dialog asks.
+   * 4. The recommendation option is written before the recommended exam: options 1 and 2 clear it.
+   *
+   * The form is then marked dirty: an open group always asks before it is left.
+   */
+  public writeReport(report: CambridgeReportValue): void {
+    ALL_EXAM_ARRAYS.forEach((arrayName: CambridgeExamArrayName) => {
+      (this.form.get(arrayName) as FormArray).clear();
+      report[arrayName].forEach(() => this.addNextExamTerm(arrayName));
+    });
+
+    this.comments.clear();
+    report.comments.forEach(() => this.comments.push(new FormControl(null)));
+    this.recommendations.clear();
+    report.recommendations.forEach(() => this.recommendations.push(new FormControl(null)));
+
+    const { examRecommendationOptions, examRecommendationResult, ...rest } = report;
+    const tests: Partial<Record<CambridgeExamArrayName, CambridgeExamTermValue[]>> = {};
+
+    ALL_EXAM_ARRAYS.forEach((arrayName: CambridgeExamArrayName) => {
+      tests[arrayName] = report[arrayName].map((term: CambridgeExamTermValue) => ({
+        date: term.date,
+        score: term.score,
+        result: term.result,
+      }));
+    });
+
+    this.form.patchValue({ ...rest, ...tests });
+    this.form.controls['examRecommendationOptions'].setValue(examRecommendationOptions);
+    this.form.controls['examRecommendationResult'].setValue(examRecommendationResult);
+
+    this.form.markAsDirty();
+  }
+
+  /**
+   * The whole report the form holds, as `writeReport` takes it back. Dates are native `Date`s: the
+   * datepicker holds a `Moment` in the browser.
+   */
+  public readReport(): CambridgeReportValue {
+    const value = this.form.getRawValue() as CambridgeReportValue;
+    const report: CambridgeReportValue = { ...value, date: toNativeDate(value.date) };
+
+    ALL_EXAM_ARRAYS.forEach((arrayName: CambridgeExamArrayName) => {
+      report[arrayName] = value[arrayName].map((term: CambridgeExamTermValue) => ({
+        ...term,
+        date: toNativeDate(term.date),
+      }));
+    });
+
+    return report;
+  }
+
+  /**
+   * A file was read (S-15). A single report the teacher has typed into is replaced only after a
+   * confirmation; a blank or untouched one is replaced at once.
+   */
+  public async onFileLoaded(file: LoadedCambridgeFile): Promise<void> {
+    if (this.form.dirty && !(await this.confirm(IMPORT_REPLACES_COPY))) {
+      return;
+    }
+
+    this.openGroup(file);
+  }
+
+  /** Opens the group and shows its first student in the form. */
+  public openGroup(file: LoadedCambridgeFile): void {
+    const group = new CambridgeGroup(file.fileName, file.students);
+
+    this.appliedTemplateName.set('');
+    this.group.set(group);
+    group.connect(this);
+  }
+
+  /**
+   * "Close group": asks as leaving does, then drops the group and returns to a blank single report.
+   * Resolves `true` when the group was closed.
+   */
+  public async closeGroup(): Promise<boolean> {
+    if (!(await this.confirm(CAMBRIDGE_GROUP_LEAVE_COPY))) {
+      return false;
+    }
+
+    this.group.set(null);
+    this.writeReport(emptyCambridgeReport());
+    this.form.markAsPristine();
+    this.identityOpen.set(true);
+
+    return true;
+  }
+
+  private async confirm(copy: UnsavedCopy): Promise<boolean> {
+    const dialogRef: MatDialogRef<ConfirmDialogComponent, boolean> = this.dialog.open<
+      ConfirmDialogComponent,
+      ConfirmDialogData,
+      boolean
+    >(ConfirmDialogComponent, {
+      data: {
+        titleKey: copy.titleKey,
+        messageKey: copy.messageKey,
+        confirmKey: copy.leaveKey,
+        cancelKey: copy.stayKey,
+        confirmVariant: 'danger',
+      },
+      width: '480px',
+    });
+
+    // Escape and a backdrop click close with `undefined`, which keeps everything like "stay".
+    return (await firstValueFrom(dialogRef.afterClosed())) === true;
   }
 
   public toggleIdentity(): void {

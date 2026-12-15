@@ -13,7 +13,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { Tab } from '../model/tab.interface';
 import { TabData } from '../shared/static-data/tab-data';
 import { ReportNavComponent } from '../shared/components/UI/report-nav/report-nav.component';
-import { UnsavedReportService } from './unsaved-report.service';
+import { UNSAVED_REPORT_COPY, UnsavedCopy, UnsavedReportService } from './unsaved-report.service';
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
 import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
 import { TemplateKind } from '../model/report-template.interface';
@@ -58,8 +58,19 @@ export class ShellComponent implements OnInit, OnDestroy {
    */
   protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
 
+  /**
+   * The report's own leave wording when it offers one (`unsavedCopy`, a signal: an open Cambridge
+   * group, S-15), the default otherwise.
+   */
   public ngOnInit(): void {
-    this.unsavedReport.register(() => this.outlet()?.componentInstance?.form ?? null);
+    this.unsavedReport.register(
+      () => this.outlet()?.componentInstance?.form ?? null,
+      () => {
+        const copy: (() => UnsavedCopy | null) | undefined = this.outlet()?.componentInstance?.unsavedCopy;
+
+        return (typeof copy === 'function' ? copy() : null) ?? UNSAVED_REPORT_COPY;
+      }
+    );
   }
 
   /** A student or template still waiting here was meant for this visit, not for the next one. */

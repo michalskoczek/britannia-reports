@@ -1,9 +1,23 @@
 <div class="report">
+  <!--
+    The form lives in a template so that S-15's group overview can show it beside the student list;
+    a single report renders it alone. One form either way: the shell's unsaved-report prompt reads it.
+  -->
+  @if (group(); as openGroup) {
+    <app-cambridge-group-overview [group]="openGroup" (closeGroup)="closeGroup()">
+      <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+    </app-cambridge-group-overview>
+  } @else {
+    <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+  }
+</div>
+
+<ng-template #reportForm>
   <form [formGroup]="form" (ngSubmit)="generatePDF(form)">
     <!--
       Who the report is about, and which boilerplate to pull in. The picker writes `studentName` and
-      `class` only (FR-024), the template panel the Cambridge template fields only (FR-021); this
-      form has no CSV import (S-15) yet.
+      `class` only (FR-024), the template panel the Cambridge template fields only (FR-021). While a
+      group from a CSV file is open (S-15), the file says who each report is about, so neither shows.
     -->
     @let context = contextSummary();
     <app-report-context
@@ -13,21 +27,29 @@
       [templateName]="appliedTemplateName()"
       [form]="form"
     >
-      <div class="context-strip">
-        <app-student-picker
-          class="context-column context-column--student"
-          [currentIdentity]="studentIdentity()"
-          (apply)="applyStudentIdentity($event)"
-        ></app-student-picker>
+      @if (!group()) {
+        <div class="context-strip">
+          <app-student-picker
+            class="context-column context-column--student"
+            [currentIdentity]="studentIdentity()"
+            (apply)="applyStudentIdentity($event)"
+          ></app-student-picker>
 
-        <app-template-panel
-          class="context-column context-column--template"
-          [kind]="'cambridge'"
-          [currentFields]="templateFields()"
-          (apply)="applyTemplateFields($event)"
-          (appliedName)="appliedTemplateName.set($event)"
-        ></app-template-panel>
-      </div>
+          <app-template-panel
+            class="context-column context-column--template"
+            [kind]="'cambridge'"
+            [currentFields]="templateFields()"
+            (apply)="applyTemplateFields($event)"
+            (appliedName)="appliedTemplateName.set($event)"
+          ></app-template-panel>
+
+          <!-- The whole group from the CSV export of the results spreadsheet (S-15). -->
+          <app-csv-upload
+            class="context-column context-column--upload"
+            (loaded)="onFileLoaded($event)"
+          ></app-csv-upload>
+        </div>
+      }
 
       <!--
         The identity fields, hidden (not destroyed) behind a toggle: open while the name is empty,
@@ -247,13 +269,16 @@
       </div>
     </app-report-section>
 
-    <div class="generate-btn">
-      <app-button
-        [translateKey]="'downloadPDF'"
-        [icon]="'download'"
-        [type]="'submit'"
-        [disabled]="form.invalid"
-      ></app-button>
-    </div>
+    <!-- A student skipped in a group gets no PDF (S-15). -->
+    @if (!group()?.selectedSkipped()) {
+      <div class="generate-btn">
+        <app-button
+          [translateKey]="'downloadPDF'"
+          [icon]="'download'"
+          [type]="'submit'"
+          [disabled]="form.invalid"
+        ></app-button>
+      </div>
+    }
   </form>
-</div>
+</ng-template>

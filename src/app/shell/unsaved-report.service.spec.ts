@@ -122,6 +122,20 @@ describe('UnsavedReportService', () => {
       );
     });
 
+    it('reads copy given as a function each time the prompt opens', async () => {
+      let current: UnsavedCopy = templateCopy;
+      service.register(() => form, () => current);
+      form.markAsDirty();
+      answer(false);
+
+      await service.confirmLeave();
+      expect(openedWith()).toEqual(jasmine.objectContaining({ titleKey: 'unsavedTemplate.title' }));
+
+      current = { titleKey: 'cambridgeGroup.leave.title', messageKey: 'm', stayKey: 's', leaveKey: 'l' };
+      await service.confirmLeave();
+      expect(openedWith()).toEqual(jasmine.objectContaining({ titleKey: 'cambridgeGroup.leave.title' }));
+    });
+
     it('goes back to the report copy after a clear and a plain register', async () => {
       service.register(() => form, templateCopy);
       service.clear();

@@ -1,0 +1,44 @@
+<!-- Its own `<form>`: Enter in a field applies the settings, never the report's PDF download. -->
+<form class="settings" [formGroup]="form" (ngSubmit)="apply()">
+  <p class="settings-lead">{{ 'cambridgeGroup.settings.lead' | translate }}</p>
+
+  <div class="settings-grid">
+    <div class="settings-field">
+      <app-date formControlName="date" [label]="'chooseDate'" [hint]="'DD.M.RRRR'" [readonly]="true"></app-date>
+      @if (differing().has('date')) {
+        <span class="differs">{{ 'cambridgeGroup.settings.differs' | translate }}</span>
+      }
+    </div>
+
+    <div class="settings-field">
+      <app-select formControlName="course" [label]="'Kurs'" [itemList]="courses"></app-select>
+      @if (differing().has('course')) {
+        <span class="differs">{{ 'cambridgeGroup.settings.differs' | translate }}</span>
+      }
+    </div>
+
+    <div class="settings-field settings-field--full">
+      <app-chips formControlName="teachers" [label]="'teachers'" [multiple]="true" [options]="teachers"></app-chips>
+      @if (differing().has('teachers')) {
+        <span class="differs">{{ 'cambridgeGroup.settings.differs' | translate }}</span>
+      }
+    </div>
+
+    <div class="settings-field">
+      <app-select formControlName="signature" [label]="'signature'" [itemList]="teachers"></app-select>
+      @if (differing().has('signature')) {
+        <span class="differs">{{ 'cambridgeGroup.settings.differs' | translate }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="settings-actions">
+    <span class="settings-hint">{{ 'cambridgeGroup.settings.hint' | translate }}</span>
+    <app-button
+      [translateKey]="'cambridgeGroup.settings.apply'"
+      [icon]="'done_all'"
+      [type]="'submit'"
+      [variant]="'secondary'"
+    ></app-button>
+  </div>
+</form>

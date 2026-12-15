@@ -82,6 +82,10 @@
   flex: 1 1 300px;
 }
 
+.context-column--upload {
+  flex: 1 1 220px;
+}
+
 // The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
 .context-strip:has(.student-picker-quick-add) .context-column--student {
   flex-basis: 100%;

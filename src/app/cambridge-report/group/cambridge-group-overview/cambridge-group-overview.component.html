@@ -1,0 +1,183 @@
+@let g = group();
+@let selected = g.selected();
+@let counts = g.counts();
+<section class="overview" [class.overview--detail]="view() === 'detail'">
+  <header class="overview-header">
+    <button
+      class="icon-button"
+      type="button"
+      [attr.aria-label]="'cambridgeGroup.close' | translate"
+      [title]="'cambridgeGroup.close' | translate"
+      (click)="closeGroup.emit()"
+    >
+      <mat-icon aria-hidden="true">close</mat-icon>
+    </button>
+
+    <div class="overview-title">
+      <h2 class="title">{{ 'cambridgeGroup.title' | translate }}</h2>
+      <p class="file">
+        <mat-icon class="file-icon" aria-hidden="true">description</mat-icon>
+        <span class="file-name">{{ g.fileName }}</span>
+        <span class="file-detail">{{ 'cambridgeGroup.studentCount' | translate: { count: g.total } }}</span>
+        @if (examTypes()) {
+          <span class="file-detail">{{ examTypes() }}</span>
+        }
+      </p>
+    </div>
+
+    <div class="review-progress">
+      <span class="review-progress-text" id="cambridge-group-progress">
+        {{ 'cambridgeGroup.progress' | translate: { reviewed: counts.reviewed, total: g.activeCount() } }}
+      </span>
+      <progress
+        class="review-progress-bar"
+        aria-labelledby="cambridge-group-progress"
+        max="100"
+        [value]="progressPercent()"
+      ></progress>
+    </div>
+
+    @if (!isDesktop()) {
+      <app-button
+        class="settings-open"
+        [translateKey]="'cambridgeGroup.settings.title'"
+        [icon]="'tune'"
+        [type]="'button'"
+        [variant]="'secondary'"
+        (clicked)="openSettingsSheet()"
+      ></app-button>
+    }
+  </header>
+
+  <div class="overview-body">
+    <app-cambridge-group-list class="list-column" [group]="g" (chosen)="choose($event)"></app-cambridge-group-list>
+
+    <div class="detail-column">
+      @if (isDesktop()) {
+        <section class="settings-card">
+          <button
+            class="settings-toggle"
+            type="button"
+            [attr.aria-expanded]="settingsOpen()"
+            aria-controls="cambridge-group-settings"
+            (click)="toggleSettings()"
+          >
+            <mat-icon aria-hidden="true">tune</mat-icon>
+            <span class="settings-title">{{ 'cambridgeGroup.settings.title' | translate }}</span>
+            <mat-icon aria-hidden="true">{{ settingsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+
+          <div id="cambridge-group-settings" [hidden]="!settingsOpen()">
+            <app-cambridge-group-settings [group]="g"></app-cambridge-group-settings>
+          </div>
+        </section>
+      }
+
+      <div class="student-bar">
+        @if (!isDesktop()) {
+          <button
+            class="icon-button"
+            type="button"
+            [attr.aria-label]="'cambridgeGroup.backToList' | translate"
+            [title]="'cambridgeGroup.backToList' | translate"
+            (click)="backToList()"
+          >
+            <mat-icon aria-hidden="true">arrow_back</mat-icon>
+          </button>
+        }
+
+        <div class="student-place">
+          <span class="student-position">
+            {{ 'cambridgeGroup.position' | translate: { number: g.selectedIndex() + 1, total: g.total } }}
+          </span>
+          <span class="student-row">{{ 'cambridgeGroup.fileRow' | translate: { row: selected.row } }}</span>
+          @if (g.selectedSkipped()) {
+            <span class="skipped-tag">{{ 'cambridgeGroup.status.skipped' | translate }}</span>
+          }
+        </div>
+
+        <div class="student-nav">
+          <button
+            class="icon-button"
+            type="button"
+            [disabled]="!g.hasPrevious()"
+            [attr.aria-label]="'cambridgeGroup.previous' | translate"
+            [title]="'cambridgeGroup.previous' | translate"
+            (click)="g.previous()"
+          >
+            <mat-icon aria-hidden="true">chevron_left</mat-icon>
+          </button>
+          <button
+            class="icon-button"
+            type="button"
+            [disabled]="!g.hasNext()"
+            [attr.aria-label]="'cambridgeGroup.next' | translate"
+            [title]="'cambridgeGroup.next' | translate"
+            (click)="g.next()"
+          >
+            <mat-icon aria-hidden="true">chevron_right</mat-icon>
+          </button>
+        </div>
+
+        <div class="student-actions">
+          @if (g.selectedSkipped()) {
+            <app-button
+              [translateKey]="'cambridgeGroup.restore'"
+              [icon]="'undo'"
+              [type]="'button'"
+              [variant]="'secondary'"
+              (clicked)="g.restore()"
+            ></app-button>
+          } @else {
+            <app-button
+              [translateKey]="'cambridgeGroup.skip'"
+              [icon]="'block'"
+              [type]="'button'"
+              [variant]="'secondary'"
+              (clicked)="g.skip()"
+            ></app-button>
+
+            <app-button
+              [translateKey]="'cambridgeGroup.approve'"
+              [icon]="'arrow_forward'"
+              [type]="'button'"
+              (clicked)="g.approve()"
+            ></app-button>
+          }
+        </div>
+      </div>
+
+      @if (selected.warnings.length > 0) {
+        <div class="warnings" role="note">
+          <p class="warnings-title">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            {{ 'cambridgeGroup.warnings.title' | translate }}
+          </p>
+          <ul class="warnings-list">
+            @for (warning of selected.warnings; track $index) {
+              <li>
+                <span class="warning-field">
+                  {{ warning.field | translate }}{{ warning.part ? ' (' + partName(warning.part) + ')' : '' }}:
+                </span>
+                „{{ warning.original }}”
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="student-form" [class.student-form--skipped]="g.selectedSkipped()">
+        <ng-content></ng-content>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The shared settings below 1024 px. -->
+
+<ng-template #settingsSheet>
+  <div class="sheet">
+    <h3 class="sheet-title">{{ 'cambridgeGroup.settings.title' | translate }}</h3>
+    <app-cambridge-group-settings [group]="group()" (applied)="closeSettingsSheet()"></app-cambridge-group-settings>
+  </div>
+</ng-template>

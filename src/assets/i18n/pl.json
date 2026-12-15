@@ -569,5 +569,79 @@
       "recommendationNotThisYear": "Nie rekomenduję udziału",
       "recommendationTakeExam": "Rekomenduję udział w sesji czerwcowej"
     }
+  },
+  "cambridgeGroup": {
+    "title": "Przegląd grupy",
+    "close": "Zamknij grupę",
+    "studentCount": "Uczniów: {{count}}",
+    "progress": "Przejrzane {{reviewed}} z {{total}}",
+    "search": "Szukaj ucznia",
+    "filter": {
+      "label": "Pokaż uczniów",
+      "all": "Wszyscy",
+      "toReview": "Do przejrzenia",
+      "reviewed": "Przejrzane"
+    },
+    "noMatches": "Brak uczniów dla tego filtra.",
+    "warningCount": "Wartości do uzupełnienia: {{count}}",
+    "status": {
+      "toReview": "Do przejrzenia",
+      "reviewed": "Przejrzany",
+      "skipped": "Pominięty"
+    },
+    "backToList": "Wróć do listy",
+    "position": "Uczeń {{number}} z {{total}}",
+    "fileRow": "wiersz {{row}} w pliku",
+    "previous": "Poprzedni uczeń",
+    "next": "Następny uczeń",
+    "skip": "Pomiń ucznia",
+    "restore": "Przywróć ucznia",
+    "approve": "Zatwierdź i dalej",
+    "warnings": {
+      "title": "Tych wartości z pliku nie rozpoznano. Pola zostały puste — uzupełnij je ręcznie:"
+    },
+    "settings": {
+      "title": "Wspólne ustawienia",
+      "lead": "Dla wszystkich raportów w grupie. Rodzaj egzaminu każdy uczeń ma z pliku.",
+      "differs": "Różne w pliku",
+      "hint": "Puste pole zostawia uczniom ich własne wartości.",
+      "apply": "Zastosuj do wszystkich"
+    },
+    "upload": {
+      "label": "Import",
+      "button": "Cała grupa z pliku CSV",
+      "hint": "Eksport z arkusza wyników Cambridge"
+    },
+    "replace": {
+      "title": "Zastąpić dane w formularzu?",
+      "message": "Import zastąpi dane w formularzu. Wpisane wartości przepadną.",
+      "confirm": "Importuj",
+      "cancel": "Anuluj"
+    },
+    "leave": {
+      "title": "Zamknąć przegląd grupy?",
+      "message": "Grupa z pliku nie jest nigdzie zapisana. Jeśli wyjdziesz, poprawki i postęp przeglądu przepadną.",
+      "stay": "Zostań",
+      "leave": "Zamknij grupę"
+    },
+    "error": {
+      "empty": "Plik jest pusty.",
+      "noName": "To nie jest eksport wyników Cambridge: brak kolumny Imie_nazwisko.",
+      "noScores": "To nie jest eksport wyników Cambridge: brak kolumn z wynikami (…_wynik).",
+      "noStudents": "W pliku nie ma żadnego ucznia.",
+      "unreadable": "Nie udało się odczytać pliku. Wybierz go jeszcze raz."
+    },
+    "warning": {
+      "date": "Data",
+      "class": "Klasa",
+      "teacher": "Lektor",
+      "course": "Kurs",
+      "typeOfExam": "Rodzaj egzaminu",
+      "recommendation": "Rekomendacja",
+      "recommendedExam": "Rekomendowany egzamin",
+      "signature": "Podpis",
+      "score": "Wynik",
+      "decision": "Decyzja"
+    }
   }
 }

@@ -24,6 +24,11 @@ import {
 import { By } from '@angular/platform-browser';
 import { CambridgeTemplateFields } from '../model/report-template.interface';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
+import { CambridgeReportValue, ImportedCambridgeStudent } from '../model/cambridge-import.interface';
+import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
+import { A2_B1_CSV, B2_C1_CSV, YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
+import { CambridgeGroup } from './group/cambridge-group';
 
 describe('CambridgeReportComponent — PDF fidelity smoke', () => {
   let component: CambridgeReportComponent;
@@ -577,7 +582,9 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       component.applyTemplateFields(template({ typeOfExam: ExamTypes.A2_KEY }));
 
       ALL_ARRAYS.forEach((arrayName: string) => {
-        expect(rows(arrayName).length).withContext(arrayName).toBe(A2B1.includes(arrayName) ? 1 : 0);
+        expect(rows(arrayName).length)
+          .withContext(arrayName)
+          .toBe(A2B1.includes(arrayName) ? 1 : 0);
       });
       expect(row('readingA2B1Array').controls['date'].value).toEqual(PINNED_TODAY);
       expect(component.examTypeChoice.value).toBe(ExamTypes.A2_KEY);
@@ -697,5 +704,368 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       expect(component['resultsSummary']()).toEqual({ examType: '', testCount: 0 });
       expect(component['recommendationSummaryKey']()).toBe('');
     });
+  });
+});
+
+/**
+ * The S-15 seam (`cambridge-csv-import`, phase 2): one complete report written into the form and read
+ * back, the group settings, and what a group hides.
+ */
+describe('CambridgeReportComponent — the CSV group seam', () => {
+  const PINNED_TODAY = new Date(2026, 5, 12);
+
+  let component: CambridgeReportComponent;
+  let fixture: ComponentFixture<CambridgeReportComponent>;
+  let dialogOpen: jasmine.Spy;
+
+  const studentsOf = (csv: string, fileName: string): ImportedCambridgeStudent[] => {
+    const result = readCambridgeCsv(csv);
+
+    if (!result.ok) {
+      throw new Error(`fixture ${fileName} was refused: ${result.errorKey}`);
+    }
+
+    return result.students;
+  };
+
+  const yle = (): ImportedCambridgeStudent[] => studentsOf(YLE_CSV, 'yle.csv');
+  const a2b1 = (): ImportedCambridgeStudent[] => studentsOf(A2_B1_CSV, 'a2-b1.csv');
+  const b2c1 = (): ImportedCambridgeStudent[] => studentsOf(B2_C1_CSV, 'b2-c1.csv');
+
+  const rows = (arrayName: string): FormArray => component.form.get(arrayName) as FormArray;
+
+  beforeEach(async () => {
+    dialogOpen = jasmine.createSpy('open').and.callFake(() => ({ afterClosed: () => of(true) }));
+
+    await TestBed.configureTestingModule({
+      imports: [CambridgeReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(CambridgeReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('writeReport and readReport', () => {
+    [
+      { name: 'YLE STARTERS', student: () => yle()[0] },
+      { name: 'YLE MOVERS', student: () => yle()[1] },
+      { name: 'A2-B1 with an unmarked Speaking', student: () => a2b1()[0] },
+      { name: 'B2-C1 with five parts', student: () => b2c1()[0] },
+    ].forEach(({ name, student }) => {
+      it(`gives back the ${name} report it was given`, () => {
+        const report: CambridgeReportValue = student().report;
+
+        component.writeReport(report);
+
+        expect(component.readReport()).toEqual(report);
+      });
+    });
+
+    it('leaves nothing of the previous student', () => {
+      component.writeReport(b2c1()[0].report);
+      component.addNextComment();
+
+      const next: CambridgeReportValue = yle()[1].report;
+      component.writeReport(next);
+
+      expect(component.readReport()).toEqual(next);
+      expect(rows('listeningB2C1Array').length).toBe(0);
+    });
+
+    it('shows the skills of the written exam type without the exam-type dialog', () => {
+      component.examTypeChoice.setValue(ExamTypes.B2_FIRST);
+      rows('listeningB2C1Array').at(0).patchValue({ score: 80 });
+
+      component.writeReport(a2b1()[0].report);
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(component.examTypeChoice.value).toBe(ExamTypes.A2_KEY);
+      expect(component.selectedExamGroup().map((skill: ExamSkill) => skill.arrayName)).toEqual([
+        'listeningA2B1Array',
+        'readingA2B1Array',
+        'writingA2B1Array',
+        'speakingA2B1Array',
+      ]);
+    });
+
+    it('keeps a decision from the file that the score would not propose', () => {
+      const report: CambridgeReportValue = a2b1()[0].report;
+      report.listeningA2B1Array = [{ date: new Date(2026, 5, 10), score: 95, result: resultOfExam[4] }];
+
+      component.writeReport(report);
+
+      expect(rows('listeningA2B1Array').at(0).value.result).toBe(resultOfExam[4]);
+    });
+
+    it('keeps the recommended exam with the third option, after a form that held the first', () => {
+      component.form.controls['examRecommendationOptions'].setValue('1');
+      const report: CambridgeReportValue = yle()[0].report;
+
+      component.writeReport(report);
+
+      expect(component.form.controls['examRecommendationOptions'].value).toBe('3');
+      expect(component.form.controls['examRecommendationResult'].value).toBe(report.examRecommendationResult);
+      expect(report.examRecommendationResult).not.toBeNull();
+    });
+
+    it('clears the recommended exam with the first option', () => {
+      component.writeReport(yle()[0].report);
+      const report: CambridgeReportValue = {
+        ...yle()[1].report,
+        examRecommendationOptions: '1',
+        examRecommendationResult: null,
+      };
+
+      component.writeReport(report);
+
+      expect(component.form.controls['examRecommendationResult'].value).toBeNull();
+    });
+
+    it('marks the form dirty, so leaving an open group asks', () => {
+      component.writeReport(yle()[0].report);
+
+      expect(component.form.dirty).toBeTrue();
+    });
+  });
+
+  describe('while a group is open', () => {
+    const openGroup = (): CambridgeGroup => {
+      const group = new CambridgeGroup('yle.csv', yle());
+      component.group.set(group);
+      component.writeReport(group.students[0].report);
+      fixture.detectChanges();
+
+      return group;
+    };
+
+    const downloadButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.generate-btn button') as HTMLButtonElement | null;
+
+    it('shows neither the student picker nor the template panel', () => {
+      openGroup();
+
+      expect(fixture.debugElement.query(By.directive(StudentPickerComponent))).toBeNull();
+      expect(fixture.debugElement.query(By.directive(TemplatePanelComponent))).toBeNull();
+    });
+
+    it('offers the PDF of a student who is not skipped', () => {
+      openGroup();
+
+      expect(downloadButton()).not.toBeNull();
+      expect(downloadButton()!.disabled).toBeFalse();
+    });
+
+    it('offers no PDF for a skipped student, and offers it again once restored', () => {
+      const group = openGroup();
+
+      group.skipped.set(new Set([0]));
+      fixture.detectChanges();
+
+      expect(downloadButton()).toBeNull();
+
+      group.skipped.set(new Set());
+      fixture.detectChanges();
+
+      expect(downloadButton()).not.toBeNull();
+    });
+
+    it('offers the CSV upload in the context strip of a single report only', () => {
+      expect(fixture.nativeElement.querySelector('app-csv-upload')).not.toBeNull();
+
+      openGroup();
+
+      expect(fixture.nativeElement.querySelector('app-csv-upload')).toBeNull();
+      expect(fixture.nativeElement.querySelector('app-cambridge-group-overview')).not.toBeNull();
+    });
+
+    it('shows the picker and the template panel again once the group is closed', () => {
+      openGroup();
+
+      component.group.set(null);
+      fixture.detectChanges();
+
+      expect(fixture.debugElement.query(By.directive(StudentPickerComponent))).not.toBeNull();
+      expect(fixture.debugElement.query(By.directive(TemplatePanelComponent))).not.toBeNull();
+    });
+  });
+  describe('a file read for the group', () => {
+    const file = () => ({ fileName: 'yle.csv', students: yle() });
+
+    it('opens the group at once over an untouched form and shows the first student', async () => {
+      await component.onFileLoaded(file());
+      fixture.detectChanges();
+
+      expect(dialogOpen).not.toHaveBeenCalled();
+      expect(component.group()?.fileName).toBe('yle.csv');
+      expect(component.form.controls['studentName'].value).toBe('Anna Alaniak');
+      expect(component.form.dirty).toBeTrue();
+      expect(component.unsavedCopy()?.titleKey).toBe('cambridgeGroup.leave.title');
+    });
+
+    it('asks before it replaces a report the teacher typed, and keeps the report on cancel', async () => {
+      component.form.controls['studentName'].setValue('Jan Wpisany');
+      component.form.markAsDirty();
+      dialogOpen.and.returnValue({ afterClosed: () => of(false) });
+
+      await component.onFileLoaded(file());
+
+      expect(dialogOpen).toHaveBeenCalledTimes(1);
+      expect(dialogOpen.calls.mostRecent().args[1].data.titleKey).toBe('cambridgeGroup.replace.title');
+      expect(component.group()).toBeNull();
+      expect(component.form.controls['studentName'].value).toBe('Jan Wpisany');
+    });
+
+    it('replaces a typed report after the confirmation', async () => {
+      component.form.controls['studentName'].setValue('Jan Wpisany');
+      component.form.markAsDirty();
+
+      await component.onFileLoaded(file());
+
+      expect(component.form.controls['studentName'].value).toBe('Anna Alaniak');
+    });
+
+    it('keeps an edit of a student when the teacher goes to another and back', async () => {
+      await component.onFileLoaded(file());
+      const group = component.group()!;
+
+      component.form.controls['studentName'].setValue('Anna Poprawiona');
+      group.select(1);
+
+      expect(component.form.controls['studentName'].value).toBe('Asia Nowak');
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.MOVERS);
+
+      group.select(0);
+
+      expect(component.form.controls['studentName'].value).toBe('Anna Poprawiona');
+      expect(component.form.controls['typeOfExam'].value).toBe(ExamTypes.STARTERS);
+    });
+
+    it('closes the group after the same question as leaving, back to a blank single report', async () => {
+      await component.onFileLoaded(file());
+
+      expect(await component.closeGroup()).toBeTrue();
+      fixture.detectChanges();
+
+      expect(dialogOpen.calls.mostRecent().args[1].data.titleKey).toBe('cambridgeGroup.leave.title');
+      expect(component.group()).toBeNull();
+      expect(component.form.controls['studentName'].value).toBeNull();
+      expect(component.form.controls['typeOfExam'].value).toBeNull();
+      expect(rows('listeningA1Array').length).toBe(0);
+      expect(component.form.dirty).toBeFalse();
+      expect(component.unsavedCopy()).toBeNull();
+    });
+
+    it('keeps the group open when closing is refused', async () => {
+      await component.onFileLoaded(file());
+      dialogOpen.and.returnValue({ afterClosed: () => of(undefined) });
+
+      expect(await component.closeGroup()).toBeFalse();
+      expect(component.group()).not.toBeNull();
+    });
+  });
+});
+
+/**
+ * PDF equivalence of an imported student (S-15, FR-025): the document definition of a report written
+ * by `writeReport` equals the one of the same values typed in the fixture way (`addNextExamTerm`, then
+ * `patchValue`). The imported side starts from another student on purpose, so a value the seam failed
+ * to overwrite or clear would reach its PDF. Compared as JSON: pdfmake layouts carry closures.
+ */
+describe('CambridgeReportComponent — PDF of an imported student', () => {
+  let originalTimeout: number;
+
+  const create = (): CambridgeReportComponent => {
+    const created = TestBed.createComponent(CambridgeReportComponent);
+    created.detectChanges();
+
+    return created.componentInstance;
+  };
+
+  const firstStudent = (csv: string): CambridgeReportValue => {
+    const result = readCambridgeCsv(csv);
+
+    if (!result.ok) {
+      throw new Error(result.errorKey);
+    }
+
+    return result.students[0].report;
+  };
+
+  /** The fixture pattern: rows first, through the component's own builders, then one patch. */
+  const typeIn = (component: CambridgeReportComponent, report: CambridgeReportValue): void => {
+    (Object.keys(report) as (keyof CambridgeReportValue)[])
+      .filter((key) => key.endsWith('Array'))
+      .forEach((arrayName) => (report[arrayName] as unknown[]).forEach(() => component.addNextExamTerm(arrayName)));
+    report.comments.forEach(() => component.addNextComment());
+
+    component.form.patchValue(report);
+  };
+
+  const pdf = (component: CambridgeReportComponent): string =>
+    JSON.stringify(capturePdfDefinition(() => component.generatePDF(component.form)));
+
+  beforeEach(async () => {
+    originalTimeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
+
+    await TestBed.configureTestingModule({
+      imports: [CambridgeReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: TODAY, useValue: () => new Date(2026, 5, 12) },
+      ],
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = originalTimeout;
+  });
+
+  [
+    { name: 'YLE', csv: YLE_CSV, other: B2_C1_CSV },
+    { name: 'A2-B1', csv: A2_B1_CSV, other: YLE_CSV },
+    { name: 'B2-C1', csv: B2_C1_CSV, other: A2_B1_CSV },
+  ].forEach(({ name, csv, other }) => {
+    it(`prints the first ${name} student the same as the same values typed in`, () => {
+      const byHand = create();
+      typeIn(byHand, firstStudent(csv));
+
+      const imported = create();
+      imported.writeReport(firstStudent(other));
+      imported.writeReport(firstStudent(csv));
+
+      expect(pdf(imported)).toEqual(pdf(byHand));
+    });
+  });
+
+  it('prints an unmarked part as its date with no score and no decision', () => {
+    const report: CambridgeReportValue = firstStudent(A2_B1_CSV);
+    const speaking = report.speakingA2B1Array[0];
+
+    expect(speaking.date).not.toBeNull();
+    expect(speaking.score).toBeNull();
+
+    const imported = create();
+    imported.writeReport(report);
+
+    const unmarkedRow: string = JSON.stringify([
+      { text: speaking.date!.toLocaleDateString('pl-PL'), alignment: 'center' },
+      { text: '-', alignment: 'center' },
+      { text: '-', alignment: 'center', noWrap: true },
+    ]).slice(1, -1);
+
+    expect(pdf(imported)).toContain(unmarkedRow);
   });
 });

@@ -1,0 +1,100 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  Signal,
+  signal,
+  TemplateRef,
+  viewChild,
+  WritableSignal,
+} from '@angular/core';
+import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatIcon } from '@angular/material/icon';
+import { TranslatePipe } from '@ngx-translate/core';
+import { CambridgeGroup } from '../cambridge-group';
+import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-group-list.component';
+import { ButtonComponent } from '../../../shared/components/button/button.component';
+import { LayoutService } from '../../../shared/services/layout.service';
+import { CambridgeGroupSettingsComponent } from '../cambridge-group-settings/cambridge-group-settings.component';
+
+/**
+ * The overview of a group read from a CSV file (S-15): a header with the file and the progress, the
+ * settings the whole group shares, the list of students with search and filters, and the selected
+ * student — a bar with their place, skip / restore and "approve and next", their warnings, and the
+ * report form, which `CambridgeReportComponent` projects in so it stays the one form the shell watches.
+ *
+ * From 1024 px the list is a 300 px column beside the student and the shared settings are a card
+ * above them. Below it the overview shows either the list or the student, with a back arrow, and the
+ * shared settings open in a bottom sheet. Both views stay in the DOM: the projected form is hidden,
+ * never destroyed.
+ */
+@Component({
+  selector: 'app-cambridge-group-overview',
+  imports: [TranslatePipe, MatIcon, ButtonComponent, CambridgeGroupListComponent, CambridgeGroupSettingsComponent],
+  templateUrl: './cambridge-group-overview.component.html',
+  styleUrl: './cambridge-group-overview.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CambridgeGroupOverviewComponent {
+  private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
+
+  public readonly group = input.required<CambridgeGroup>();
+
+  /** The teacher asked to close the group; the report asks before it drops it. */
+  public readonly closeGroup = output<void>();
+
+  protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** Below 1024 px: whether the list or the selected student is on screen. */
+  protected readonly view: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');
+
+  /** Whether the shared-settings card is open (from 1024 px). */
+  protected readonly settingsOpen: WritableSignal<boolean> = signal(true);
+
+  /** "Cambridge STARTERS, Cambridge MOVERS" without the "Cambridge " every type starts with. */
+  protected readonly examTypes: Signal<string> = computed(() =>
+    this.group()
+      .examTypes.map((type: string) => type.replace(/^Cambridge /, ''))
+      .join(', ')
+  );
+
+  protected readonly progressPercent: Signal<number> = computed(() => {
+    const group: CambridgeGroup = this.group();
+    const active: number = group.activeCount();
+
+    return active === 0 ? 0 : Math.round((group.counts().reviewed / active) * 100);
+  });
+
+  private readonly settingsSheet = viewChild.required<TemplateRef<unknown>>('settingsSheet');
+  private sheetRef: MatBottomSheetRef<unknown> | null = null;
+
+  protected choose(index: number): void {
+    this.group().select(index);
+    this.view.set('detail');
+  }
+
+  protected backToList(): void {
+    this.view.set('list');
+  }
+
+  /** A part as the file names its columns, readable: `Use_of_English` → `Use of English`. */
+  protected partName(part: string): string {
+    return part.replace(/_/g, ' ');
+  }
+
+  protected toggleSettings(): void {
+    this.settingsOpen.update((open: boolean) => !open);
+  }
+
+  protected openSettingsSheet(): void {
+    this.sheetRef = this.bottomSheet.open(this.settingsSheet());
+    this.sheetRef.afterDismissed().subscribe(() => (this.sheetRef = null));
+  }
+
+  protected closeSettingsSheet(): void {
+    this.sheetRef?.dismiss();
+  }
+}
