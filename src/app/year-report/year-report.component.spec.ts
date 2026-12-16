@@ -24,6 +24,7 @@ import {
 import { YearTemplateFields } from '../model/report-template.interface';
 import { By } from '@angular/platform-browser';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 
 /**
  * What every spec here needs to render the form. Since S-10 it mounts `app-student-picker`, which
@@ -125,6 +126,58 @@ describe('YearReportComponent — pdfDefinition', () => {
 
       expect(component.pdfDefinition(component.form)).toEqual(downloaded);
     });
+  });
+});
+
+/**
+ * The year-end report's live preview (S-18): it registers the definition the download uses, the
+ * definition follows the form, and destroying the report takes the preview away. The form has no
+ * required fields, so "Generuj PDF" is enabled on a blank form and carries no "Uzupełnij: …"
+ * description (owner's decision 2026-12-16).
+ */
+describe('YearReportComponent — the live PDF preview (S-18)', () => {
+  let component: YearReportComponent;
+  let fixture: ComponentFixture<YearReportComponent>;
+  let preview: PdfPreviewService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [YearReportComponent],
+      providers: yearReportProviders(),
+    }).compileComponents();
+
+    preview = TestBed.inject(PdfPreviewService);
+    fixture = TestBed.createComponent(YearReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('registers on init, with a definition on a blank form', () => {
+    expect(preview.available()).toBeTrue();
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('follows the form', () => {
+    const blank: unknown = preview.definition();
+
+    yearFixtures[0].apply(component);
+
+    expect(preview.definition()).not.toEqual(blank);
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('clears on destroy', () => {
+    fixture.destroy();
+
+    expect(preview.available()).toBeFalse();
+  });
+
+  it('keeps "Generuj PDF" enabled on a blank form, with no description', () => {
+    const download = fixture.nativeElement.querySelector('.generate-btn button') as HTMLButtonElement | null;
+
+    expect(download).not.toBeNull();
+    expect(download!.disabled).toBeFalse();
+    expect(download!.hasAttribute('aria-describedby')).toBeFalse();
   });
 });
 

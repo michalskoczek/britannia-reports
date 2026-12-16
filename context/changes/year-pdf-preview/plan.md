@@ -173,23 +173,23 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [x] 1.1 Year-end spec passes
-- [x] 1.2 Lint and types
+- [x] 1.1 Year-end spec passes — bf85e98
+- [x] 1.2 Lint and types — bf85e98
 
 #### Manual
 
-- [x] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check — bf85e98
 
 ### Phase 2: Year-end preview wiring
 
 #### Automated
 
-- [ ] 2.1 Full gates
-- [ ] 2.2 Year-end e2e spec still valid
+- [x] 2.1 Full gates
+- [x] 2.2 Year-end e2e spec still valid
 
 #### Manual
 
-- [ ] 2.3 Browser check
+- [x] 2.3 Browser check
 
 ### PDF fidelity check (Phase 1)
 

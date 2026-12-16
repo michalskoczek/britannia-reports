@@ -73,6 +73,7 @@ import {
   toMaterialChoice,
   toMaterialFlags,
 } from '../shared/report-material-choice';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -136,6 +137,7 @@ interface GradeRow {
 })
 export class YearReportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pdfPreview = inject(PdfPreviewService);
 
   title = 'britannia-reports';
 
@@ -343,6 +345,13 @@ export class YearReportComponent implements OnInit {
 
   protected readonly joinSummary = joinSummary;
 
+  /** What the live preview shows (S-18): the definition `generatePDF` downloads, for the current form. */
+  private readonly previewDefinition: Signal<unknown> = computed(() => {
+    this.formValue();
+
+    return this.pdfDefinition(this.form);
+  });
+
   protected readonly materialOwnText: string = MATERIAL_OWN_TEXT;
 
   /** The "*Ścieżki egzaminacyjne" explanation under the path; closed until the teacher opens it. */
@@ -372,6 +381,9 @@ export class YearReportComponent implements OnInit {
     this.identityOpen.set(this.studentNameMissing());
     this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
     this.syncMaterialChoice();
+
+    this.pdfPreview.register(this.previewDefinition);
+    this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
