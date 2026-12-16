@@ -302,16 +302,22 @@ describe('ShellComponent', () => {
       expect(shell().classList).toContain('shell--preview');
     });
 
-    ['teddy-eddie-report', 'cambridge'].forEach((tabId: string) => {
-      it(`shows nothing on ${tabId}, which registers no preview yet`, async () => {
-        await openTab(tabId);
+    it('shows the column for the Teddy Eddie report, which registers its PDF (S-19)', async () => {
+      await openTab('teddy-eddie-report');
 
-        expect(preview.available()).toBeFalse();
-        expect(column()).toBeNull();
-        expect(aside().getAttribute('aria-hidden')).toBe('true');
-        expect(shell().classList).not.toContain('shell--preview');
-        expect(element().querySelector('button.bar-pdf')).toBeNull();
-      });
+      expect(preview.available()).toBeTrue();
+      expect(column()).not.toBeNull();
+      expect(shell().classList).toContain('shell--preview');
+    });
+
+    it('shows nothing on cambridge, which registers no preview yet', async () => {
+      await openTab('cambridge');
+
+      expect(preview.available()).toBeFalse();
+      expect(column()).toBeNull();
+      expect(aside().getAttribute('aria-hidden')).toBe('true');
+      expect(shell().classList).not.toContain('shell--preview');
+      expect(element().querySelector('button.bar-pdf')).toBeNull();
     });
 
     it('shows nothing while nothing is registered', async () => {

@@ -184,23 +184,23 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [x] 1.1 Teddy Eddie spec passes
-- [x] 1.2 Lint and types
+- [x] 1.1 Teddy Eddie spec passes — b047d41
+- [x] 1.2 Lint and types — b047d41
 
 #### Manual
 
-- [x] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check — b047d41
 
 ### Phase 2: Preview wiring and button label
 
 #### Automated
 
-- [ ] 2.1 Full gates
-- [ ] 2.2 Teddy Eddie e2e locator updated
+- [x] 2.1 Full gates
+- [x] 2.2 Teddy Eddie e2e locator updated
 
 #### Manual
 
-- [ ] 2.3 Browser check
+- [x] 2.3 Browser check
 
 ### PDF fidelity check (Phase 1)
 

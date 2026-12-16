@@ -333,10 +333,12 @@ line note capturing anything surprising the phase taught.)
   `en.json` (both carry only `downloadPDF`), so ngx-translate echoes the
   key; the projected `{{ 'downloadPDF' | translate }}` is dropped because
   `ButtonComponent` has no `<ng-content>`. Polish and English users both
-  see `PDF`. The defect is tracked in
-  `context/changes/teddy-eddie-pdf-button-label/` and deliberately not
-  fixed here — fixing it changes the accessible name, so that change owns
-  updating `test/e2e/teddy-eddie-download.spec.ts`. The trap underneath is
+  see `PDF`. The defect was deliberately not fixed here — fixing it
+  changes the accessible name, so the fixing change owned updating
+  `test/e2e/teddy-eddie-download.spec.ts`. Fixed 2026-12-16 by
+  `teddy-eddie-pdf-preview` (`S-19`, which absorbed
+  `teddy-eddie-pdf-button-label`): the button names `downloadPDF` and the
+  spec finds it by `{ name: 'Generuj PDF' }` like the other download specs. The trap underneath is
   general: `getByRole`'s `name` is a **substring** match, so the loose
   `{ name: 'PDF' }` kept finding the button after the defect was fixed and
   testified to nothing. Confirmed empirically — under a rename of

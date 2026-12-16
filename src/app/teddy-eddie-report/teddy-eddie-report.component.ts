@@ -3,6 +3,8 @@ import {
   inject,
   ChangeDetectionStrategy,
   computed,
+  DestroyRef,
+  OnInit,
   signal,
   Signal,
   WritableSignal,
@@ -40,6 +42,7 @@ import { ReportContextComponent } from '../shared/components/form/report-context
 import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
 import { StudentIdentity } from '../model/student.interface';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { TeddyEddieTemplateFields } from '../model/report-template.interface';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
@@ -96,8 +99,10 @@ const rowsInReport = (age: unknown, rows: { shouldDeleteRow: boolean }[] | undef
     TemplatePanelComponent,
   ],
 })
-export class TeddyEddieReportComponent {
+export class TeddyEddieReportComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly pdfPreview = inject(PdfPreviewService);
 
   public form: FormGroup = this.fb.nonNullable.group({
     studentName: null,
@@ -203,6 +208,13 @@ export class TeddyEddieReportComponent {
     return rowsInReport(value['age'], value['developmentLanguageSkillsArray']);
   });
 
+  /** What the live preview shows (S-19): the definition `generatePDF` downloads, for the current form. */
+  private readonly previewDefinition: Signal<unknown> = computed(() => {
+    this.formValue();
+
+    return this.pdfDefinition(this.form);
+  });
+
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
@@ -223,6 +235,11 @@ export class TeddyEddieReportComponent {
           this.clearPaths();
         }
       });
+  }
+
+  ngOnInit(): void {
+    this.pdfPreview.register(this.previewDefinition);
+    this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
   }
 
   private isAgeOption(age: unknown): age is string {

@@ -22,6 +22,7 @@ import {
 import { FormArray } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 
 /** Inside 2025-2026, like the PDF-fidelity capture, so the recorded fixtures keep their years. */
 const RECORDED_TODAY = new Date(2026, 5, 12);
@@ -63,7 +64,7 @@ describe('TeddyEddieReportComponent — PDF fidelity smoke', () => {
     it(`produces a renderable PDF for "${reportFixture.id}"`, async () => {
       reportFixture.apply(component);
 
-      // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:199).
+      // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:206).
       const definition = capturePdfDefinition(() => component.downloadPDF());
 
       expect(definition).toBeTruthy();
@@ -125,6 +126,60 @@ describe('TeddyEddieReportComponent — pdfDefinition', () => {
 
       expect(component.pdfDefinition(component.form)).toEqual(downloaded);
     });
+  });
+});
+
+/**
+ * The Teddy Eddie report's live preview (S-19): it registers the definition the download uses, the
+ * definition follows the form, and destroying the report takes the preview away. The form has no
+ * required fields, so "Generuj PDF" is enabled on a blank form, carries no "Uzupełnij: …" description
+ * and reads like the other reports' button (owner's decision 2026-12-16).
+ */
+describe('TeddyEddieReportComponent — the live PDF preview (S-19)', () => {
+  let component: TeddyEddieReportComponent;
+  let fixture: ComponentFixture<TeddyEddieReportComponent>;
+  let preview: PdfPreviewService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    preview = TestBed.inject(PdfPreviewService);
+    fixture = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('registers on init, with a definition on a blank form', () => {
+    expect(preview.available()).toBeTrue();
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('follows the form', () => {
+    const blank: unknown = preview.definition();
+
+    teddyEddieFixtures[0].apply(component);
+
+    expect(preview.definition()).not.toEqual(blank);
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('clears on destroy', () => {
+    fixture.destroy();
+
+    expect(preview.available()).toBeFalse();
+  });
+
+  it('keeps "Generuj PDF" enabled on a blank form, translated, with no description', () => {
+    const download = fixture.nativeElement.querySelector('.generate-btn button') as HTMLButtonElement | null;
+
+    expect(download).not.toBeNull();
+    expect(download!.disabled).toBeFalse();
+    expect(download!.hasAttribute('aria-describedby')).toBeFalse();
+    // The testing TranslateService has no loader, so the pipe echoes the key the button names.
+    expect(download!.textContent).toContain('downloadPDF');
   });
 });
 
