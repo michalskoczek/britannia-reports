@@ -78,6 +78,29 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
       expect(blob.type).toBe('application/pdf');
       expect(await blob.slice(0, 4).text()).toBe('%PDF');
     });
+
+    it(`builds the same definition through pdfDefinition as the download for "${reportFixture.id}"`, () => {
+      reportFixture.apply(component);
+
+      const downloaded = capturePdfDefinition(() => component.generatePDF(component.form));
+
+      expect(component.pdfDefinition(component.form)).toEqual(downloaded);
+    });
+  });
+
+  describe('pdfDefinition on a form the preview can see (S-20)', () => {
+    it('does not throw on a blank form', () => {
+      expect(() => component.pdfDefinition(component.form)).not.toThrow();
+      expect(component.pdfDefinition(component.form)).toBeTruthy();
+    });
+
+    it('does not throw with only an exam type chosen', () => {
+      component.examTypeChoice.setValue(ExamTypes.A2_KEY);
+
+      expect((component.form.controls['listeningA2B1Array'] as FormArray).length).toBe(1);
+      expect(() => component.pdfDefinition(component.form)).not.toThrow();
+      expect(component.pdfDefinition(component.form)).toBeTruthy();
+    });
   });
 });
 

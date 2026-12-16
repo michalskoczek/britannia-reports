@@ -211,12 +211,12 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [ ] 1.1 Cambridge spec passes
-- [ ] 1.2 Lint and types
+- [x] 1.1 Cambridge spec passes
+- [x] 1.2 Lint and types
 
 #### Manual
 
-- [ ] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check
 
 ### Phase 2: Preview wiring and the button's reason
 
@@ -228,3 +228,15 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 #### Manual
 
 - [ ] 2.3 Browser check
+
+### PDF fidelity check (Phase 1)
+
+- Date: 2026-12-16
+- Report types compared: all four, both fixtures each (`semestr`, `year`, `cambridge`, `teddy-eddie`);
+  the other three as a control, since only the Cambridge builder changed
+- Before: a worktree at `9823697` (the plan commit on top of `origin/develop` `87d2e47`, no code change),
+  `npm ci`; after: this worktree with the Phase 1 builder split; both captured with `npm run test:capture`
+  on the same machine and lockfile, `pl-PL` locale, into an empty `captured/` (eight files each, no ` (1)`)
+- `cmp -l`: every pair has the same size, and the only differing bytes are the `CreationDate` seconds digits
+  and the two trailer `/ID` strings (§7), so all content streams are byte-identical
+- Verdict: no visible differences (confirmed by the owner)

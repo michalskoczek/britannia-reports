@@ -801,6 +801,16 @@ export class CambridgeReportComponent implements OnInit {
    * both print through it.
    */
   public pdfDocument(form: FormGroup): CambridgePdfDocument {
+    const fileName: string = form.value.studentName.split(' ').join('-') + '_cambridge_report';
+
+    return { definition: this.pdfDefinition(form), fileName };
+  }
+
+  /**
+   * The pdfmake definition of the report `form` holds, without the file name, so the live preview
+   * (S-20) can build it from any state the form can be in, a blank one included.
+   */
+  public pdfDefinition(form: FormGroup): unknown {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
     const commentsArray: string[] = [];
@@ -1037,9 +1047,7 @@ export class CambridgeReportComponent implements OnInit {
       },
     };
 
-    const fileName: string = form.value.studentName.split(' ').join('-') + '_cambridge_report';
-
-    return { definition: docDefinition, fileName };
+    return docDefinition;
   }
 
   private commentAfterExaResults(form: FormGroup): any {

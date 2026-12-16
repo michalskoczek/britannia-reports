@@ -1,7 +1,7 @@
 ---
 change_id: cambridge-pdf-preview
 title: Live PDF preview in the Cambridge report, with a Generate PDF button that says why it is disabled
-status: planned
+status: implementing
 created: 2026-12-16
 updated: 2026-12-16
 archived_at: null
