@@ -6,6 +6,7 @@
   [type]="type()"
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel() ?? null"
+  [attr.aria-describedby]="ariaDescribedBy() ?? null"
   [attr.aria-busy]="loading() ? 'true' : null"
   (click)="emitClicked()"
 >

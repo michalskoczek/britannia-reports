@@ -44,6 +44,12 @@ export class ReportNavComponent {
   /** A request to switch, not a fact. Silent for the tab that is already active. */
   public readonly requestTab = output<Tab>();
 
+  /** Below 1024 px: whether the report on screen offers a PDF preview, shown by an icon in the type bar. */
+  public readonly previewAvailable = input<boolean>(false);
+
+  /** Below 1024 px: the teacher asked to see the PDF. The shell opens it, inside this click. */
+  public readonly openPreview = output<void>();
+
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
 
   /** Per visit: the width only decides where it starts, nothing remembers the teacher's toggle. */

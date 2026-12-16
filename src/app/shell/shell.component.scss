@@ -17,7 +17,7 @@
   }
 
   // The nav sizes its own column (256 px expanded, 60 px collapsed). The preview column
-  // is zero wide, so its gap is spent by the nav's margin instead of `column-gap`.
+  // is zero wide while nothing is registered, so gaps are margins instead of `column-gap`.
   @include ds.breakpoint-desktop {
     grid-template-areas: 'nav report preview';
     grid-template-columns: auto minmax(0, 1fr) 0;
@@ -25,6 +25,14 @@
     column-gap: 0;
     max-width: none;
     margin-top: 20px;
+
+    &--preview {
+      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 30vw, 540px);
+    }
+
+    &--preview.shell--preview-collapsed {
+      grid-template-columns: auto minmax(0, 1fr) 56px;
+    }
   }
 }
 
@@ -41,6 +49,12 @@
 .report {
   grid-area: report;
   min-width: 0;
+
+  @include ds.breakpoint-desktop {
+    .shell--preview & {
+      margin-inline-end: 20px;
+    }
+  }
 }
 
 .preview {
@@ -49,5 +63,16 @@
 
   @include ds.breakpoint-desktop {
     display: block;
+
+    // Open, the column keeps the whole viewport height beside the report; collapsed, the rail sizes itself.
+    .shell--preview & {
+      position: sticky;
+      top: ds.$distance-16;
+    }
+
+    .shell--preview:not(.shell--preview-collapsed) & {
+      height: calc(100vh - 2 * #{ds.$distance-16});
+      min-height: 520px;
+    }
   }
 }

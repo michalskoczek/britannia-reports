@@ -56,7 +56,7 @@ flowchart TB
       direction LR
       nav["ReportNavComponent<br/>+ grade scale"]
       outlet["NgComponentOutlet<br/>TabData.tabs registry"]
-      preview["preview area<br/>(empty until S-17)"]
+      preview["PdfPreviewComponent<br/>(live PDF, PdfPreviewService)"]
     end
 
     outlet --> reports["semestr-report · year-report<br/>teddy-eddie-report · cambridge-report<br/>each builds its own pdfmake PDF"]
@@ -74,6 +74,12 @@ flowchart TB
   the shell opens the report of that kind and its template panel applies it once.
 - PDFs are generated in the browser by each report component. Their output is guarded by
   `docs/pdf-fidelity-check.md`.
+- The live PDF preview (S-17) belongs to the shell: a report registers a signal of its `pdfmake`
+  definition with `PdfPreviewService` and clears it on destroy. From 1024 px the preview column renders
+  it in an iframe; below 1024 px a "Podgląd PDF" icon in the report-type bar opens it in a new tab. A
+  report that registers nothing (today: all but the semester report) gets neither. A registered
+  definition must be plain data: the renderer passes pdfmake a `structuredClone` of it, which throws on
+  functions such as a pdfmake `layout` callback.
 
 ## 3. Data access
 

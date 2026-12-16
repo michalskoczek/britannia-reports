@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   inject,
   OnDestroy,
   OnInit,
@@ -17,6 +18,10 @@ import { UNSAVED_REPORT_COPY, UnsavedCopy, UnsavedReportService } from './unsave
 import { ReportStudentHandoffService } from '../students/report-student-handoff.service';
 import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
 import { TemplateKind } from '../model/report-template.interface';
+import { PdfPreviewComponent } from '../shared/components/pdf-preview/pdf-preview.component';
+import { PDF_PREVIEW_RENDERER, PdfPreviewRenderer } from '../shared/components/pdf-preview/pdf-preview-renderer';
+import { LayoutService } from '../shared/services/layout.service';
+import { PdfPreviewService } from './pdf-preview.service';
 
 /** The tab whose picker takes a student handed over from the roster. */
 const SEMESTER_TAB_ID = 'semester-report';
@@ -30,8 +35,9 @@ export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
 };
 
 /**
- * The signed-in surface: the report-type nav, the active report, and an empty
- * area kept for the live PDF preview.
+ * The signed-in surface: the report-type nav, the active report, and the live
+ * PDF preview of a report that registers one with `PdfPreviewService` (a column
+ * from 1024 px, an icon in the type bar below that opens the PDF in a new tab).
  *
  * Owns which report is active. The nav only asks for a switch, so a teacher
  * who decides to stay keeps both the report and the marked tab.
@@ -42,12 +48,22 @@ export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
   styleUrl: './shell.component.scss',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReportNavComponent, NgComponentOutlet],
+  imports: [ReportNavComponent, NgComponentOutlet, PdfPreviewComponent],
 })
 export class ShellComponent implements OnInit, OnDestroy {
   private readonly unsavedReport: UnsavedReportService = inject(UnsavedReportService);
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
   private readonly templateHandoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
+  private readonly previewRenderer: PdfPreviewRenderer = inject(PDF_PREVIEW_RENDERER);
+
+  protected readonly preview: PdfPreviewService = inject(PdfPreviewService);
+  protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** The column, only from 1024 px: below it nothing renders in the background. */
+  protected readonly showPreview: Signal<boolean> = computed(() => this.preview.available() && this.isDesktop());
+
+  /** Per visit, like the nav's own toggle: nothing stores it. */
+  protected readonly previewCollapsed: WritableSignal<boolean> = signal(false);
 
   /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
@@ -76,6 +92,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   /** A student or template still waiting here was meant for this visit, not for the next one. */
   public ngOnDestroy(): void {
     this.unsavedReport.clear();
+    this.preview.clear();
     this.handoff.clear();
     this.templateHandoff.clear();
   }
@@ -83,6 +100,18 @@ export class ShellComponent implements OnInit, OnDestroy {
   protected async requestTab(tab: Tab): Promise<void> {
     if (await this.unsavedReport.confirmLeave()) {
       this.activeTab.set(tab);
+    }
+  }
+
+  /**
+   * Below 1024 px: a snapshot of the PDF in a new tab, not a live view. Called inside the tap, so the
+   * window opens before rendering and popup blockers allow it. A blocked popup has nothing to show here.
+   */
+  protected openPreview(): void {
+    const definition: unknown | null = this.preview.definition();
+
+    if (definition !== null) {
+      this.previewRenderer.open(definition).catch(() => undefined);
     }
   }
 

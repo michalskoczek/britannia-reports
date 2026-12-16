@@ -1,0 +1,52 @@
+@if (collapsed()) {
+  <button
+    class="rail"
+    type="button"
+    aria-expanded="false"
+    [attr.aria-label]="'pdfPreview.expand' | translate"
+    [matTooltip]="'pdfPreview.expand' | translate"
+    matTooltipPosition="left"
+    (click)="collapsed.set(false)"
+  >
+    <mat-icon class="material-symbols-outlined" aria-hidden="true">right_panel_open</mat-icon>
+    <mat-icon class="material-symbols-outlined rail-pdf" aria-hidden="true">picture_as_pdf</mat-icon>
+    <span class="rail-label" aria-hidden="true">{{ 'pdfPreview.title' | translate }}</span>
+  </button>
+} @else {
+  <section class="panel" [attr.aria-label]="'pdfPreview.title' | translate">
+    <div class="head">
+      <button
+        class="icon-button"
+        type="button"
+        aria-expanded="true"
+        [attr.aria-label]="'pdfPreview.collapse' | translate"
+        [matTooltip]="'pdfPreview.collapse' | translate"
+        matTooltipPosition="below"
+        (click)="collapsed.set(true)"
+      >
+        <mat-icon class="material-symbols-outlined">right_panel_close</mat-icon>
+      </button>
+
+      <span class="title">{{ 'pdfPreview.title' | translate }}</span>
+
+      <span class="live"><span class="live-dot" aria-hidden="true"></span>{{ 'pdfPreview.live' | translate }}</span>
+    </div>
+
+    <div class="sheet">
+      @if (src(); as url) {
+        <iframe class="frame" [src]="url" [title]="'pdfPreview.title' | translate" (load)="onFrameLoad()"></iframe>
+      }
+
+      <p class="status" role="status">
+        @switch (state()) {
+          @case ('refreshing') {
+            {{ 'pdfPreview.refreshing' | translate }}
+          }
+          @case ('failed') {
+            <span class="status-failed">{{ 'pdfPreview.failed' | translate }}</span>
+          }
+        }
+      </p>
+    </div>
+  </section>
+}

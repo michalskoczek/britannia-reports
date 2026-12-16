@@ -197,8 +197,9 @@ Each item below is tagged `[new]`, `[modified]`, `[preserved]`, or `[removed]`. 
   > Amended 2026-12-02 (FR-014 to FR-017): the v2 redesign replaces the on-screen layout and controls of all four forms, so "layout and on-screen presentation untouched" no longer applies. Their PDF output stays untouched.
 - [new] **FR-022** — Teacher sees a live preview of the PDF while filling in any of the four reports. Added 2026-12-02. Priority: must-have.
   > The preview runs on incomplete forms, so rendering must survive empty fields. It shows the same document the download produces. The step-by-step wizard was considered and rejected.
-- [modified] **FR-023** — The "Generate PDF" button is visible only when the PDF can be downloaded without errors. Added 2026-12-02. Priority: must-have.
+- [modified] **FR-023** — The "Generate PDF" button is always visible. While the PDF cannot be downloaded without errors it is disabled and names the missing required fields. Added 2026-12-02, amended 2026-12-16. Priority: must-have.
   > User decision of 2026-12-02; the mockups' always-active button is rejected.
+  > Amended 2026-12-16 (`S-17`, owner's decision): the button stays visible. While the PDF cannot be downloaded it is disabled and says why: a tooltip, which is also the button's accessible description, names the missing required fields ("Uzupełnij: …"). Applies to all four reports; `S-18` to `S-20` follow it.
 - [new] **FR-024** — Teacher can pick a student from their roster in all four report types, not only trimester/semester. Added 2026-12-02. Priority: must-have.
   > Taken from the mockups, which show the picker on all four reports. Extends FR-013, whose disjoint-domain rule is unchanged: the picker fills only the identity fields the given form has.
 

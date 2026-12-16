@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
-import { FormArray } from '@angular/forms';
+import { FormArray, Validators } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
 
 import { SemestrReportComponent } from './semestr-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
@@ -20,6 +21,7 @@ import {
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { ReportType } from '../shared/enum/report-type.enum';
 import { Sex } from '../shared/enum/sex.enum';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 import { sexes } from '../shared/select-values';
 import {
   behaviourMarks,
@@ -74,6 +76,60 @@ describe('SemestrReportComponent — PDF fidelity smoke', () => {
       expect(blob.size).toBeGreaterThan(0);
       expect(blob.type).toBe('application/pdf');
       expect(await blob.slice(0, 4).text()).toBe('%PDF');
+    });
+  });
+});
+
+/**
+ * The builder split of `semester-pdf-preview` (S-17): `pdfDefinition` is the one builder, `generatePDF`
+ * downloads it and the live preview renders it. The preview runs on every form state, so a blank form
+ * must build and render; a complete one must give the download exactly the definition it had.
+ */
+describe('SemestrReportComponent — pdfDefinition', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+  let originalTimeout: number;
+
+  beforeEach(async () => {
+    originalTimeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
+
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = originalTimeout;
+  });
+
+  it('builds a renderable definition from a blank form', async () => {
+    let definition: unknown;
+
+    expect(() => (definition = component.pdfDefinition(component.form))).not.toThrow();
+
+    const blob = await renderToBlob(definition);
+
+    expect(await blob.slice(0, 4).text()).toBe('%PDF');
+  });
+
+  semestrFixtures.forEach((reportFixture) => {
+    it(`gives the download the same definition for "${reportFixture.id}"`, () => {
+      reportFixture.apply(component);
+
+      const downloaded = capturePdfDefinition(() => component.generatePDF(component.form));
+
+      expect(component.pdfDefinition(component.form)).toEqual(downloaded);
     });
   });
 });
@@ -180,6 +236,133 @@ describe('SemestrReportComponent — the submit gate', () => {
 
     expect(download).not.toBeNull();
     expect(download!.disabled).toBeTrue();
+  });
+});
+
+describe('SemestrReportComponent — why "Generuj PDF" is disabled (FR-023)', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+
+  const missing = (): string[] => (component as unknown as { missingForPdf: () => string[] }).missingForPdf();
+  const description = (): HTMLElement | null => fixture.nativeElement.querySelector('#semester-pdf-missing');
+  const download = (): HTMLButtonElement => fixture.nativeElement.querySelector('.generate-btn button');
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('pl', {
+      semesterForm: { period: 'Okres', missingForPdf: 'Uzupełnij: {{fields}}' },
+      nameAndLastNameStudent: 'Imię i nazwisko ucznia',
+      maleFemale: 'Uczeń/Uczennica',
+      pronunciation: 'Wymowa',
+      vocabulary: 'Słownictwo',
+      preparationForClasses: 'Przygotowanie do zajęć',
+      homework: 'Prace domowe',
+      engagement: 'Zaangażowanie',
+      behaviourInClass: 'Zachowanie',
+    });
+    translate.use('pl');
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('names the eight empty required fields of a blank form, in form order', () => {
+    expect(missing()).toEqual([
+      'nameAndLastNameStudent',
+      'maleFemale',
+      'pronunciation',
+      'vocabulary',
+      'preparationForClasses',
+      'homework',
+      'engagement',
+      'behaviourInClass',
+    ]);
+    expect(description()!.textContent!.trim()).toBe(
+      'Uzupełnij: Imię i nazwisko ucznia, Uczeń/Uczennica, Wymowa, Słownictwo, Przygotowanie do zajęć, ' +
+        'Prace domowe, Zaangażowanie, Zachowanie'
+    );
+    expect(download().getAttribute('aria-describedby')).toBe('semester-pdf-missing');
+  });
+
+  it('lists exactly the invalid required controls as they change', () => {
+    component.form.patchValue({ studentName: 'Jan Kowalski', reportType: null });
+    fixture.detectChanges();
+
+    expect(missing()[0]).toBe('semesterForm.period');
+    expect(missing()).not.toContain('nameAndLastNameStudent');
+    expect(missing().length).toBe(8);
+  });
+
+  it('covers every required control of the form', () => {
+    const required: string[] = Object.keys(component.form.controls).filter((name: string) =>
+      component.form.controls[name].hasValidator(Validators.required)
+    );
+    required.forEach((name: string) => component.form.controls[name].setValue(null));
+    fixture.detectChanges();
+
+    expect(missing().length).toBe(required.length);
+  });
+
+  it('says nothing once the form is complete', () => {
+    semestrFixtures[0].apply(component);
+    fixture.detectChanges();
+
+    expect(component.form.valid).toBeTrue();
+    expect(missing()).toEqual([]);
+    expect(description()).toBeNull();
+    expect(download().hasAttribute('aria-describedby')).toBeFalse();
+    expect(download().disabled).toBeFalse();
+  });
+});
+
+describe('SemestrReportComponent — the live PDF preview (S-17)', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+  let preview: PdfPreviewService;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    preview = TestBed.inject(PdfPreviewService);
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('registers on init, with a definition on a blank form', () => {
+    expect(preview.available()).toBeTrue();
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('follows the form', () => {
+    semestrFixtures[0].apply(component);
+
+    expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+  });
+
+  it('clears on destroy', () => {
+    fixture.destroy();
+
+    expect(preview.available()).toBeFalse();
   });
 });
 

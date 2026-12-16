@@ -9,7 +9,7 @@ import {
   WritableSignal,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfMake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -60,6 +60,8 @@ import { SegmentComponent } from '../shared/components/form/segment/segment.comp
 import { ReportSectionComponent } from '../shared/components/form/report-section/report-section.component';
 import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 import {
   BOOK_CARD_LIST,
   BOOK_CARD_TITLE,
@@ -143,6 +145,22 @@ const SIGNATURE_CONTROLS: string[] = ['signature'];
 /** The identity fields a report cannot be generated without; while one is invalid, the fields show. */
 const REQUIRED_IDENTITY_CONTROLS: readonly string[] = ['studentName', 'sex'];
 
+/**
+ * Every required control, in form order, with the label the form shows for it. While one is invalid the
+ * PDF cannot be downloaded, and "Generuj PDF" names it (FR-023 amendment, 2026-12-16).
+ */
+const REQUIRED_FOR_PDF: readonly { control: string; label: string }[] = [
+  { control: 'reportType', label: 'semesterForm.period' },
+  { control: 'studentName', label: 'nameAndLastNameStudent' },
+  { control: 'sex', label: 'maleFemale' },
+  { control: 'pronunciation', label: 'pronunciation' },
+  { control: 'vocabulary', label: 'vocabulary' },
+  { control: 'prepareToLecture', label: 'preparationForClasses' },
+  { control: 'homeworks', label: 'homework' },
+  { control: 'involvement', label: 'engagement' },
+  { control: 'behaviour', label: 'behaviourInClass' },
+];
+
 /** The pieces of a collapsed section's summary, joined; empty pieces are left out. */
 const joinSummary = (parts: (string | null | undefined)[]): string =>
   parts.filter((part: string | null | undefined): part is string => !!part && part.trim() !== '').join(' · ');
@@ -175,11 +193,16 @@ const joinSummary = (parts: (string | null | undefined)[]): string =>
     ReportSectionComponent,
     ReportContextComponent,
     MatIcon,
+    MatTooltip,
   ],
 })
 export class SemestrReportComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly pdfPreview = inject(PdfPreviewService);
+
+  /** Changes on every language switch, so the translated missing-field list follows it. */
+  private readonly lang = toSignal(this.translate.onLangChange);
 
   constructor() {
     this.translate.setFallbackLang('pl');
@@ -367,6 +390,34 @@ export class SemestrReportComponent implements OnInit {
 
   protected readonly joinSummary = joinSummary;
 
+  /**
+   * The label keys of the required fields that are still invalid, in form order; empty when the PDF can be
+   * downloaded. Read from `formValue`, which is set after validation runs, so the status is current.
+   */
+  protected readonly missingForPdf: Signal<string[]> = computed(() => {
+    this.formValue();
+
+    return REQUIRED_FOR_PDF.filter(({ control }) => this.form.controls[control].invalid).map(
+      ({ label }) => label
+    );
+  });
+
+  /** The same list, translated and joined, for the "Uzupełnij: …" tooltip and description. */
+  protected readonly missingForPdfLabels: Signal<string> = computed(() => {
+    this.lang();
+
+    return this.missingForPdf()
+      .map((key: string) => this.translate.instant(key) as string)
+      .join(', ');
+  });
+
+  /** What the live preview shows (S-17): the definition `generatePDF` downloads, for the current form. */
+  private readonly previewDefinition: Signal<unknown> = computed(() => {
+    this.formValue();
+
+    return this.pdfDefinition(this.form);
+  });
+
   /** The template the report follows, as the panel names it; shown in the collapsed context line. */
   protected readonly appliedTemplateName: WritableSignal<string> = signal('');
 
@@ -435,6 +486,9 @@ export class SemestrReportComponent implements OnInit {
     this.formValue.set(this.form.value);
     this.bookChoice.setValue(toBookCard(this.form.controls['ownEducationMaterial'].value), { emitEvent: false });
     this.identityOpen.set(this.identityMissing());
+
+    this.pdfPreview.register(this.previewDefinition);
+    this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
 
     merge(...REQUIRED_IDENTITY_CONTROLS.map((name: string) => this.form.controls[name].statusChanges))
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -760,7 +814,24 @@ export class SemestrReportComponent implements OnInit {
     this.form.get('examRecommendationResult')?.setValue(null);
   }
 
+  /**
+   * Downloads the report: the file name as it has always been, and the definition from `pdfDefinition`.
+   * The PDF-fidelity harness intercepts the `createPdf(...).download(...)` call here, so it stays in this
+   * method. Called only while the form is valid (the button is disabled otherwise), so `studentName` is set.
+   */
   public generatePDF(form: FormGroup): any {
+    const fileName: string = form.value.studentName.split(' ').join('-') + '_semester_report';
+    pdfMake.createPdf(this.pdfDefinition(form)).download(fileName);
+  }
+
+  /**
+   * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
+   * renders (S-17). It never throws for any value the form can hold: the only throwing states were the
+   * six descriptive marks while still empty (`null.replace`), and the three mark helpers below return
+   * `''` for exactly `null` / `undefined`. A required mark is then empty, so the form is invalid and the
+   * download is blocked; every downloadable PDF keeps a byte-identical definition.
+   */
+  public pdfDefinition(form: FormGroup): unknown {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
     const commentsArray: string[] = [];
@@ -769,15 +840,21 @@ export class SemestrReportComponent implements OnInit {
     const recommendationsArray: string[] = [];
     form.value.recommendations.forEach((comment: string) => recommendationsArray.push(comment));
 
-    const changeXToStudentName = (textValue: string, studentName: string): string => {
+    const changeXToStudentName = (textValue: string | null | undefined, studentName: string): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(textValue[0], studentName);
     };
 
-    const changeXToYValue = (textValue: string, yValue: string): string => {
+    const changeXToYValue = (textValue: string | null | undefined, yValue: string): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(textValue[0], yValue);
     };
 
-    const changeXToEmptyValue = (textValue: string): string => {
+    const changeXToEmptyValue = (textValue: string | null | undefined): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(/^X\s+(\w)/, (match, firstLetter) => firstLetter.toUpperCase());
     };
 
@@ -1090,8 +1167,7 @@ export class SemestrReportComponent implements OnInit {
       },
     };
 
-    const fileName: string = form.value.studentName.split(' ').join('-') + '_semester_report';
-    pdfMake.createPdf(docDefinition).download(fileName);
+    return docDefinition;
   }
 
   private additionalComment(form: FormGroup): any {
