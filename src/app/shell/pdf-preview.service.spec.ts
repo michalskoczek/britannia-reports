@@ -40,4 +40,20 @@ describe('PdfPreviewService', () => {
     expect(service.available()).toBeFalse();
     expect(service.definition()).toBeNull();
   });
+
+  it('keeps a newer registration when an older report clears its own', () => {
+    const older: WritableSignal<unknown | null> = signal({ content: ['old'] });
+    const newer: WritableSignal<unknown | null> = signal({ content: ['new'] });
+
+    service.register(older);
+    service.register(newer);
+    service.clear(older);
+
+    expect(service.available()).toBeTrue();
+    expect(service.definition()).toEqual({ content: ['new'] });
+
+    service.clear(newer);
+
+    expect(service.available()).toBeFalse();
+  });
 });

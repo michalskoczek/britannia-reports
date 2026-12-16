@@ -488,7 +488,7 @@ export class SemestrReportComponent implements OnInit {
     this.identityOpen.set(this.identityMissing());
 
     this.pdfPreview.register(this.previewDefinition);
-    this.destroyRef.onDestroy(() => this.pdfPreview.clear());
+    this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
 
     merge(...REQUIRED_IDENTITY_CONTROLS.map((name: string) => this.form.controls[name].statusChanges))
       .pipe(takeUntilDestroyed(this.destroyRef))

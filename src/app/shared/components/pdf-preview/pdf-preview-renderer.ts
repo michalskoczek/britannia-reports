@@ -22,10 +22,16 @@ interface PdfMakeBrowserModule {
   createPdf(definition: unknown): { getBlob(): Promise<Blob>; open(): Promise<void> };
 }
 
-/** The real renderer: the same `createPdf` the "Generuj PDF" download uses. */
+/**
+ * The real renderer: the same `createPdf` the "Generuj PDF" download uses. pdfmake writes layout fields
+ * into the definition it is given, and a report's definition is a cached signal value that the preview
+ * may render more than once, so pdfmake always gets a copy. Definitions are plain data.
+ */
 export const pdfMakePreviewRenderer: PdfPreviewRenderer = {
-  blob: (definition: unknown): Promise<Blob> => (pdfMake as PdfMakeBrowserModule).createPdf(definition).getBlob(),
-  open: (definition: unknown): Promise<void> => (pdfMake as PdfMakeBrowserModule).createPdf(definition).open(),
+  blob: async (definition: unknown): Promise<Blob> =>
+    (pdfMake as PdfMakeBrowserModule).createPdf(structuredClone(definition)).getBlob(),
+  open: async (definition: unknown): Promise<void> =>
+    (pdfMake as PdfMakeBrowserModule).createPdf(structuredClone(definition)).open(),
 };
 
 export const PDF_PREVIEW_RENDERER: InjectionToken<PdfPreviewRenderer> = new InjectionToken<PdfPreviewRenderer>(

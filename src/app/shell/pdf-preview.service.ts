@@ -22,7 +22,14 @@ export class PdfPreviewService {
     this.source.set(source);
   }
 
-  public clear(): void {
-    this.source.set(null);
+  /**
+   * Removes a registration. With `source`, only when it is still the registered one, so a report that
+   * is destroyed after the next one registered does not take that one's preview away. Without it,
+   * clears whatever is registered (the shell, on its own destroy).
+   */
+  public clear(source?: Signal<unknown | null>): void {
+    if (source === undefined || this.source() === source) {
+      this.source.set(null);
+    }
   }
 }
