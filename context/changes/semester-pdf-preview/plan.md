@@ -324,12 +324,12 @@ A two-page document renders in well under a second on a desktop.
 
 #### Automated
 
-- [x] 3.1 Full gates green; semester e2e spec still valid
-- [x] 3.2 Tooltip spec
+- [x] 3.1 Full gates green; semester e2e spec still valid — aa3e8e5
+- [x] 3.2 Tooltip spec — aa3e8e5
 
 #### Manual
 
-- [x] 3.3 Browser check
+- [x] 3.3 Browser check — aa3e8e5
 
 ### PDF fidelity check (Phase 1)
 
