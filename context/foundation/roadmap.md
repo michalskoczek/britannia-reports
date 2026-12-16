@@ -61,7 +61,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | done |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | done |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | done        |
-| S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | in-progress |
+| S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | done |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | proposed |
 | S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | proposed |
 
@@ -283,7 +283,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** reuses the S-17 preview; run the fidelity procedure.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-19: Teddy Eddie report PDF preview
 
@@ -374,3 +374,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-15: user can upload a group's results, set what is common once, and review, correct or skip each student.** — Archived 2026-12-15 → `context/archive/2026-11-07-cambridge-csv-import/`. Lesson: —.
 - **S-16: user can download PDFs for all students who were not skipped, as one ZIP file or as separate files.** — Archived 2026-12-15 → `context/archive/2026-12-15-cambridge-group-pdf/`. Lesson: —.
 - **S-17: user sees the semester report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-semester-pdf-preview/`. Lesson: —.
+- **S-18: user sees the year-end report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-year-pdf-preview/`. Lesson: —.
