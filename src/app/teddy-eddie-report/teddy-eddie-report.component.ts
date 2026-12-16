@@ -403,10 +403,28 @@ export class TeddyEddieReportComponent {
     this.generatePDF(this.form);
   }
 
+  /**
+   * Downloads the report: the file name as it has always been, and the definition from `pdfDefinition`.
+   * The PDF-fidelity harness intercepts the `createPdf(...).download(...)` call here, so it stays in this
+   * method. The form has no validators, so this runs on every form state.
+   */
   public generatePDF(form: FormGroup): any {
+    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
+    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
+    const fileName: string =
+      studentName.split(' ').join('-') + '_teddy_eddie_report_' + shortSchoolYear(this.schoolYears[0]);
+    pdfMake.createPdf(this.pdfDefinition(form)).download(fileName);
+  }
+
+  /**
+   * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
+   * renders (S-19). It never throws for any value the form can hold: the untouched form builds, and empty
+   * fields print as they always have (`null`, `01.01.1970`).
+   */
+  public pdfDefinition(form: FormGroup): unknown {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
-    const docDefinition = {
+    return {
       content: [
         {
           image: this.banerLogo,
@@ -528,12 +546,6 @@ export class TeddyEddieReportComponent {
         },
       },
     };
-
-    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
-    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
-    const fileName: string =
-      studentName.split(' ').join('-') + '_teddy_eddie_report_' + shortSchoolYear(this.schoolYears[0]);
-    pdfMake.createPdf(docDefinition).download(fileName);
   }
 
   private generateRowsInDevelopmentLanguageSkillsTable(form: FormGroup): any {

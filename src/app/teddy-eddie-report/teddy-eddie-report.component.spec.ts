@@ -78,6 +78,57 @@ describe('TeddyEddieReportComponent — PDF fidelity smoke', () => {
 });
 
 /**
+ * The builder split of `teddy-eddie-pdf-preview` (S-19): `pdfDefinition` is the one builder, `generatePDF`
+ * downloads it and the live preview renders it. The preview runs on every form state, so a blank form
+ * must build and render; a filled one must give the download exactly the definition it had.
+ */
+describe('TeddyEddieReportComponent — pdfDefinition', () => {
+  let component: TeddyEddieReportComponent;
+  let fixture: ComponentFixture<TeddyEddieReportComponent>;
+  let originalTimeout: number;
+
+  beforeEach(async () => {
+    originalTimeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
+
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: providers(RECORDED_TODAY),
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = originalTimeout;
+  });
+
+  it('builds a renderable definition from a blank form', async () => {
+    let definition: unknown;
+
+    expect(() => (definition = component.pdfDefinition(component.form))).not.toThrow();
+    // The preview renderer hands pdfmake a structuredClone, which throws on functions (a `layout` callback).
+    expect(() => structuredClone(definition)).not.toThrow();
+
+    const blob = await renderToBlob(definition);
+
+    expect(await blob.slice(0, 4).text()).toBe('%PDF');
+  });
+
+  teddyEddieFixtures.forEach((reportFixture) => {
+    it(`gives the download the same definition for "${reportFixture.id}"`, () => {
+      reportFixture.apply(component);
+
+      const downloaded = capturePdfDefinition(() => component.generatePDF(component.form));
+
+      expect(component.pdfDefinition(component.form)).toEqual(downloaded);
+    });
+  });
+});
+
+/**
  * Risk #1 of `context/foundation/test-plan.md`: a teacher fills a report, clicks download, and no PDF
  * appears because the builder throws on input they could legitimately enter.
  *

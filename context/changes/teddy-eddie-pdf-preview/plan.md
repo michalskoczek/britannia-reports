@@ -184,12 +184,12 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [ ] 1.1 Teddy Eddie spec passes
-- [ ] 1.2 Lint and types
+- [x] 1.1 Teddy Eddie spec passes
+- [x] 1.2 Lint and types
 
 #### Manual
 
-- [ ] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check
 
 ### Phase 2: Preview wiring and button label
 
@@ -201,3 +201,16 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 #### Manual
 
 - [ ] 2.3 Browser check
+
+### PDF fidelity check (Phase 1)
+
+- Date: 2026-12-16
+- Report types compared: all four, both fixtures each (`semestr`, `year`, `cambridge`, `teddy-eddie`);
+  the other three as a control, since only the Teddy Eddie builder changed
+- Before: this worktree with `teddy-eddie-report.component.ts` and its spec at `019d4d6` (the plan commit on
+  `origin/develop` `8ed7481`, no code change); after: the same worktree with the Phase 1 builder split; both
+  captured with `npm run test:capture` on the same machine and dependencies, `pl-PL` locale, into an emptied
+  `captured/` (eight files each, no ` (1)`)
+- `cmp -l`: every pair has the same size, and the only differing bytes are the `CreationDate` seconds digits
+  and the two trailer `/ID` strings (§7), so all content streams are byte-identical
+- Verdict: no visible differences (confirmed by the owner)

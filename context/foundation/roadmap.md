@@ -62,7 +62,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | done |
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | done        |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | done |
-| S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | planning |
+| S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | in-progress |
 | S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | proposed |
 
 ## Streams
@@ -295,7 +295,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** reuses the S-17 preview. It also fixes the download button label (`context/changes/teddy-eddie-pdf-button-label/`); the end-to-end test that looks for "PDF" changes in the same commit.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-20: Cambridge report PDF preview
 
