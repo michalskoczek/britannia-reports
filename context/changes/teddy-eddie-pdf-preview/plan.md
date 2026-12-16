@@ -195,12 +195,12 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [x] 2.1 Full gates
-- [x] 2.2 Teddy Eddie e2e locator updated
+- [x] 2.1 Full gates — 607137f
+- [x] 2.2 Teddy Eddie e2e locator updated — 607137f
 
 #### Manual
 
-- [x] 2.3 Browser check
+- [x] 2.3 Browser check — 607137f
 
 ### PDF fidelity check (Phase 1)
 
