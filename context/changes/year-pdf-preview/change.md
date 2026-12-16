@@ -1,7 +1,7 @@
 ---
 change_id: year-pdf-preview
-title: Live PDF preview in the year-end report and a Generate PDF button that names missing fields
-status: implemented
+title: Live PDF preview in the year-end report, with Generate PDF always enabled
+status: impl_reviewed
 created: 2026-12-16
 updated: 2026-12-16
 archived_at: null
@@ -9,7 +9,7 @@ archived_at: null
 
 ## Notes
 
-A teacher sees the year-end report as a PDF while typing, and "Generate PDF" stays visible and names the missing fields until the download will work (roadmap S-18, FR-022, FR-023 amended 2026-12-16).
+A teacher sees the year-end report as a PDF while typing, and "Generate PDF" stays visible; the year-end form has no required fields, so the button is always enabled (roadmap S-18, FR-022, FR-023 amended 2026-12-16).
 
 Issue: https://github.com/michalskoczek/britannia-reports/issues/105
 

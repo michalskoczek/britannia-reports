@@ -112,6 +112,8 @@ describe('YearReportComponent — pdfDefinition', () => {
     let definition: unknown;
 
     expect(() => (definition = component.pdfDefinition(component.form))).not.toThrow();
+    // The preview renderer hands pdfmake a structuredClone, which throws on functions (a `layout` callback).
+    expect(() => structuredClone(definition)).not.toThrow();
 
     const blob = await renderToBlob(definition);
 
