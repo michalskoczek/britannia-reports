@@ -294,7 +294,15 @@ describe('ShellComponent', () => {
       expect(shell().classList).toContain('shell--preview');
     });
 
-    ['end-of-year-report', 'teddy-eddie-report', 'cambridge'].forEach((tabId: string) => {
+    it('shows the column for the year-end report, which registers its PDF (S-18)', async () => {
+      await openTab('end-of-year-report');
+
+      expect(preview.available()).toBeTrue();
+      expect(column()).not.toBeNull();
+      expect(shell().classList).toContain('shell--preview');
+    });
+
+    ['teddy-eddie-report', 'cambridge'].forEach((tabId: string) => {
       it(`shows nothing on ${tabId}, which registers no preview yet`, async () => {
         await openTab(tabId);
 
