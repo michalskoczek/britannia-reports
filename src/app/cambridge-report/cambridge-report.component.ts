@@ -10,7 +10,7 @@ import {
   signal,
   WritableSignal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 // @ts-expect-error pdfmake
 import pdfMake from 'pdfmake/build/pdfmake';
@@ -30,8 +30,9 @@ import { GenerateTableA1 } from '../helper/cambridge/static-function/generate-ta
 import { GenerateTableA2B1 } from '../helper/cambridge/static-function/generate-table-A2-B1';
 import { GenerateTableB2C1 } from '../helper/cambridge/static-function/generate-table-B2-C1';
 import { ExamTypes } from '../shared/enum/exam-type.enum';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ExamTermRowsComponent } from './exam-term-rows/exam-term-rows.component';
 import { ButtonComponent } from '../shared/components/button/button.component';
 import { DateComponent } from '../shared/components/form/date/date.component';
@@ -67,6 +68,7 @@ import { CambridgeGroupOverviewComponent } from './group/cambridge-group-overvie
 import { emptyCambridgeReport } from '../helper/cambridge/csv/read-cambridge-csv';
 import { UnsavedCopy } from '../shell/unsaved-report.service';
 import { firstValueFrom } from 'rxjs';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -148,6 +150,14 @@ export const CAMBRIDGE_GROUP_LEAVE_COPY: UnsavedCopy = {
   leaveKey: 'cambridgeGroup.leave.leave',
 };
 
+/**
+ * Every required control, in form order, with the label the form shows for it. While one is invalid the
+ * PDF cannot be downloaded, and "Generuj PDF" names it (FR-023 amendment, 2026-12-16; S-20).
+ */
+const REQUIRED_FOR_PDF: readonly { control: string; label: string }[] = [
+  { control: 'studentName', label: 'nameAndLastNameStudent' },
+];
+
 /** The short label a collapsed "Exam recommendations" shows for each card. */
 const RECOMMENDATION_SUMMARY_KEYS: Record<string, string> = {
   [RECOMMENDATION_NEXT_TEST]: 'cambridgeForm.summary.recommendationNextTest',
@@ -185,6 +195,7 @@ const toNativeDate = (value: unknown): Date | null => {
     ReactiveFormsModule,
     TranslatePipe,
     MatIcon,
+    MatTooltip,
     ExamTermRowsComponent,
     ButtonComponent,
     InputTextComponent,
@@ -206,6 +217,9 @@ export class CambridgeReportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly today: () => Date = inject(TODAY);
   private readonly dialog = inject(MatDialog);
+  private readonly pdfPreview = inject(PdfPreviewService);
+  private readonly translate = inject(TranslateService);
+  private readonly lang = toSignal(this.translate.onLangChange);
 
   title = 'britannia-reports';
 
@@ -336,6 +350,37 @@ export class CambridgeReportComponent implements OnInit {
   protected readonly joinSummary = joinSummary;
 
   /**
+   * The label keys of the required fields that are still invalid, in form order; empty when the PDF can be
+   * downloaded. Read from `formValue`, which is set after validation runs, so the status is current.
+   */
+  protected readonly missingForPdf: Signal<string[]> = computed(() => {
+    this.formValue();
+
+    return REQUIRED_FOR_PDF.filter(({ control }) => this.form.controls[control].invalid).map(
+      ({ label }) => label
+    );
+  });
+
+  /** The same list, translated and joined, for the "Uzupełnij: …" tooltip and description. */
+  protected readonly missingForPdfLabels: Signal<string> = computed(() => {
+    this.lang();
+
+    return this.missingForPdf()
+      .map((key: string) => this.translate.instant(key) as string)
+      .join(', ');
+  });
+
+  /**
+   * What the live preview shows (S-20): the definition `generatePDF` downloads, for the current form.
+   * Registered only for a single report; an open group has no preview (owner's decision 2026-12-16).
+   */
+  private readonly previewDefinition: Signal<unknown> = computed(() => {
+    this.formValue();
+
+    return this.pdfDefinition(this.form);
+  });
+
+  /**
    * The exam select under the third card. Read from `formValue`, not from the control, so a write that
    * is not a click in this template (a template applied by S-14) still shows it under `OnPush`.
    */
@@ -384,6 +429,9 @@ export class CambridgeReportComponent implements OnInit {
     this.domainFields.set(this.collectTemplateFields());
     this.formValue.set(this.form.value);
     this.identityOpen.set(this.studentNameMissing());
+
+    this.pdfPreview.register(this.previewDefinition);
+    this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
@@ -556,6 +604,7 @@ export class CambridgeReportComponent implements OnInit {
     const group = new CambridgeGroup(file.fileName, file.students);
 
     this.appliedTemplateName.set('');
+    this.pdfPreview.clear(this.previewDefinition);
     this.group.set(group);
     group.connect(this);
   }
@@ -572,6 +621,7 @@ export class CambridgeReportComponent implements OnInit {
     this.group.set(null);
     this.writeReport(emptyCambridgeReport());
     this.form.markAsPristine();
+    this.pdfPreview.register(this.previewDefinition);
     this.identityOpen.set(true);
 
     return true;

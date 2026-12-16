@@ -1,6 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { FormArray, FormGroup, Validators } from '@angular/forms';
+import { signal } from '@angular/core';
+import { TranslateService } from '@ngx-translate/core';
+import { PdfPreviewService } from '../shell/pdf-preview.service';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 
@@ -998,6 +1001,117 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
 
       expect(await component.closeGroup()).toBeFalse();
       expect(component.group()).not.toBeNull();
+    });
+  });
+});
+
+describe('CambridgeReportComponent — the live PDF preview and why "Generuj PDF" is disabled (S-20)', () => {
+  let component: CambridgeReportComponent;
+  let fixture: ComponentFixture<CambridgeReportComponent>;
+  let preview: PdfPreviewService;
+
+  const missing = (): string[] => (component as unknown as { missingForPdf: () => string[] }).missingForPdf();
+  const description = (): HTMLElement | null => fixture.nativeElement.querySelector('#cambridge-pdf-missing');
+  const download = (): HTMLButtonElement => fixture.nativeElement.querySelector('.generate-btn button');
+  const yleFile = () => {
+    const result = readCambridgeCsv(YLE_CSV);
+
+    if (!result.ok) {
+      throw new Error(`fixture yle.csv was refused: ${result.errorKey}`);
+    }
+
+    return { fileName: 'yle.csv', students: result.students };
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CambridgeReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(true) }) } },
+      ],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('pl', {
+      cambridgeForm: { missingForPdf: 'Uzupełnij: {{fields}}' },
+      nameAndLastNameStudent: 'Imię i nazwisko ucznia',
+    });
+    translate.use('pl');
+
+    preview = TestBed.inject(PdfPreviewService);
+    fixture = TestBed.createComponent(CambridgeReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  describe('the preview', () => {
+    it('registers on init, with a definition on a blank form', () => {
+      expect(preview.available()).toBeTrue();
+      expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+    });
+
+    it('follows the form', () => {
+      cambridgeFixtures[0].apply(component);
+
+      expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+    });
+
+    it('is gone while a group is open and back once it is closed', async () => {
+      await component.onFileLoaded(yleFile());
+
+      expect(component.group()).not.toBeNull();
+      expect(preview.available()).toBeFalse();
+
+      expect(await component.closeGroup()).toBeTrue();
+
+      expect(preview.available()).toBeTrue();
+      expect(preview.definition()).toEqual(component.pdfDefinition(component.form));
+    });
+
+    it('clears on destroy', () => {
+      fixture.destroy();
+
+      expect(preview.available()).toBeFalse();
+    });
+
+    it('does not take away a preview another report registered after it', () => {
+      const other = signal<unknown>({ content: [] });
+      preview.register(other);
+
+      fixture.destroy();
+
+      expect(preview.available()).toBeTrue();
+    });
+  });
+
+  describe('the button', () => {
+    it('names the empty student name on a blank form', () => {
+      expect(missing()).toEqual(['nameAndLastNameStudent']);
+      expect(description()!.textContent!.trim()).toBe('Uzupełnij: Imię i nazwisko ucznia');
+      expect(download().getAttribute('aria-describedby')).toBe('cambridge-pdf-missing');
+      expect(download().disabled).toBeTrue();
+    });
+
+    it('covers every required control of the form', () => {
+      const required: string[] = Object.keys(component.form.controls).filter((name: string) =>
+        component.form.controls[name].hasValidator(Validators.required)
+      );
+
+      expect(required).toEqual(['studentName']);
+    });
+
+    it('says nothing once a name is typed', () => {
+      component.form.controls['studentName'].setValue('Jan Kowalski');
+      fixture.detectChanges();
+
+      expect(missing()).toEqual([]);
+      expect(description()).toBeNull();
+      expect(download().hasAttribute('aria-describedby')).toBeFalse();
+      expect(download().disabled).toBeFalse();
     });
   });
 });

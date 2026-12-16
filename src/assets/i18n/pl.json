@@ -554,6 +554,7 @@
     }
   },
   "cambridgeForm": {
+    "missingForPdf": "Uzupełnij: {{fields}}",
     "testCount": {
       "none": "brak testów",
       "one": "{{count}} test",

@@ -211,23 +211,23 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [x] 1.1 Cambridge spec passes
-- [x] 1.2 Lint and types
+- [x] 1.1 Cambridge spec passes — 86eb601
+- [x] 1.2 Lint and types — 86eb601
 
 #### Manual
 
-- [x] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check — 86eb601
 
 ### Phase 2: Preview wiring and the button's reason
 
 #### Automated
 
-- [ ] 2.1 Full gates
-- [ ] 2.2 Cambridge e2e specs unchanged and still valid
+- [x] 2.1 Full gates
+- [x] 2.2 Cambridge e2e specs unchanged and still valid
 
 #### Manual
 
-- [ ] 2.3 Browser check
+- [x] 2.3 Browser check
 
 ### PDF fidelity check (Phase 1)
 
