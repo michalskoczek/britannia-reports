@@ -294,7 +294,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** reuses the S-17 preview. It also fixes the download button label (`context/changes/teddy-eddie-pdf-button-label/`); the end-to-end test that looks for "PDF" changes in the same commit.
+- **Risk:** reuses the S-17 preview. It also fixes the download button label (the former `teddy-eddie-pdf-button-label`, absorbed into this change); the end-to-end test that looks for "PDF" changes in the same commit.
 - **Status:** in-progress
 
 ### S-20: Cambridge report PDF preview

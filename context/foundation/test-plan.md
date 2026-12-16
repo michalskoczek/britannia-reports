@@ -425,9 +425,9 @@ exemplar for everything they have in common. To add a fifth:
    so `{ name: 'PDF' }` also matches `Generuj PDF` — pass `exact: true`
    whenever one candidate name is a substring of another, or the locator
    stops discriminating without ever going red. And the label a control
-   renders is not always the label the template names: Teddy Eddie's button
-   renders the literal `PDF` because `[translateKey]="'PDF'"` names a
-   missing key (see the §6.6 Phase 5 note). Read the rendered name; do not
+   renders is not always the label the template names: until S-19 Teddy
+   Eddie's button rendered the literal `PDF` because `[translateKey]="'PDF'"`
+   named a missing key (see the §6.6 Phase 5 note). Read the rendered name; do not
    infer it from the i18n file.
 
 6. **Wait on state, never on a duration.** `page.waitForTimeout()` is banned
