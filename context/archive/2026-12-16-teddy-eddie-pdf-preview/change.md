@@ -1,10 +1,10 @@
 ---
 change_id: teddy-eddie-pdf-preview
 title: Live PDF preview in the Teddy Eddie report, with a translated Generate PDF button
-status: impl_reviewed
+status: archived
 created: 2026-12-16
 updated: 2026-12-16
-archived_at: null
+archived_at: 2026-12-16T16:05:20Z
 ---
 
 ## Notes
