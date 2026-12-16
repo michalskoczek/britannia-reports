@@ -7,7 +7,7 @@ import { expect, test } from './fixtures/app';
  *
  * Teddy Eddie is the one report whose download is not a form submit: its
  * `<form>` has no `(ngSubmit)`, and the `type="button"` control calls
- * `downloadPDF()` directly (`teddy-eddie-report.component.html:199`). Every
+ * `downloadPDF()` directly (`teddy-eddie-report.component.html:206`). Every
  * other spec in this folder rides `(ngSubmit)`, so none of them can vouch for
  * this path.
  *
@@ -45,24 +45,9 @@ test('Risk #1 delivery: the Teddy Eddie report download click ends in a PDF file
   // that says the report is ready to name a file.
   await expect(studentNameField).toHaveValue(studentName);
 
-  // `PDF`, not `Generuj PDF`. The button renders the literal string `PDF`
-  // because `[translateKey]="'PDF'"` names a key that exists in neither
-  // `src/assets/i18n/pl.json` nor `en.json` (both have only `downloadPDF`), and
-  // ngx-translate echoes an unknown key; the projected
-  // `{{ 'downloadPDF' | translate }}` is dropped for want of an `<ng-content>`
-  // in `ButtonComponent`. That is a real defect, tracked in
-  // `context/changes/teddy-eddie-pdf-button-label/` — and fixing it changes this
-  // accessible name, so that change owns updating this locator. A carried-over
-  // `{ name: 'Generuj PDF' }` finds nothing here.
-  // `exact`, and it is load-bearing. `getByRole`'s `name` is a substring match
-  // by default, and `PDF` is a substring of `Generuj PDF` — so the loose form
-  // keeps finding this button after the defect is *fixed*, and would quietly
-  // stop testifying to anything. Confirmed empirically: pointing
-  // `[translateKey]` at `downloadPDF` leaves the loose locator green and turns
-  // this one red, which is the whole reason the spec is allowed to hard-code a
-  // name it also calls a bug. (The `mat-icon` ligature is `aria-hidden`, so the
-  // accessible name is `PDF` and nothing else.)
-  const downloadButton = page.getByRole('button', { name: 'PDF', exact: true });
+  // The same accessible name as the other reports' download button (`downloadPDF`), since S-19.
+  // The `mat-icon` ligature is `aria-hidden`, so it adds nothing to the name.
+  const downloadButton = page.getByRole('button', { name: 'Generuj PDF' });
 
   const downloadPromise = page.waitForEvent('download');
   await downloadButton.click();

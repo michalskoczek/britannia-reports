@@ -77,7 +77,7 @@ flowchart TB
 - The live PDF preview (S-17) belongs to the shell: a report registers a signal of its `pdfmake`
   definition with `PdfPreviewService` and clears it on destroy. From 1024 px the preview column renders
   it in an iframe; below 1024 px a "Podgląd PDF" icon in the report-type bar opens it in a new tab. A
-  report that registers nothing (today: Teddy Eddie and Cambridge) gets neither. A registered
+  report that registers nothing (today: Cambridge, until S-20) gets neither. A registered
   definition must be plain data: the renderer passes pdfmake a `structuredClone` of it, which throws on
   functions such as a pdfmake `layout` callback.
 

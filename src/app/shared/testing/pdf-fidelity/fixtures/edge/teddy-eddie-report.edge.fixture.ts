@@ -15,7 +15,7 @@ import { LONG_FREE_TEXT, NON_ASCII_STUDENT_NAME } from './hostile-text';
  *
  * **Why an untouched form is the floor here, and only here.** This report declares zero validators
  * and its download control is `<app-button [type]="'button'" (clicked)="downloadPDF()">`
- * (`teddy-eddie-report.component.html:199`) — not a submit button, the form has no `(ngSubmit)`, and carrying no
+ * (`teddy-eddie-report.component.html:206`) — not a submit button, the form has no `(ngSubmit)`, and carrying no
  * `[disabled]` binding. So there is no gate at all: opening the tab and clicking download is
  * genuinely reachable. Cambridge and trimester/semester both gate on `form.invalid`, which is why
  * their edge modules start from their validator floor instead. Do not "simplify" those to match

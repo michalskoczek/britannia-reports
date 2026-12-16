@@ -109,7 +109,7 @@ describe('PDF fidelity capture', () => {
     'TeddyEddieReportComponent',
     TeddyEddieReportComponent,
     teddyEddieFixtures,
-    // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:199).
+    // `downloadPDF` is what the template's button calls (teddy-eddie-report.component.html:206).
     (component) => component.downloadPDF(),
   );
 });

@@ -333,10 +333,12 @@ line note capturing anything surprising the phase taught.)
   `en.json` (both carry only `downloadPDF`), so ngx-translate echoes the
   key; the projected `{{ 'downloadPDF' | translate }}` is dropped because
   `ButtonComponent` has no `<ng-content>`. Polish and English users both
-  see `PDF`. The defect is tracked in
-  `context/changes/teddy-eddie-pdf-button-label/` and deliberately not
-  fixed here — fixing it changes the accessible name, so that change owns
-  updating `test/e2e/teddy-eddie-download.spec.ts`. The trap underneath is
+  see `PDF`. The defect was deliberately not fixed here — fixing it
+  changes the accessible name, so the fixing change owned updating
+  `test/e2e/teddy-eddie-download.spec.ts`. Fixed 2026-12-16 by
+  `teddy-eddie-pdf-preview` (`S-19`, which absorbed
+  `teddy-eddie-pdf-button-label`): the button names `downloadPDF` and the
+  spec finds it by `{ name: 'Generuj PDF' }` like the other download specs. The trap underneath is
   general: `getByRole`'s `name` is a **substring** match, so the loose
   `{ name: 'PDF' }` kept finding the button after the defect was fixed and
   testified to nothing. Confirmed empirically — under a rename of
@@ -423,9 +425,9 @@ exemplar for everything they have in common. To add a fifth:
    so `{ name: 'PDF' }` also matches `Generuj PDF` — pass `exact: true`
    whenever one candidate name is a substring of another, or the locator
    stops discriminating without ever going red. And the label a control
-   renders is not always the label the template names: Teddy Eddie's button
-   renders the literal `PDF` because `[translateKey]="'PDF'"` names a
-   missing key (see the §6.6 Phase 5 note). Read the rendered name; do not
+   renders is not always the label the template names: until S-19 Teddy
+   Eddie's button rendered the literal `PDF` because `[translateKey]="'PDF'"`
+   named a missing key (see the §6.6 Phase 5 note). Read the rendered name; do not
    infer it from the i18n file.
 
 6. **Wait on state, never on a duration.** `page.waitForTimeout()` is banned

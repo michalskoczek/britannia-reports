@@ -201,12 +201,9 @@
       }
     </app-report-section>
 
-    <!--
-      Unchanged from before the redesign: `[translateKey]="'PDF'"` and `(clicked)`. The label belongs to
-      `teddy-eddie-pdf-button-label` (S-19); the e2e spec locates the button by the exact name `PDF`.
-    -->
+    <!-- No required fields here, so the button is always enabled (FR-023, owner's decision 2026-12-16). -->
     <div class="generate-btn">
-      <app-button [translateKey]="'PDF'" [type]="'button'" (clicked)="downloadPDF()" [icon]="'download'"></app-button>
+      <app-button [translateKey]="'downloadPDF'" [type]="'button'" (clicked)="downloadPDF()" [icon]="'download'"></app-button>
     </div>
   </form>
 </div>
