@@ -222,12 +222,12 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 
 #### Automated
 
-- [x] 2.1 Full gates
-- [x] 2.2 Cambridge e2e specs unchanged and still valid
+- [x] 2.1 Full gates — f1ac490
+- [x] 2.2 Cambridge e2e specs unchanged and still valid — f1ac490
 
 #### Manual
 
-- [x] 2.3 Browser check
+- [x] 2.3 Browser check — f1ac490
 
 ### PDF fidelity check (Phase 1)
 
