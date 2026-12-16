@@ -760,7 +760,24 @@ export class SemestrReportComponent implements OnInit {
     this.form.get('examRecommendationResult')?.setValue(null);
   }
 
+  /**
+   * Downloads the report: the file name as it has always been, and the definition from `pdfDefinition`.
+   * The PDF-fidelity harness intercepts the `createPdf(...).download(...)` call here, so it stays in this
+   * method. Called only while the form is valid (the button is disabled otherwise), so `studentName` is set.
+   */
   public generatePDF(form: FormGroup): any {
+    const fileName: string = form.value.studentName.split(' ').join('-') + '_semester_report';
+    pdfMake.createPdf(this.pdfDefinition(form)).download(fileName);
+  }
+
+  /**
+   * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
+   * renders (S-17). It never throws for any value the form can hold: the only throwing states were the
+   * six descriptive marks while still empty (`null.replace`), and the three mark helpers below return
+   * `''` for exactly `null` / `undefined`. A required mark is then empty, so the form is invalid and the
+   * download is blocked; every downloadable PDF keeps a byte-identical definition.
+   */
+  public pdfDefinition(form: FormGroup): unknown {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
     const commentsArray: string[] = [];
@@ -769,15 +786,21 @@ export class SemestrReportComponent implements OnInit {
     const recommendationsArray: string[] = [];
     form.value.recommendations.forEach((comment: string) => recommendationsArray.push(comment));
 
-    const changeXToStudentName = (textValue: string, studentName: string): string => {
+    const changeXToStudentName = (textValue: string | null | undefined, studentName: string): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(textValue[0], studentName);
     };
 
-    const changeXToYValue = (textValue: string, yValue: string): string => {
+    const changeXToYValue = (textValue: string | null | undefined, yValue: string): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(textValue[0], yValue);
     };
 
-    const changeXToEmptyValue = (textValue: string): string => {
+    const changeXToEmptyValue = (textValue: string | null | undefined): string => {
+      if (textValue == null) return '';
+
       return textValue.replace(/^X\s+(\w)/, (match, firstLetter) => firstLetter.toUpperCase());
     };
 
@@ -1090,8 +1113,7 @@ export class SemestrReportComponent implements OnInit {
       },
     };
 
-    const fileName: string = form.value.studentName.split(' ').join('-') + '_semester_report';
-    pdfMake.createPdf(docDefinition).download(fileName);
+    return docDefinition;
   }
 
   private additionalComment(form: FormGroup): any {

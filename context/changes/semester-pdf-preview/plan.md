@@ -302,12 +302,12 @@ A two-page document renders in well under a second on a desktop.
 
 #### Automated
 
-- [ ] 1.1 Semester spec passes
-- [ ] 1.2 Lint and types
+- [x] 1.1 Semester spec passes
+- [x] 1.2 Lint and types
 
 #### Manual
 
-- [ ] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check
 
 ### Phase 2: Shared PDF preview
 
@@ -330,3 +330,15 @@ A two-page document renders in well under a second on a desktop.
 #### Manual
 
 - [ ] 3.3 Browser check
+
+### PDF fidelity check (Phase 1)
+
+- Date: 2026-12-16
+- Report types compared: all four, both fixtures each (`semestr`, `year`, `cambridge`, `teddy-eddie`);
+  the other three as a control, since only the semester builder changed
+- Before: clean worktree at `ff3f459` (= `origin/develop`, merge base); after: the same worktree with the
+  Phase 1 `semestr-report.component.ts`; both captured with `npm run test:capture` on the same machine and
+  dependencies, `pl-PL` locale
+- `cmp -l`: every pair has the same size, and the only differing bytes are the `CreationDate` digits and
+  the two trailer `/ID` strings (§7), so all content streams are byte-identical
+- Verdict: no visible differences

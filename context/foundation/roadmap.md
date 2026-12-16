@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-15
+updated: 2026-12-16
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -60,7 +60,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-14 | `templates-for-all-reports`  | use templates in the year-end, Teddy Eddie and Cambridge reports                  | S-10, S-11, S-12, S-13 | US-03, FR-021                | done        |
 | S-15 | `cambridge-csv-import`       | upload a group's results and review every student                                 | S-12          | US-02, FR-019, FR-025, FR-027         | done |
 | S-16 | `cambridge-group-pdf`        | download the whole group's PDFs in one action                                     | S-15          | US-02, FR-026                         | done |
-| S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | planning |
+| S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | in-progress |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | proposed |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | proposed |
 | S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | proposed |
@@ -271,7 +271,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** builds the shared preview that S-18 to S-20 reuse. The preview runs on incomplete forms, so rendering must survive empty fields, and that work is the likeliest way to change a PDF by accident. Run the fidelity procedure. Moved to the end of the milestone by user decision 2026-12-08.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-18: Year-end report PDF preview
 

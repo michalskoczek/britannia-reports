@@ -79,6 +79,60 @@ describe('SemestrReportComponent — PDF fidelity smoke', () => {
 });
 
 /**
+ * The builder split of `semester-pdf-preview` (S-17): `pdfDefinition` is the one builder, `generatePDF`
+ * downloads it and the live preview renders it. The preview runs on every form state, so a blank form
+ * must build and render; a complete one must give the download exactly the definition it had.
+ */
+describe('SemestrReportComponent — pdfDefinition', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+  let originalTimeout: number;
+
+  beforeEach(async () => {
+    originalTimeout = jasmine.DEFAULT_TIMEOUT_INTERVAL;
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = 30000;
+
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jasmine.DEFAULT_TIMEOUT_INTERVAL = originalTimeout;
+  });
+
+  it('builds a renderable definition from a blank form', async () => {
+    let definition: unknown;
+
+    expect(() => (definition = component.pdfDefinition(component.form))).not.toThrow();
+
+    const blob = await renderToBlob(definition);
+
+    expect(await blob.slice(0, 4).text()).toBe('%PDF');
+  });
+
+  semestrFixtures.forEach((reportFixture) => {
+    it(`gives the download the same definition for "${reportFixture.id}"`, () => {
+      reportFixture.apply(component);
+
+      const downloaded = capturePdfDefinition(() => component.generatePDF(component.form));
+
+      expect(component.pdfDefinition(component.form)).toEqual(downloaded);
+    });
+  });
+});
+
+/**
  * Risk #1 of `context/foundation/test-plan.md`: a teacher fills a report, clicks download, and no PDF
  * appears because the builder throws on input they could legitimately enter.
  *
