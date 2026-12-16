@@ -315,6 +315,7 @@ describe('ShellComponent', () => {
 
       expect(preview.available()).toBeTrue();
       expect(column()).not.toBeNull();
+      expect(aside().getAttribute('aria-hidden')).toBeNull();
       expect(shell().classList).toContain('shell--preview');
     });
 
