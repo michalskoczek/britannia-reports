@@ -674,7 +674,26 @@ export class YearReportComponent implements OnInit {
     }
   }
 
+  /**
+   * Downloads the report: the file name as it has always been, and the definition from `pdfDefinition`.
+   * The PDF-fidelity harness intercepts the `createPdf(...).download(...)` call here, so it stays in this
+   * method. The form has no validators, so this runs on every form state.
+   */
   public generatePDF(form: FormGroup): any {
+    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
+    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
+    const fileName: string =
+      studentName.split(' ').join('-') + '_year_report_' + shortSchoolYear(this.schoolYears[0]);
+    pdfMake.createPdf(this.pdfDefinition(form)).download(fileName);
+  }
+
+  /**
+   * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
+   * renders (S-18). It never throws for any value the form can hold: since `testing-pdf-input-space` the
+   * untouched form (`class` null) and an all-suppressed detail table build. Empty fields print as they
+   * always have (`null`, `undefined`, `01.01.1970`).
+   */
+  public pdfDefinition(form: FormGroup): unknown {
     const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
 
     const addSpaceAfterTeacher = (teachers: string[]) => {
@@ -876,11 +895,7 @@ export class YearReportComponent implements OnInit {
       },
     };
 
-    // The name control starts at `null`; an unnamed report still downloads instead of throwing.
-    const studentName: string = ((form.value.studentName as string | null) ?? '').trim();
-    const fileName: string =
-      studentName.split(' ').join('-') + '_year_report_' + shortSchoolYear(this.schoolYears[0]);
-    pdfMake.createPdf(docDefinition).download(fileName);
+    return docDefinition;
   }
 
   private generateRowsInDevelopmentLanguageSkillsTable(form: FormGroup): any {

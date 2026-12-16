@@ -1,7 +1,7 @@
 ---
 change_id: year-pdf-preview
 title: Live PDF preview in the year-end report and a Generate PDF button that names missing fields
-status: planned
+status: implementing
 created: 2026-12-16
 updated: 2026-12-16
 archived_at: null
