@@ -486,6 +486,15 @@
     "expand": "Expand panel",
     "changeType": "{{name}} — change report type"
   },
+  "pdfPreview": {
+    "title": "PDF preview",
+    "live": "live",
+    "collapse": "Collapse preview",
+    "expand": "Show PDF preview",
+    "refreshing": "Refreshing…",
+    "failed": "Could not show the preview",
+    "open": "PDF preview"
+  },
   "gradeScale": {
     "title": "Grading scale",
     "close": "Close"

@@ -486,6 +486,15 @@
     "expand": "Rozwiń panel",
     "changeType": "{{name}} — zmień typ raportu"
   },
+  "pdfPreview": {
+    "title": "Podgląd PDF",
+    "live": "na żywo",
+    "collapse": "Zwiń podgląd",
+    "expand": "Pokaż podgląd PDF",
+    "refreshing": "Odświeżam…",
+    "failed": "Nie udało się pokazać podglądu",
+    "open": "Podgląd PDF"
+  },
   "gradeScale": {
     "title": "Skala ocen",
     "close": "Zamknij"

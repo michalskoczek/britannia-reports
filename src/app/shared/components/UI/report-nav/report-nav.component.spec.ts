@@ -205,5 +205,32 @@ describe('ReportNavComponent', () => {
 
       expect(openScale).toHaveBeenCalledTimes(1);
     });
+
+    const pdfButton = (): HTMLButtonElement | null => element().querySelector<HTMLButtonElement>('button.bar-pdf');
+
+    it('shows no PDF preview icon while the report offers none', () => {
+      expect(pdfButton()).toBeNull();
+    });
+
+    it('asks for the PDF preview from an icon named for it, while the report offers one', () => {
+      let asked = 0;
+      fixture.componentInstance.openPreview.subscribe(() => asked++);
+      fixture.componentRef.setInput('previewAvailable', true);
+      fixture.detectChanges();
+
+      expect(accessibleName(pdfButton()!)).toBe('pdfPreview.open');
+
+      pdfButton()!.click();
+
+      expect(asked).toBe(1);
+    });
+  });
+
+  it('has no PDF preview icon in the side panel, where the shell shows the column', () => {
+    create();
+    fixture.componentRef.setInput('previewAvailable', true);
+    fixture.detectChanges();
+
+    expect(element().querySelector('button.bar-pdf')).toBeNull();
   });
 });

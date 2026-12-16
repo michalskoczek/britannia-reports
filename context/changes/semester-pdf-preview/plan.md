@@ -302,23 +302,23 @@ A two-page document renders in well under a second on a desktop.
 
 #### Automated
 
-- [x] 1.1 Semester spec passes
-- [x] 1.2 Lint and types
+- [x] 1.1 Semester spec passes — e50f51e
+- [x] 1.2 Lint and types — e50f51e
 
 #### Manual
 
-- [x] 1.3 PDF fidelity check
+- [x] 1.3 PDF fidelity check — e50f51e
 
 ### Phase 2: Shared PDF preview
 
 #### Automated
 
-- [ ] 2.1 Preview, shell and nav specs pass
-- [ ] 2.2 Full gates
+- [x] 2.1 Preview, shell and nav specs pass
+- [x] 2.2 Full gates
 
 #### Manual
 
-- [ ] 2.3 Covered by Phase 3's browser check
+- [x] 2.3 Covered by Phase 3's browser check
 
 ### Phase 3: Semester report wiring and FR-023
 

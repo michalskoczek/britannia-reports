@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { TemplateKind } from '../model/report-template.interface';
@@ -14,10 +14,13 @@ import { By } from '@angular/platform-browser';
 import { CambridgeReportComponent } from '../cambridge-report/cambridge-report.component';
 import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
 import { YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
+import { PDF_PREVIEW_RENDERER } from '../shared/components/pdf-preview/pdf-preview-renderer';
+import { PdfPreviewService } from './pdf-preview.service';
 
 /** Real report components and the real dialog: what is checked is that the pieces meet. */
 describe('ShellComponent', () => {
   let fixture: ComponentFixture<ShellComponent>;
+  let previewRenderer: jasmine.SpyObj<{ blob(definition: unknown): Promise<Blob>; open(definition: unknown): Promise<void> }>;
 
   const element = (): HTMLElement => fixture.nativeElement;
   const dialog = (): HTMLElement | null => document.querySelector('app-confirm-dialog');
@@ -54,6 +57,12 @@ describe('ShellComponent', () => {
   };
 
   beforeEach(async () => {
+    // Never a real PDF in this spec: a render that does not finish, an open that does nothing.
+    previewRenderer = jasmine.createSpyObj('PdfPreviewRenderer', {
+      blob: new Promise<Blob>(() => undefined),
+      open: Promise.resolve(),
+    });
+
     TestBed.configureTestingModule({
       imports: [ShellComponent],
       providers: [
@@ -63,6 +72,7 @@ describe('ShellComponent', () => {
         ...semestrReportTestingProviders(),
         // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.
         { provide: LayoutService, useValue: { isDesktop: signal(true) } },
+        { provide: PDF_PREVIEW_RENDERER, useValue: previewRenderer },
       ],
     });
 
@@ -260,6 +270,82 @@ describe('ShellComponent', () => {
       fixture.destroy();
 
       expect(handoff.templateId()).toBeNull();
+    });
+  });
+
+  describe('the PDF preview (S-17)', () => {
+    let preview: PdfPreviewService;
+
+    const column = (): HTMLElement | null => element().querySelector('app-pdf-preview');
+    const aside = (): HTMLElement => element().querySelector<HTMLElement>('aside.preview')!;
+    const shell = (): HTMLElement => element().querySelector<HTMLElement>('main.shell')!;
+
+    beforeEach(() => {
+      preview = TestBed.inject(PdfPreviewService);
+    });
+
+    afterEach(() => {
+      preview.clear();
+    });
+
+    it('shows nothing while the report on screen registers no preview', () => {
+      expect(column()).toBeNull();
+      expect(aside().getAttribute('aria-hidden')).toBe('true');
+      expect(shell().classList).not.toContain('shell--preview');
+      expect(element().querySelector('button.bar-pdf')).toBeNull();
+    });
+
+    it('shows the column from 1024 px while a report is registered, and drops it on clear', async () => {
+      preview.register(signal({ content: ['a'] }));
+      await settle();
+
+      expect(column()).not.toBeNull();
+      expect(aside().getAttribute('aria-hidden')).toBeNull();
+      expect(shell().classList).toContain('shell--preview');
+
+      preview.clear();
+      await settle();
+
+      expect(column()).toBeNull();
+      expect(shell().classList).not.toContain('shell--preview');
+    });
+
+    it('keeps the collapsed column as a rail', async () => {
+      preview.register(signal({ content: ['a'] }));
+      await settle();
+
+      element().querySelector<HTMLButtonElement>('app-pdf-preview button[aria-expanded="true"]')!.click();
+      await settle();
+
+      expect(shell().classList).toContain('shell--preview-collapsed');
+      expect(element().querySelector('app-pdf-preview button.rail')).not.toBeNull();
+    });
+
+    describe('below 1024 px', () => {
+      beforeEach(async () => {
+        (TestBed.inject(LayoutService).isDesktop as WritableSignal<boolean>).set(false);
+        await settle();
+      });
+
+      it('renders no column, and opens the current PDF from the type bar', async () => {
+        preview.register(signal({ content: ['a'] }));
+        await settle();
+
+        expect(column()).toBeNull();
+
+        element().querySelector<HTMLButtonElement>('button.bar-pdf')!.click();
+
+        expect(previewRenderer.open).toHaveBeenCalledOnceWith({ content: ['a'] });
+        expect(previewRenderer.blob).not.toHaveBeenCalled();
+      });
+    });
+
+    it('forgets the registration when the shell is destroyed', async () => {
+      preview.register(signal({ content: ['a'] }));
+      await settle();
+      fixture.destroy();
+
+      expect(preview.available()).toBeFalse();
     });
   });
 

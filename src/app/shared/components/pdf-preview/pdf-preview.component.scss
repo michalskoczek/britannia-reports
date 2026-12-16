@@ -1,0 +1,126 @@
+@use '../../../../assets/styles/utils/index' as ds;
+@use '../../../../assets/styles/mixins' as mixins;
+
+// The shell sizes the column and makes it sticky; open, the panel fills its height.
+:host {
+  display: block;
+  height: 100%;
+  min-width: 0;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.icon-button {
+  @include mixins.flex-center;
+  @include mixins.card-surface(50%);
+
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  color: ds.$britannia-blue;
+  cursor: pointer;
+
+  &:hover {
+    background-color: ds.$britannia-light-blue;
+  }
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  color: ds.$britannia-blue;
+  font: 600 16px/1.2 ds.$font;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-background;
+  color: ds.$britannia-blue;
+  font: 600 11px/1.2 ds.$font;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: ds.$britannia-blue;
+}
+
+.sheet {
+  @include mixins.card-surface(ds.$radius-20);
+
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.frame {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+
+// Quiet: over the bottom of the sheet, out of the way of the page it is about.
+.status {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  margin: 0;
+  color: ds.$black-60;
+  font: 400 12px/1.4 ds.$font;
+}
+
+.status-failed {
+  color: ds.$britannia-red;
+}
+
+// ---- Collapsed: the 56 px rail ----
+
+.rail {
+  @include mixins.card-surface(ds.$radius-20);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 56px;
+  padding: 14px 0 18px;
+  border: 0;
+  color: ds.$britannia-blue;
+  cursor: pointer;
+
+  &:hover {
+    background-color: ds.$britannia-light-blue;
+  }
+}
+
+.rail-pdf {
+  font-size: 22px;
+}
+
+.rail-label {
+  transform: rotate(180deg);
+  font: 600 13px/1 ds.$font;
+  writing-mode: vertical-rl;
+}

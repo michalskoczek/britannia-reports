@@ -94,5 +94,18 @@
     >
       <mat-icon class="material-symbols-outlined">percent</mat-icon>
     </button>
+
+    @if (previewAvailable()) {
+      <button
+        class="icon-button bar-pdf"
+        type="button"
+        [attr.aria-label]="'pdfPreview.open' | translate"
+        [matTooltip]="'pdfPreview.open' | translate"
+        matTooltipPosition="below"
+        (click)="openPreview.emit()"
+      >
+        <mat-icon class="material-symbols-outlined">picture_as_pdf</mat-icon>
+      </button>
+    }
   </div>
 }
