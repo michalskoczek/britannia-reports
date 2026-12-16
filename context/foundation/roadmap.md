@@ -63,7 +63,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-17 | `semester-pdf-preview`       | see the semester report's PDF while typing; "Generate PDF" only when it will work | S-16          | FR-022, FR-023                        | done        |
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | done |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | done |
-| S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | in-progress |
+| S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | done        |
 
 ## Streams
 
@@ -307,7 +307,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** reuses the S-17 preview; run the fidelity procedure. The production decision follows.
-- **Status:** in-progress
+- **Status:** done
 
 ## Backlog Handoff
 
@@ -376,3 +376,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-17: user sees the semester report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-semester-pdf-preview/`. Lesson: —.
 - **S-18: user sees the year-end report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-year-pdf-preview/`. Lesson: —.
 - **S-19: user sees the Teddy Eddie report as a PDF while typing, and sees "Generate PDF" only when the download will work. The download button has the same translated label as in the other reports.** — Archived 2026-12-16 → `context/archive/2026-12-16-teddy-eddie-pdf-preview/`. Lesson: —.
+- **S-20: user sees the Cambridge report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-cambridge-pdf-preview/`. Lesson: —.
