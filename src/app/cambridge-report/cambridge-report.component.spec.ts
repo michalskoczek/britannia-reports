@@ -104,6 +104,15 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
       expect(() => component.pdfDefinition(component.form)).not.toThrow();
       expect(component.pdfDefinition(component.form)).toBeTruthy();
     });
+
+    it('still gives the preview a copyable definition after a PDF was rendered', async () => {
+      component.form.controls['studentName'].setValue('Jan Kowalski');
+
+      // pdfmake writes layout data into the definition it renders; a download must not reach the next one
+      await renderToBlob(component.pdfDefinition(component.form));
+
+      expect(() => structuredClone(component.pdfDefinition(component.form))).not.toThrow();
+    });
   });
 });
 

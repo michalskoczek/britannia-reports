@@ -240,3 +240,25 @@ Same as S-17: one render per pause in typing, only from 1024 px while the column
 - `cmp -l`: every pair has the same size, and the only differing bytes are the `CreationDate` seconds digits
   and the two trailer `/ID` strings (§7), so all content streams are byte-identical
 - Verdict: no visible differences (confirmed by the owner)
+
+### Fix found by the browser check (`/task` step 6)
+
+- Symptom: after "Generuj PDF" downloaded a report, the next preview refresh showed "Nie udało się pokazać
+  podglądu". Cause: the builder handed pdfmake the module-level `additionalExamInformations` array; pdfmake
+  replaces the items of a list it renders with its own layout nodes (functions included), so every later
+  definition carried them and the preview's `structuredClone` threw `DataCloneError`. The semester builder
+  hands pdfmake the same `exams.ts` list, so a semester download broke the Cambridge preview too (and the
+  semester's own S-17 preview). Fix: both builders pass a copy (`[...this.additionalExamInformations]`), the
+  only two places a builder handed pdfmake shared data; a Cambridge spec renders with the real pdfmake and
+  then clones the next definition, a semester spec checks the shared list is still text after a render.
+
+### PDF fidelity check (the fix)
+
+- Date: 2026-12-16
+- Report types compared: all four, both fixtures each
+- Before: the Phase 1 "after" capture (17:34); after: this worktree with the fix, `npm run test:capture` into an
+  empty `captured/` (eight files, no ` (1)`), same machine, lockfile and `pl-PL` locale
+- `cmp -l`: every pair has the same size; the only differing bytes are the `CreationDate` digits and the
+  trailer `/ID` strings (§7), so all content streams are byte-identical
+- Verdict: no differences (the list holds the same strings; only its identity changed). Recaptured after the
+  semester builder got the same copy: again eight pairs of equal size, only `CreationDate` and `/ID` differ

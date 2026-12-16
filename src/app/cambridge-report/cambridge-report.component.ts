@@ -1045,7 +1045,9 @@ export class CambridgeReportComponent implements OnInit {
           margin: [0, 5, 0, 5],
         },
         {
-          ul: this.additionalExamInformations,
+          // A copy: pdfmake replaces the items of the list it renders, and the next definition the
+          // preview copies must not carry them (S-20)
+          ul: [...this.additionalExamInformations],
           fontSize: 9,
         },
         {

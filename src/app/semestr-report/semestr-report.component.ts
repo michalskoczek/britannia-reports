@@ -1105,7 +1105,9 @@ export class SemestrReportComponent implements OnInit {
           margin: [0, 5, 0, 2],
         },
         {
-          ul: this.additionalExamInformations,
+          // A copy: pdfmake replaces the items of the list it renders, and the Cambridge builder and the
+          // live previews read the same shared list (S-20)
+          ul: [...this.additionalExamInformations],
           fontSize: 9,
           margin: [0, 0, 0, 0],
         },
