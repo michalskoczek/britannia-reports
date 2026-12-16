@@ -288,7 +288,28 @@ describe('ShellComponent', () => {
       preview.clear();
     });
 
-    it('shows nothing while the report on screen registers no preview', () => {
+    it('shows the column for the semester report, which registers its PDF', () => {
+      expect(preview.available()).toBeTrue();
+      expect(column()).not.toBeNull();
+      expect(shell().classList).toContain('shell--preview');
+    });
+
+    ['end-of-year-report', 'teddy-eddie-report', 'cambridge'].forEach((tabId: string) => {
+      it(`shows nothing on ${tabId}, which registers no preview yet`, async () => {
+        await openTab(tabId);
+
+        expect(preview.available()).toBeFalse();
+        expect(column()).toBeNull();
+        expect(aside().getAttribute('aria-hidden')).toBe('true');
+        expect(shell().classList).not.toContain('shell--preview');
+        expect(element().querySelector('button.bar-pdf')).toBeNull();
+      });
+    });
+
+    it('shows nothing while nothing is registered', async () => {
+      preview.clear();
+      await settle();
+
       expect(column()).toBeNull();
       expect(aside().getAttribute('aria-hidden')).toBe('true');
       expect(shell().classList).not.toContain('shell--preview');
@@ -325,6 +346,8 @@ describe('ShellComponent', () => {
       beforeEach(async () => {
         (TestBed.inject(LayoutService).isDesktop as WritableSignal<boolean>).set(false);
         await settle();
+        // The semester report's column rendered while the shell was still on a desktop.
+        previewRenderer.blob.calls.reset();
       });
 
       it('renders no column, and opens the current PDF from the type bar', async () => {

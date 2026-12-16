@@ -521,7 +521,8 @@
         "recommended": "Rekomenduję udział w sesji czerwcowej"
       }
     },
-    "editIdentity": "Edytuj dane ucznia"
+    "editIdentity": "Edytuj dane ucznia",
+    "missingForPdf": "Uzupełnij: {{fields}}"
   },
   "reportContext": {
     "collapse": "Zwiń",

@@ -521,7 +521,8 @@
         "recommended": "Recommended for the June session"
       }
     },
-    "editIdentity": "Edit student details"
+    "editIdentity": "Edit student details",
+    "missingForPdf": "Fill in: {{fields}}"
   },
   "reportContext": {
     "collapse": "Collapse",

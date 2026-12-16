@@ -313,23 +313,23 @@ A two-page document renders in well under a second on a desktop.
 
 #### Automated
 
-- [x] 2.1 Preview, shell and nav specs pass
-- [x] 2.2 Full gates
+- [x] 2.1 Preview, shell and nav specs pass — 7ecc1bf
+- [x] 2.2 Full gates — 7ecc1bf
 
 #### Manual
 
-- [x] 2.3 Covered by Phase 3's browser check
+- [x] 2.3 Covered by Phase 3's browser check — 7ecc1bf
 
 ### Phase 3: Semester report wiring and FR-023
 
 #### Automated
 
-- [ ] 3.1 Full gates green; semester e2e spec still valid
-- [ ] 3.2 Tooltip spec
+- [x] 3.1 Full gates green; semester e2e spec still valid
+- [x] 3.2 Tooltip spec
 
 #### Manual
 
-- [ ] 3.3 Browser check
+- [x] 3.3 Browser check
 
 ### PDF fidelity check (Phase 1)
 
