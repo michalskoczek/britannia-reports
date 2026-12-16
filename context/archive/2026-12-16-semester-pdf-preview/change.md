@@ -1,10 +1,10 @@
 ---
 change_id: semester-pdf-preview
 title: Live PDF preview in the semester report and Generate PDF only when it works
-status: impl_reviewed
+status: archived
 created: 2026-12-16
 updated: 2026-12-16
-archived_at: null
+archived_at: 2026-12-16T10:03:58Z
 ---
 
 ## Notes
