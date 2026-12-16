@@ -1,10 +1,10 @@
 ---
 change_id: year-pdf-preview
 title: Live PDF preview in the year-end report, with Generate PDF always enabled
-status: impl_reviewed
+status: archived
 created: 2026-12-16
 updated: 2026-12-16
-archived_at: null
+archived_at: 2026-12-16T13:01:47Z
 ---
 
 ## Notes
