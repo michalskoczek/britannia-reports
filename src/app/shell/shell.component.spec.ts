@@ -310,14 +310,13 @@ describe('ShellComponent', () => {
       expect(shell().classList).toContain('shell--preview');
     });
 
-    it('shows nothing on cambridge, which registers no preview yet', async () => {
+    it('shows the column for the Cambridge report, which registers its PDF (S-20)', async () => {
       await openTab('cambridge');
 
-      expect(preview.available()).toBeFalse();
-      expect(column()).toBeNull();
-      expect(aside().getAttribute('aria-hidden')).toBe('true');
-      expect(shell().classList).not.toContain('shell--preview');
-      expect(element().querySelector('button.bar-pdf')).toBeNull();
+      expect(preview.available()).toBeTrue();
+      expect(column()).not.toBeNull();
+      expect(aside().getAttribute('aria-hidden')).toBeNull();
+      expect(shell().classList).toContain('shell--preview');
     });
 
     it('shows nothing while nothing is registered', async () => {

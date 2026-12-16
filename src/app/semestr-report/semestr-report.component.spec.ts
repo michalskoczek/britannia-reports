@@ -10,6 +10,7 @@ import { semestrFixtures } from '../shared/testing/pdf-fidelity/fixtures/semestr
 import { semestrEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/semestr-report.edge.fixture';
 import { capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
 import { ReportTemplateFields } from '../model/report-template.interface';
+import { additionalExamInformations } from '../shared/exams';
 import { StudentIdentity } from '../model/student.interface';
 import {
   PER_STUDENT_FIELDS,
@@ -121,6 +122,14 @@ describe('SemestrReportComponent — pdfDefinition', () => {
     const blob = await renderToBlob(definition);
 
     expect(await blob.slice(0, 4).text()).toBe('%PDF');
+  });
+
+  it('leaves the shared exam information list as text after a render', async () => {
+    // pdfmake replaces the items of a list it renders; the Cambridge builder reads the same list, and its
+    // live preview cannot copy a definition holding pdfmake's layout functions (S-20)
+    await renderToBlob(component.pdfDefinition(component.form));
+
+    expect(additionalExamInformations.every((item: unknown) => typeof item === 'string')).toBeTrue();
   });
 
   semestrFixtures.forEach((reportFixture) => {
