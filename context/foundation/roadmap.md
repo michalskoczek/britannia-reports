@@ -66,7 +66,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | done |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | done |
 | S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | done        |
-| S-21 | `pinned-frame-and-panel-memory` | the top bar stays pinned, the PDF preview is wider and starts closed, and the panels remember their state | S-20 | owner feedback 2026-12-21 | in-progress |
+| S-21 | `pinned-frame-and-panel-memory` | the top bar stays pinned, the PDF preview is wider and starts closed, and the panels remember their state | S-20 | owner feedback 2026-12-21 | done |
 | S-22 | `group-review-fixed-layout` | in the group review only the form scrolls, the PDF button sits on the bottom bar, and warnings clear once fixed | S-21 | US-02, owner feedback 2026-12-21 | not started |
 | S-23 | `date-field-click-to-open` | date fields have no format hint and open the calendar on a click in the field | S-20 | owner feedback 2026-12-21 | not started |
 | S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | not started |
@@ -327,7 +327,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** first use of `localStorage` in the app: UI state only, never student data; a missing or broken value falls back to the default. The PDF does not change.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-22: Cambridge group review with a fixed frame
 
@@ -449,3 +449,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-18: user sees the year-end report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-year-pdf-preview/`. Lesson: —.
 - **S-19: user sees the Teddy Eddie report as a PDF while typing, and sees "Generate PDF" only when the download will work. The download button has the same translated label as in the other reports.** — Archived 2026-12-16 → `context/archive/2026-12-16-teddy-eddie-pdf-preview/`. Lesson: —.
 - **S-20: user sees the Cambridge report as a PDF while typing, and sees "Generate PDF" only when the download will work.** — Archived 2026-12-16 → `context/archive/2026-12-16-cambridge-pdf-preview/`. Lesson: —.
+- **S-21: user keeps the top bar in view while scrolling, reads the PDF preview in a wider column that starts closed, and finds the report panel and the preview collapsed or expanded as they left them, after a reload or a browser restart.** — Archived 2026-12-21 → `context/archive/2026-12-21-pinned-frame-and-panel-memory/`. Lesson: —.
