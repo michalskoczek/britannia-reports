@@ -15,7 +15,6 @@ pdfMake.vfs = pdfFonts.vfs;
   selector: 'app-special-marks',
   templateUrl: './special-marks.component.html',
   styleUrls: ['./special-marks.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,

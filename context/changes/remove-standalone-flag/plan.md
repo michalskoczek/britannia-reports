@@ -136,13 +136,13 @@ lands, 16 older components still carry it: …"); the rest of the paragraph stay
 
 #### Automated
 
-- [ ] 1.1 `grep -rn "standalone: true" src` finds nothing
-- [ ] 1.2 `git diff --stat origin/develop -- src/app` shows 14 files, one deletion each, no insertions
-- [ ] 1.3 Lint passes: `npm run lint`
-- [ ] 1.4 Types pass: `npx tsc --noEmit`
-- [ ] 1.5 Build passes: `npm run build`
-- [ ] 1.6 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
+- [x] 1.1 `grep -rn "standalone: true" src` finds nothing
+- [x] 1.2 `git diff --stat origin/develop -- src/app` shows 14 files, one deletion each, no insertions
+- [x] 1.3 Lint passes: `npm run lint`
+- [x] 1.4 Types pass: `npx tsc --noEmit`
+- [x] 1.5 Build passes: `npm run build`
+- [x] 1.6 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
 
 #### Manual
 
-- [ ] 1.7 The app starts on emulators and the four report pages, the shell and the rating scale render as before
+- [x] 1.7 The app starts on emulators and the four report pages, the shell and the rating scale render as before

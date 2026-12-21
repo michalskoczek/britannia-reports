@@ -9,7 +9,6 @@ import { SessionService } from './auth/session.service';
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HeaderComponent, RouterOutlet, MatProgressSpinner, TranslatePipe],
 })

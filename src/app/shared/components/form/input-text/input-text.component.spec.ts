@@ -38,7 +38,6 @@ describe('InputTextComponent', () => {
 });
 
 @Component({
-  standalone: true,
   imports: [ReactiveFormsModule, InputTextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

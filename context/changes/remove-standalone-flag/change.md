@@ -1,7 +1,7 @@
 ---
 change_id: remove-standalone-flag
 title: Remove standalone: true from component decorators
-status: planned
+status: implementing
 created: 2026-12-21
 updated: 2026-12-21
 archived_at: null

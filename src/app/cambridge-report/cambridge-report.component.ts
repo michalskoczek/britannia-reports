@@ -189,7 +189,6 @@ const toNativeDate = (value: unknown): Date | null => {
   selector: 'app-cambridge-report',
   templateUrl: './cambridge-report.component.html',
   styleUrls: ['./cambridge-report.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,

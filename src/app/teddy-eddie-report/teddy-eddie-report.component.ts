@@ -83,7 +83,6 @@ const rowsInReport = (age: unknown, rows: { shouldDeleteRow: boolean }[] | undef
   selector: 'app-teddy-eddie-report',
   templateUrl: './teddy-eddie-report.component.html',
   styleUrls: ['./teddy-eddie-report.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
