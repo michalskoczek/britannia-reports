@@ -1,5 +1,8 @@
 @use '../../assets/styles/utils/index' as ds;
 
+// How far $shadow-1 reaches past a card (1 px offset + 3 px blur).
+$shadow-room: 4px;
+
 // Below 1024 px one column: the type bar, then the report. A tablet keeps that layout
 // with the content centred, as the mockups decide; a phone uses the whole width.
 .shell {
@@ -40,12 +43,15 @@
   grid-area: nav;
 
   @include ds.breakpoint-desktop {
-    position: sticky;
-    top: ds.$header-pinned-offset-desktop;
-    margin-inline-end: 20px;
     // On a short window the expanded panel (types and grade scale) is taller than the room below
-    // the pinned bar; it scrolls inside instead of its end being out of reach.
-    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
+    // the pinned bar; it scrolls inside instead of its end being out of reach. The scroll box clips,
+    // so it gets $shadow-room on every side for the cards' shadow, taken back by the margins: the
+    // cards keep their place, one 16 px gap below the bar.
+    position: sticky;
+    top: calc(#{ds.$header-pinned-offset-desktop} - #{$shadow-room});
+    margin: (-$shadow-room) (20px - $shadow-room) (-$shadow-room) (-$shadow-room);
+    padding: $shadow-room;
+    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16} + #{2 * $shadow-room});
     overflow-y: auto;
   }
 }

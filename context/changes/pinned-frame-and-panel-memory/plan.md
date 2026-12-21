@@ -163,6 +163,15 @@ the body loses its top padding. No transform/filter on the host (the bottom nav 
 **Intent**: The nav and preview `top` and the open preview `height`, and the group list `top` and
 `max-height`, use the pinned offset instead of 16 px.
 
+#### 4. Addendum (browser check, 2026-12-21): the nav fits below the bar
+
+**File**: `shell.component.scss`
+
+**Intent**: Found in `/task` step 6 — at 1280×700 the expanded nav (762 px) sticking at 96 px had its
+last grade-scale rows and note out of reach at any scroll. The sticky `.nav` is capped at the height left
+below the bar and scrolls inside, with 4 px of padding (taken back by negative margins) so the scroll box
+does not clip the cards' `$shadow-1`.
+
 ### Success Criteria:
 
 #### Automated Verification:
