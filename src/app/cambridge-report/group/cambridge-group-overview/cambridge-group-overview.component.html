@@ -170,14 +170,14 @@
         </div>
       </div>
 
-      @if (selected.warnings.length > 0) {
+      @if (g.selectedWarnings().length > 0) {
         <div class="warnings" role="note">
           <p class="warnings-title">
             <mat-icon aria-hidden="true">warning</mat-icon>
             {{ 'cambridgeGroup.warnings.title' | translate }}
           </p>
           <ul class="warnings-list">
-            @for (warning of selected.warnings; track $index) {
+            @for (warning of g.selectedWarnings(); track $index) {
               <li>
                 <span class="warning-field">
                   {{ warning.field | translate }}{{ warning.part ? ' (' + partName(warning.part) + ')' : '' }}:

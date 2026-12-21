@@ -1,7 +1,7 @@
 ---
 change_id: group-review-fixed-layout
 title: Cambridge group review with a fixed frame, PDF on the bottom bar, warnings that clear
-status: planned
+status: implementing
 created: 2026-12-21
 updated: 2026-12-21
 archived_at: null
@@ -28,3 +28,9 @@ Risk: the fixed areas must be measured against the pinned top bar from S-21 (`pi
 
 Plan approved 2026-12-21.
 After the last phase continue with `/task 151` from step 5.
+
+Owner decision 2026-12-21 (after phase 1, for phase 2): set the shared settings apart from the student's part.
+A: the shared-settings card gets a light blue surface, a blue left edge, a "applies to all N students" label and,
+collapsed, a one-line summary of the group's values. B: a divider "Student's report: <name>" opens the student's part.
+C: an "unapplied changes" note, and "Apply to all" turns primary, while the card differs from what was applied.
+New labels in pl.json and en.json.

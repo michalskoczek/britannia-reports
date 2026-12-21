@@ -7,6 +7,7 @@ import {
 } from '../../model/cambridge-import.interface';
 import { emptyCambridgeReport } from '../../helper/cambridge/csv/read-cambridge-csv';
 import { courses, teachers } from '../../shared/select-values';
+import { WARNING_KEYS } from '../../helper/cambridge/csv/match-options';
 
 const student = (row: number, name: string, overrides: Partial<CambridgeReportValue> = {}): ImportedCambridgeStudent => ({
   row,
@@ -292,6 +293,95 @@ describe('CambridgeGroup', () => {
 
       expect(() => group.collectPdfs()).toThrowError('pdf');
       expect(form.shown?.studentName).toBe('Łukasz Żak');
+    });
+  });
+
+  describe('open warnings', () => {
+    /** A form that reports every write back to the group, as the component's `valueChanges` does. */
+    class TrackingForm extends FakeForm {
+      public tracked: CambridgeGroup | null = null;
+
+      public override writeReport(report: CambridgeReportValue): void {
+        super.writeReport(report);
+        this.tracked?.trackSelected(this.readReport());
+      }
+
+      /** The teacher types: the form changes and reports it. */
+      public type(patch: Partial<CambridgeReportValue>): void {
+        this.shown = { ...this.shown!, ...patch };
+        this.tracked?.trackSelected(this.readReport());
+      }
+    }
+
+    let tracking: TrackingForm;
+
+    const withWarnings = (row: number, name: string): ImportedCambridgeStudent => ({
+      ...student(row, name, { class: null, signature: null }),
+      warnings: [
+        { field: WARNING_KEYS.class, original: '3b' },
+        { field: WARNING_KEYS.signature, original: 'X' },
+      ],
+    });
+
+    beforeEach(() => {
+      group = new CambridgeGroup('grupa.csv', [withWarnings(2, 'Anna Alaniak'), withWarnings(3, 'Łukasz Żak')]);
+      tracking = new TrackingForm();
+      tracking.tracked = group;
+      group.connect(tracking);
+    });
+
+    const counts = (): number[] => group.rows().map((row) => row.warningCount);
+
+    it('starts with every warning of the file open', () => {
+      expect(group.selectedWarnings().map((warning) => warning.original)).toEqual(['3b', 'X']);
+      expect(counts()).toEqual([2, 2]);
+    });
+
+    it('settles a warning as the teacher fills its field, before any switch', () => {
+      tracking.type({ class: '3b' });
+
+      expect(group.selectedWarnings().map((warning) => warning.original)).toEqual(['X']);
+      expect(counts()).toEqual([1, 2]);
+
+      tracking.type({ signature: teachers[0] });
+      expect(group.selectedWarnings()).toEqual([]);
+      expect(counts()).toEqual([0, 2]);
+    });
+
+    it('brings a warning back when its field is cleared', () => {
+      tracking.type({ class: '3b' });
+      tracking.type({ class: null });
+
+      expect(counts()).toEqual([2, 2]);
+    });
+
+    it('keeps each student\'s own warnings across a switch', () => {
+      tracking.type({ class: '3b' });
+      group.select(1);
+
+      expect(group.selectedWarnings()).toHaveSize(2);
+      expect(counts()).toEqual([1, 2]);
+
+      group.select(0);
+      expect(group.selectedWarnings().map((warning) => warning.original)).toEqual(['X']);
+    });
+
+    it('uses the form\'s values only for the selected student', () => {
+      group.trackSelected({ ...group.reports()[0], class: '3b', signature: teachers[0] });
+
+      expect(group.currentReport(0).class).toBe('3b');
+      expect(group.currentReport(1).class).toBeNull();
+    });
+
+    it('leaves the selected student\'s values in place after collecting the PDFs', () => {
+      group.select(1);
+      tracking.type({ class: '3b' });
+
+      group.collectPdfs();
+
+      expect(group.selectedIndex()).toBe(1);
+      expect(group.currentReport(1).class).toBe('3b');
+      expect(counts()).toEqual([2, 1]);
     });
   });
 });

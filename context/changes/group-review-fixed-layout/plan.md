@@ -212,12 +212,12 @@ translate keys are expected; any that appear go into `pl.json` and `en.json` tog
 
 #### Automated
 
-- [ ] 1.1 Unit tests for openWarnings, the group and the overview pass
-- [ ] 1.2 Lint and types pass
+- [x] 1.1 Unit tests for openWarnings, the group and the overview pass
+- [x] 1.2 Lint and types pass
 
 #### Manual
 
-- [ ] 1.3 Filling a listed field removes it; the last one removes the box and the triangle; clearing brings both back
+- [x] 1.3 Filling a listed field removes it; the last one removes the box and the triangle; clearing brings both back
 
 ### Phase 2: Fixed frame and the PDF button on the bottom bar
 

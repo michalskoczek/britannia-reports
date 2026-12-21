@@ -96,6 +96,22 @@ describe('CambridgeGroupOverviewComponent', () => {
     expect(text('.warnings-list')).toContain('„3b”');
   });
 
+  it('drops a warning once its field is filled, and the box and the mark with the last one', () => {
+    create(true);
+    // Every warning of the fixture is the class "3b"; the box lists only what is still empty.
+    group.reports.update((reports) => reports.map((report) => ({ ...report, class: '3b' })));
+    fixture.detectChanges();
+
+    expect(element().querySelector('.warnings')).toBeNull();
+    expect(element().querySelectorAll('.row-warning').length).toBe(0);
+
+    group.trackSelected({ ...group.reports()[0], class: null });
+    fixture.detectChanges();
+
+    expect(text('.warnings-list')).toContain('„3b”');
+    expect(element().querySelectorAll('.row-warning').length).toBe(1);
+  });
+
   it('filters and searches the list', () => {
     create(true);
 
