@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-16
+updated: 2026-12-21
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -28,6 +28,7 @@ milestone_status: open
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
   - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular 21 (user request and decision, 2026-12-03).
   - MS-02: before S-10, Angular and the packages it needs are upgraded to the newest Angular 22 (user decision 2026-12-09).
+  - MS-03: the owner's feedback of 2026-12-21 on staging (S-21 to S-24) is done before the production decision.
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -64,6 +65,10 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-18 | `year-pdf-preview`           | see the year-end report's PDF while typing; "Generate PDF" only when it will work | S-17          | FR-022, FR-023                        | done |
 | S-19 | `teddy-eddie-pdf-preview`    | see the Teddy Eddie report's PDF while typing, with the same button label as elsewhere | S-17     | FR-017, FR-022, FR-023                | done |
 | S-20 | `cambridge-pdf-preview`      | see the Cambridge report's PDF while typing; "Generate PDF" only when it will work | S-17         | FR-022, FR-023                        | done        |
+| S-21 | `pinned-frame-and-panel-memory` | the top bar stays pinned, the PDF preview is wider and starts closed, and the panels remember their state | S-20 | owner feedback 2026-12-21 | not started |
+| S-22 | `group-review-fixed-layout` | in the group review only the form scrolls, the PDF button sits on the bottom bar, and warnings clear once fixed | S-21 | US-02, owner feedback 2026-12-21 | not started |
+| S-23 | `date-field-click-to-open` | date fields have no format hint and open the calendar on a click in the field | S-20 | owner feedback 2026-12-21 | not started |
+| S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | not started |
 
 ## Streams
 
@@ -72,7 +77,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | A      | Frame and simple screens | `F-03` → `S-06` → `S-07`                  | First client demo.                                               |
 | B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
-| D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. The production decision follows `S-20`. |
+| D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
+| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24`            | After `S-20` (owner feedback 2026-12-21). The production decision follows `S-24`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
 
@@ -306,8 +312,56 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** reuses the S-17 preview; run the fidelity procedure. The production decision follows.
+- **Risk:** reuses the S-17 preview; run the fidelity procedure.
 - **Status:** done
+
+### S-21: Pinned frame and remembered panels
+
+- **Outcome:** user keeps the top bar in view while scrolling, reads the PDF preview in a wider column that starts closed, and finds the report panel and the preview collapsed or expanded as they left them, after a reload or a browser restart.
+- **Change ID:** `pinned-frame-and-panel-memory`
+- **PRD refs:** owner feedback 2026-12-21 (#150)
+- **Prerequisites:** S-20
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** first use of `localStorage` in the app: UI state only, never student data; a missing or broken value falls back to the default. The PDF does not change.
+- **Status:** not started
+
+### S-22: Cambridge group review with a fixed frame
+
+- **Outcome:** user scrolls only the student's form in the group review, generates the student's PDF from the pinned bottom bar, and sees file warnings disappear once the fields are filled in.
+- **Change ID:** `group-review-fixed-layout`
+- **PRD refs:** US-02, owner feedback 2026-12-21 (#151)
+- **Prerequisites:** S-21
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** whether clearing a filled field brings its warning back (expected: yes; decide in the plan).
+- **Risk:** the fixed areas must be measured against the pinned top bar from S-21.
+- **Status:** not started
+
+### S-23: Date fields that open on a click
+
+- **Outcome:** user opens the calendar by clicking anywhere in a date field and no longer sees a format hint under it.
+- **Change ID:** `date-field-click-to-open`
+- **PRD refs:** owner feedback 2026-12-21 (#152)
+- **Prerequisites:** S-20
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** touches every report template (the `hint` bindings), not the values the PDF reads; check every date field by hand.
+- **Status:** not started
+
+### S-24: Choose the report from the roster
+
+- **Outcome:** user picks which of the four reports to write from the roster's "Write a report", and that report opens with the student filled in.
+- **Change ID:** `roster-report-choice`
+- **PRD refs:** FR-024, owner feedback 2026-12-21 (#153)
+- **Prerequisites:** S-20
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** `ReportStudentHandoffService` hands a student only to the semester report today. The production decision follows this slice.
+- **Status:** not started
 
 ## Backlog Handoff
 
@@ -330,6 +384,10 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-18       | `year-pdf-preview`            | Year-end report: live PDF preview and "Generate PDF" visibility     | no                    | After S-17; PDF check; #105 |
 | S-19       | `teddy-eddie-pdf-preview`     | Teddy Eddie report: live PDF preview, "Generate PDF" visibility and button label | no      | After S-17; PDF check; #106 |
 | S-20       | `cambridge-pdf-preview`       | Cambridge report: live PDF preview and "Generate PDF" visibility    | no                    | After S-17; PDF check; #107 |
+| S-21       | `pinned-frame-and-panel-memory` | Pinned top bar, wider PDF preview and remembered panels         | no                    | After S-20; #150 |
+| S-22       | `group-review-fixed-layout`   | Cambridge group review: fixed layout, PDF button on the bottom bar, warnings that clear | no | After S-21; #151 |
+| S-23       | `date-field-click-to-open`    | Date fields: no format hint, click the field to open the calendar  | no                    | After S-22; #152 |
+| S-24       | `roster-report-choice`        | Student roster: choose the report from Write a report             | no                    | After S-23; #153; production decision follows |
 
 ## Open Roadmap Questions
 
@@ -340,7 +398,6 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ## Parked
 
-- **Choose the report type from the roster's "Write a report".** The button would open a list of the four reports, and the chosen one would start with the student filled in. Why parked: user decision 2026-12-04, during S-06. Only the semester report can take a student today; the other three get the picker in S-10 to S-12 (FR-024). Revive once all three are done. S-06 ships one button that opens the semester report (`ReportStudentHandoffService`, `src/app/students/`).
 - **Ask before dropping a typed student form.** Leaving `/students` with the add/edit panel holding typed data (a header link, sign-out, or the row's "Write a report") drops it without a prompt; the unsaved prompt (`UnsavedReportService`) covers only report forms. Why parked: user decision 2026-12-04, after the S-06 implementation review (finding F4); S-06 scoped the prompt to reports. Revive by registering the panel's form with the same prompt.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.
