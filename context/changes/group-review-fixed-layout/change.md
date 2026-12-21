@@ -1,0 +1,30 @@
+---
+change_id: group-review-fixed-layout
+title: Cambridge group review with a fixed frame, PDF on the bottom bar, warnings that clear
+status: planned
+created: 2026-12-21
+updated: 2026-12-21
+archived_at: null
+---
+
+## Notes
+
+Issue: https://github.com/michalskoczek/britannia-reports/issues/151 (roadmap S-22, PRD US-02, owner feedback 2026-12-21).
+
+Goal: in the Cambridge group review only the student's form scrolls: the header, the student list and the bottom bar stay in place. The bottom bar holds the student's "Generate PDF", and warnings about unrecognised file values disappear once the teacher has filled the field in.
+
+Acceptance criteria (from the issue):
+
+- [ ] In the group review, the area with the shared settings and the student's form scrolls on its own; the group header ("Przegląd grupy"), the student list on the left and the bottom bar stay fixed
+- [ ] The bottom bar ("Uczeń 2 z 2", previous/next, "Pomiń ucznia", "Zatwierdź i dalej") is pinned to the bottom of the screen
+- [ ] The student's "Generate PDF" button sits on that bar, not as a separate floating button that covers it
+- [ ] The box "Tych wartości z pliku nie rozpoznano…" lists only fields that are still empty; once every listed field is filled, the box is gone
+- [ ] The red warning triangle next to a student in the list disappears when that student has no unfilled unrecognised fields left
+- [ ] Works on a phone (below 640 px), a tablet (640 to 1023 px) and a desktop (from 1024 px)
+- [ ] Every new label exists in Polish and English
+
+Guardrails: neither PDF output nor firestore.rules is ticked in the issue.
+Risk: the fixed areas must be measured against the pinned top bar from S-21 (`pinned-frame-and-panel-memory`).
+
+Plan approved 2026-12-21.
+After the last phase continue with `/task 151` from step 5.
