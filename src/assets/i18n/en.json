@@ -608,6 +608,7 @@
     "skip": "Skip student",
     "restore": "Restore student",
     "approve": "Approve and next",
+    "studentReport": "Student's report: {{name}}",
     "warnings": {
       "title": "These values of the file were not recognised. The fields were left empty — fill them in by hand:"
     },
@@ -616,7 +617,10 @@
       "lead": "For every report of the group. Each student keeps the exam type from the file.",
       "differs": "Different in the file",
       "hint": "An empty field leaves each student their own value.",
-      "apply": "Apply to everyone"
+      "apply": "Apply to everyone",
+      "scope": "Applies to all students ({{count}})",
+      "summaryEmpty": "No shared values",
+      "pending": "Unapplied changes"
     },
     "upload": {
       "label": "Import",

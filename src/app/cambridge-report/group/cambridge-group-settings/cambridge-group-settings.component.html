@@ -34,11 +34,17 @@
 
   <div class="settings-actions">
     <span class="settings-hint">{{ 'cambridgeGroup.settings.hint' | translate }}</span>
+    <span class="pending" role="status">
+      @if (pending()) {
+        <mat-icon aria-hidden="true">edit_note</mat-icon>
+        {{ 'cambridgeGroup.settings.pending' | translate }}
+      }
+    </span>
     <app-button
       [translateKey]="'cambridgeGroup.settings.apply'"
       [icon]="'done_all'"
       [type]="'submit'"
-      [variant]="'secondary'"
+      [variant]="pending() ? 'primary' : 'secondary'"
     ></app-button>
   </div>
 </form>

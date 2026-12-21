@@ -15,7 +15,9 @@ import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-shee
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CambridgeGroup } from '../cambridge-group';
+import { CambridgeGroup, CambridgeSharedSettings } from '../cambridge-group';
+import { CambridgeGroupSettings } from '../../../model/cambridge-import.interface';
+import { toNativeDate } from '../../../helper/templates/calendar-date';
 import { pluralForm } from '../../../helper/cambridge/group-pdf/plural-form';
 import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-group-list.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
@@ -26,16 +28,38 @@ import {
   CambridgeGroupDownloadData,
 } from '../cambridge-group-download/cambridge-group-download.component';
 
+/** One part of the collapsed settings card's line: a shared value, or a field the students disagree on. */
+export interface SettingsSummaryPart {
+  /** The value as the line shows it, or `null` for a field that differs between students. */
+  value: string | null;
+  /** A translate key naming the field, shown before the value or "different in the file". */
+  label: string;
+}
+
+/** The order of the summary line and the names of its fields. */
+const SUMMARY_FIELDS: readonly { field: keyof CambridgeGroupSettings; label: string }[] = [
+  { field: 'date', label: 'cambridgeGroup.warning.date' },
+  { field: 'course', label: 'cambridgeGroup.warning.course' },
+  { field: 'teachers', label: 'cambridgeGroup.warning.teacher' },
+  { field: 'signature', label: 'cambridgeGroup.warning.signature' },
+];
+
 /**
  * The overview of a group read from a CSV file (S-15): a header with the file and the progress, the
  * settings the whole group shares, the list of students with search and filters, and the selected
- * student — a bar with their place, skip / restore and "approve and next", their warnings, and the
- * report form, which `CambridgeReportComponent` projects in so it stays the one form the shell watches.
+ * student — their warnings, the report form, which `CambridgeReportComponent` projects in so it stays
+ * the one form the shell watches, and a bottom bar with their place, skip / restore, "approve and
+ * next" and their own PDF button, which the report projects into `[groupBarAction]`.
+ *
+ * S-22: the overview is a frame of the window's height below the pinned top bar. The header and the
+ * bottom bar stay; only the student's area (the settings card, the warnings, the form) scrolls, and
+ * the list scrolls its rows.
  *
  * From 1024 px the list is a 300 px column beside the student and the shared settings are a card
- * above them. Below it the overview shows either the list or the student, with a back arrow, and the
- * shared settings open in a bottom sheet. Both views stay in the DOM: the projected form is hidden,
- * never destroyed. The header's "Generuj N PDF" (an icon below 1024 px) opens the group download (S-16).
+ * above them, set apart from the student's part (owner, 2026-12-21). Below it the overview shows
+ * either the list or the student, with a back arrow, and the shared settings open in a bottom sheet.
+ * Both views stay in the DOM: the projected form is hidden, never destroyed. The header's "Generuj N
+ * PDF" (an icon below 1024 px) opens the group download (S-16).
  */
 @Component({
   selector: 'app-cambridge-group-overview',
@@ -73,6 +97,28 @@ export class CambridgeGroupOverviewComponent {
       .join(', ')
   );
 
+  /** The selected student's name as the form holds it now, for the divider over their part. */
+  protected readonly selectedName: Signal<string> = computed(() => {
+    const group: CambridgeGroup = this.group();
+
+    return group.currentReport(group.selectedIndex()).studentName?.trim() || '–';
+  });
+
+  /** The collapsed settings card's one line: what the students share, and which fields differ. */
+  protected readonly settingsSummary: Signal<SettingsSummaryPart[]> = computed(() => {
+    const { settings, differing }: CambridgeSharedSettings = this.group().sharedSettings();
+
+    return SUMMARY_FIELDS.flatMap(({ field, label }): SettingsSummaryPart[] => {
+      if (differing.has(field)) {
+        return [{ value: null, label }];
+      }
+
+      const value: string | null = this.summaryValue(field, settings);
+
+      return value ? [{ value, label }] : [];
+    });
+  });
+
   protected readonly progressPercent: Signal<number> = computed(() => {
     const group: CambridgeGroup = this.group();
     const active: number = group.activeCount();
@@ -108,6 +154,18 @@ export class CambridgeGroupOverviewComponent {
 
   protected closeSettingsSheet(): void {
     this.sheetRef?.dismiss();
+  }
+
+  private summaryValue(field: keyof CambridgeGroupSettings, settings: CambridgeGroupSettings): string | null {
+    if (field === 'date') {
+      return toNativeDate(settings.date)?.toLocaleDateString('pl-PL') ?? null;
+    }
+
+    if (field === 'teachers') {
+      return settings.teachers?.length ? settings.teachers.join(', ') : null;
+    }
+
+    return settings[field] || null;
   }
 
   /** Opens the download of the whole group's PDFs (S-16). */

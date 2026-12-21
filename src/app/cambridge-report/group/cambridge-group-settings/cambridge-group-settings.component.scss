@@ -46,6 +46,12 @@
   font: italic 400 12px/1.3 ds.$font;
 }
 
+// A select has no hint, so its form field's subscript line (22 px) is empty: the note takes its place
+// instead of sitting under it. The date keeps its line for the "DD.M.RRRR" hint.
+app-select + .differs {
+  margin-top: -20px;
+}
+
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
@@ -53,4 +59,23 @@
   justify-content: flex-end;
   gap: 12px;
   margin-top: ds.$distance-16;
+}
+
+// "Unapplied changes": empty, and taking no room, until a set field differs from the students.
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: ds.$britannia-blue;
+  font: 600 13px/1.3 ds.$font;
+
+  &:empty {
+    display: none;
+  }
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
 }

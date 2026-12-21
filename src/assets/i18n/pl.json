@@ -608,6 +608,7 @@
     "skip": "Pomiń ucznia",
     "restore": "Przywróć ucznia",
     "approve": "Zatwierdź i dalej",
+    "studentReport": "Raport ucznia: {{name}}",
     "warnings": {
       "title": "Tych wartości z pliku nie rozpoznano. Pola zostały puste — uzupełnij je ręcznie:"
     },
@@ -616,7 +617,10 @@
       "lead": "Dla wszystkich raportów w grupie. Rodzaj egzaminu każdy uczeń ma z pliku.",
       "differs": "Różne w pliku",
       "hint": "Puste pole zostawia uczniom ich własne wartości.",
-      "apply": "Zastosuj do wszystkich"
+      "apply": "Zastosuj do wszystkich",
+      "scope": "Dotyczy wszystkich uczniów ({{count}})",
+      "summaryEmpty": "Brak wspólnych wartości",
+      "pending": "Niezastosowane zmiany"
     },
     "upload": {
       "label": "Import",

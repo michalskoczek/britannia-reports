@@ -76,26 +76,72 @@
     <app-cambridge-group-list class="list-column" [group]="g" (chosen)="choose($event)"></app-cambridge-group-list>
 
     <div class="detail-column">
-      @if (isDesktop()) {
-        <section class="settings-card">
-          <button
-            class="settings-toggle"
-            type="button"
-            [attr.aria-expanded]="settingsOpen()"
-            aria-controls="cambridge-group-settings"
-            (click)="toggleSettings()"
-          >
-            <mat-icon aria-hidden="true">tune</mat-icon>
-            <span class="settings-title">{{ 'cambridgeGroup.settings.title' | translate }}</span>
-            <mat-icon aria-hidden="true">{{ settingsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-          </button>
+      <!-- The one part of the frame that scrolls: the shared settings, then the student's own part. -->
+      <div class="detail-scroll">
+        @if (isDesktop()) {
+          <section class="settings-card">
+            <button
+              class="settings-toggle"
+              type="button"
+              [attr.aria-expanded]="settingsOpen()"
+              aria-controls="cambridge-group-settings"
+              (click)="toggleSettings()"
+            >
+              <mat-icon aria-hidden="true">tune</mat-icon>
+              <span class="settings-heading">
+                <span class="settings-title">{{ 'cambridgeGroup.settings.title' | translate }}</span>
+                <span class="settings-scope">{{ 'cambridgeGroup.settings.scope' | translate: { count: g.total } }}</span>
+              </span>
+              <mat-icon aria-hidden="true">{{ settingsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
 
-          <div id="cambridge-group-settings" [hidden]="!settingsOpen()">
-            <app-cambridge-group-settings [group]="g"></app-cambridge-group-settings>
+            @if (!settingsOpen()) {
+              <p class="settings-summary">
+                @for (part of settingsSummary(); track part.label) {
+                  <span class="summary-part">
+                    {{ part.label | translate }}: {{ part.value ?? ('cambridgeGroup.settings.differs' | translate) }}
+                  </span>
+                } @empty {
+                  {{ 'cambridgeGroup.settings.summaryEmpty' | translate }}
+                }
+              </p>
+            }
+
+            <div id="cambridge-group-settings" [hidden]="!settingsOpen()">
+              <app-cambridge-group-settings [group]="g"></app-cambridge-group-settings>
+            </div>
+          </section>
+        }
+
+        <h3 class="student-divider">
+          {{ 'cambridgeGroup.studentReport' | translate: { name: selectedName() } }}
+        </h3>
+
+        @if (g.selectedWarnings().length > 0) {
+          <div class="warnings" role="note">
+            <p class="warnings-title">
+              <mat-icon aria-hidden="true">warning</mat-icon>
+              {{ 'cambridgeGroup.warnings.title' | translate }}
+            </p>
+            <ul class="warnings-list">
+              @for (warning of g.selectedWarnings(); track $index) {
+                <li>
+                  <span class="warning-field">
+                    {{ warning.field | translate }}{{ warning.part ? ' (' + partName(warning.part) + ')' : '' }}:
+                  </span>
+                  „{{ warning.original }}”
+                </li>
+              }
+            </ul>
           </div>
-        </section>
-      }
+        }
 
+        <div class="student-form" [class.student-form--skipped]="g.selectedSkipped()">
+          <ng-content></ng-content>
+        </div>
+      </div>
+
+      <!-- The bottom bar: where the student is, moving on, and their own PDF (projected by the report). -->
       <div class="student-bar">
         @if (!isDesktop()) {
           <button
@@ -167,30 +213,9 @@
               (clicked)="g.approve()"
             ></app-button>
           }
-        </div>
-      </div>
 
-      @if (g.selectedWarnings().length > 0) {
-        <div class="warnings" role="note">
-          <p class="warnings-title">
-            <mat-icon aria-hidden="true">warning</mat-icon>
-            {{ 'cambridgeGroup.warnings.title' | translate }}
-          </p>
-          <ul class="warnings-list">
-            @for (warning of g.selectedWarnings(); track $index) {
-              <li>
-                <span class="warning-field">
-                  {{ warning.field | translate }}{{ warning.part ? ' (' + partName(warning.part) + ')' : '' }}:
-                </span>
-                „{{ warning.original }}”
-              </li>
-            }
-          </ul>
+          <ng-content select="[groupBarAction]"></ng-content>
         </div>
-      }
-
-      <div class="student-form" [class.student-form--skipped]="g.selectedSkipped()">
-        <ng-content></ng-content>
       </div>
     </div>
   </div>
@@ -201,6 +226,7 @@
 <ng-template #settingsSheet>
   <div class="sheet">
     <h3 class="sheet-title">{{ 'cambridgeGroup.settings.title' | translate }}</h3>
+    <p class="settings-scope">{{ 'cambridgeGroup.settings.scope' | translate: { count: group().total } }}</p>
     <app-cambridge-group-settings [group]="group()" (applied)="closeSettingsSheet()"></app-cambridge-group-settings>
   </div>
 </ng-template>

@@ -212,20 +212,20 @@ translate keys are expected; any that appear go into `pl.json` and `en.json` tog
 
 #### Automated
 
-- [x] 1.1 Unit tests for openWarnings, the group and the overview pass
-- [x] 1.2 Lint and types pass
+- [x] 1.1 Unit tests for openWarnings, the group and the overview pass — 41072e4
+- [x] 1.2 Lint and types pass — 41072e4
 
 #### Manual
 
-- [x] 1.3 Filling a listed field removes it; the last one removes the box and the triangle; clearing brings both back
+- [x] 1.3 Filling a listed field removes it; the last one removes the box and the triangle; clearing brings both back — 41072e4
 
 ### Phase 2: Fixed frame and the PDF button on the bottom bar
 
 #### Automated
 
-- [ ] 2.1 Specs for the PDF button on the bar pass
-- [ ] 2.2 lint, tsc, build and unit tests pass
+- [x] 2.1 Specs for the PDF button on the bar pass
+- [x] 2.2 lint, tsc, build and unit tests pass
 
 #### Manual
 
-- [ ] 2.3 Three widths, both languages: only the student area scrolls, the bar holds the PDF button, console clean
+- [x] 2.3 Three widths, both languages: only the student area scrolls, the bar holds the PDF button, console clean
