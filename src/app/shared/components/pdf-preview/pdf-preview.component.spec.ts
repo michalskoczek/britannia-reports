@@ -61,7 +61,19 @@ describe('PdfPreviewComponent', () => {
     });
 
     fixture = TestBed.createComponent(PdfPreviewComponent);
+    // Open, as the shell binds it once the teacher has opened it; the closed start has its own test.
+    fixture.componentRef.setInput('collapsed', false);
   });
+
+  it('starts as the rail and renders nothing while nothing opens it', fakeAsync(() => {
+    fixture = TestBed.createComponent(PdfPreviewComponent);
+    setDefinition({ content: ['a'] });
+    tick(PREVIEW_DEBOUNCE_MS);
+
+    expect(element().querySelector('button.rail')).not.toBeNull();
+    expect(frame()).toBeNull();
+    expect(renders.length).toBe(0);
+  }));
 
   it('renders once the teacher stops typing, and only the last definition', fakeAsync(() => {
     setDefinition({ content: ['a'] });

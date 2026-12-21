@@ -19,6 +19,7 @@ import { Tab } from '../../../../model/tab.interface';
 import { GradeScaleComponent } from '../../../../rating-scale/grade-scale/grade-scale.component';
 import { GradeScaleOpener } from '../../../../rating-scale/grade-scale/grade-scale-opener.service';
 import { LayoutService, WIDE_QUERY } from '../../../services/layout.service';
+import { REPORT_NAV_EXPANDED, UiStateService } from '../../../services/ui-state.service';
 import { TabData } from '../../../static-data/tab-data';
 import { ReportTypeSheetComponent, ReportTypeSheetData } from './report-type-sheet/report-type-sheet.component';
 
@@ -52,8 +53,15 @@ export class ReportNavComponent {
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
 
-  /** Per visit: the width only decides where it starts, nothing remembers the teacher's toggle. */
-  protected readonly expanded: WritableSignal<boolean> = signal(inject(BreakpointObserver).isMatched(WIDE_QUERY));
+  private readonly uiState: UiStateService = inject(UiStateService);
+
+  /**
+   * How the teacher left it in this browser (S-21); until they toggle it, the width decides. Written only
+   * in `toggle()`, so the 1500 px rule stays live until the teacher chooses.
+   */
+  protected readonly expanded: WritableSignal<boolean> = signal(
+    this.uiState.readFlag(REPORT_NAV_EXPANDED, inject(BreakpointObserver).isMatched(WIDE_QUERY))
+  );
 
   protected readonly tabs: readonly Tab[] = TabData.tabs;
 
@@ -72,6 +80,7 @@ export class ReportNavComponent {
 
   protected toggle(): void {
     this.expanded.update((expanded: boolean) => !expanded);
+    this.uiState.writeFlag(REPORT_NAV_EXPANDED, this.expanded());
   }
 
   protected openScale(): void {

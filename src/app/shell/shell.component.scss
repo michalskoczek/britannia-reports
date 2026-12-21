@@ -27,7 +27,7 @@
     margin-top: 20px;
 
     &--preview {
-      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 30vw, 540px);
+      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 40vw, 680px);
     }
 
     &--preview.shell--preview-collapsed {

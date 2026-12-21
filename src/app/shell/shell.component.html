@@ -14,7 +14,8 @@
   <!-- The live PDF preview (S-17): zero wide while the report on screen registers none. -->
   <aside class="preview" [attr.aria-hidden]="showPreview() ? null : 'true'">
     @if (showPreview()) {
-      <app-pdf-preview [definition]="preview.definition()" [(collapsed)]="previewCollapsed"></app-pdf-preview>
+      <app-pdf-preview [definition]="preview.definition()" [collapsed]="previewCollapsed()"
+        (collapsedChange)="setPreviewCollapsed($event)"></app-pdf-preview>
     }
   </aside>
 </main>

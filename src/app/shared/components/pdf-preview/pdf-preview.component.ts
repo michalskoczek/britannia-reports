@@ -44,8 +44,8 @@ export class PdfPreviewComponent {
   /** The report's definition; `null` while it has nothing to show. */
   public readonly definition = input.required<unknown | null>();
 
-  /** Per visit: the shell holds it, nothing stores it. */
-  public readonly collapsed = model<boolean>(false);
+  /** Collapsed until the teacher opens it; the shell holds it and keeps the teacher's choice. */
+  public readonly collapsed = model<boolean>(true);
 
   protected readonly src: WritableSignal<SafeResourceUrl | null> = signal<SafeResourceUrl | null>(null);
   protected readonly state: WritableSignal<PreviewState> = signal<PreviewState>('idle');

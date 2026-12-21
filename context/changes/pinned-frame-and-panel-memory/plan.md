@@ -210,12 +210,12 @@ the body loses its top padding. No transform/filter on the host (the bottom nav 
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass, including the new store, shell and nav tests
-- [ ] 1.2 Lint and types pass
+- [x] 1.1 Unit tests pass, including the new store, shell and nav tests
+- [x] 1.2 Lint and types pass
 
 #### Manual
 
-- [ ] 1.3 Preview starts closed, is wider, and both panels are restored after a reload
+- [x] 1.3 Preview starts closed, is wider, and both panels are restored after a reload
 
 ### Phase 2: Pinned top bar
 
