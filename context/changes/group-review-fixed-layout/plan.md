@@ -223,9 +223,9 @@ translate keys are expected; any that appear go into `pl.json` and `en.json` tog
 
 #### Automated
 
-- [x] 2.1 Specs for the PDF button on the bar pass
-- [x] 2.2 lint, tsc, build and unit tests pass
+- [x] 2.1 Specs for the PDF button on the bar pass — bd465db
+- [x] 2.2 lint, tsc, build and unit tests pass — bd465db
 
 #### Manual
 
-- [x] 2.3 Three widths, both languages: only the student area scrolls, the bar holds the PDF button, console clean
+- [x] 2.3 Three widths, both languages: only the student area scrolls, the bar holds the PDF button, console clean — bd465db

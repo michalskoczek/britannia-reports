@@ -1,7 +1,7 @@
 ---
 change_id: group-review-fixed-layout
 title: Cambridge group review with a fixed frame, PDF on the bottom bar, warnings that clear
-status: implementing
+status: implemented
 created: 2026-12-21
 updated: 2026-12-21
 archived_at: null
