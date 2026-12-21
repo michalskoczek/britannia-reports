@@ -1,10 +1,10 @@
 ---
 change_id: pinned-frame-and-panel-memory
 title: Pinned top bar, wider PDF preview and remembered panels
-status: impl_reviewed
+status: archived
 created: 2026-12-21
 updated: 2026-12-21
-archived_at: null
+archived_at: 2026-12-21T10:51:56Z
 ---
 
 ## Notes
