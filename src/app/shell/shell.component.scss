@@ -43,6 +43,10 @@
     position: sticky;
     top: ds.$header-pinned-offset-desktop;
     margin-inline-end: 20px;
+    // On a short window the expanded panel (types and grade scale) is taller than the room below
+    // the pinned bar; it scrolls inside instead of its end being out of reach.
+    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
+    overflow-y: auto;
   }
 }
 
