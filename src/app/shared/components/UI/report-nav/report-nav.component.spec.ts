@@ -12,6 +12,7 @@ import { TabData } from '../../../static-data/tab-data';
 import { translateTestingProviders } from '../../../testing/translate-testing';
 import { ReportTypeSheetComponent } from './report-type-sheet/report-type-sheet.component';
 import { ReportNavComponent } from './report-nav.component';
+import { REPORT_NAV_EXPANDED } from '../../../services/ui-state.service';
 
 describe('ReportNavComponent', () => {
   let fixture: ComponentFixture<ReportNavComponent>;
@@ -54,6 +55,7 @@ describe('ReportNavComponent', () => {
   };
 
   beforeEach(() => {
+    localStorage.clear();
     requested = [];
     isDesktop = signal(true);
     wide = true;
@@ -110,6 +112,43 @@ describe('ReportNavComponent', () => {
       wide = false;
       create();
       expect(toggleButton().getAttribute('aria-expanded')).toBe('false');
+    });
+
+    describe('remembered state (S-21)', () => {
+      afterEach(() => {
+        localStorage.clear();
+      });
+
+      it('does not store the state it starts in', () => {
+        create();
+
+        expect(localStorage.getItem(REPORT_NAV_EXPANDED)).toBeNull();
+      });
+
+      it('keeps the teacher toggle', () => {
+        create();
+        toggleButton().click();
+        fixture.detectChanges();
+
+        expect(toggleButton().getAttribute('aria-expanded')).toBe('false');
+        expect(localStorage.getItem(REPORT_NAV_EXPANDED)).toBe('false');
+
+        toggleButton().click();
+        fixture.detectChanges();
+
+        expect(localStorage.getItem(REPORT_NAV_EXPANDED)).toBe('true');
+      });
+
+      it('starts as the teacher left it, whatever the width', () => {
+        localStorage.setItem(REPORT_NAV_EXPANDED, 'false');
+        create();
+        expect(toggleButton().getAttribute('aria-expanded')).toBe('false');
+
+        localStorage.setItem(REPORT_NAV_EXPANDED, 'true');
+        wide = false;
+        create();
+        expect(toggleButton().getAttribute('aria-expanded')).toBe('true');
+      });
     });
 
     it('names every type by its report, expanded and collapsed', () => {

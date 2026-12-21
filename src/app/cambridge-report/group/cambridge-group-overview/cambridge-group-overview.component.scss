@@ -286,8 +286,8 @@
   // The list keeps its place while the long form scrolls.
   .list-column {
     position: sticky;
-    top: ds.$distance-16;
-    max-height: calc(100vh - 120px);
+    top: ds.$header-pinned-offset-desktop;
+    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
   }
 
 }

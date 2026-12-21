@@ -16,6 +16,7 @@ import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
 import { YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
 import { PDF_PREVIEW_RENDERER } from '../shared/components/pdf-preview/pdf-preview-renderer';
 import { PdfPreviewService } from './pdf-preview.service';
+import { PDF_PREVIEW_COLLAPSED } from '../shared/services/ui-state.service';
 
 /** Real report components and the real dialog: what is checked is that the pieces meet. */
 describe('ShellComponent', () => {
@@ -57,6 +58,8 @@ describe('ShellComponent', () => {
   };
 
   beforeEach(async () => {
+    // How a teacher left the panels is kept in this browser; every test starts from a clean one.
+    localStorage.clear();
     // Never a real PDF in this spec: a render that does not finish, an open that does nothing.
     previewRenderer = jasmine.createSpyObj('PdfPreviewRenderer', {
       blob: new Promise<Blob>(() => undefined),
@@ -286,6 +289,7 @@ describe('ShellComponent', () => {
 
     afterEach(() => {
       preview.clear();
+      localStorage.clear();
     });
 
     it('shows the column for the semester report, which registers its PDF', () => {
@@ -344,15 +348,36 @@ describe('ShellComponent', () => {
       expect(shell().classList).not.toContain('shell--preview');
     });
 
-    it('keeps the collapsed column as a rail', async () => {
-      preview.register(signal({ content: ['a'] }));
+    it('starts as the rail when nothing is stored (S-21)', () => {
+      expect(shell().classList).toContain('shell--preview-collapsed');
+      expect(element().querySelector('app-pdf-preview button.rail')).not.toBeNull();
+      expect(localStorage.getItem(PDF_PREVIEW_COLLAPSED)).toBeNull();
+    });
+
+    it('keeps the teacher opening and closing the column (S-21)', async () => {
+      element().querySelector<HTMLButtonElement>('app-pdf-preview button.rail')!.click();
       await settle();
+
+      expect(shell().classList).not.toContain('shell--preview-collapsed');
+      expect(localStorage.getItem(PDF_PREVIEW_COLLAPSED)).toBe('false');
 
       element().querySelector<HTMLButtonElement>('app-pdf-preview button[aria-expanded="true"]')!.click();
       await settle();
 
       expect(shell().classList).toContain('shell--preview-collapsed');
       expect(element().querySelector('app-pdf-preview button.rail')).not.toBeNull();
+      expect(localStorage.getItem(PDF_PREVIEW_COLLAPSED)).toBe('true');
+    });
+
+    it('opens the column the teacher left open (S-21)', async () => {
+      localStorage.setItem(PDF_PREVIEW_COLLAPSED, 'false');
+      fixture.destroy();
+      fixture = TestBed.createComponent(ShellComponent);
+      await settle();
+
+      expect(shell().classList).toContain('shell--preview');
+      expect(shell().classList).not.toContain('shell--preview-collapsed');
+      expect(element().querySelector('app-pdf-preview button[aria-expanded="true"]')).not.toBeNull();
     });
 
     describe('below 1024 px', () => {

@@ -21,6 +21,7 @@ import { TemplateKind } from '../model/report-template.interface';
 import { PdfPreviewComponent } from '../shared/components/pdf-preview/pdf-preview.component';
 import { PDF_PREVIEW_RENDERER, PdfPreviewRenderer } from '../shared/components/pdf-preview/pdf-preview-renderer';
 import { LayoutService } from '../shared/services/layout.service';
+import { PDF_PREVIEW_COLLAPSED, UiStateService } from '../shared/services/ui-state.service';
 import { PdfPreviewService } from './pdf-preview.service';
 
 /** The tab whose picker takes a student handed over from the roster. */
@@ -54,6 +55,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
   private readonly templateHandoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
   private readonly previewRenderer: PdfPreviewRenderer = inject(PDF_PREVIEW_RENDERER);
+  private readonly uiState: UiStateService = inject(UiStateService);
 
   protected readonly preview: PdfPreviewService = inject(PdfPreviewService);
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
@@ -61,8 +63,10 @@ export class ShellComponent implements OnInit, OnDestroy {
   /** The column, only from 1024 px: below it nothing renders in the background. */
   protected readonly showPreview: Signal<boolean> = computed(() => this.preview.available() && this.isDesktop());
 
-  /** Per visit, like the nav's own toggle: nothing stores it. */
-  protected readonly previewCollapsed: WritableSignal<boolean> = signal(false);
+  /** Closed until the teacher opens it; how they left it is kept in this browser (S-21). */
+  protected readonly previewCollapsed: WritableSignal<boolean> = signal(
+    this.uiState.readFlag(PDF_PREVIEW_COLLAPSED, true)
+  );
 
   /** Every report component exposes a public `form`, so none of them has to know about the prompt. */
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
@@ -94,6 +98,12 @@ export class ShellComponent implements OnInit, OnDestroy {
     this.preview.clear();
     this.handoff.clear();
     this.templateHandoff.clear();
+  }
+
+  /** The preview's own rail and close buttons: the teacher's choice, so it is kept. */
+  protected setPreviewCollapsed(collapsed: boolean): void {
+    this.previewCollapsed.set(collapsed);
+    this.uiState.writeFlag(PDF_PREVIEW_COLLAPSED, collapsed);
   }
 
   protected async requestTab(tab: Tab): Promise<void> {

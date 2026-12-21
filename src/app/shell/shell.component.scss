@@ -1,5 +1,8 @@
 @use '../../assets/styles/utils/index' as ds;
 
+// How far $shadow-1 reaches past a card (1 px offset + 3 px blur).
+$shadow-room: 4px;
+
 // Below 1024 px one column: the type bar, then the report. A tablet keeps that layout
 // with the content centred, as the mockups decide; a phone uses the whole width.
 .shell {
@@ -27,7 +30,7 @@
     margin-top: 20px;
 
     &--preview {
-      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 30vw, 540px);
+      grid-template-columns: auto minmax(0, 1fr) clamp(340px, 40vw, 680px);
     }
 
     &--preview.shell--preview-collapsed {
@@ -40,9 +43,16 @@
   grid-area: nav;
 
   @include ds.breakpoint-desktop {
+    // On a short window the expanded panel (types and grade scale) is taller than the room below
+    // the pinned bar; it scrolls inside instead of its end being out of reach. The scroll box clips,
+    // so it gets $shadow-room on every side for the cards' shadow, taken back by the margins: the
+    // cards keep their place, one 16 px gap below the bar.
     position: sticky;
-    top: ds.$distance-16;
-    margin-inline-end: 20px;
+    top: calc(#{ds.$header-pinned-offset-desktop} - #{$shadow-room});
+    margin: (-$shadow-room) (20px - $shadow-room) (-$shadow-room) (-$shadow-room);
+    padding: $shadow-room;
+    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16} + #{2 * $shadow-room});
+    overflow-y: auto;
   }
 }
 
@@ -64,14 +74,14 @@
   @include ds.breakpoint-desktop {
     display: block;
 
-    // Open, the column keeps the whole viewport height beside the report; collapsed, the rail sizes itself.
+    // Open, the column keeps the viewport height left below the pinned bar; collapsed, the rail sizes itself.
     .shell--preview & {
       position: sticky;
-      top: ds.$distance-16;
+      top: ds.$header-pinned-offset-desktop;
     }
 
     .shell--preview:not(.shell--preview-collapsed) & {
-      height: calc(100vh - 2 * #{ds.$distance-16});
+      height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
       min-height: 520px;
     }
   }
