@@ -221,8 +221,8 @@ the body loses its top padding. No transform/filter on the host (the bottom nav 
 
 #### Automated
 
-- [x] 2.1 Lint, types, build and unit tests pass
+- [x] 2.1 Lint, types, build and unit tests pass — 982d3f0
 
 #### Manual
 
-- [x] 2.2 Bar pinned on every page at three widths, nothing sticky under it, known header issues no worse
+- [x] 2.2 Bar pinned on every page at three widths, nothing sticky under it, known header issues no worse — 982d3f0
