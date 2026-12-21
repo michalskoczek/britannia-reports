@@ -56,6 +56,17 @@ red triangle in the list follow what the teacher has filled in, not what the fil
   so a recommended-exam warning has no field to fill under them.
 - Sticky offsets come from `$header-pinned-offset(-desktop)` and `$bottom-nav-height` (`_spacing.scss`).
 
+## Addendum: owner decisions made during phase 2
+
+Recorded after the implementation review (2026-12-21); details in `change.md` Notes.
+
+- A: the shared-settings card is set apart, with a light blue surface, a blue edge, a scope label and a collapsed one-line summary.
+- B: a "Student's report: <name>" divider opens the student's part.
+- C: an "unapplied changes" note appears, and "Apply to all" turns primary while the card differs from what was applied.
+- D: in a group the name and class open "Basic information"; the context card is not drawn there. The single report is unchanged.
+- E: a lower group header, with 40 px icon buttons, a 36 px "Generate N PDFs" and the title and file on one line.
+  The header's content is unchanged.
+
 ## What We're NOT Doing
 
 - No change to the PDF, the CSV reader's matching, `firestore.rules` or the single report's layout.

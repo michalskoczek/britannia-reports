@@ -1,7 +1,7 @@
 ---
 change_id: group-review-fixed-layout
 title: Cambridge group review with a fixed frame, PDF on the bottom bar, warnings that clear
-status: implemented
+status: impl_reviewed
 created: 2026-12-21
 updated: 2026-12-21
 archived_at: null
@@ -34,3 +34,8 @@ A: the shared-settings card gets a light blue surface, a blue left edge, a "appl
 collapsed, a one-line summary of the group's values. B: a divider "Student's report: <name>" opens the student's part.
 C: an "unapplied changes" note, and "Apply to all" turns primary, while the card differs from what was applied.
 New labels in pl.json and en.json.
+
+Also made in phase 2 at the owner's request on 2026-12-21. They are recorded here from the p2 commit (bd465db) and the
+code comments, not from a separate note. D: while a group is open, the student's name and class open "Basic information"
+and the report-context card is not drawn (the single report keeps it). E: a lower group header, with 40 px icon
+buttons, a 36 px "Generate N PDFs" and the title and file name on one line. The header's content is unchanged.
