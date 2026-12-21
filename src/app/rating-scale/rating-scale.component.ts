@@ -8,7 +8,6 @@ import {SpecialMarksComponent} from './special-marks/special-marks.component';
   selector: 'app-rating-scale',
   templateUrl: './rating-scale.component.html',
   styleUrls: ['./rating-scale.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,

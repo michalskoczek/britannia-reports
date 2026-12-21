@@ -115,7 +115,6 @@ interface GradeRow {
   selector: 'app-year-report',
   templateUrl: './year-report.component.html',
   styleUrls: ['./year-report.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,

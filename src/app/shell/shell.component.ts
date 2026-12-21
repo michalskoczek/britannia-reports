@@ -46,7 +46,6 @@ export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
   selector: 'app-shell',
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReportNavComponent, NgComponentOutlet, PdfPreviewComponent],
 })

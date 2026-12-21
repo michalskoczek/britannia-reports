@@ -63,7 +63,6 @@ const SNACKBAR_DURATION_MS = 4000;
   selector: 'app-template-panel',
   templateUrl: './template-panel.component.html',
   styleUrl: './template-panel.component.scss',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslatePipe, MatIcon, MatTooltip, SelectComponent, ButtonComponent],
 })

@@ -169,7 +169,6 @@ const joinSummary = (parts: (string | null | undefined)[]): string =>
   selector: 'app-semestr-report',
   templateUrl: './semestr-report.component.html',
   styleUrls: ['./semestr-report.component.scss'],
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule,
