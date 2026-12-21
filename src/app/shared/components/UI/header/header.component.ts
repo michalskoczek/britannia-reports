@@ -19,6 +19,10 @@ interface Section {
   label: string;
 }
 
+/**
+ * The top bar on every page. Since S-21 its host is sticky on a page-coloured strip, so the bar stays
+ * while the page scrolls; sticky content below it uses `$header-pinned-offset*` from `_spacing.scss`.
+ */
 @Component({
   selector: 'app-header',
   imports: [

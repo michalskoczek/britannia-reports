@@ -210,19 +210,19 @@ the body loses its top padding. No transform/filter on the host (the bottom nav 
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the new store, shell and nav tests
-- [x] 1.2 Lint and types pass
+- [x] 1.1 Unit tests pass, including the new store, shell and nav tests — 64abe9d
+- [x] 1.2 Lint and types pass — 64abe9d
 
 #### Manual
 
-- [x] 1.3 Preview starts closed, is wider, and both panels are restored after a reload
+- [x] 1.3 Preview starts closed, is wider, and both panels are restored after a reload — 64abe9d
 
 ### Phase 2: Pinned top bar
 
 #### Automated
 
-- [ ] 2.1 Lint, types, build and unit tests pass
+- [x] 2.1 Lint, types, build and unit tests pass
 
 #### Manual
 
-- [ ] 2.2 Bar pinned on every page at three widths, nothing sticky under it, known header issues no worse
+- [x] 2.2 Bar pinned on every page at three widths, nothing sticky under it, known header issues no worse

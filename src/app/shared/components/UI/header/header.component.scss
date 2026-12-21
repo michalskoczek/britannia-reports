@@ -2,6 +2,18 @@
 @use '../../../../../assets/styles/utils/index' as ds;
 @use '../../../../../assets/styles/mixins' as *;
 
+// Pinned on every page: the strip above the bar takes the body's top padding, so the page looks the
+// same unscrolled and content passes under the bar while scrolling. No transform, filter or contain
+// here: the bottom navigation is fixed inside this host and must stay fixed to the viewport.
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: block;
+  padding-top: ds.$header-strip;
+  background-color: ds.$page-background;
+}
+
 .header {
   @include card-surface(ds.$radius-20);
 
@@ -9,7 +21,7 @@
   align-items: center;
   justify-content: space-between;
   gap: ds.$distance-8;
-  height: 56px;
+  height: ds.$header-height;
   margin: 0 0 ds.$distance-16;
   padding: 0 6px 0 12px;
 }
@@ -125,7 +137,7 @@
 
 @include ds.breakpoint-desktop() {
   .header {
-    height: 64px;
+    height: ds.$header-height-desktop;
     padding: 0 12px 0 ds.$distance-16;
   }
 

@@ -5,3 +5,9 @@ $distance-32: 32px;
 $distance-40: 40px;
 // The fixed bottom navigation below `$desktop`. Anything else fixed to the bottom sits above it.
 $bottom-nav-height: 80px;
+// The top bar, pinned on a 16 px page-coloured strip. Sticky content stops one 16 px gap below it.
+$header-height: 56px;
+$header-height-desktop: 64px;
+$header-strip: $distance-16;
+$header-pinned-offset: $header-strip + $header-height + $distance-16;
+$header-pinned-offset-desktop: $header-strip + $header-height-desktop + $distance-16;

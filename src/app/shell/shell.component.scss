@@ -41,7 +41,7 @@
 
   @include ds.breakpoint-desktop {
     position: sticky;
-    top: ds.$distance-16;
+    top: ds.$header-pinned-offset-desktop;
     margin-inline-end: 20px;
   }
 }
@@ -64,14 +64,14 @@
   @include ds.breakpoint-desktop {
     display: block;
 
-    // Open, the column keeps the whole viewport height beside the report; collapsed, the rail sizes itself.
+    // Open, the column keeps the viewport height left below the pinned bar; collapsed, the rail sizes itself.
     .shell--preview & {
       position: sticky;
-      top: ds.$distance-16;
+      top: ds.$header-pinned-offset-desktop;
     }
 
     .shell--preview:not(.shell--preview-collapsed) & {
-      height: calc(100vh - 2 * #{ds.$distance-16});
+      height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
       min-height: 520px;
     }
   }

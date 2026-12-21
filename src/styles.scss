@@ -28,12 +28,13 @@
   }
 }
 
+// No top padding: the pinned header carries that 16 px as its own page-coloured strip.
 body {
-  padding: ds.$distance-16 ds.$distance-8;
+  padding: 0 ds.$distance-8 ds.$distance-16;
   //background: linear-gradient(to right, #57b9ffff 0%, #90d5ffff 100%);
-  background-color: rgba(245, 247, 255, 1);
+  background-color: ds.$page-background;
 
   @include ds.breakpoint-tablet {
-    padding: ds.$distance-16 ds.$distance-24;
+    padding: 0 ds.$distance-24 ds.$distance-16;
   }
 }
