@@ -177,8 +177,8 @@ Unit tests cover types, durations, texts and the quick-add variants. Sizes, colo
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass: duration and politeness per type, texts, optional description, icon hidden from screen readers, close button
-- [ ] 1.2 Lint and type check pass
+- [x] 1.1 Unit tests pass: duration and politeness per type, texts, optional description, icon hidden from screen readers, close button
+- [x] 1.2 Lint and type check pass
 
 ### Phase 2: Messages, callers and documents
 

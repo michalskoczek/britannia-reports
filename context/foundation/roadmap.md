@@ -74,7 +74,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | done |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
-| S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | planning |
+| S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | in-progress |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | not started |
 
 ## Streams
@@ -416,7 +416,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** the message must stay above the bottom navigation and fit at 360 px, against Material's own minimum width; the same failure texts are also shown inline and must still read well there; two e2e tests read the old texts.
-- **Status:** planning
+- **Status:** in-progress
 
 ### S-25: Performance check on staging
 

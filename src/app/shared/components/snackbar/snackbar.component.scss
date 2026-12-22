@@ -1,0 +1,116 @@
+@use '../../../../assets/styles/utils/index' as ds;
+
+// Width, position and the see-through surface under this card are set in `src/styles.scss`.
+.snackbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 10px 12px 14px;
+  border-radius: ds.$radius-20;
+  font-family: ds.$font;
+
+  &--success {
+    background-color: ds.$success-background;
+    color: ds.$success-dark;
+
+    .icon {
+      background-color: ds.$success;
+    }
+  }
+
+  &--info {
+    background-color: ds.$britannia-background;
+    color: ds.$britannia-blue;
+
+    .icon {
+      background-color: ds.$britannia-blue;
+    }
+  }
+
+  &--warning {
+    background-color: ds.$warning-background;
+    color: ds.$warning-dark;
+
+    .icon {
+      background-color: ds.$warning;
+    }
+  }
+
+  &--error {
+    background-color: ds.$error-background;
+    color: ds.$error-dark;
+
+    .icon {
+      background-color: ds.$britannia-red;
+    }
+  }
+}
+
+mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.icon,
+.close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.icon {
+  color: ds.$white;
+}
+
+.texts {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.title,
+.description {
+  margin: 0;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.description {
+  margin-top: 2px;
+  color: ds.$black-87;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.close {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+
+  @include ds.breakpoint-max-desktop {
+    width: 44px;
+    height: 44px;
+  }
+
+  &:hover {
+    background-color: ds.$black-06;
+  }
+
+  &:focus-visible {
+    outline: 2px solid ds.$main-color;
+    outline-offset: 2px;
+  }
+}

@@ -476,6 +476,9 @@
       "unknown": "Operacja nie udała się. Spróbuj ponownie."
     }
   },
+  "snackbar": {
+    "close": "Zamknij komunikat"
+  },
   "formControls": {
     "rating": {
       "emptyHint": "Wybierz ocenę"

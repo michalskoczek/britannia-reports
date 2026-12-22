@@ -21,10 +21,32 @@
   border-radius: ds.$radius-20 ds.$radius-20 0 0;
 }
 
-// Outcome messages stay above the bottom navigation, so it can be used while one is shown.
+// Outcome messages: 520 px at the bottom centre, and above the bottom navigation where there is one,
+// so it can be used while a message is shown. The overlay class outranks Material's own widths.
 .cdk-overlay-container .mat-mdc-snack-bar-container {
+  width: auto;
+  margin: 0 12px ds.$distance-24;
+
   @include ds.breakpoint-max-desktop {
-    margin-bottom: ds.$bottom-nav-height;
+    margin-bottom: ds.$bottom-nav-height + ds.$distance-16;
+  }
+
+  .mat-mdc-snackbar-surface {
+    width: min(520px, 100vw - 24px);
+    min-width: 0;
+  }
+}
+
+// `SnackbarComponent` draws the card, so Material's surface keeps only its shadow.
+.cdk-overlay-container .app-snackbar-panel {
+  .mat-mdc-snackbar-surface {
+    padding: 0;
+    border-radius: ds.$radius-20;
+    background-color: transparent;
+  }
+
+  .mdc-snackbar__label {
+    padding: 0;
   }
 }
 

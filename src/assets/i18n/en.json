@@ -476,6 +476,9 @@
       "unknown": "The operation failed. Try again."
     }
   },
+  "snackbar": {
+    "close": "Close message"
+  },
   "formControls": {
     "rating": {
       "emptyHint": "Choose a grade"
