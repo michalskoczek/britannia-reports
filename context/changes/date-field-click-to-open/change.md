@@ -1,7 +1,7 @@
 ---
 change_id: date-field-click-to-open
 title: Date fields without a format hint that open the calendar on a click
-status: implementing
+status: implemented
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
