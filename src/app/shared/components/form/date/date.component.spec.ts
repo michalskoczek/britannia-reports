@@ -155,6 +155,18 @@ describe('DateComponent — calendar-only field', () => {
     expect(isCalendarOpen()).toBeFalse();
   });
 
+  for (const init of [{ key: 'Enter' }, { key: 'ArrowDown', altKey: true }]) {
+    it(`opens the calendar on ${init.altKey ? 'Alt+' : ''}${init.key} and stops the browser's own action`, () => {
+      const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+      input().dispatchEvent(event);
+      fixture.detectChanges();
+
+      expect(isCalendarOpen()).toBeTrue();
+      // The browser submits the form on Enter only when nobody prevented it.
+      expect(event.defaultPrevented).toBeTrue();
+    });
+  }
+
   it('does not accept typing', () => {
     expect(input().readOnly).toBeTrue();
   });

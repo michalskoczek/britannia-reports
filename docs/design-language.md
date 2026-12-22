@@ -149,7 +149,7 @@ table stylesheets nor `data-table-cells` sets a row height — so those two rule
 the Teddy Eddie tables' 38px rows. Deleting them would grow the reference tab's rows to Material's ~52px
 default, which is a visible change to the tab that takes no delta in that slice.
 
-There is a third leak of the same shape: `date.component.scss:5-7` declares
+There is a third leak of the same shape: `date.component.scss:7-9` declares
 `::ng-deep .mat-mdc-form-field-flex { height: 36px }` at stylesheet root, so it governs every Material
 form field in the app from the moment `app-date` first renders.
 
@@ -258,8 +258,8 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   the cards bind a component-local `bookChoice`, and `onBookChoice` runs the old radio handler and writes
   `'1'`, `'2'` or `null` into `ownEducationMaterial` — exactly what the replaced radios left there.
 - A date → **`app-date`**. The calendar is the only way to set it: a click anywhere in the box or on the
-  icon opens it, and typing is blocked. "×" (shown only for a set, enabled field) empties it. The icon is
-  the keyboard way in. There is no format hint.
+  icon opens it, and typing is blocked. "×" (shown only for a set, enabled field) empties it. From the
+  keyboard, Enter and Alt+Down in the field open it, as does the icon. There is no format hint.
 - Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`
   choice, the translate pipe on labels, and the error-state plumbing that makes a control show its parent's
   validation state.

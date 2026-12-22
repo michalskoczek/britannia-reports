@@ -10,6 +10,8 @@
     [placeholder]="placeholder() | translate"
     [errorStateMatcher]="errorStateMatcher"
     (blur)="onBlur()"
+    (keydown.enter)="onOpenKey($event, picker)"
+    (keydown.alt.arrowdown)="onOpenKey($event, picker)"
   />
 
   <mat-error>{{ errorMessage() | translate }}</mat-error>

@@ -124,6 +124,15 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
     }
   }
 
+  /**
+   * Enter would submit the surrounding form (a PDF download, or the group settings written to every
+   * student), and Material handles Alt+Down only in a field that accepts typing.
+   */
+  protected onOpenKey(event: Event, picker: MatDatepicker<Date>): void {
+    event.preventDefault();
+    picker.open();
+  }
+
   /** The button disappears with the value, so the focus goes to the field. */
   protected onClear(event: MouseEvent, dateInput: HTMLInputElement): void {
     event.stopPropagation();
