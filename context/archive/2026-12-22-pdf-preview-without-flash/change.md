@@ -1,10 +1,10 @@
 ---
 change_id: pdf-preview-without-flash
 title: Live PDF preview updates without a flash
-status: impl_reviewed
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T16:18:02Z
 ---
 
 ## Notes
