@@ -1,7 +1,7 @@
 ---
 change_id: mobile-layout-polish
 title: Phone layout polish
-status: implementing
+status: implemented
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null

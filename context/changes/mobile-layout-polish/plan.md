@@ -314,12 +314,12 @@ Unit tests cover the logic (phone signal, hand-over, disabled tap, collapse stat
 
 #### Automated
 
-- [x] 4.1 Unit tests pass: both bars, absent from 640 px, i18n parity
-- [x] 4.2 Lint, type check, full test run and build pass
+- [x] 4.1 Unit tests pass: both bars, absent from 640 px, i18n parity — 9cecfbe
+- [x] 4.2 Lint, type check, full test run and build pass — 9cecfbe
 
 #### Manual
 
-- [x] 4.3 Collapsing each bar gives its height to the list or the form at 360 and 390 px
-- [x] 4.4 Filters scroll on one row and the page does not scroll sideways
-- [x] 4.5 Polish and English checked
-- [x] 4.6 820 and 1280 px look unchanged
+- [x] 4.3 Collapsing each bar gives its height to the list or the form at 360 and 390 px — 9cecfbe
+- [x] 4.4 Filters scroll on one row and the page does not scroll sideways — 9cecfbe
+- [x] 4.5 Polish and English checked — 9cecfbe
+- [x] 4.6 820 and 1280 px look unchanged — 9cecfbe
