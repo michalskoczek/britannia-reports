@@ -145,6 +145,7 @@ export class PdfPreviewComponent {
     const id: number = ++this.sequence;
 
     this.state.set('refreshing');
+    this.dropStaleLoading();
 
     try {
       const blob: Blob = await this.renderer.blob(definition);
@@ -160,16 +161,20 @@ export class PdfPreviewComponent {
   }
 
   /**
-   * Adds the frame under the visible one. The newest frame still loading stays, or steady slow typing
-   * would never show an update; the ones before it go, which also caps the list if `load` never fires.
+   * The newest frame still loading stays, or steady slow typing would never show an update; the ones
+   * before it go, which also caps the list if `load` never fires. It runs before the render and not with
+   * `append`: dropping and adding in one change detection makes `@for` move the frame that stays.
    */
-  private append(id: number, blob: Blob): void {
+  private dropStaleLoading(): void {
     const loadingId: number | undefined = this.frames()
       .filter(({ ready }: PreviewFrame) => !ready)
       .at(-1)?.id;
 
     this.keepFrames((frame: PreviewFrame) => frame.ready || frame.id === loadingId);
+  }
 
+  /** Adds the frame under the visible one. */
+  private append(id: number, blob: Blob): void {
     const url: string = URL.createObjectURL(blob);
     const src: SafeResourceUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url + VIEWER_PARAMS);
 

@@ -64,6 +64,25 @@ describe('PdfPreviewComponent', () => {
     return created.at(-1)!;
   };
 
+  /** Types a new version while every frame but `visible` keeps loading, so none of them goes on top. */
+  const typeWhileHiddenFramesLoad = (text: string, visible: string): string => {
+    const loadHiddenFrames = (): void =>
+      urls()
+        .filter((url) => url !== visible)
+        .forEach(load);
+
+    setDefinition({ content: [text] });
+    // Another `load` twice per render keeps every hidden frame waiting.
+    wait(PREVIEW_DEBOUNCE_MS / 2);
+    loadHiddenFrames();
+    wait(PREVIEW_DEBOUNCE_MS / 2 - 1);
+    loadHiddenFrames();
+    wait(1);
+    finish(renders.at(-1)!);
+
+    return created.at(-1)!;
+  };
+
   /** Types a new version and waits until it is the only one left. */
   const show = (text: string): string => {
     const url: string = type(text);
@@ -176,6 +195,9 @@ describe('PdfPreviewComponent', () => {
 
     expect(urls()).toEqual([first, second]);
     expect(reachable()).toEqual([second]);
+    expect(frames().map((frame) => frame.classList.contains('frame-visible')))
+      .withContext('the new page is on top')
+      .toEqual([false, true]);
     expect(status()).toBe('');
 
     wait(PREVIEW_REMOVE_MS - 1);
@@ -246,25 +268,35 @@ describe('PdfPreviewComponent', () => {
 
   it('keeps at most three iframes when the new ones are never drawn', fakeAsync(() => {
     const first: string = show('one');
-    const loadHiddenFrames = (): void =>
-      urls()
-        .filter((url) => url !== first)
-        .forEach(load);
 
-    ['two', 'three', 'four', 'five'].forEach((text: string) => {
-      setDefinition({ content: [text] });
-      // Another `load` twice per render keeps every hidden frame waiting.
-      wait(PREVIEW_DEBOUNCE_MS / 2);
-      loadHiddenFrames();
-      wait(PREVIEW_DEBOUNCE_MS / 2 - 1);
-      loadHiddenFrames();
-      wait(1);
-      finish(renders.at(-1)!);
-    });
+    ['two', 'three', 'four', 'five'].forEach((text: string) => typeWhileHiddenFramesLoad(text, first));
 
     expect(urls()).toEqual([first, created[3], created[4]]);
     expect(reachable()).toEqual([first]);
     expect(revoked).toEqual([created[1], created[2]]);
+
+    fixture.destroy();
+  }));
+
+  it('never moves an iframe that is still loading, because moving it reloads it', fakeAsync(() => {
+    const first: string = show('one');
+    const second: string = typeWhileHiddenFramesLoad('two', first);
+    const third: string = typeWhileHiddenFramesLoad('three', first);
+
+    expect(urls()).toEqual([first, second, third]);
+
+    const [, dropped, kept] = frames();
+    const observer = new MutationObserver(() => undefined);
+
+    observer.observe(element().querySelector('.sheet')!, { childList: true });
+    const fourth: string = typeWhileHiddenFramesLoad('four', first);
+    const removed: Node[] = observer.takeRecords().flatMap(({ removedNodes }) => [...removedNodes]);
+
+    observer.disconnect();
+
+    expect(urls()).toEqual([first, third, fourth]);
+    expect(removed).toContain(dropped);
+    expect(removed).not.toContain(kept);
 
     fixture.destroy();
   }));
