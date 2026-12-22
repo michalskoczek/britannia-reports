@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  model,
   output,
   Signal,
   signal,
@@ -49,7 +50,7 @@ const SUMMARY_FIELDS: readonly { field: keyof CambridgeGroupSettings; label: str
  * settings the whole group shares, the list of students with search and filters, and the selected
  * student — their warnings, the report form, which `CambridgeReportComponent` projects in so it stays
  * the one form the shell watches, and a bottom bar with their place, skip / restore, "approve and
- * next" and their own PDF button, which the report projects into `[groupBarAction]`.
+ * next" and, from 640 px, their own PDF button, which the report projects into `[groupBarAction]`.
  *
  * S-22: the overview is a frame of the window's height below the pinned top bar. The header and the
  * bottom bar stay; only the student's area (the settings card, the warnings, the form) scrolls, and
@@ -84,8 +85,11 @@ export class CambridgeGroupOverviewComponent {
     () => `cambridgeGroup.download.open.${pluralForm(this.group().pdfCount())}`
   );
 
-  /** Below 1024 px: whether the list or the selected student is on screen. */
-  protected readonly view: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');
+  /**
+   * Below 1024 px: whether the list or the selected student is on screen. Two-way, because the report
+   * offers the student's PDF on a phone only while the student shows.
+   */
+  public readonly view = model<'list' | 'detail'>('list');
 
   /** Whether the shared-settings card is open (from 1024 px). */
   protected readonly settingsOpen: WritableSignal<boolean> = signal(true);

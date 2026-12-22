@@ -2,6 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { DebugElement, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
@@ -18,6 +19,8 @@ describe('ReportNavComponent', () => {
   let fixture: ComponentFixture<ReportNavComponent>;
   let requested: string[];
   let isDesktop: WritableSignal<boolean>;
+  let isPhone: WritableSignal<boolean>;
+  let openSnackBar: jasmine.Spy;
   let wide: boolean;
   let openScale: jasmine.Spy;
   let openSheet: jasmine.Spy;
@@ -58,6 +61,8 @@ describe('ReportNavComponent', () => {
     localStorage.clear();
     requested = [];
     isDesktop = signal(true);
+    isPhone = signal(false);
+    openSnackBar = jasmine.createSpy('open');
     wide = true;
     openScale = jasmine.createSpy('open');
     sheetDismissed = new Subject<Tab | undefined>();
@@ -67,7 +72,8 @@ describe('ReportNavComponent', () => {
       imports: [ReportNavComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone } },
+        { provide: MatSnackBar, useValue: { open: openSnackBar } },
         { provide: BreakpointObserver, useValue: { isMatched: (query: string) => query === WIDE_QUERY && wide } },
         { provide: GradeScaleOpener, useValue: { open: openScale } },
         { provide: MatBottomSheet, useValue: { open: openSheet } },
@@ -262,6 +268,77 @@ describe('ReportNavComponent', () => {
       pdfButton()!.click();
 
       expect(asked).toBe(1);
+    });
+  });
+
+  describe('"Generuj PDF" on a phone (S-28)', () => {
+    let asked: number;
+
+    const downloadButton = (): HTMLButtonElement | null =>
+      element().querySelector<HTMLButtonElement>('button.bar-download');
+    const offer = (missingMessage = ''): void => {
+      fixture.componentRef.setInput('pdfDownload', {
+        disabled: missingMessage !== '',
+        missingMessage,
+        download: () => undefined,
+      });
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => {
+      isDesktop.set(false);
+      isPhone.set(true);
+      create();
+      asked = 0;
+      fixture.componentInstance.downloadPdf.subscribe(() => asked++);
+    });
+
+    it('shows no button while the report offers no download', () => {
+      expect(downloadButton()).toBeNull();
+    });
+
+    it('shows it last in the row, with its own name and icon, and asks for the PDF on a tap', () => {
+      fixture.componentRef.setInput('previewAvailable', true);
+      offer();
+
+      const buttons: HTMLButtonElement[] = Array.from(element().querySelectorAll('.bar button'));
+
+      expect(buttons[buttons.length - 1]).toBe(downloadButton()!);
+      expect(accessibleName(downloadButton()!)).toBe('downloadPDF');
+      expect(downloadButton()!.textContent!.trim()).toBe('download');
+      expect(downloadButton()!.hasAttribute('aria-disabled')).toBeFalse();
+      expect(downloadButton()!.hasAttribute('aria-describedby')).toBeFalse();
+
+      downloadButton()!.click();
+
+      expect(asked).toBe(1);
+      expect(openSnackBar).not.toHaveBeenCalled();
+    });
+
+    it('names the missing fields on a tap instead of downloading', () => {
+      offer('Uzupełnij: Klasa');
+
+      expect(downloadButton()!.disabled).toBeFalse();
+      expect(downloadButton()!.getAttribute('aria-disabled')).toBe('true');
+
+      const description: HTMLElement = element().querySelector<HTMLElement>(
+        `#${downloadButton()!.getAttribute('aria-describedby')}`
+      )!;
+
+      expect(description.textContent).toBe('Uzupełnij: Klasa');
+
+      downloadButton()!.click();
+
+      expect(asked).toBe(0);
+      expect(openSnackBar).toHaveBeenCalledOnceWith('Uzupełnij: Klasa', undefined, jasmine.any(Object));
+    });
+
+    it('leaves the button to the report from 640 px', () => {
+      offer();
+      isPhone.set(false);
+      fixture.detectChanges();
+
+      expect(downloadButton()).toBeNull();
     });
   });
 

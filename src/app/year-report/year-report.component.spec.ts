@@ -1,3 +1,4 @@
+import { signal, WritableSignal } from '@angular/core';
 import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
@@ -24,7 +25,9 @@ import {
 import { YearTemplateFields } from '../model/report-template.interface';
 import { By } from '@angular/platform-browser';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 
 /**
  * What every spec here needs to render the form. Since S-10 it mounts `app-student-picker`, which
@@ -1034,5 +1037,52 @@ describe('YearReportComponent — template panel wiring', () => {
 
     expect(new Date(component.form.controls['date'].value).toLocaleDateString('pl-PL')).toBe('12.06.2026');
     expect(component.collectTemplateFields().date).toBe('2026-06-12');
+  });
+});
+
+describe('YearReportComponent — "Generuj PDF" on a phone (S-28)', () => {
+  let component: YearReportComponent;
+  let fixture: ComponentFixture<YearReportComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  beforeEach(async () => {
+    isPhone = signal(true);
+    await TestBed.configureTestingModule({
+      imports: [YearReportComponent],
+      providers: [
+        ...yearReportProviders(),
+        { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(YearReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('hands over a download that is never disabled, and draws no button of its own', () => {
+    const generate = spyOn(component, 'generatePDF');
+    const offer = TestBed.inject(PdfDownloadService).current()!;
+
+    expect(offer.disabled).toBeFalse();
+    expect(offer.missingMessage).toBe('');
+    expect(fixture.nativeElement.querySelector('.generate-btn')).toBeNull();
+
+    offer.download();
+
+    expect(generate).toHaveBeenCalledOnceWith(component.form);
+  });
+
+  it('draws its own button again from 640 px', () => {
+    isPhone.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.generate-btn button')).not.toBeNull();
+  });
+
+  it('takes the download back on destroy', () => {
+    fixture.destroy();
+
+    expect(TestBed.inject(PdfDownloadService).current()).toBeNull();
   });
 });

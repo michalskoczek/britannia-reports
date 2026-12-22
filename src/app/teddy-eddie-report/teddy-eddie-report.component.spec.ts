@@ -1,3 +1,4 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 
@@ -22,7 +23,9 @@ import {
 import { FormArray } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 
 /** Inside 2025-2026, like the PDF-fidelity capture, so the recorded fixtures keep their years. */
 const RECORDED_TODAY = new Date(2026, 5, 12);
@@ -568,5 +571,52 @@ describe('TeddyEddieReportComponent — template panel wiring', () => {
     component.applyTemplateFields({ date: '2026-06-12', age: '4 lata' });
 
     expect(component.form.dirty).toBeFalse();
+  });
+});
+
+describe('TeddyEddieReportComponent — "Generuj PDF" on a phone (S-28)', () => {
+  let component: TeddyEddieReportComponent;
+  let fixture: ComponentFixture<TeddyEddieReportComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  beforeEach(async () => {
+    isPhone = signal(true);
+    await TestBed.configureTestingModule({
+      imports: [TeddyEddieReportComponent],
+      providers: [
+        ...providers(RECORDED_TODAY),
+        { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TeddyEddieReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('hands over a download that is never disabled, and draws no button of its own', () => {
+    const generate = spyOn(component, 'generatePDF');
+    const offer = TestBed.inject(PdfDownloadService).current()!;
+
+    expect(offer.disabled).toBeFalse();
+    expect(offer.missingMessage).toBe('');
+    expect(fixture.nativeElement.querySelector('.generate-btn')).toBeNull();
+
+    offer.download();
+
+    expect(generate).toHaveBeenCalledOnceWith(component.form);
+  });
+
+  it('draws its own button again from 640 px', () => {
+    isPhone.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.generate-btn button')).not.toBeNull();
+  });
+
+  it('takes the download back on destroy', () => {
+    fixture.destroy();
+
+    expect(TestBed.inject(PdfDownloadService).current()).toBeNull();
   });
 });

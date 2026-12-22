@@ -42,7 +42,9 @@ import { ReportContextComponent } from '../shared/components/form/report-context
 import { StudentPickerComponent } from '../students/student-picker/student-picker.component';
 import { SelectOptions } from '../shared/components/form/select/select-options';
 import { StudentIdentity } from '../model/student.interface';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { TeddyEddieTemplateFields } from '../model/report-template.interface';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
@@ -103,6 +105,10 @@ export class TeddyEddieReportComponent implements OnInit {
   private fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdfPreview = inject(PdfPreviewService);
+  private readonly pdfDownload = inject(PdfDownloadService);
+
+  /** On a phone the round button in the row with the report's name replaces this report's own. */
+  protected readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
 
   /** Today's date for an empty report date, in the form and in the PDF. */
   private readonly reportDate = new ReportDate(inject(TODAY));
@@ -218,6 +224,13 @@ export class TeddyEddieReportComponent implements OnInit {
     return this.pdfDefinition(this.form);
   });
 
+  /** "Generuj PDF" on a phone, in the row with the report's name. No required fields, so always enabled. */
+  private readonly phoneDownload: Signal<PdfDownload | null> = signal<PdfDownload | null>({
+    disabled: false,
+    missingMessage: '',
+    download: () => this.downloadPDF(),
+  });
+
   constructor() {
     this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
@@ -243,6 +256,8 @@ export class TeddyEddieReportComponent implements OnInit {
   ngOnInit(): void {
     this.pdfPreview.register(this.previewDefinition);
     this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
+    this.pdfDownload.register(this.phoneDownload);
+    this.destroyRef.onDestroy(() => this.pdfDownload.clear(this.phoneDownload));
   }
 
   private isAgeOption(age: unknown): age is string {

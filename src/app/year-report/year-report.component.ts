@@ -74,7 +74,9 @@ import {
   toMaterialChoice,
   toMaterialFlags,
 } from '../shared/report-material-choice';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -138,6 +140,10 @@ interface GradeRow {
 export class YearReportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdfPreview = inject(PdfPreviewService);
+  private readonly pdfDownload = inject(PdfDownloadService);
+
+  /** On a phone the round button in the row with the report's name replaces this report's own. */
+  protected readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
 
   title = 'britannia-reports';
 
@@ -355,6 +361,13 @@ export class YearReportComponent implements OnInit {
     return this.pdfDefinition(this.form);
   });
 
+  /** "Generuj PDF" on a phone, in the row with the report's name. No required fields, so always enabled. */
+  private readonly phoneDownload: Signal<PdfDownload | null> = signal<PdfDownload | null>({
+    disabled: false,
+    missingMessage: '',
+    download: () => this.generatePDF(this.form),
+  });
+
   protected readonly materialOwnText: string = MATERIAL_OWN_TEXT;
 
   /** The "*Ścieżki egzaminacyjne" explanation under the path; closed until the teacher opens it. */
@@ -387,6 +400,8 @@ export class YearReportComponent implements OnInit {
 
     this.pdfPreview.register(this.previewDefinition);
     this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
+    this.pdfDownload.register(this.phoneDownload);
+    this.destroyRef.onDestroy(() => this.pdfDownload.clear(this.phoneDownload));
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());

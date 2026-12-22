@@ -6,6 +6,11 @@
 // button; a group has no such button (its PDF is on the bottom bar, S-22) and fills a frame instead.
 .report--single {
   padding-bottom: 96px;
+
+  // A phone has no such button: it is in the row with the report's name.
+  @include ds.breakpoint-max-tablet() {
+    padding-bottom: 0;
+  }
 }
 
 // The bar's projected PDF button: no box of its own, the button is one more action in the row.

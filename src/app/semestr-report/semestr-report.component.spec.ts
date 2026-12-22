@@ -1,3 +1,4 @@
+import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, Validators } from '@angular/forms';
@@ -22,7 +23,9 @@ import {
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { ReportType } from '../shared/enum/report-type.enum';
 import { Sex } from '../shared/enum/sex.enum';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 import { sexes } from '../shared/select-values';
 import {
   behaviourMarks,
@@ -1476,5 +1479,70 @@ describe('SemestrReportComponent — the identity toggle', () => {
     fixture.detectChanges();
 
     expect(isOpen()).toBeTrue();
+  });
+});
+
+describe('SemestrReportComponent — "Generuj PDF" on a phone (S-28)', () => {
+  let component: SemestrReportComponent;
+  let fixture: ComponentFixture<SemestrReportComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const offer = (): PdfDownload | null => TestBed.inject(PdfDownloadService).current();
+
+  beforeEach(async () => {
+    isPhone = signal(true);
+    await TestBed.configureTestingModule({
+      imports: [SemestrReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },
+      ],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('pl', {
+      semesterForm: { missingForPdf: 'Uzupełnij: {{fields}}' },
+      nameAndLastNameStudent: 'Imię i nazwisko ucznia',
+    });
+    translate.use('pl');
+
+    fixture = TestBed.createComponent(SemestrReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('hands over a disabled download that names the missing fields, and draws no button of its own', () => {
+    expect(offer()!.disabled).toBeTrue();
+    expect(offer()!.missingMessage).toContain('Uzupełnij: Imię i nazwisko ucznia');
+    expect(fixture.nativeElement.querySelector('.generate-btn')).toBeNull();
+  });
+
+  it('takes the download back on destroy', () => {
+    fixture.destroy();
+
+    expect(offer()).toBeNull();
+  });
+
+  it('draws its own button again from 640 px', () => {
+    isPhone.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.generate-btn button')).not.toBeNull();
+  });
+
+  it('enables the download once the form is complete, and it builds the PDF', () => {
+    const generate = spyOn(component, 'generatePDF');
+
+    semestrFixtures[0].apply(component);
+
+    expect(offer()!.disabled).toBeFalse();
+    expect(offer()!.missingMessage).toBe('');
+
+    offer()!.download();
+
+    expect(generate).toHaveBeenCalledOnceWith(component.form);
   });
 });

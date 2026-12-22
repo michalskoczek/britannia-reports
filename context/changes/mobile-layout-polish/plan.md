@@ -286,29 +286,29 @@ Unit tests cover the logic (phone signal, hand-over, disabled tap, collapse stat
 
 #### Automated
 
-- [x] 2.1 Unit tests pass, including both `phoneWidth` values
-- [x] 2.2 Lint and type check pass
+- [x] 2.1 Unit tests pass, including both `phoneWidth` values — 5c52299
+- [x] 2.2 Lint and type check pass — 5c52299
 
 #### Manual
 
-- [x] 2.3 Buttons are full width and stacked in the agreed order at 360 and 390 px
-- [x] 2.4 Heading-side and bottom-bar buttons keep their size
-- [x] 2.5 820 and 1280 px look unchanged
+- [x] 2.3 Buttons are full width and stacked in the agreed order at 360 and 390 px — 5c52299
+- [x] 2.4 Heading-side and bottom-bar buttons keep their size — 5c52299
+- [x] 2.5 820 and 1280 px look unchanged — 5c52299
 
 ### Phase 3: Round "Generuj PDF"
 
 #### Automated
 
-- [ ] 3.1 Unit tests pass: service, registrations, group cases, enabled and disabled tap
-- [ ] 3.2 PDF smoke tests pass unchanged
-- [ ] 3.3 Lint, type check and build pass
+- [x] 3.1 Unit tests pass: service, registrations, group cases, enabled and disabled tap
+- [x] 3.2 PDF smoke tests pass unchanged
+- [x] 3.3 Lint, type check and build pass
 
 #### Manual
 
-- [ ] 3.4 The name and three buttons fit on one row at 360 px for every report type, in both languages
-- [ ] 3.5 A tap downloads the PDF; with missing fields it names them and downloads nothing
-- [ ] 3.6 In a group the button shows for the open student only
-- [ ] 3.7 820 and 1280 px keep today's button
+- [x] 3.4 The name and three buttons fit on one row at 360 px for every report type, in both languages
+- [x] 3.5 A tap downloads the PDF; with missing fields it names them and downloads nothing
+- [x] 3.6 In a group the button shows for the open student only
+- [x] 3.7 820 and 1280 px keep today's button
 
 ### Phase 4: Group review bars, filters and documents
 

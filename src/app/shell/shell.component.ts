@@ -22,6 +22,7 @@ import { PdfPreviewComponent } from '../shared/components/pdf-preview/pdf-previe
 import { PDF_PREVIEW_RENDERER, PdfPreviewRenderer } from '../shared/components/pdf-preview/pdf-preview-renderer';
 import { LayoutService } from '../shared/services/layout.service';
 import { PDF_PREVIEW_COLLAPSED, UiStateService } from '../shared/services/ui-state.service';
+import { PdfDownloadService } from './pdf-download.service';
 import { PdfPreviewService } from './pdf-preview.service';
 
 /** The tab whose template panel takes a handed-over template of each kind. */
@@ -35,7 +36,8 @@ export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
 /**
  * The signed-in surface: the report-type nav, the active report, and the live
  * PDF preview of a report that registers one with `PdfPreviewService` (a column
- * from 1024 px, an icon in the type bar below that opens the PDF in a new tab).
+ * from 1024 px, an icon in the type bar below that opens the PDF in a new tab). On a phone the
+ * bar also holds the report's own download, handed over through `PdfDownloadService`.
  *
  * Owns which report is active. The nav only asks for a switch, so a teacher
  * who decides to stay keeps both the report and the marked tab.
@@ -55,6 +57,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly uiState: UiStateService = inject(UiStateService);
 
   protected readonly preview: PdfPreviewService = inject(PdfPreviewService);
+  protected readonly pdfDownload: PdfDownloadService = inject(PdfDownloadService);
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
 
   /** The column, only from 1024 px: below it nothing renders in the background. */
@@ -93,6 +96,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   public ngOnDestroy(): void {
     this.unsavedReport.clear();
     this.preview.clear();
+    this.pdfDownload.clear();
     this.handoff.clear();
     this.templateHandoff.clear();
   }

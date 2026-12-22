@@ -5,6 +5,11 @@
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
 .report {
   padding-bottom: 96px;
+
+  // A phone has no such button: it is in the row with the report's name.
+  @include ds.breakpoint-max-tablet() {
+    padding-bottom: 0;
+  }
 }
 
 // The sections stack one under another, as in the semester form.

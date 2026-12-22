@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup, Validators } from '@angular/forms';
-import { signal } from '@angular/core';
+import { signal, WritableSignal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 import { MatDialog } from '@angular/material/dialog';
 import { of } from 'rxjs';
 
@@ -1376,5 +1378,132 @@ describe('CambridgeReportComponent — PDF of an imported student', () => {
     ]).slice(1, -1);
 
     expect(pdf(imported)).toContain(unmarkedRow);
+  });
+});
+
+describe('CambridgeReportComponent — "Generuj PDF" on a phone (S-28)', () => {
+  let component: CambridgeReportComponent;
+  let fixture: ComponentFixture<CambridgeReportComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const offer = (): PdfDownload | null => TestBed.inject(PdfDownloadService).current();
+
+  beforeEach(async () => {
+    isPhone = signal(true);
+    await TestBed.configureTestingModule({
+      imports: [CambridgeReportComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        ...semestrReportTestingProviders(),
+        { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(true) }) } },
+      ],
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('pl', {
+      cambridgeForm: { missingForPdf: 'Uzupełnij: {{fields}}' },
+      nameAndLastNameStudent: 'Imię i nazwisko ucznia',
+    });
+    translate.use('pl');
+
+    fixture = TestBed.createComponent(CambridgeReportComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('hands over a disabled download that names the missing fields, and draws no button of its own', () => {
+    expect(offer()!.disabled).toBeTrue();
+    expect(offer()!.missingMessage).toContain('Uzupełnij: Imię i nazwisko ucznia');
+    expect(fixture.nativeElement.querySelector('.generate-btn')).toBeNull();
+  });
+
+  it('takes the download back on destroy', () => {
+    fixture.destroy();
+
+    expect(offer()).toBeNull();
+  });
+
+  it('draws its own button again from 640 px', () => {
+    isPhone.set(false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.generate-btn button')).not.toBeNull();
+  });
+
+  it('enables the download once the form is complete, and it builds the PDF', () => {
+    const generate = spyOn(component, 'generatePDF');
+
+    cambridgeFixtures[0].apply(component);
+
+    expect(offer()!.disabled).toBeFalse();
+    expect(offer()!.missingMessage).toBe('');
+
+    offer()!.download();
+
+    expect(generate).toHaveBeenCalledOnceWith(component.form);
+  });
+
+  describe('in a group', () => {
+    const openGroup = (): void => {
+      const result = readCambridgeCsv(YLE_CSV);
+
+      if (!result.ok) {
+        throw new Error(`fixture yle.csv was refused: ${result.errorKey}`);
+      }
+
+      component.openGroup({ fileName: 'yle.csv', students: result.students });
+      fixture.detectChanges();
+    };
+    const click = (selector: string): void => {
+      fixture.nativeElement.querySelector(selector).click();
+      fixture.detectChanges();
+    };
+
+    it('offers nothing over the list, and the download of the student once one is open', () => {
+      openGroup();
+
+      expect(offer()).toBeNull();
+
+      click('.entry');
+
+      expect(offer()!.disabled).toBeFalse();
+      expect(fixture.nativeElement.querySelector('.group-pdf button')).toBeNull();
+
+      // The bar's first button is the arrow back to the list.
+      click('.student-bar .icon-button');
+
+      expect(offer()).toBeNull();
+    });
+
+    it('offers nothing for a skipped student, and offers it again once restored', () => {
+      openGroup();
+      click('.entry');
+
+      component.group()!.skip();
+
+      expect(component.group()!.selectedSkipped()).toBeTrue();
+      expect(offer()).toBeNull();
+
+      component.group()!.restore();
+
+      expect(offer()).not.toBeNull();
+    });
+
+    it('starts the next group on the list, and offers a single report again once it is closed', async () => {
+      openGroup();
+      click('.entry');
+
+      expect(await component.closeGroup()).toBeTrue();
+      fixture.detectChanges();
+
+      expect(offer()!.disabled).toBeTrue();
+
+      openGroup();
+
+      expect(offer()).toBeNull();
+    });
   });
 });
