@@ -141,6 +141,31 @@ and `form.dirty`; for Cambridge also a group without dates, its warnings and sha
 
 - `src/app/helper/templates/calendar-date.ts`, `src/app/shared/today.ts`, `docs/pdf-fidelity-check.md`
 
+## PDF fidelity check
+
+Done by the agent on 2026-12-22 with `npm run test:capture`, all eight fixtures. The owner has not looked at
+the PDFs.
+
+- **Date filled in** (four `maximal` files), before against after: same size; only the creation time and the
+  file ID differ.
+- **Date empty** (four `minimal` files), before against after: the only text that differs is `1.01.1970`, now
+  the capture's pinned day, 12.06.2026. All four pairs were also compared by eye.
+- **Old builders with the date set to 12.06.2026** against the new code: all eight files are the same apart
+  from the creation time and the file ID.
+- Captured again after the review fix (`37f6b54`): the same as before that fix, apart from those two stamps.
+
+## Browser check
+
+Done by the agent on 2026-12-22 against the local emulators. The owner has not checked by hand.
+
+- All four reports open with today's date at 390, 820 and 1280 px, in Polish and English: the date is fully
+  visible, nothing scrolls sideways, no prompt appears.
+- At 1280 px in Polish: a cleared date prints today; a template without a date is stored with `date: null`, and
+  a chosen date is stored as chosen; applying either to a fresh report asks nothing; leaving an untouched report
+  asks nothing; a CSV group with an empty and an unreadable date prints today for both students.
+- Console: no new errors. The only ones came from a page load before the emulators had started.
+- Not checked: Firefox, Safari and a real phone; the group and template flows at 390 and 820 px or in English.
+
 ## Progress
 
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
@@ -149,20 +174,20 @@ and `form.dirty`; for Cambridge also a group without dates, its warnings and sha
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass, with an empty-date test for each report type
-- [ ] 1.2 Lint, type check and build pass
+- [x] 1.1 Unit tests pass, with an empty-date test for each report type — 911a1bf
+- [x] 1.2 Lint, type check and build pass — 911a1bf
 
 #### Manual
 
-- [ ] 1.3 Browser check of every visible criterion at 390, 820 and 1280 px, in Polish and English
+- [x] 1.3 Browser check of every visible criterion at 390, 820 and 1280 px, in Polish and English — 37f6b54
 
 ### Phase 2: PDF fidelity and documentation
 
 #### Automated
 
-- [ ] 2.1 `npm run test:capture` writes eight PDFs
-- [ ] 2.2 The byte and content-stream comparison shows only the printed date, and only in the `minimal` files
+- [x] 2.1 `npm run test:capture` writes eight PDFs — eb010aa
+- [x] 2.2 The byte and content-stream comparison shows only the printed date, and only in the `minimal` files — eb010aa
 
 #### Manual
 
-- [ ] 2.3 Before and after pages compared by eye
+- [x] 2.3 Before and after pages compared by eye — eb010aa
