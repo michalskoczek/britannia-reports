@@ -86,7 +86,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
 | E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
 
-The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
+The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built one after another, in the order of the table. Exception (owner decision 2026-12-22): two slices that change different code may run side by side, by the rules in `.claude/commands/orchestrate.md`.
 
 ## Baseline
 
