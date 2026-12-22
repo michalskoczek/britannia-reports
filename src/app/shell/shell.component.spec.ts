@@ -197,9 +197,9 @@ describe('ShellComponent', () => {
     let handoff: ReportStudentHandoffService;
 
     /** The roster's side: the id is written, then the shell is mounted by the navigation. */
-    const arriveWith = async (studentId: string): Promise<void> => {
+    const arriveWith = async (studentId: string, reportId = 'semester-report'): Promise<void> => {
       fixture.destroy();
-      handoff.request(studentId);
+      handoff.request(studentId, reportId);
       fixture = TestBed.createComponent(ShellComponent);
       await settle();
     };
@@ -208,11 +208,13 @@ describe('ShellComponent', () => {
       handoff = TestBed.inject(ReportStudentHandoffService);
     });
 
-    it('opens the semester report, whose picker takes the student', async () => {
-      await arriveWith('jan');
+    ['semester-report', 'end-of-year-report', 'cambridge', 'teddy-eddie-report'].forEach((reportId: string) => {
+      it(`opens the chosen ${reportId}, which has a student picker`, async () => {
+        await arriveWith('jan', reportId);
 
-      expect(activeIds()).toEqual(['semester-report']);
-      expect(element().querySelector('app-student-picker')).not.toBeNull();
+        expect(activeIds()).toEqual([reportId]);
+        expect(element().querySelector('app-student-picker')).not.toBeNull();
+      });
     });
 
     it('is dropped when the teacher leaves the shell before it is taken', async () => {
