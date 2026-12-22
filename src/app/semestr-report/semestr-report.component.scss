@@ -27,6 +27,8 @@ $mat-subscript-height: 22px;
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
+  @include form-row-phone;
+
   .field-half {
     @include form-col(2);
   }
@@ -52,6 +54,8 @@ $mat-subscript-height: 22px;
 // usual 8 px leaves the label touching the cards.
 .field-row--cards {
   margin-bottom: ds.$distance-24;
+
+  @include form-row-phone;
 }
 
 // The context strip (mockup "Uczeń · Szablon · Okres"): columns that wrap from 1024 px and stack below,

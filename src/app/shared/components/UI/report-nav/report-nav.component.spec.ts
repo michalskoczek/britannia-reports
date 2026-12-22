@@ -67,7 +67,7 @@ describe('ReportNavComponent', () => {
       imports: [ReportNavComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: LayoutService, useValue: { isDesktop } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
         { provide: BreakpointObserver, useValue: { isMatched: (query: string) => query === WIDE_QUERY && wide } },
         { provide: GradeScaleOpener, useValue: { open: openScale } },
         { provide: MatBottomSheet, useValue: { open: openSheet } },

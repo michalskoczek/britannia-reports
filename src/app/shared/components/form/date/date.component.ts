@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
-import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import { ChangeDetectorRef, Component, computed, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy, Signal, signal } from '@angular/core';
+import { MatError, MatFormField, MatFormFieldModule, MatLabel, SubscriptSizing } from '@angular/material/form-field';
 import {
   MatDatepicker,
   MatDatepickerInput,
@@ -12,6 +12,7 @@ import { MatInput, MatInputModule } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { Subject, Subscription, takeUntil } from 'rxjs';
+import { LayoutService } from '../../../services/layout.service';
 
 class ParentErrorStateMatcher implements ErrorStateMatcher {
   constructor(private readonly ngControlRef: () => NgControl | null) {}
@@ -57,6 +58,13 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
   /** Signals, so that a write from the parent refreshes this OnPush view too. */
   protected readonly hasValue = signal(false);
   protected readonly disabled = signal(false);
+
+  private readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
+
+  /** No line is reserved for an error on a phone; one that appears pushes the next field down. */
+  protected readonly subscriptSizing: Signal<SubscriptSizing> = computed(() =>
+    this.isPhone() ? 'dynamic' : 'fixed',
+  );
 
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();

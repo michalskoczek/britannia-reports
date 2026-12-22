@@ -256,7 +256,7 @@ describe('StudentRosterComponent', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: StudentsService, useValue: service },
         { provide: MatSnackBar, useValue: snackBar },
-        { provide: LayoutService, useValue: { isDesktop } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
       ],
     }).compileComponents();
 

@@ -1,10 +1,11 @@
-import { ChangeDetectorRef, Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { ChangeDetectorRef, Component, computed, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy, Signal } from '@angular/core';
+import { MatError, MatFormField, MatLabel, SubscriptSizing } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Subject, Subscription, takeUntil } from 'rxjs';
+import { LayoutService } from '../../../services/layout.service';
 
 class ParentErrorStateMatcher implements ErrorStateMatcher {
   constructor(private readonly ngControlRef: () => NgControl | null) {}
@@ -33,6 +34,13 @@ export class TextareaComponent implements ControlValueAccessor, OnInit, OnDestro
 
   protected readonly control = new FormControl<any>(null);
   protected readonly errorStateMatcher: ErrorStateMatcher;
+
+  private readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
+
+  /** No line is reserved for an error on a phone; one that appears pushes the next field down. */
+  protected readonly subscriptSizing: Signal<SubscriptSizing> = computed(() =>
+    this.isPhone() ? 'dynamic' : 'fixed',
+  );
 
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();

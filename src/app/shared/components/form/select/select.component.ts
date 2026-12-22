@@ -8,14 +8,16 @@ import {
   OnInit,
   output,
   ChangeDetectionStrategy,
+  Signal,
 } from '@angular/core';
-import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatError, MatFormField, MatLabel, SubscriptSizing } from '@angular/material/form-field';
 import { MatOption, MatOptionSelectionChange, ErrorStateMatcher } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { SelectOptions } from './select-options';
+import { LayoutService } from '../../../services/layout.service';
 
 /**
  * `outline` is the form field every report uses. `plain` is a bare dropdown without the field's
@@ -88,6 +90,13 @@ export class SelectComponent implements ControlValueAccessor, OnInit, OnDestroy 
 
   protected readonly control = new FormControl<any>(null);
   protected readonly errorStateMatcher: ErrorStateMatcher;
+
+  private readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
+
+  /** No line is reserved for an error on a phone; one that appears pushes the next field down. */
+  protected readonly subscriptSizing: Signal<SubscriptSizing> = computed(() =>
+    this.appearance() === 'compact' || this.isPhone() ? 'dynamic' : 'fixed',
+  );
 
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();

@@ -22,6 +22,8 @@
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
+  @include form-row-phone;
+
   .field-half {
     @include form-col(2);
   }
@@ -35,6 +37,8 @@
 // usual 8 px leaves the label touching the cards.
 .field-row--cards {
   margin-bottom: ds.$distance-24;
+
+  @include form-row-phone;
 }
 
 // The context strip: the picker and the template panel, side by side from 1024 px and stacked below,

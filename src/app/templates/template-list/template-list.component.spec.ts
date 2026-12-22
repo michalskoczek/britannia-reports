@@ -119,7 +119,7 @@ describe('TemplateListComponent', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: TemplatesService, useValue: service },
         { provide: UnsavedReportService, useValue: unsaved },
-        { provide: LayoutService, useValue: { isDesktop } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
         { provide: MatSnackBar, useValue: snackBar },
         { provide: MatDialog, useValue: dialog },
         { provide: Router, useValue: router },

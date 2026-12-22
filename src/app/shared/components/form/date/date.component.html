@@ -1,4 +1,4 @@
-<mat-form-field appearance="outline" [class.openable]="!disabled()" (click)="onBoxClick($event, picker)">
+<mat-form-field appearance="outline" [subscriptSizing]="subscriptSizing()" [class.openable]="!disabled()" (click)="onBoxClick($event, picker)">
   <mat-label>{{ label() | translate }}</mat-label>
   <input
     #dateInput

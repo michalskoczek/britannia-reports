@@ -1,4 +1,5 @@
 @use '../../../../assets/styles/utils/index' as ds;
+@use '../../../../assets/styles/mixins' as *;
 
 :host {
   display: block;
@@ -25,6 +26,10 @@
   grid-template-columns: minmax(0, 1fr);
   gap: ds.$distance-16;
 
+  @include ds.breakpoint-max-tablet() {
+    gap: $phone-field-gap;
+  }
+
   @include ds.breakpoint-tablet() {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -47,10 +52,14 @@
 }
 
 // A date and a select show nothing in their form field's subscript line (22 px): the note takes its
-// place instead of sitting under it.
+// place instead of sitting under it. On a phone the fields have no such line.
 app-date + .differs,
 app-select + .differs {
   margin-top: -20px;
+
+  @include ds.breakpoint-max-tablet() {
+    margin-top: 0;
+  }
 }
 
 .settings-actions {

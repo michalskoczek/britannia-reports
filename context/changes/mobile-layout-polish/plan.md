@@ -273,14 +273,14 @@ Unit tests cover the logic (phone signal, hand-over, disabled tap, collapse stat
 
 #### Automated
 
-- [ ] 1.1 Unit tests pass, including the sizing of each field component on a phone and above it
-- [ ] 1.2 Lint and type check pass
+- [x] 1.1 Unit tests pass, including the sizing of each field component on a phone and above it
+- [x] 1.2 Lint and type check pass
 
 #### Manual
 
-- [ ] 1.3 Box-to-box gap is about 20 px at 360 and 390 px on every listed screen
-- [ ] 1.4 A shown error is readable and does not overlap the next field
-- [ ] 1.5 820 and 1280 px look unchanged
+- [x] 1.3 Box-to-box gap is about 20 px at 360 and 390 px on every listed screen
+- [x] 1.4 A shown error is readable and does not overlap the next field
+- [x] 1.5 820 and 1280 px look unchanged
 
 ### Phase 2: Full-width buttons
 

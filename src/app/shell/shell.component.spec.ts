@@ -74,7 +74,7 @@ describe('ShellComponent', () => {
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.
-        { provide: LayoutService, useValue: { isDesktop: signal(true) } },
+        { provide: LayoutService, useValue: { isDesktop: signal(true), isPhone: signal(false) } },
         { provide: PDF_PREVIEW_RENDERER, useValue: previewRenderer },
       ],
     });

@@ -24,6 +24,8 @@
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
+  @include form-row-phone;
+
   .field-half {
     @include form-col(2);
   }
