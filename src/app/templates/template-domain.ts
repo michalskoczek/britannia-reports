@@ -61,6 +61,9 @@ export const TEMPLATE_DOMAIN = [
  * it: "is this template empty" (US-01's no-op apply) and "would applying clear
  * something the teacher typed" (the FR-011 dialog). A default that drifted from
  * the form would make both answers wrong in the same direction — silently.
+ *
+ * `date` is the exception, in every kind: a fresh form shows today's date, which the report collects
+ * as `null` because the teacher did not choose it (`helper/report-date/report-date.ts`).
  */
 export const TEMPLATE_DOMAIN_DEFAULTS: Readonly<ReportTemplateFields> = {
   reportType: ReportType.TRIMESTER,

@@ -46,6 +46,7 @@ import { PdfPreviewService } from '../shell/pdf-preview.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { TeddyEddieTemplateFields } from '../model/report-template.interface';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { ReportDate } from '../helper/report-date/report-date';
 import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 
 pdfMake.vfs = pdfFonts.vfs;
@@ -103,10 +104,13 @@ export class TeddyEddieReportComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdfPreview = inject(PdfPreviewService);
 
+  /** Today's date for an empty report date, in the form and in the PDF. */
+  private readonly reportDate = new ReportDate(inject(TODAY));
+
   public form: FormGroup = this.fb.nonNullable.group({
     studentName: null,
     name: null,
-    date: null,
+    date: this.reportDate.prefill(),
     class: [{ value: null, disabled: true }],
     course: null,
     age: null,
@@ -270,7 +274,7 @@ export class TeddyEddieReportComponent implements OnInit {
   /** Reads the Teddy Eddie template domain (`date`, `age`) out of `form` (FR-021). */
   public collectTemplateFields(): TeddyEddieTemplateFields {
     return {
-      date: toCalendarDate(this.form.controls['date'].value),
+      date: toCalendarDate(this.reportDate.chosen(this.form.controls['date'].value)),
       age: (this.form.controls['age'].value as string | null) ?? null,
     };
   }
@@ -282,7 +286,7 @@ export class TeddyEddieReportComponent implements OnInit {
    * that changes, so a write here is one the teacher agreed to.
    */
   public applyTemplateFields(fields: TeddyEddieTemplateFields): void {
-    this.form.controls['date'].setValue(toControlDate(fields.date));
+    this.form.controls['date'].setValue(this.reportDate.orPrefill(toControlDate(fields.date)));
 
     if (fields.age !== ((this.form.controls['age'].value as string | null) ?? null)) {
       this.form.controls['age'].setValue(fields.age);
@@ -434,11 +438,11 @@ export class TeddyEddieReportComponent implements OnInit {
 
   /**
    * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
-   * renders (S-19). It never throws for any value the form can hold: the untouched form builds, and empty
-   * fields print as they always have (`null`, `01.01.1970`).
+   * renders (S-19). It never throws for any value the form can hold: the untouched form builds, an empty
+   * date prints as today's (#163) and other empty fields print as they always have (`null`).
    */
   public pdfDefinition(form: FormGroup): unknown {
-    const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
+    const date: string = this.reportDate.print(form.value.date);
 
     return {
       content: [

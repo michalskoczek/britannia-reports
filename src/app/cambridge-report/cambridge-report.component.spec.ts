@@ -33,7 +33,9 @@ import {
   CambridgeReportValue,
   GroupPdfDocument,
   ImportedCambridgeStudent,
+  ImportWarning,
 } from '../model/cambridge-import.interface';
+import { WARNING_KEYS } from '../helper/cambridge/csv/match-options';
 import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
 import { A2_B1_CSV, B2_C1_CSV, YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
 import { CambridgeGroup } from './group/cambridge-group';
@@ -986,6 +988,74 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       expect(fixture.debugElement.query(By.directive(TemplatePanelComponent))).not.toBeNull();
     });
   });
+  describe('a file without report dates (#163)', () => {
+    const dateWarning: ImportWarning = { field: WARNING_KEYS.date, original: '10.06.2026' };
+    const undated = (): ImportedCambridgeStudent[] =>
+      yle().map((student: ImportedCambridgeStudent) => ({
+        ...student,
+        warnings: [dateWarning],
+        report: { ...student.report, date: null },
+      }));
+    const open = (students: ImportedCambridgeStudent[] = undated()): CambridgeGroup => {
+      component.openGroup({ fileName: 'yle.csv', students });
+
+      return component.group()!;
+    };
+    const asJson = (definition: unknown): string => JSON.stringify(definition);
+
+    it("prints today's date in every student's PDF", () => {
+      const { documents } = open().collectPdfs();
+
+      expect(documents.length).toBe(undated().length);
+      documents.forEach(({ document }: GroupPdfDocument) => {
+        expect(asJson(document.definition)).toContain('{"text":"12.06.2026"}');
+        expect(asJson(document.definition)).not.toContain('1970');
+      });
+    });
+
+    it('leaves the field empty for each student, over the date the blank form opened with', () => {
+      const group: CambridgeGroup = open();
+      expect(component.form.controls['date'].value).toBeNull();
+
+      group.select(1);
+      expect(component.form.controls['date'].value).toBeNull();
+
+      group.select(0);
+      expect(group.reports().map((report: CambridgeReportValue) => report.date)).toEqual(undated().map(() => null));
+    });
+
+    it('keeps the date warning open and reports no difference in the shared date', () => {
+      const group: CambridgeGroup = open();
+      group.select(1);
+
+      expect(group.openWarnings().every((warnings: ImportWarning[]) => warnings.includes(dateWarning))).toBeTrue();
+      expect(group.sharedSettings().settings.date).toBeNull();
+      expect(group.sharedSettings().differing.has('date')).toBeFalse();
+    });
+
+    it('takes a date the teacher chose, even today, and settles the warning', () => {
+      const group: CambridgeGroup = open();
+
+      component.form.controls['date'].setValue(new Date(PINNED_TODAY));
+
+      expect(component.readReport().date).toEqual(PINNED_TODAY);
+      expect(group.selectedWarnings()).toEqual([]);
+    });
+
+    it("does not carry one student's date to a student without one", () => {
+      const [first, second] = undated();
+      const group: CambridgeGroup = open([
+        { ...first, report: { ...first.report, date: new Date(2026, 4, 5) } },
+        second,
+      ]);
+
+      group.select(1);
+
+      expect(component.form.controls['date'].value).toBeNull();
+      expect(group.reports()[0].date).toEqual(new Date(2026, 4, 5));
+    });
+  });
+
   describe('a file read for the group', () => {
     const file = () => ({ fileName: 'yle.csv', students: yle() });
 
@@ -1048,6 +1118,8 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       expect(component.group()).toBeNull();
       expect(component.form.controls['studentName'].value).toBeNull();
       expect(component.form.controls['typeOfExam'].value).toBeNull();
+      expect(component.form.controls['date'].value).toEqual(PINNED_TODAY);
+      expect(component.collectTemplateFields().date).toBeNull();
       expect(rows('listeningA1Array').length).toBe(0);
       expect(component.form.dirty).toBeFalse();
       expect(component.unsavedCopy()).toBeNull();

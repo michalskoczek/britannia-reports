@@ -465,9 +465,9 @@ describe('TeddyEddieReportComponent — section summaries', () => {
     fixture.detectChanges();
   });
 
-  it('says nothing about the student or the paths on an untouched form', () => {
+  it('says only the prefilled date on an untouched form', () => {
     expect(component['contextSummary']()).toEqual({ studentName: '', age: '' });
-    expect(component['basicSummary']()).toBe('');
+    expect(component['basicSummary']()).toBe('12.06.2026');
     expect(component['immersionYearsInReport']()).toBeNull();
     expect(component['cambridgeYearsInReport']()).toBeNull();
   });
