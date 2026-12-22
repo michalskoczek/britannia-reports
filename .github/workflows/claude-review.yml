@@ -2,7 +2,8 @@
 #
 # Runs on `workflow_run`, i.e. after the CI workflow completes — so review only spends the Claude
 # subscription on PRs that already pass every hard gate. The review is advisory: it posts one
-# comment and never blocks a merge (CI is the gate).
+# comment and never blocks a merge (CI is the gate). A run that posts no comment fails, so green
+# always means a review exists for that commit.
 #
 # Security: `workflow_run` runs with this repository's secrets even when the triggering PR came
 # from a fork, so the job only proceeds for PRs whose head branch lives in this repository and
@@ -56,12 +57,19 @@ jobs:
 
       - uses: anthropics/claude-code-action@v1
         if: steps.seen.outputs.reviewed != 'true'
+        env:
+          # Subagents start in the background by default, and the action stops at the main agent's
+          # first result. Without this the run can end before the reviewer reports back.
+          CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1'
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             Use the pr-reviewer agent to review pull request #${{ env.PR_NUMBER }} of
             ${{ github.repository }} at commit ${{ env.HEAD_SHA }}. CI is already green, so do not
             re-run builds or tests.
+
+            Wait for the agent's report before you do anything else. Your work is not done until the
+            comment below is posted.
 
             Post the agent's review as ONE comment on the PR with
             `gh pr comment ${{ env.PR_NUMBER }} --body-file <file>`, and end the comment with the
@@ -70,3 +78,12 @@ jobs:
           claude_args: >-
             --max-turns 40
             --allowedTools "Read,Glob,Grep,Task,Write,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*)"
+
+      - name: Fail if no review was posted for this commit
+        if: steps.seen.outputs.reviewed != 'true'
+        run: |
+          comments="$(gh pr view "$PR_NUMBER" --json comments --jq '.comments[].body')"
+          if ! grep -q "pr-reviewer: $HEAD_SHA" <<< "$comments"; then
+            echo "::error::The run ended without a review comment for $HEAD_SHA."
+            exit 1
+          fi

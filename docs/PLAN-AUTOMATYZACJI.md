@@ -28,7 +28,7 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 | Deploy produkcji | `.github/workflows/deploy-production.yml` | push do `master` → to samo dla `britannia-reports`, w pełni automatycznie |
 | Środowiska GitHub | `staging` (tylko z `develop`), `production` (tylko z `master`) | każde ma własny sekret `FIREBASE_SERVICE_ACCOUNT` (konto `github-deploy` z 5 rolami, bez Owner/Editor) |
 | `@claude` | `.github/workflows/claude.yml` | komentarz z `@claude` w issue/PR — **tylko właściciel repo** (repo publiczne) |
-| Automatyczny review | `.github/workflows/claude-review.yml` + `.claude/agents/pr-reviewer.md` | po zielonym CI, raz na commit, tylko PR-y właściciela z tego repo; czyta `src/CLAUDE.md` i `.github/instructions/` |
+| Automatyczny review | `.github/workflows/claude-review.yml` + `.claude/agents/pr-reviewer.md` | po zielonym CI, raz na commit, tylko PR-y właściciela z tego repo; czyta `src/CLAUDE.md` i `.github/instructions/`; brak komentarza z review = czerwony przebieg, który nie blokuje merge'a |
 | Niezmienniki projektu | `.github/instructions/*.instructions.md` | PDF, reguły Firestore, i18n, e2e, environments, build i release — jedno źródło dla Claude (i Copilota, gdyby był włączony) |
 | `/task <nr>` | `.claude/commands/task.md` | issue → branch od `develop` → `/10x-new` → `/10x-plan` (czeka na akceptację) → `/10x-implement` → bramki → review → PR z `Closes #nr` |
 | Strażnik deployu | `.claude/hooks/guard-firebase-deploy.js` | blokuje agentowi `firebase deploy` na produkcję poza `master`; `--project staging` dozwolone; testy w CI |
@@ -81,7 +81,8 @@ issue (szablon) ──/task──▶ branch od develop ──▶ PR do develop
 - **Ostrzeżenie „Cross-Origin-Opener-Policy would block the window.closed call”** przy logowaniu —
   znane zachowanie Firebase Auth z okienkiem Google, nieszkodliwe.
 - **Workflowy wyzwalane komentarzami i `workflow_run` działają z wersji na `master`.** Zmiana w
-  `claude.yml` / `claude-review.yml` zaczyna działać dopiero po release.
+  `claude.yml` / `claude-review.yml` zaczyna działać dopiero po release. Dotyczy to też poprawki
+  z 2026-12-22: do release zielony `Claude review` może nie mieć komentarza, więc sprawdź go w PR.
 - **Zmiana nazwy joba w `ci.yml` blokuje merge**, dopóki ruleset nie dostanie nowej nazwy checka.
 - **`node --test <katalog>` nie działa na Node 22** — zawsze glob (`test/rules/*.test.mjs`).
 - **`firebase-tools` jest instalowany globalnie** (lokalnie 15.26.0, w CI ta sama wersja), nie jest
