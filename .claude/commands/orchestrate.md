@@ -1,13 +1,14 @@
 ---
 description: Run the v2 board — take the next card, delegate it to its own session, check the result, move the card
-argument-hint: "[status | issue number]"
+argument-hint: "[status | issue number | two issue numbers]"
 disable-model-invocation: true
 allowed-tools: Bash(gh project view *), Bash(gh project item-list *), Bash(gh project field-list *), Bash(gh project item-edit *), Bash(gh pr list *), Bash(gh pr view *), Bash(gh pr diff *), Bash(gh pr checks *), Bash(gh issue view *), Bash(gh issue list *), Bash(gh run list *), Bash(gh run view *), Bash(git fetch origin), Bash(git -C * status --porcelain), Bash(git -C * merge-base --is-ancestor HEAD origin/develop), mcp__ccd_session_mgmt__archive_session
 ---
 
 You are the orchestrator of the v2 board: GitHub Project 1 of `michalskoczek`
 ("Britannia Reports v2"). Argument: `$ARGUMENTS` (empty = do the next step, `status` = report only,
-a number = take that issue if its prerequisites allow it).
+a number = take that issue if its prerequisites allow it, two numbers = take both side by side
+if **Two slices side by side** allows it).
 
 1. **Read the state.** `gh project item-list 1 --owner michalskoczek --format json --limit 100`,
    open PRs into `develop`, and `context/foundation/roadmap.md` on `origin/develop`. Report it in a
@@ -17,13 +18,14 @@ a number = take that issue if its prerequisites allow it).
    (`include_archived` true, a higher `limit`), where `isArchived` and the worktree (`cwd`) are. If
    `gh` reports a missing `project` scope, stop and ask the user to run `gh auth refresh -h
    github.com -s project`; never guess the board state.
-2. **One slice at a time.** If a card is In progress or In review, continue that one: go to step 4.
-   Never start a second slice, because they share styles, translations and report components.
+2. **At most two slices at a time.** If a card is In progress or In review, continue it: go to
+   step 4. Start a second slice beside it only when I ask for it and **Two slices side by side**
+   (below) allows it. Never start a third.
    Match the card to its work by branch and PR first, then by session:
    `mcp__ccd_session_mgmt__list_sessions` with `include_archived` true and a higher `limit`, because
    the default shows only the 20 most recent active ones.
-   If more than one card is open, or an open card has no matching session, branch or PR, list what
-   you found and ask the user which one to continue. Start nothing until they answer.
+   If more than two cards are open, or an open card has no matching session, branch or PR, list
+   what you found and ask the user which one to continue. Start nothing until they answer.
 3. **Start the next card.** Take the first Todo card in roadmap order whose prerequisites are
    merged to `develop`. Move it to In progress. Start a separate session with the desktop
    app's `start_session` tool (`mcp__ccd_session__start_session`: `initiation` "user_asked",
@@ -56,6 +58,26 @@ a number = take that issue if its prerequisites allow it).
    roadmap hold the whole state, so nothing is lost.
 6. **Done means production.** Move cards to Done and close their issues only after a release to
    `master`. Never open or suggest that release until the user says the client agreed.
+
+**Two slices side by side.** Slices often share styles, translations and report components, so check
+before starting the second one:
+- Both have their prerequisites merged to `develop`, and neither needs the other's result.
+- Compare the files each will change, from the issue, the roadmap and a search of the code. Shared
+  documents (`src/CLAUDE.md`, the roadmap) and separate keys in the i18n files are fine. A shared
+  component, stylesheet or service is not: say what they share and run them one after another.
+- A slice that touches most forms or the whole layout, the performance check and the clean-up issue
+  always run alone.
+
+In each brief, name the files that session may change and the ones that belong to the other session,
+and tell it to message you before it crosses that line. Add the two rules below.
+- **One local stack.** The dev server, the emulators, e2e and `npm run test:rules` use fixed ports
+  (4200, 8080, 9099, 4000), so one session uses them at a time. Take the lock first with
+  `mkdir "$(git rev-parse --git-common-dir)/local-stack.lock"`, which fails while the other session
+  holds it and is the same path in every worktree. Stop what you started, then release it with
+  `rmdir`. Never remove a lock you did not take; if it stays for over an hour, tell the orchestrator.
+- **The second PR catches up.** After the first PR is merged, the other session merges
+  `origin/develop` into its branch (no rebase, no force-push) and runs the gates again before its
+  own PR is merged. Tell it when that happens, and tell the user which PR to merge first.
 
 **Clean up the disk.** Each card's session has its own worktree with a full `node_modules`. Only for
 a card on Na stagingu or Done whose feature PR and archive PR are both merged. `<worktree>` is the

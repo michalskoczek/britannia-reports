@@ -8,8 +8,9 @@ browser step of `/task`. Everything here runs on local emulators with a made-up 
 1. `preview_start` with `emulators`, then with `start` (both in `.claude/launch.json`). These
    emulators start empty and save nothing, so a fresh worktree needs no `.emulator-data/` and a
    developer's own seed is not touched. They need a JDK and `firebase-tools`.
-2. If port 4200, 8080, 9099 or 4000 is taken, another session or terminal is using it. Say so and
-   ask; never stop a process you did not start.
+2. If port 4200, 8080, 9099 or 4000 is taken, another session or terminal is using it. When you
+   work beside another session, wait for the lock (`.claude/commands/orchestrate.md`, "Two slices
+   side by side"); otherwise say so and ask. Never stop a process you did not start.
 3. Open `http://localhost:4200` and wait for the sign-in screen.
 
 ## Sign in
