@@ -1,0 +1,166 @@
+# Report Date Defaults to Today Implementation Plan
+
+## Overview
+
+A report date that is not filled in becomes today's date in the form, the live preview and the PDF, without
+the prefilled date reaching templates or the unsaved and overwrite prompts (#163, S-26).
+
+## Current State Analysis
+
+All four builders run `new Date(form.value.date).toLocaleDateString('pl-PL')`, and `new Date(null)` is
+01.01.1970. The `date` control starts at `null` in all four forms. The live preview, the single download
+and the Cambridge group download all go through `pdfDefinition(form)`, so one place per report covers them.
+
+### Key Discoveries:
+
+- `UnsavedReportService` reads `form.dirty`; an initial control value does not make a form dirty.
+- `TemplatesService.diff` skips a current value equal to the kind's default (`date: null`), so collecting
+  the prefilled date as `null` keeps it out of both the prompt and the saved template.
+- `CambridgeGroup` compares students' dates (`sharedSettings`) and `openWarnings` checks `date !== null`, so
+  a prefilled date must not reach `CambridgeGroup.reports`.
+- `TODAY` (`src/app/shared/today.ts`) already exists and is pinned in the capture harness.
+
+## Desired End State
+
+Every acceptance criterion in `change.md` holds. With a date filled in, the PDFs equal those from before.
+
+## What We're NOT Doing
+
+- No change to exam-row dates: a cleared one still prints `-`.
+- No required validator, no new text or translation, no change to `app-date`.
+- No clean-up of the duplicate `toNativeDate` copies in the year-end and Cambridge components.
+- No edits in `src/app/students/` or `src/app/shell/`.
+
+## Implementation Approach
+
+One small plain class, `ReportDate`, owns the three rules: prefill, recognise the prefill, print. Each report
+component holds one instance built from `TODAY`.
+
+## Critical Implementation Details
+
+- **State sequencing**: `CambridgeReportComponent.writeReport` clears rows before it patches values, and each
+  clear emits `valueChanges`, which calls `readReport`. A new prefill is therefore created only in the
+  expression that patches the date, so the old one is still recognised until it is replaced.
+
+## Phase 1: Shared helper and the four reports
+
+### Overview
+
+The behaviour and its tests, in one phase, because no part is useful alone.
+
+### Changes Required:
+
+#### 1. Shared helper
+
+**File**: `src/app/helper/report-date/report-date.ts` (and spec)
+
+**Intent**: One implementation of "not filled in means today" for all four reports.
+
+**Contract**: `class ReportDate(today: () => Date)` with `prefill(): Date`, `orPrefill(date: Date | null): Date`,
+`chosen(value: unknown): unknown` (`null` for the prefill, otherwise the value) and
+`print(value: unknown): string`. `print` keeps `new Date(value).toLocaleDateString('pl-PL')` for a filled value.
+
+#### 2. The four report components
+
+**File**: `src/app/{semestr,year,teddy-eddie,cambridge}-report/*-report.component.ts`
+
+**Intent**: Prefill the control, print through the helper, and keep the prefill out of templates.
+
+**Contract**: the `date` control starts at `prefill()`; `collectTemplateFields` stores `chosen(value)`;
+`applyTemplateFields` writes `orPrefill(toControlDate(fields.date))`; `pdfDefinition` uses `print`. Nothing
+else in the document definitions changes.
+
+#### 3. Cambridge group seam
+
+**File**: `src/app/cambridge-report/cambridge-report.component.ts`
+
+**Intent**: A student without a date shows and prints today, while the group still holds `null`.
+
+**Contract**: `writeReport` writes `orPrefill(report.date)`; `readReport` returns `null` for the prefill.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- Unit tests pass, with an empty-date test for each report type
+- Lint, type check and build pass
+
+#### Manual Verification:
+
+- Browser check of every visible criterion at 390, 820 and 1280 px, in Polish and English
+
+---
+
+## Phase 2: PDF fidelity and documentation
+
+### Overview
+
+Prove that only an empty date changed, and bring the documents in line.
+
+### Changes Required:
+
+#### 1. Fidelity check
+
+**File**: `docs/pdf-fidelity/reference/semestr-minimal.pdf`, `docs/pdf-fidelity-check.md`
+
+**Intent**: Compare all eight fixtures with the PDFs captured from unchanged code; replace the one reference
+that recorded 1970 and correct the fixture's description.
+
+**Contract**: the four `maximal` files differ only in the timestamp and ID bytes; the four `minimal` files
+differ only in the printed date.
+
+#### 2. Conventions
+
+**File**: `src/CLAUDE.md`, `src/app/templates/template-domain.ts` (comments)
+
+**Intent**: Record that the date control is the one control whose fresh value differs from its template default.
+
+**Contract**: prose only.
+
+### Success Criteria:
+
+#### Automated Verification:
+
+- `npm run test:capture` writes eight PDFs
+- The byte and content-stream comparison shows only the printed date, and only in the `minimal` files
+
+#### Manual Verification:
+
+- Before and after pages compared by eye
+
+---
+
+## Testing Strategy
+
+Unit: the helper; for each report the prefilled control, a cleared date, a filled date, the template round trip
+and `form.dirty`; for Cambridge also a group without dates, its warnings and shared settings.
+
+## References
+
+- `src/app/helper/templates/calendar-date.ts`, `src/app/shared/today.ts`, `docs/pdf-fidelity-check.md`
+
+## Progress
+
+> Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
+
+### Phase 1: Shared helper and the four reports
+
+#### Automated
+
+- [ ] 1.1 Unit tests pass, with an empty-date test for each report type
+- [ ] 1.2 Lint, type check and build pass
+
+#### Manual
+
+- [ ] 1.3 Browser check of every visible criterion at 390, 820 and 1280 px, in Polish and English
+
+### Phase 2: PDF fidelity and documentation
+
+#### Automated
+
+- [ ] 2.1 `npm run test:capture` writes eight PDFs
+- [ ] 2.2 The byte and content-stream comparison shows only the printed date, and only in the `minimal` files
+
+#### Manual
+
+- [ ] 2.3 Before and after pages compared by eye
