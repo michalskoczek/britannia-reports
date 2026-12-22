@@ -700,7 +700,7 @@ describe('SemestrReportComponent — template collect and apply', () => {
       const value = component.form.get('date')!.value;
 
       expect(component.collectTemplateFields().date).toBe('2026-06-12');
-      // `generatePDF` renders `new Date(form.value.date).toLocaleDateString('pl-PL')`.
+      // `ReportDate.print` renders `new Date(form.value.date).toLocaleDateString('pl-PL')`.
       expect(new Date(value).toLocaleDateString('pl-PL')).toBe('12.06.2026');
     });
 
