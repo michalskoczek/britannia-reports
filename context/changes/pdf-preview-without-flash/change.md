@@ -1,7 +1,7 @@
 ---
 change_id: pdf-preview-without-flash
 title: Live PDF preview updates without a flash
-status: implementing
+status: implemented
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
