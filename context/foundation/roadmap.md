@@ -70,7 +70,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-21 | `pinned-frame-and-panel-memory` | the top bar stays pinned, the PDF preview is wider and starts closed, and the panels remember their state | S-20 | owner feedback 2026-12-21 | done |
 | S-22 | `group-review-fixed-layout` | in the group review only the form scrolls, the PDF button sits on the bottom bar, and warnings clear once fixed | S-21 | US-02, owner feedback 2026-12-21 | done |
 | S-23 | `date-field-click-to-open` | date fields have no format hint and open the calendar on a click in the field | S-20 | owner feedback 2026-12-21 | done |
-| S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | in-progress |
+| S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | done |
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | in-progress |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | not started |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | not started |
@@ -367,7 +367,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** `ReportStudentHandoffService` hands a student only to the semester report today.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-26: Report date defaults to today
 
@@ -495,3 +495,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-21: user keeps the top bar in view while scrolling, reads the PDF preview in a wider column that starts closed, and finds the report panel and the preview collapsed or expanded as they left them, after a reload or a browser restart.** — Archived 2026-12-21 → `context/archive/2026-12-21-pinned-frame-and-panel-memory/`. Lesson: —.
 - **S-22: user scrolls only the student's form in the group review, generates the student's PDF from the pinned bottom bar, and sees file warnings disappear once the fields are filled in.** — Archived 2026-12-22 → `context/archive/2026-12-21-group-review-fixed-layout/`. Lesson: —.
 - **S-23: user opens the calendar by clicking anywhere in a date field, clears the date with "×", and no longer sees a format hint under it. Typing a date was removed (owner decision 2026-12-22).** — Archived 2026-12-22 → `context/archive/2026-12-22-date-field-click-to-open/`. Lesson: —.
+- **S-24: user picks which of the four reports to write from the roster's "Write a report", and that report opens with the student filled in.** — Archived 2026-12-22 → `context/archive/2026-12-22-roster-report-choice/`. Lesson: —.

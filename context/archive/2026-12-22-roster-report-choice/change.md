@@ -1,10 +1,10 @@
 ---
 change_id: roster-report-choice
 title: Choose which of the four reports to write from the student roster
-status: impl_reviewed
+status: archived
 created: 2026-12-22
 updated: 2026-12-22
-archived_at: null
+archived_at: 2026-12-22T12:24:49Z
 ---
 
 ## Notes
