@@ -1,7 +1,7 @@
 ---
 change_id: roster-report-choice
 title: Choose which of the four reports to write from the student roster
-status: planned
+status: implementing
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
@@ -36,3 +36,14 @@ Under the owner's standing approval for this issue, which also replaces the plan
 - **Below 1024 px the choice is the existing report-type sheet**, opened after the actions sheet closes. The issue asks for a phone; a tablet uses the same actions sheet, so it gets the same.
 - **`cambridge` in `en.json` becomes "Cambridge Report".** It held the Polish text and would have shown in the new menu. The report nav changes with it.
 - **No new e2e spec.** Unit specs cover each piece and the whole path is checked in the browser.
+
+## Browser check, 2026-12-22
+
+Done by the agent in the built-in browser on local emulators, not by the owner.
+
+- **1280 px:** each of the four reports opened from the menu with the student filled in. With the keyboard alone: Enter opens the menu on the first item, arrows move, Enter chooses, Escape closes and returns the focus to the row's button. Polish and English.
+- **390 px (Polish):** each of the four reports opened from the actions sheet with the student filled in; Escape on the second sheet returns the focus to the row's button.
+- **820 px (English):** the same sheets; the Cambridge report opened with the student filled in.
+- **Unsaved prompt:** typing in the year-end report and going to Students asked first.
+- **Console:** no new errors; the only ones came from the page load before the emulators were up.
+- Found and fixed: the menu items used Material's default font and black instead of the app's.

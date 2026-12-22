@@ -84,7 +84,8 @@
                       [attr.aria-label]="'students.writeReportFor' | translate: nameParams(student)"
                       [matTooltip]="'students.writeReport' | translate"
                       [disabled]="busy()"
-                      (click)="writeReport(student)"
+                      [matMenuTriggerFor]="reportMenu"
+                      [matMenuTriggerData]="{ student }"
                     >
                       <mat-icon class="material-symbols-outlined">description</mat-icon>
                     </button>
@@ -134,6 +135,18 @@
       </div>
     }
   </div>
+
+  <!-- One menu for every row; the row's button passes its student. -->
+  <mat-menu #reportMenu="matMenu" xPosition="before" [aria-label]="'students.writeReport' | translate">
+    <ng-template matMenuContent let-student="student">
+      @for (report of reports; track report.id) {
+        <button mat-menu-item type="button" class="report-type" (click)="writeReport(student, report)">
+          <mat-icon class="material-symbols-outlined">{{ report.icon }}</mat-icon>
+          {{ report.name | translate }}
+        </button>
+      }
+    </ng-template>
+  </mat-menu>
 
   @if (formOpen()) {
     <app-student-panel

@@ -282,7 +282,7 @@ describe('StudentPickerComponent', () => {
     });
 
     it('is picked once, through the same path as a choice in the select', async () => {
-      handoff.request('zosia');
+      handoff.request('zosia', 'semester-report');
 
       await render();
 
@@ -300,7 +300,7 @@ describe('StudentPickerComponent', () => {
     it('is picked from a roster that was already cached', async () => {
       await render();
 
-      handoff.request('jan');
+      handoff.request('jan', 'semester-report');
       await render();
 
       expect(gateway.list).toHaveBeenCalledTimes(1);
@@ -308,7 +308,7 @@ describe('StudentPickerComponent', () => {
     });
 
     it('is dropped when the id is not on this teacher`s roster', async () => {
-      handoff.request('someone-else');
+      handoff.request('someone-else', 'semester-report');
 
       await render();
 
@@ -320,7 +320,7 @@ describe('StudentPickerComponent', () => {
     it('waits for the retry when the roster fails to load', async () => {
       spyOn(console, 'error');
       gateway.list.and.rejectWith(firebaseError('unavailable'));
-      handoff.request('jan');
+      handoff.request('jan', 'semester-report');
 
       await render();
 
@@ -339,7 +339,7 @@ describe('StudentPickerComponent', () => {
     it('is left for the next picker when this one is removed during the load', async () => {
       let finishLoad: (students: StoredStudent[]) => void = () => undefined;
       gateway.list.and.returnValue(new Promise<StoredStudent[]>((resolve) => (finishLoad = resolve)));
-      handoff.request('jan');
+      handoff.request('jan', 'semester-report');
 
       fixture = TestBed.createComponent(StudentPickerComponent);
       fixture.componentRef.setInput('currentIdentity', identity());

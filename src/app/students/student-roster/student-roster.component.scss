@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../../../assets/styles/utils/index' as ds;
 @use '../../../assets/styles/mixins' as *;
 
@@ -102,6 +103,19 @@
   &--deleting {
     opacity: 0.5;
   }
+}
+
+// In the overlay, but written in this template, so the class reaches it.
+.report-type {
+  @include mat.menu-overrides(
+    (
+      item-label-text-font: ds.$font,
+      item-label-text-size: 14px,
+      item-label-text-weight: 600,
+      item-label-text-color: ds.$britannia-blue,
+      item-icon-color: ds.$britannia-blue,
+    )
+  );
 }
 
 .avatar {
