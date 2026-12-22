@@ -30,7 +30,7 @@ Two agents (plan drift; safety and patterns) and the `pr-reviewer` agent read th
 - **Location**: src/app/cambridge-report/group/cambridge-group-overview/cambridge-group-overview.component.html:186
 - **Detail**: On a phone with the bar collapsed, the arrows can reach a skipped student. The round "Generuj PDF" is then gone and the "Pominięty" tag is hidden, so nothing says why. This is what #167 asks for ("Collapsed, it shows only…").
 - **Fix**: Keep the tag in the collapsed row.
-- **Decision**: PENDING (the owner decides, it changes a criterion of #167)
+- **Decision**: ACCEPTED (owner, 2026-12-22: stays as #167 describes it)
 
 ### F2 — Quick-add focus order is the reverse of the visual order on a phone
 
