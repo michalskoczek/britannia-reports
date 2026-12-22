@@ -77,7 +77,7 @@ export const partArraysFor = (typeOfExam: string | null): PartArrays => {
   }
 };
 
-/** A blank Cambridge report: the defaults of `CambridgeReportComponent.createForm()`. */
+/** A blank Cambridge report: the defaults of `CambridgeReportComponent.createForm()`, but without its prefilled date. */
 export const emptyCambridgeReport = (): CambridgeReportValue => ({
   studentName: null,
   name: null,

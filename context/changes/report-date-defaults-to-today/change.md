@@ -41,13 +41,14 @@ deploy. After the last phase continue with `/task 163` from step 5.
    filled in" then looks the same on a new report and after a template.
 3. **A date the teacher clears stays empty in the form** and prints as today. Refilling it at once would
    make the "×" look broken.
-4. **A group student without a date shows today's date in the form**, but the group keeps `null` for them.
-   The file's date warning stays open, "Shared settings" does not report a difference, and applying a
-   shared date works as before.
+4. **A group student without a date keeps an empty date field and prints today's date.** The first version
+   showed today in the field. The review found that this contradicts the file's warning ("the fields were
+   left empty") and that clicking today in the calendar did not settle it, so it was changed.
 5. **"Shared settings" keeps an empty date field** when no student has a date: an empty shared field means
    "leave each student's own value".
 6. **`docs/pdf-fidelity/reference/semestr-minimal.pdf` is replaced**: it recorded an empty date, so it held
    01.01.1970, which is the bug.
 
-Known limit: the calendar does not report a click on the day already selected, so a teacher who wants
-today's date stored in a template clears the field first and then picks today.
+Known limits: a form left open past midnight keeps the day it was opened, which the field shows. The
+calendar does not report a click on the day already selected, so a teacher who wants today's date stored
+in a template clears the field first and then picks today.

@@ -1013,14 +1013,14 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       });
     });
 
-    it("shows today's date for each student and still holds no date for them", () => {
+    it('leaves the field empty for each student, over the date the blank form opened with', () => {
       const group: CambridgeGroup = open();
+      expect(component.form.controls['date'].value).toBeNull();
 
       group.select(1);
-      expect(component.form.controls['date'].value).toEqual(PINNED_TODAY);
+      expect(component.form.controls['date'].value).toBeNull();
 
       group.select(0);
-      expect(component.form.controls['date'].value).toEqual(PINNED_TODAY);
       expect(group.reports().map((report: CambridgeReportValue) => report.date)).toEqual(undated().map(() => null));
     });
 
@@ -1051,7 +1051,7 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
 
       group.select(1);
 
-      expect(component.form.controls['date'].value).toEqual(PINNED_TODAY);
+      expect(component.form.controls['date'].value).toBeNull();
       expect(group.reports()[0].date).toEqual(new Date(2026, 4, 5));
     });
   });
@@ -1119,6 +1119,7 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       expect(component.form.controls['studentName'].value).toBeNull();
       expect(component.form.controls['typeOfExam'].value).toBeNull();
       expect(component.form.controls['date'].value).toEqual(PINNED_TODAY);
+      expect(component.collectTemplateFields().date).toBeNull();
       expect(rows('listeningA1Array').length).toBe(0);
       expect(component.form.dirty).toBeFalse();
       expect(component.unsavedCopy()).toBeNull();

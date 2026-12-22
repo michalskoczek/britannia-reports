@@ -544,9 +544,8 @@ export class CambridgeReportComponent implements OnInit {
    *    dialog asks.
    * 4. The recommendation option is written before the recommended exam: options 1 and 2 clear it.
    *
-   * A report without a date shows today's (#163), which `readReport` gives back as `null`: the group must
-   * not take it for the student's own date. It is filled in together with the other values, never before the rows
-   * are cleared, because each clear already reads the form back.
+   * A report without a date leaves the field empty and prints today's (#163). It is not filled in here: the
+   * file's warning says the field was left empty, and the group would take today for the student's own date.
    *
    * The form is then marked dirty: an open group always asks before it is left.
    */
@@ -572,7 +571,7 @@ export class CambridgeReportComponent implements OnInit {
       }));
     });
 
-    this.form.patchValue({ ...rest, ...tests, date: this.reportDate.orPrefill(report.date) });
+    this.form.patchValue({ ...rest, ...tests });
     this.form.controls['examRecommendationOptions'].setValue(examRecommendationOptions);
     this.form.controls['examRecommendationResult'].setValue(examRecommendationResult);
 
@@ -581,14 +580,11 @@ export class CambridgeReportComponent implements OnInit {
 
   /**
    * The whole report the form holds, as `writeReport` takes it back. Dates are native `Date`s: the
-   * datepicker holds a `Moment` in the browser. The date is `null` while it is the prefilled one.
+   * datepicker holds a `Moment` in the browser.
    */
   public readReport(): CambridgeReportValue {
     const value = this.form.getRawValue() as CambridgeReportValue;
-    const report: CambridgeReportValue = {
-      ...value,
-      date: toNativeDate(this.reportDate.chosen(value.date)),
-    };
+    const report: CambridgeReportValue = { ...value, date: toNativeDate(value.date) };
 
     ALL_EXAM_ARRAYS.forEach((arrayName: CambridgeExamArrayName) => {
       report[arrayName] = value[arrayName].map((term: CambridgeExamTermValue) => ({
@@ -632,7 +628,7 @@ export class CambridgeReportComponent implements OnInit {
     }
 
     this.group.set(null);
-    this.writeReport(emptyCambridgeReport());
+    this.writeReport({ ...emptyCambridgeReport(), date: this.reportDate.prefill() });
     this.form.markAsPristine();
     this.pdfPreview.register(this.previewDefinition);
     this.identityOpen.set(true);

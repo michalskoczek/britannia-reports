@@ -39,8 +39,8 @@ component holds one instance built from `TODAY`.
 ## Critical Implementation Details
 
 - **State sequencing**: `CambridgeReportComponent.writeReport` clears rows before it patches values, and each
-  clear emits `valueChanges`, which calls `readReport`. A new prefill is therefore created only in the
-  expression that patches the date, so the old one is still recognised until it is replaced.
+  clear emits `valueChanges`, which calls `readReport`. `closeGroup` passes the new prefill in the report it
+  writes, so the field and the remembered date change together.
 
 ## Phase 1: Shared helper and the four reports
 
@@ -74,9 +74,11 @@ else in the document definitions changes.
 
 **File**: `src/app/cambridge-report/cambridge-report.component.ts`
 
-**Intent**: A student without a date shows and prints today, while the group still holds `null`.
+**Intent**: A student without a date prints today; closing the group gives a blank report dated today.
+(Changed after the review; see decision 4 in `change.md`.)
 
-**Contract**: `writeReport` writes `orPrefill(report.date)`; `readReport` returns `null` for the prefill.
+**Contract**: `writeReport` and `readReport` are unchanged; `closeGroup` writes the blank report with
+`prefill()` as its date.
 
 ### Success Criteria:
 

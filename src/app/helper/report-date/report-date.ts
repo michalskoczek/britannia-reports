@@ -3,7 +3,7 @@
  * 01.01.1970 that `new Date(null)` gives (#163).
  *
  * The form opens with today's date already in the field, and that date is the app's, not the
- * teacher's: it must not be stored in a template or in a Cambridge group. It is recognised by object
+ * teacher's: it must not be stored in a template. It is recognised by object
  * identity, not by its value, so a date chosen in the calendar or brought by a template counts as
  * chosen even when it is today.
  */

@@ -14,7 +14,7 @@ today's date in the form, the preview and the PDF.
 | Recognising the prefilled date | By object identity | A chosen or template date equal to today still counts as chosen |
 | Template without a date | Puts today back in the field | "Not filled in" looks the same everywhere |
 | Cleared date | Field stays empty, prints today | The "×" keeps working |
-| Group student without a date | Form shows today, group keeps `null` | Warnings and shared settings stay correct |
+| Group student without a date | Field stays empty, prints today | Matches the file's warning and shared settings |
 
 ## Phases at a Glance
 
