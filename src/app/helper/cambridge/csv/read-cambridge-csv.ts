@@ -35,7 +35,7 @@ const NAME_COLUMN = 'Imie_nazwisko';
 const SCORE_SUFFIX = '_wynik';
 const RECOMMENDATION_TAKE_EXAM = '3';
 
-type PartArrays = Readonly<Record<string, CambridgeExamArrayName>>;
+export type PartArrays = Readonly<Record<string, CambridgeExamArrayName>>;
 
 /** The form array each part of the file fills, per exam family. In YLE `Reading` is reading and writing. */
 const A1_PARTS: PartArrays = {
@@ -59,7 +59,8 @@ const B2C1_PARTS: PartArrays = {
   Speaking: 'speakingB2C1Array',
 };
 
-const partArraysFor = (typeOfExam: string | null): PartArrays => {
+/** The form array each part of the file fills under `typeOfExam`; empty for an unknown type. */
+export const partArraysFor = (typeOfExam: string | null): PartArrays => {
   switch (typeOfExam) {
     case ExamTypes.STARTERS:
     case ExamTypes.MOVERS:

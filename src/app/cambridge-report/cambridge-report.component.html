@@ -1,4 +1,4 @@
-<div class="report">
+<div class="report" [class.report--single]="!group()">
   <!--
     The form lives in a template so that S-15's group overview can show it beside the student list;
     a single report renders it alone. One form either way: the shell's unsaved-report prompt reads it.
@@ -6,28 +6,91 @@
   @if (group(); as openGroup) {
     <app-cambridge-group-overview [group]="openGroup" (closeGroup)="closeGroup()">
       <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
+
+      <!--
+        S-22: in a group the student's PDF button sits on the overview's bottom bar, outside the form,
+        so it is a plain button. The wrapper is always projected and takes no box of its own.
+      -->
+      <div class="group-pdf" groupBarAction>
+        @if (!openGroup.selectedSkipped()) {
+          <ng-container [ngTemplateOutlet]="pdfButton" [ngTemplateOutletContext]="{ $implicit: 'button' }"></ng-container>
+        }
+      </div>
     </app-cambridge-group-overview>
   } @else {
     <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
   }
 </div>
 
+<!--
+  FR-023 amendment (2026-12-16, S-20): the button stays visible and says why it is disabled. A disabled
+  button gets no pointer events, so the tooltip sits on the wrapper; the same text describes the button.
+  `type` is `submit` inside the single report's form and `button` on the group's bar.
+-->
+<ng-template #pdfButton let-type>
+  <div
+    class="pdf-action"
+    [matTooltip]="missingForPdf().length ? ('cambridgeForm.missingForPdf' | translate: { fields: missingForPdfLabels() }) : ''"
+    [matTooltipDisabled]="!missingForPdf().length"
+    matTooltipPosition="above"
+  >
+    <app-button
+      [translateKey]="'downloadPDF'"
+      [icon]="'download'"
+      [type]="type"
+      [disabled]="form.invalid"
+      [ariaDescribedBy]="missingForPdf().length ? 'cambridge-pdf-missing' : undefined"
+      (clicked)="type === 'button' && generatePDF(form)"
+    ></app-button>
+    @if (missingForPdf().length) {
+      <span id="cambridge-pdf-missing" class="visually-hidden">{{
+        'cambridgeForm.missingForPdf' | translate: { fields: missingForPdfLabels() }
+      }}</span>
+    }
+  </div>
+</ng-template>
+
 <ng-template #reportForm>
   <form [formGroup]="form" (ngSubmit)="generatePDF(form)">
     <!--
+      The student's name and class. Declared inside the form, so its controls find the form group
+      wherever the template is rendered: in the context card of a single report, or at the top of
+      "Basic information" while a group is open (S-22, owner 2026-12-21).
+    -->
+    <ng-template #identityRow>
+      <div class="field-row">
+        <app-input-text
+          class="field-half"
+          formControlName="studentName"
+          [label]="'nameAndLastNameStudent'"
+          [required]="true"
+          [errorMessage]="'fieldIsRequired'"
+        ></app-input-text>
+
+        <app-select
+          class="field-half"
+          formControlName="class"
+          [label]="'Klasa'"
+          [itemList]="classes"
+        ></app-select>
+      </div>
+    </ng-template>
+
+    <!--
       Who the report is about, and which boilerplate to pull in. The picker writes `studentName` and
       `class` only (FR-024), the template panel the Cambridge template fields only (FR-021). While a
-      group from a CSV file is open (S-15), the file says who each report is about, so neither shows.
+      group from a CSV file is open (S-15), the file says who each report is about, so the card does
+      not show; the name and class sit in "Basic information" instead (S-22).
     -->
-    @let context = contextSummary();
-    <app-report-context
-      class="form-section"
-      [studentName]="context.studentName"
-      [classLabel]="context.classKey | translate"
-      [templateName]="appliedTemplateName()"
-      [form]="form"
-    >
-      @if (!group()) {
+    @if (!group()) {
+      @let context = contextSummary();
+      <app-report-context
+        class="form-section"
+        [studentName]="context.studentName"
+        [classLabel]="context.classKey | translate"
+        [templateName]="appliedTemplateName()"
+        [form]="form"
+      >
         <div class="context-strip">
           <app-student-picker
             class="context-column context-column--student"
@@ -49,50 +112,40 @@
             (loaded)="onFileLoaded($event)"
           ></app-csv-upload>
         </div>
-      }
 
-      <!--
-        The identity fields, hidden (not destroyed) behind a toggle: open while the name is empty,
-        closed after a pick that fills it. See `identityOpen`.
-      -->
-      <button
-        class="identity-toggle"
-        type="button"
-        [attr.aria-expanded]="identityOpen()"
-        aria-controls="cambridge-identity-fields"
-        (click)="toggleIdentity()"
-      >
-        <mat-icon aria-hidden="true">{{ identityOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
-        {{ 'semesterForm.editIdentity' | translate }}
-      </button>
+        <!--
+          The identity fields, hidden (not destroyed) behind a toggle: open while the name is empty,
+          closed after a pick that fills it. See `identityOpen`.
+        -->
+        <button
+          class="identity-toggle"
+          type="button"
+          [attr.aria-expanded]="identityOpen()"
+          aria-controls="cambridge-identity-fields"
+          (click)="toggleIdentity()"
+        >
+          <mat-icon aria-hidden="true">{{ identityOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          {{ 'semesterForm.editIdentity' | translate }}
+        </button>
 
-      <div class="identity-fields" id="cambridge-identity-fields" [hidden]="!identityOpen()">
-        <div class="field-row">
-          <app-input-text
-            class="field-half"
-            formControlName="studentName"
-            [label]="'nameAndLastNameStudent'"
-            [required]="true"
-            [errorMessage]="'fieldIsRequired'"
-          ></app-input-text>
-
-          <app-select
-            class="field-half"
-            formControlName="class"
-            [label]="'Klasa'"
-            [itemList]="classes"
-          ></app-select>
+        <div class="identity-fields" id="cambridge-identity-fields" [hidden]="!identityOpen()">
+          <ng-container [ngTemplateOutlet]="identityRow"></ng-container>
         </div>
-      </div>
-    </app-report-context>
+      </app-report-context>
+    }
 
     @let basic = basicSummary();
     <app-report-section
       class="form-section"
       [title]="'basicInformation'"
-      [summary]="joinSummary([basic.date, basic.course, basic.teachers])"
+      [summary]="joinSummary([group() ? contextSummary().studentName : '', basic.date, basic.course, basic.teachers])"
       [form]="form"
     >
+      <!-- In a group the file says who the report is about; the name and class open this section. -->
+      @if (group()) {
+        <ng-container [ngTemplateOutlet]="identityRow"></ng-container>
+      }
+
       <div class="field-row">
         <app-date
           class="field-half"
@@ -269,30 +322,10 @@
       </div>
     </app-report-section>
 
-    <!--
-      A student skipped in a group gets no PDF (S-15). FR-023 amendment (2026-12-16, S-20): otherwise the
-      button stays visible and says why it is disabled. A disabled button gets no pointer events, so the
-      tooltip sits on the wrapper; the same text describes the button.
-    -->
-    @if (!group()?.selectedSkipped()) {
-      <div
-        class="generate-btn"
-        [matTooltip]="missingForPdf().length ? ('cambridgeForm.missingForPdf' | translate: { fields: missingForPdfLabels() }) : ''"
-        [matTooltipDisabled]="!missingForPdf().length"
-        matTooltipPosition="above"
-      >
-        <app-button
-          [translateKey]="'downloadPDF'"
-          [icon]="'download'"
-          [type]="'submit'"
-          [disabled]="form.invalid"
-          [ariaDescribedBy]="missingForPdf().length ? 'cambridge-pdf-missing' : undefined"
-        ></app-button>
-        @if (missingForPdf().length) {
-          <span id="cambridge-pdf-missing" class="visually-hidden">{{
-            'cambridgeForm.missingForPdf' | translate: { fields: missingForPdfLabels() }
-          }}</span>
-        }
+    <!-- A single report's own download, fixed bottom-right; a group puts it on the bottom bar (S-22). -->
+    @if (!group()) {
+      <div class="generate-btn">
+        <ng-container [ngTemplateOutlet]="pdfButton" [ngTemplateOutletContext]="{ $implicit: 'submit' }"></ng-container>
       </div>
     }
   </form>

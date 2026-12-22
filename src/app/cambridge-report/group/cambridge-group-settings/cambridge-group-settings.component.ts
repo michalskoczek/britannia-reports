@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, output, Signal, untracked } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CambridgeGroup } from '../cambridge-group';
 import { CambridgeGroupSettings } from '../../../model/cambridge-import.interface';
@@ -9,6 +11,10 @@ import { SelectComponent } from '../../../shared/components/form/select/select.c
 import { ChipsComponent } from '../../../shared/components/form/chips/chips.component';
 import { courses, teachers } from '../../../shared/select-values';
 import { toCalendarDate, toControlDate } from '../../../helper/templates/calendar-date';
+
+/** Whether a setting holds anything. */
+const isSet = (value: string | string[] | null): boolean =>
+  value !== null && value !== '' && !(Array.isArray(value) && value.length === 0);
 
 /** The settings form: the four fields every student of a group shares. */
 interface SettingsControls {
@@ -24,10 +30,13 @@ interface SettingsControls {
  * the students disagree on is empty with "different in the file". "Apply to everyone" writes the set
  * fields into every student, and an empty field leaves each student's own value. The overview shows
  * it as a card from 1024 px and in a bottom sheet below.
+ *
+ * While a field holds a value the students do not share yet, the form says so and "Apply to everyone"
+ * becomes the primary button (owner, 2026-12-21): the teacher sees the change has not reached anyone.
  */
 @Component({
   selector: 'app-cambridge-group-settings',
-  imports: [ReactiveFormsModule, TranslatePipe, ButtonComponent, DateComponent, SelectComponent, ChipsComponent],
+  imports: [ReactiveFormsModule, TranslatePipe, MatIcon, ButtonComponent, DateComponent, SelectComponent, ChipsComponent],
   templateUrl: './cambridge-group-settings.component.html',
   styleUrl: './cambridge-group-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +61,29 @@ export class CambridgeGroupSettingsComponent {
   protected readonly differing: Signal<ReadonlySet<keyof CambridgeGroupSettings>> = computed(
     () => this.group().sharedSettings().differing
   );
+
+  /** The form's values, kept current from its every change. */
+  private readonly value = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+
+  /**
+   * Whether applying would change a student: a set field differs from what the students share.
+   * An emptied field is not a change, since applying leaves each student's own value.
+   */
+  protected readonly pending: Signal<boolean> = computed(() => {
+    const value = this.value();
+    const { settings } = this.group().sharedSettings();
+    const typed: CambridgeGroupSettings = {
+      date: toCalendarDate(value.date),
+      course: value.course ?? null,
+      teachers: value.teachers?.length ? value.teachers : null,
+      signature: value.signature ?? null,
+    };
+
+    return (Object.keys(typed) as (keyof CambridgeGroupSettings)[]).some(
+      (field: keyof CambridgeGroupSettings) =>
+        isSet(typed[field]) && JSON.stringify(typed[field]) !== JSON.stringify(settings[field])
+    );
+  });
 
   constructor() {
     // The fields show what the students now share. A field the teacher changed and has not applied yet

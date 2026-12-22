@@ -1,4 +1,4 @@
-import { signal, WritableSignal } from '@angular/core';
+import { Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -96,6 +96,22 @@ describe('CambridgeGroupOverviewComponent', () => {
     expect(text('.warnings-list')).toContain('„3b”');
   });
 
+  it('drops a warning once its field is filled, and the box and the mark with the last one', () => {
+    create(true);
+    // Every warning of the fixture is the class "3b"; the box lists only what is still empty.
+    group.reports.update((reports) => reports.map((report) => ({ ...report, class: '3b' })));
+    fixture.detectChanges();
+
+    expect(element().querySelector('.warnings')).toBeNull();
+    expect(element().querySelectorAll('.row-warning').length).toBe(0);
+
+    group.trackSelected({ ...group.reports()[0], class: null });
+    fixture.detectChanges();
+
+    expect(text('.warnings-list')).toContain('„3b”');
+    expect(element().querySelectorAll('.row-warning').length).toBe(1);
+  });
+
   it('filters and searches the list', () => {
     create(true);
 
@@ -191,6 +207,66 @@ describe('CambridgeGroupOverviewComponent', () => {
     expect(group.reports().every((report) => report.teachers?.includes(chosen))).toBeTrue();
   });
 
+  it('sets the shared settings apart: who they apply to, and one line of them once collapsed', () => {
+    create(true);
+
+    expect(text('.settings-card .settings-scope')).toBe('cambridgeGroup.settings.scope');
+    expect(element().querySelector('.settings-summary')).toBeNull();
+
+    button('cambridgeGroup.settings.title').click();
+    fixture.detectChanges();
+
+    // The two YLE students have different courses in the file.
+    expect(text('.settings-summary')).toContain('cambridgeGroup.warning.course: cambridgeGroup.settings.differs');
+  });
+
+  it("opens the student's part with their name", () => {
+    create(true);
+
+    expect(text('.student-divider')).toBe('cambridgeGroup.studentReport');
+    expect(element().querySelector('.detail-scroll .student-divider')).not.toBeNull();
+  });
+
+  it('keeps the bottom bar out of the scrolling area', () => {
+    create(true);
+
+    expect(element().querySelector('.detail-scroll .student-bar')).toBeNull();
+    expect(element().querySelector('.detail-column > .student-bar')).not.toBeNull();
+    expect(element().querySelector('.detail-scroll .warnings')).not.toBeNull();
+  });
+
+  it('says a setting is not applied yet, and makes applying the main action, until it is applied', () => {
+    group.connect({
+      readReport: () => group.reports()[group.selectedIndex()],
+      writeReport: () => {},
+      buildPdf: () => null,
+    });
+    create(true);
+
+    const pending = (): string => text('.settings-card .pending');
+    const applyIsSecondary = (): boolean =>
+      element().querySelector('.settings-actions app-button button')!.classList.contains('button--secondary');
+    const chips = (): HTMLInputElement[] =>
+      Array.from(element().querySelectorAll<HTMLInputElement>('.settings-card app-chips input'));
+
+    expect(pending()).toBe('');
+    expect(applyIsSecondary()).toBeTrue();
+
+    chips()
+      .find((chip: HTMLInputElement) => !chip.checked)!
+      .click();
+    fixture.detectChanges();
+
+    expect(pending()).toContain('cambridgeGroup.settings.pending');
+    expect(applyIsSecondary()).toBeFalse();
+
+    element().querySelector<HTMLFormElement>('form.settings')!.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(pending()).toBe('');
+    expect(applyIsSecondary()).toBeTrue();
+  });
+
   it('marks a setting the students disagree on', () => {
     create(true);
 
@@ -277,5 +353,49 @@ describe('CambridgeGroupOverviewComponent', () => {
 
       expect(sheetOpen).toHaveBeenCalled();
     });
+  });
+});
+
+@Component({
+  imports: [CambridgeGroupOverviewComponent],
+  template: `
+    <app-cambridge-group-overview [group]="group">
+      <form class="probe-form"></form>
+      <button class="probe-action" type="button" groupBarAction>PDF</button>
+    </app-cambridge-group-overview>
+  `,
+})
+class OverviewHostComponent {
+  public group!: CambridgeGroup;
+}
+
+describe('CambridgeGroupOverviewComponent — what the report projects (S-22)', () => {
+  it('puts the form in the scrolling area and the bar action on the bottom bar', async () => {
+    await TestBed.configureTestingModule({
+      imports: [OverviewHostComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+        { provide: LayoutService, useValue: { isDesktop: signal(true) } },
+        { provide: MatBottomSheet, useValue: { open: () => null } },
+        { provide: MatDialog, useValue: { open: () => null } },
+      ],
+    }).compileComponents();
+
+    const result = readCambridgeCsv(YLE_CSV);
+
+    if (!result.ok) {
+      throw new Error(result.errorKey);
+    }
+
+    const host: ComponentFixture<OverviewHostComponent> = TestBed.createComponent(OverviewHostComponent);
+    host.componentInstance.group = new CambridgeGroup('yle.csv', result.students);
+    host.detectChanges();
+
+    const element: HTMLElement = host.nativeElement;
+    expect(element.querySelector('.detail-scroll .student-form .probe-form')).not.toBeNull();
+    expect(element.querySelector('.student-bar .student-actions .probe-action')).not.toBeNull();
+    expect(element.querySelector('.student-form .probe-action')).toBeNull();
   });
 });

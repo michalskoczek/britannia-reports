@@ -2,9 +2,15 @@
 @use "../../assets/styles/mixins" as *;
 
 // The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
-// from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
-.report {
+// from 1024 px). A single report's bottom padding keeps the last section clear of the fixed download
+// button; a group has no such button (its PDF is on the bottom bar, S-22) and fills a frame instead.
+.report--single {
   padding-bottom: 96px;
+}
+
+// The bar's projected PDF button: no box of its own, the button is one more action in the row.
+.group-pdf {
+  display: contents;
 }
 
 // The sections stack one under another, as in the semester and year-end forms.

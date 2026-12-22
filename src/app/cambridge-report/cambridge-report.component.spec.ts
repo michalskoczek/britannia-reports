@@ -887,8 +887,9 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       return group;
     };
 
+    // S-22: in a group the student's PDF button is on the overview's bottom bar.
     const downloadButton = (): HTMLButtonElement | null =>
-      fixture.nativeElement.querySelector('.generate-btn button') as HTMLButtonElement | null;
+      fixture.nativeElement.querySelector('.student-bar .group-pdf button') as HTMLButtonElement | null;
 
     it('shows neither the student picker nor the template panel', () => {
       openGroup();
@@ -902,6 +903,54 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
 
       expect(downloadButton()).not.toBeNull();
       expect(downloadButton()!.disabled).toBeFalse();
+    });
+
+    it('puts the PDF button on the bottom bar, outside the form, and draws no floating one', () => {
+      openGroup();
+
+      expect(downloadButton()).not.toBeNull();
+      expect(downloadButton()!.type).toBe('button');
+      expect(fixture.nativeElement.querySelector('form .generate-btn')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.generate-btn')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.report--single')).toBeNull();
+    });
+
+    it('downloads the student on screen from the bar', () => {
+      openGroup();
+      const generate = spyOn(component, 'generatePDF');
+
+      downloadButton()!.click();
+
+      expect(generate).toHaveBeenCalledOnceWith(component.form);
+    });
+
+    it('puts the name and class at the top of "Basic information", with no context card or toggle', () => {
+      openGroup();
+
+      const element: HTMLElement = fixture.nativeElement;
+      const basic: Element = element.querySelector('app-report-section')!;
+      expect(element.querySelector('app-report-context')).toBeNull();
+      expect(element.querySelector('.identity-toggle')).toBeNull();
+      expect(basic.querySelector('[formcontrolname="studentName"]')).not.toBeNull();
+      expect(basic.querySelector('[formcontrolname="class"]')).not.toBeNull();
+      expect(element.querySelectorAll('[formcontrolname="studentName"]').length).toBe(1);
+    });
+
+    it('keeps the name and class in the context card of a single report', () => {
+      const element: HTMLElement = fixture.nativeElement;
+
+      expect(element.querySelector('app-report-context [formcontrolname="studentName"]')).not.toBeNull();
+      expect(element.querySelector('app-report-section [formcontrolname="studentName"]')).toBeNull();
+    });
+
+    it('keeps the floating button for a single report once the group is closed', () => {
+      openGroup();
+
+      component.group.set(null);
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('form .generate-btn button')).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.group-pdf')).toBeNull();
     });
 
     it('offers no PDF for a skipped student, and offers it again once restored', () => {

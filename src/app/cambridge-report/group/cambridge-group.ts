@@ -7,7 +7,9 @@ import {
   CambridgeReportValue,
   GroupPdfDocument,
   ImportedCambridgeStudent,
+  ImportWarning,
 } from '../../model/cambridge-import.interface';
+import { openWarnings } from '../../helper/cambridge/csv/open-warnings';
 import { simplify } from '../../helper/students/filter-students';
 import { toCalendarDate, toControlDate } from '../../helper/templates/calendar-date';
 
@@ -45,7 +47,14 @@ export interface CambridgeGroupRow {
   /** The scores of the student's tests, in skill order; `null` for an unmarked part. */
   scores: (number | null)[];
   status: CambridgeStudentStatus;
+  /** How many of the student's warnings are still open: their field is empty in the current values. */
   warningCount: number;
+}
+
+/** The form's values as the teacher types, tagged with the student they belong to. */
+interface LiveReport {
+  index: number;
+  report: CambridgeReportValue;
 }
 
 const SKILL_ARRAYS: readonly CambridgeExamArrayName[] = [
@@ -113,6 +122,19 @@ export class CambridgeGroup {
 
   public readonly selected: Signal<ImportedCambridgeStudent> = computed(() => this.students[this.selectedIndex()]);
 
+  /**
+   * Per student, the warnings of the file whose field is still empty (S-22): from the saved report,
+   * and for the selected student from the form as the teacher types.
+   */
+  public readonly openWarnings: Signal<readonly ImportWarning[][]> = computed(() =>
+    this.students.map((student: ImportedCambridgeStudent, index: number) =>
+      openWarnings(student.warnings, this.currentReport(index))
+    )
+  );
+
+  /** The selected student's open warnings: what the warnings box lists. */
+  public readonly selectedWarnings: Signal<ImportWarning[]> = computed(() => this.openWarnings()[this.selectedIndex()]);
+
   public readonly total: number;
 
   /** The exam types of the file, each once, in file order. */
@@ -144,16 +166,17 @@ export class CambridgeGroup {
     const filter: CambridgeGroupFilter = this.filter();
     const statuses: readonly CambridgeStudentStatus[] = this.statuses();
     const reports: readonly CambridgeReportValue[] = this.reports();
+    const open: readonly ImportWarning[][] = this.openWarnings();
 
     return this.students
-      .map((student: ImportedCambridgeStudent, index: number) => ({
+      .map((_student: ImportedCambridgeStudent, index: number) => ({
         index,
         name: reports[index].studentName ?? '',
         scores: SKILL_ARRAYS.flatMap((arrayName: CambridgeExamArrayName) =>
           reports[index][arrayName].map((term: CambridgeExamTermValue) => term.score)
         ),
         status: statuses[index],
-        warningCount: student.warnings.length,
+        warningCount: open[index].length,
       }))
       .filter((row: CambridgeGroupRow) => filter === 'all' || row.status === filter)
       .filter((row: CambridgeGroupRow) => simplify(row.name).includes(query));
@@ -192,6 +215,9 @@ export class CambridgeGroup {
     return { settings, differing };
   });
 
+  /** The selected student's values as the form last reported them; see `trackSelected`. */
+  private readonly live: WritableSignal<LiveReport | null> = signal<LiveReport | null>(null);
+
   private form: CambridgeGroupForm | null = null;
 
   constructor(
@@ -221,6 +247,24 @@ export class CambridgeGroup {
     }
 
     return this.reviewed().has(index) ? 'reviewed' : 'toReview';
+  }
+
+  /**
+   * The form's current values, from its every change (S-22). They are taken as the selected
+   * student's: while `collectPdfs` writes other students into the form they are briefly someone
+   * else's, and its final write of the selected student puts them right again.
+   */
+  public trackSelected(report: CambridgeReportValue): void {
+    this.live.set({ index: this.selectedIndex(), report });
+  }
+
+  /** A student's values: the form's for the selected student once it has reported them, else the saved report. */
+  public currentReport(index: number): CambridgeReportValue {
+    const live: LiveReport | null = this.live();
+
+    return live !== null && live.index === index && index === this.selectedIndex()
+      ? live.report
+      : this.reports()[index];
   }
 
   /** Shows another student, after saving the form into the current one. */

@@ -171,12 +171,10 @@
   }
 }
 
-// From 1024 px the list is a column of its own height, and its rows scroll inside it.
-@include ds.breakpoint-desktop() {
-  .rows {
-    min-height: 0;
-    margin: -4px;
-    padding: 4px;
-    overflow: auto;
-  }
+// The overview gives the list a height of its own (S-22), at every width; its rows scroll inside it.
+.rows {
+  min-height: 0;
+  margin: -4px;
+  padding: 4px;
+  overflow: auto;
 }

@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../../../../assets/styles/utils/index' as ds;
 @use '../../../../assets/styles/mixins' as *;
 
@@ -5,9 +6,39 @@
   display: block;
 }
 
+// How far $shadow-1 reaches past a card (1 px offset + 3 px blur): a scroll box clips, so it gets
+// this much room on every side, taken back by its margins.
+$shadow-room: 4px;
+
+// Below this the frame stops shrinking and the page scrolls instead of the form being crushed.
+$frame-min-height: 480px;
+
+// How much more than 16 px the shell leaves above the report from 1024 px (20 px).
+$shell-extra-top-desktop: 4px;
+
+// Below 1024 px the report-type bar (44 px) and the shell's 14 px gap sit above the frame
+// (`report-nav.component.scss`, `shell.component.scss`). The frame leaves them room, so it fits the
+// window as the page opens: otherwise its bottom bar would start under the bottom navigation, and the
+// form's own scrolling never moves the page.
+$type-bar-room: 44px + 14px;
+
+// S-22: a frame of the window's height, 16 px above the bottom of the window (above the bottom
+// navigation below 1024 px), which the page's own bottom padding gives, so the page does not scroll.
+// From 1024 px it starts one gap below the pinned top bar; below, under the report-type bar.
 // Below 1024 px: one column, centred at 760 px on a tablet.
 .overview {
+  position: sticky;
+  top: ds.$header-pinned-offset;
+  display: flex;
+  flex-direction: column;
   max-width: 760px;
+  height: calc(
+    100vh - #{ds.$header-pinned-offset} - #{$type-bar-room} - #{ds.$distance-16} - #{ds.$bottom-nav-height}
+  );
+  height: calc(
+    100dvh - #{ds.$header-pinned-offset} - #{$type-bar-room} - #{ds.$distance-16} - #{ds.$bottom-nav-height}
+  );
+  min-height: $frame-min-height;
   margin: 0 auto;
 }
 
@@ -15,19 +46,37 @@
   @include card-surface(ds.$radius-20);
 
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px ds.$distance-16;
+  gap: ds.$distance-8 ds.$distance-16;
   margin-bottom: ds.$distance-16;
-  padding: 12px ds.$distance-16;
+  padding: 6px ds.$distance-16 6px ds.$distance-8;
+
+  // A lower header (owner, 2026-12-21): its buttons are 40 px instead of 44.
+  .icon-button {
+    width: 40px;
+    height: 40px;
+  }
 }
 
+// The title and the file on one line while they fit; the file wraps under the title only when not.
 .overview-title {
   display: flex;
   flex: 1 1 240px;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px ds.$distance-16;
   min-width: 0;
+}
+
+// "Generuj N PDF", lower than the form's buttons to keep the header one slim row.
+.download-open {
+  @include mat.button-overrides(
+    (
+      protected-container-height: 36px,
+    )
+  );
 }
 
 .title {
@@ -129,22 +178,107 @@
   }
 }
 
-// The student.
+// The rest of the frame below the header: the list or the student below 1024 px, both from it.
+.overview-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.list-column {
+  flex: 1;
+}
+
+// The student: their scrolling area, then the bottom bar.
 .detail-column {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: ds.$distance-16;
   min-width: 0;
+  min-height: 0;
 }
 
-.settings-card {
-  @include card-surface(ds.$radius-20);
+.detail-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: ds.$distance-16;
+  min-height: 0;
+  margin: -$shadow-room;
+  padding: $shadow-room;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
 
+// The shared settings, set apart from the student's own part (owner, 2026-12-21): a light blue
+// surface with a blue left edge.
+.settings-card {
+  flex: none;
   padding: 4px ds.$distance-16;
+  border-left: 4px solid ds.$britannia-blue;
+  border-radius: ds.$radius-20;
+  background-color: ds.$britannia-light-blue;
+  box-shadow: ds.$shadow-1;
 
   [hidden] {
     display: none;
   }
+}
+
+.settings-heading {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  min-width: 0;
+  text-align: left;
+}
+
+.settings-scope {
+  margin: 0;
+  color: ds.$black-60;
+  font: 400 13px/1.3 ds.$font;
+}
+
+.settings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin: -4px 0 ds.$distance-8 32px;
+  color: ds.$black-87;
+  font: 400 13px/1.4 ds.$font;
+}
+
+.summary-part + .summary-part::before {
+  content: '·';
+  margin-right: 8px;
+  color: ds.$black-60;
+}
+
+// Opens the student's own part, under the shared settings.
+.student-divider {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: ds.$britannia-blue;
+  font: 600 18px/1.3 ds.$font;
+  overflow-wrap: anywhere;
+
+  &::after {
+    content: '';
+    flex: 1 1 24px;
+    border-top: 1px solid ds.$black-12;
+  }
+}
+
+.warnings,
+.student-form {
+  flex: none;
 }
 
 .settings-toggle {
@@ -166,9 +300,7 @@
 }
 
 .settings-title {
-  flex: 1;
   font: 600 15px/1.3 ds.$font;
-  text-align: left;
 }
 
 .sheet {
@@ -176,15 +308,21 @@
 }
 
 .sheet-title {
-  margin: 0 0 ds.$distance-8;
+  margin: 0 0 4px;
   color: ds.$britannia-blue;
   font: 600 18px/1.3 ds.$font;
 }
 
+.sheet .settings-scope {
+  margin-bottom: ds.$distance-8;
+}
+
+// The bottom bar closes the student's column and never scrolls.
 .student-bar {
   @include card-surface(ds.$radius-20);
 
   display: flex;
+  flex: none;
   flex-wrap: wrap;
   align-items: center;
   gap: ds.$distance-8 12px;
@@ -225,7 +363,19 @@
 .student-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: ds.$distance-8;
+}
+
+// Below 640 px the bar takes two rows: the place and previous / next, then the actions.
+@include ds.breakpoint-max-tablet() {
+  .student-bar {
+    padding: 6px 12px ds.$distance-8;
+  }
+
+  .student-actions {
+    flex-basis: 100%;
+  }
 }
 
 .warnings {
@@ -272,22 +422,20 @@
 }
 
 @include ds.breakpoint-desktop() {
+  // From 1024 px the shell starts 20 px below the top bar, not 16 (`shell.component.scss`), so the
+  // frame is that much shorter to keep its 16 px gap above the bottom of the window.
   .overview {
+    top: ds.$header-pinned-offset-desktop;
     max-width: none;
+    height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16} - #{$shell-extra-top-desktop});
+    height: calc(100dvh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16} - #{$shell-extra-top-desktop});
   }
 
+  // The list keeps its place, its rows scrolling inside it, beside the student's column.
   .overview-body {
     display: grid;
     grid-template-columns: 300px minmax(0, 1fr);
-    align-items: start;
+    grid-template-rows: minmax(0, 1fr);
     column-gap: ds.$distance-24;
   }
-
-  // The list keeps its place while the long form scrolls.
-  .list-column {
-    position: sticky;
-    top: ds.$header-pinned-offset-desktop;
-    max-height: calc(100vh - #{ds.$header-pinned-offset-desktop} - #{ds.$distance-16});
-  }
-
 }

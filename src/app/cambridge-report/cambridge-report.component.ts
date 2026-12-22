@@ -436,6 +436,8 @@ export class CambridgeReportComponent implements OnInit {
       this.identityFields.set(this.collectStudentIdentity());
       this.domainFields.set(this.collectTemplateFields());
       this.formValue.set(this.form.value);
+      // An open group follows the selected student's values, so its warnings clear as fields are filled (S-22).
+      this.group()?.trackSelected(this.readReport());
     });
 
     this.form.controls['typeOfExam'].valueChanges
