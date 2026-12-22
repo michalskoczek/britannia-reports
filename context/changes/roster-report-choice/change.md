@@ -1,0 +1,38 @@
+---
+change_id: roster-report-choice
+title: Choose which of the four reports to write from the student roster
+status: planned
+created: 2026-12-22
+updated: 2026-12-22
+archived_at: null
+---
+
+## Notes
+
+Issue: https://github.com/michalskoczek/britannia-reports/issues/153 (roadmap S-24, owner feedback 2026-12-21).
+
+Goal: "Write a report" on the student roster asks which report to write: it opens a menu with the four report types, and the chosen report opens with the student filled in.
+
+Acceptance criteria (from the issue):
+
+- [ ] On the roster, "Write a report" opens a menu listing the semester, year-end, Teddy Eddie and Cambridge reports
+- [ ] Choosing one opens that report with the student filled in, as the semester report does today
+- [ ] The same choice is available from the row's actions sheet on a phone
+- [ ] The unsaved-report prompt still appears when an open report has typed data
+- [ ] The menu works with the keyboard and its items have accessible names
+- [ ] Works on a phone (below 640 px), a tablet (640 to 1023 px) and a desktop (from 1024 px)
+- [ ] Every new label exists in Polish and English
+
+Guardrails: neither PDF output nor firestore.rules is ticked in the issue.
+
+Plan approved 2026-12-22 (owner's standing approval for #153).
+After the last phase continue with `/task 153` from step 5.
+
+## Decisions made without asking, 2026-12-22
+
+Under the owner's standing approval for this issue, which also replaces the planning questions, the manual gate and the clear points.
+
+- **Order and names come from the report nav's registry** (semester, year-end, Cambridge, Teddy Eddie), not the order written in the issue, so both lists read the same.
+- **Below 1024 px the choice is the existing report-type sheet**, opened after the actions sheet closes. The issue asks for a phone; a tablet uses the same actions sheet, so it gets the same.
+- **`cambridge` in `en.json` becomes "Cambridge Report".** It held the Polish text and would have shown in the new menu. The report nav changes with it.
+- **No new e2e spec.** Unit specs cover each piece and the whole path is checked in the browser.
