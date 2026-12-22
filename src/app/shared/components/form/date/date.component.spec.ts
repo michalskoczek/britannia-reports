@@ -92,3 +92,96 @@ describe('DateComponent — error state after a parent write', () => {
     expect(isInvalid()).toBeTrue();
   });
 });
+
+describe('DateComponent — calendar-only field', () => {
+  let fixture: ComponentFixture<ParentWriteDateComponentHostComponent>;
+
+  const field = () => fixture.componentInstance.form.controls.field;
+  const query = <T extends HTMLElement>(selector: string): T => fixture.nativeElement.querySelector(selector);
+  const input = (): HTMLInputElement => query('input');
+  const clearButton = (): HTMLButtonElement | null => query('button.clear');
+  const isCalendarOpen = (): boolean => !!document.querySelector('mat-calendar');
+
+  const click = (selector: string): void => {
+    query(selector).click();
+    fixture.detectChanges();
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ParentWriteDateComponentHostComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        provideNativeDateAdapter(),
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ParentWriteDateComponentHostComponent);
+    fixture.detectChanges();
+  });
+
+  it('opens the calendar on a click on the text', () => {
+    click('input');
+
+    expect(isCalendarOpen()).toBeTrue();
+  });
+
+  it('opens the calendar on a click on the box around the text', () => {
+    click('.mat-mdc-text-field-wrapper');
+
+    expect(isCalendarOpen()).toBeTrue();
+  });
+
+  it('opens the calendar from the icon', () => {
+    click('mat-datepicker-toggle button');
+
+    expect(isCalendarOpen()).toBeTrue();
+  });
+
+  it('does not open the calendar on a click under the box', () => {
+    field().markAsTouched();
+    fixture.detectChanges();
+    click('mat-error');
+
+    expect(isCalendarOpen()).toBeFalse();
+  });
+
+  it('does not open the calendar when disabled', () => {
+    field().disable();
+    fixture.detectChanges();
+    click('.mat-mdc-text-field-wrapper');
+
+    expect(isCalendarOpen()).toBeFalse();
+  });
+
+  it('does not accept typing', () => {
+    expect(input().readOnly).toBeTrue();
+  });
+
+  it('shows the clear button only for a set and enabled field', () => {
+    expect(clearButton()).toBeNull();
+
+    field().setValue(new Date(2026, 5, 12));
+    fixture.detectChanges();
+    expect(clearButton()).not.toBeNull();
+
+    field().disable();
+    fixture.detectChanges();
+    expect(clearButton()).toBeNull();
+  });
+
+  it('empties the parent control and keeps the calendar closed', () => {
+    field().setValue(new Date(2026, 5, 12));
+    fixture.detectChanges();
+    click('button.clear');
+
+    expect(field().value).toBeNull();
+    expect(field().dirty).toBeTrue();
+    expect(field().touched).toBeTrue();
+    expect(input().value).toBe('');
+    expect(clearButton()).toBeNull();
+    expect(document.activeElement).toBe(input());
+    expect(isCalendarOpen()).toBeFalse();
+  });
+});

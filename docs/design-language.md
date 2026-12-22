@@ -215,7 +215,7 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-report.component.html:34`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:28` (`[type]="'number'"`) |
 | `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-report.component.html:50`, `year-report.component.html:33` (`[multiple]`), `year-report.component.html:51` (`(selectionChange)`) |
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html` (realized material, comment), `year-report.component.html:282` |
-| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]`, `[hint]`, `[readonly]` | `teddy-eddie-report.component.html:42`, `semestr-report.component.html` (`[hint]`), `cambridge-report.component.html:70` (`[readonly]`) |
+| `app-date` | `formControlName`, `[label]`, `[required]`, `[errorMessage]` | all four report forms, `exam-term-rows.component.html`, `cambridge-group-settings.component.html`, `template-editor.component.html` |
 | `app-button` | `[translateKey]`, `[icon]`, `[type]`, `[disabled]`, `[variant]`, `(clicked)` | `teddy-eddie-report.component.html:199`, `semestr-report.component.html` (`[disabled]`), `exam-term-rows.component.html:8` (`[variant]`), `sign-in.component.html`, `header.component.html` |
 | `app-segment` | `formControlName`, `[options]` (`{ label, value }[]`), `[label]`, `[ariaLabel]`, `[required]`, `[size]` (`form` 36 px, `compact` 32 px, `touch` 40 px) | `student-form.component.html` (sex), `header.component.html` (PL/EN), `semestr-report.component.html` (sex; `reportType` as "Okres", `[size]="'compact'"`) |
 | `app-choice-cards` | `formControlName`, `[options]` (`ChoiceCardOption[]` — `{ label, value, hint? }`, `hint` a translate key for a second line), `[label]`, `[ariaLabel]`, `[locked]` (ORed with the control's own disabled state), `(selectionChange)` | `semestr-report.component.html` (exam recommendation; the book, through a component-local control — see below), `cambridge-report.component.html` (exam recommendation) |
@@ -257,8 +257,9 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 - **The semester form's book cards do not bind their control.** `app-choice-cards` holds `string | null`;
   the cards bind a component-local `bookChoice`, and `onBookChoice` runs the old radio handler and writes
   `'1'`, `'2'` or `null` into `ownEducationMaterial` — exactly what the replaced radios left there.
-- A date → **`app-date`**. `[hint]` renders a `<mat-hint>` when non-empty; `[readonly]` blocks typed
-  input and opens the picker on click.
+- A date → **`app-date`**. The calendar is the only way to set it: a click anywhere in the box or on the
+  icon opens it, and typing is blocked. "×" (shown only for a set, enabled field) empties it. The icon is
+  the keyboard way in. There is no format hint.
 - Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`
   choice, the translate pipe on labels, and the error-state plumbing that makes a control show its parent's
   validation state.

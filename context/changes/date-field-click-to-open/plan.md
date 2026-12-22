@@ -142,14 +142,14 @@ The shared control changes behaviour; all seven call sites follow.
 
 #### Automated
 
-- [ ] 1.1 New `DateComponent` specs pass
-- [ ] 1.2 The date-format spec passes
-- [ ] 1.3 Unit tests pass, including i18n parity and PDF smoke
-- [ ] 1.4 Lint, types and build pass
-- [ ] 1.5 No `DD.M.RRRR` and no `[hint]` binding is left in `src/`
+- [x] 1.1 New `DateComponent` specs pass
+- [x] 1.2 The date-format spec passes
+- [x] 1.3 Unit tests pass, including i18n parity and PDF smoke
+- [x] 1.4 Lint, types and build pass
+- [x] 1.5 No `DD.M.RRRR` and no `[hint]` binding is left in `src/`
 
 #### Manual
 
-- [ ] 1.6 Each date field opens from the box and the icon, takes a date, and clears
-- [ ] 1.7 A date and both icons fit at three widths in both languages, and the "differs" note sits right
-- [ ] 1.8 Clearing a saved template's date survives a save and a reload
+- [x] 1.6 Each date field opens from the box and the icon, takes a date, and clears
+- [x] 1.7 A date and both icons fit at three widths in both languages, and the "differs" note sits right
+- [x] 1.8 Clearing a saved template's date survives a save and a reload
