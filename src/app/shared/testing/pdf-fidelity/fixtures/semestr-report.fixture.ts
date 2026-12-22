@@ -32,7 +32,7 @@ import { ReportFixture } from '../report-fixture';
 export const semestrFixtures: ReportFixture<SemestrReportComponent>[] = [
   {
     id: 'semestr-minimal',
-    label: 'Trimester report, required fields only — no date, no additional comment, no exam recommendation',
+    label: 'Trimester report, required fields only — date left to the form, no additional comment, no exam recommendation',
     apply(component: SemestrReportComponent): void {
       component.form.patchValue({
         reportType: ReportType.TRIMESTER,

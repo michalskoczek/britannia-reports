@@ -27,7 +27,7 @@ own methods, never hand-constructed.
 
 | Fixture id | What it records |
 | --- | --- |
-| `semestr-minimal` | Trimester report, required fields only — no date, no additional comment, no exam recommendation |
+| `semestr-minimal` | Trimester report, required fields only — date left to the form (prints today, pinned to 12.06.2026), no additional comment, no exam recommendation |
 | `semestr-maximal` | Semester report with every conditional section on — additional comment and exam recommendation |
 | `year-minimal` | Year-end report with an empty development path and no additional comment |
 | `year-maximal` | Year-end report with a six-row development path, one deleted row, one hidden detail, and a comment |
