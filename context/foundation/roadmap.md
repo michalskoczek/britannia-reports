@@ -72,7 +72,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-23 | `date-field-click-to-open` | date fields have no format hint and open the calendar on a click in the field | S-20 | owner feedback 2026-12-21 | done |
 | S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | done |
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | done |
-| S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | in-progress |
+| S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | not started |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-28 | owner request 2026-12-21 | not started |
 
@@ -391,7 +391,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** — (answered 2026-12-22: an update moves a scrolled preview back to the top, as before; the owner accepts it).
 - **Risk:** two stacked iframes, tried in a Chrome prototype on 2026-12-22 (#164); the swap waits a fixed 500 ms after `load`, so a much slower computer may still flash.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-28: Phone layout polish
 
@@ -497,3 +497,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-23: user opens the calendar by clicking anywhere in a date field, clears the date with "×", and no longer sees a format hint under it. Typing a date was removed (owner decision 2026-12-22).** — Archived 2026-12-22 → `context/archive/2026-12-22-date-field-click-to-open/`. Lesson: —.
 - **S-24: user picks which of the four reports to write from the roster's "Write a report", and that report opens with the student filled in.** — Archived 2026-12-22 → `context/archive/2026-12-22-roster-report-choice/`. Lesson: —.
 - **S-26: user never gets 01.01.1970 on a report: a date that is not filled in is today's date in the form, the preview and the PDF.** — Archived 2026-12-22 → `context/archive/2026-12-22-report-date-defaults-to-today/`. Lesson: —.
+- **S-27: user types with the preview open and the page changes without a blank flash.** — Archived 2026-12-22 → `context/archive/2026-12-22-pdf-preview-without-flash/`. Lesson: —.
