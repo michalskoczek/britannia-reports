@@ -73,7 +73,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | not started |
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | not started |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | not started |
-| S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, and a group review with a collapsible bottom bar | S-22, S-23 | owner feedback 2026-12-22 | not started |
+| S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | not started |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-28 | owner request 2026-12-21 | not started |
 
 ## Streams
@@ -395,14 +395,14 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ### S-28: Phone layout polish
 
-- **Outcome:** user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, and in the group review collapses the bottom bar and scrolls the filters on one row.
+- **Outcome:** user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, generates the PDF from a round button beside the report's name, and in the group review collapses the top and bottom bars and scrolls the filters on one row.
 - **Change ID:** `mobile-layout-polish`
 - **PRD refs:** FR-019, owner feedback 2026-12-22 (#167)
 - **Prerequisites:** S-22, S-23
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** —
-- **Risk:** the gap comes from the line Material reserves for field errors, so error messages must be checked after the change; phone only, tablet and desktop stay as they are.
+- **Risk:** the gap comes from the line Material reserves for field errors, so error messages must be checked after the change; the PDF button moves from the report forms to the shell's row, so the download needs a hand-over between them; phone only, tablet and desktop stay as they are.
 - **Status:** not started
 
 ### S-25: Performance check on staging
@@ -444,7 +444,7 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-24       | `roster-report-choice`        | Student roster: choose the report from Write a report             | no                    | After S-23; #153 |
 | S-26       | `report-date-defaults-to-today` | Report date: today instead of 01.01.1970 when not filled in     | no                    | After S-24; PDF check; #163 |
 | S-27       | `pdf-preview-without-flash`   | Live PDF preview: no flash when the form changes                  | no                    | After S-26; #164 |
-| S-28       | `mobile-layout-polish`        | Phone layout: tighter forms, full-width buttons, collapsible group bar | no               | After S-27; #167 |
+| S-28       | `mobile-layout-polish`        | Phone layout: tighter forms, full-width buttons, round PDF button, collapsible group bars | no               | After S-27; #167 |
 | S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-28; #156; production decision follows |
 
 ## Open Roadmap Questions
