@@ -1,0 +1,38 @@
+---
+change_id: date-field-click-to-open
+title: Date fields without a format hint that open the calendar on a click
+status: planned
+created: 2026-12-22
+updated: 2026-12-22
+archived_at: null
+---
+
+## Notes
+
+Issue: https://github.com/michalskoczek/britannia-reports/issues/152 (roadmap S-23, owner feedback 2026-12-21).
+
+Goal: date fields are simpler: no format hint under them, and clicking anywhere in the field opens the calendar, not only the calendar icon.
+
+Acceptance criteria (from the issue):
+
+- [ ] No date field shows the "DD.M.RRRR" hint (all four report forms, the Cambridge exam rows, the Cambridge group settings, the template editor)
+- [ ] In every date field, clicking the text of the input opens the calendar; the icon still works
+- [ ] Typing a date by hand still works where it works today
+- [ ] Each date field was checked by hand in the browser (list them in the PR)
+- [ ] The generated PDFs are unchanged: only the date control and the `hint` bindings change, not the form values the PDF reads
+
+Guardrails: neither PDF output nor firestore.rules is ticked in the issue.
+If the `DD.M.RRRR` translation key loses its last reader, add it to issue #130 instead of removing it here.
+
+## Owner decisions, 2026-12-22 (planning)
+
+- **No typing in date fields.** The calendar is the only way to set a date. This replaces the criterion "Typing a date by hand still works where it works today".
+- **A clear button ("×") in the field** when it holds a date, because the date is optional everywhere and typing was the only way to empty it.
+- **Fix the typed-date format in this PR.** Found while planning, on `develop` at aa3ae9f in the browser: the date adapter parses `MM/DD/YYYY`, so typed `05.03.2026` silently became `03.05.2026` and `30.01.2026` was rejected. Without typing no user can reach it any more; the format is still corrected, as its own commit.
+
+Finding: `DD.M.RRRR` is not a key in `pl.json` or `en.json` (the pipe showed the raw text), so nothing goes to #130.
+
+Plan approved 2026-12-22.
+After the last phase continue with `/task 152` from step 5.
+
+Browser check: the `emulators` entry in `.claude/launch.json` dies on this machine. Start them from Bash in the background with `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/temp/jdk-uds npx firebase emulators:start --only auth,firestore --project britannia-reports`.
