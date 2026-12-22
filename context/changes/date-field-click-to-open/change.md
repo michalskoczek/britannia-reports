@@ -36,3 +36,11 @@ Plan approved 2026-12-22.
 After the last phase continue with `/task 152` from step 5.
 
 Browser check: the `emulators` entry in `.claude/launch.json` dies on this machine. Start them from Bash in the background with `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/temp/jdk-uds npx firebase emulators:start --only auth,firestore --project britannia-reports`.
+
+## State after the last phase, 2026-12-22
+
+Phase 1 is implemented; the owner confirmed the manual checks 1.6 to 1.8. Next: `/task 152` from step 5.
+
+- **Outside the plan's letter:** an exam row's one-line layout follows the card's width (`@container`, 650 px) instead of the window's. The date column had to grow from 140 to 190 px, and with the PDF preview open the row already ran out of its card.
+- **Checked in the browser during the phase:** all seven places at 390, 820 and 1280 px, in Polish and English (the template editor in Polish only), and at 1280 px with both side panels open.
+- **For the PR body, left alone:** an empty date prints as "1.01.1970" in the PDF, as before this change; at 1024 px with both side panels open the form is so narrow (date field about 104 px) that the date does not fit.
