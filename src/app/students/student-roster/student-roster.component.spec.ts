@@ -16,6 +16,10 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confi
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
+import { TranslateService } from '@ngx-translate/core';
+import { ReportTypeSheetComponent } from '../../shared/components/UI/report-nav/report-type-sheet/report-type-sheet.component';
+import { Tab } from '../../model/tab.interface';
+import { TabData } from '../../shared/static-data/tab-data';
 import { StudentAction, StudentActionsSheetComponent } from './student-actions-sheet/student-actions-sheet.component';
 import { StudentRosterComponent } from './student-roster.component';
 
@@ -184,6 +188,20 @@ describe('StudentRosterComponent', () => {
   const rowButton = (index: number, action: 'report' | 'edit' | 'delete' | 'more'): HTMLButtonElement =>
     rows()[index].querySelector<HTMLButtonElement>(`.${action}`)!;
 
+  /** The menu renders into the overlay container, outside the fixture. */
+  const menuItems = (): HTMLButtonElement[] => Array.from(document.querySelectorAll('.mat-mdc-menu-panel [role="menuitem"]'));
+
+  const menuItemName = (item: HTMLElement): string => item.querySelector('.mat-mdc-menu-item-text')!.textContent!.trim();
+
+  const writeFromMenu = async (row: number, reportKey: string): Promise<void> => {
+    rowButton(row, 'report').click();
+    await settle();
+    menuItems()
+      .find((item) => item.textContent!.includes(reportKey))!
+      .click();
+    fixture.detectChanges();
+  };
+
   const text = (selector: string): string | null => {
     const element: HTMLElement | null = fixture.nativeElement.querySelector(selector);
 
@@ -279,21 +297,53 @@ describe('StudentRosterComponent', () => {
       listed.set([student('a', { studentName: 'Anna Nowak', sex: Sex.FEMALE })]);
     });
 
-    it('hands the student over and opens the reports', async () => {
+    it('asks for the report in a menu of all four, and hands nothing over yet', async () => {
       await render();
+
+      expect(rowButton(0, 'report').getAttribute('aria-haspopup')).toBe('menu');
 
       rowButton(0, 'report').click();
       await settle();
 
-      expect(handoff().studentId()).toBe('a');
-      expect(navigate).toHaveBeenCalledWith('/');
+      expect(menuItems().map(menuItemName)).toEqual(['semesterReport', 'endOfYearReport', 'cambridge', 'teddyEddieReport']);
+      expect(document.querySelector('.mat-mdc-menu-panel')!.getAttribute('aria-label')).toBe('students.writeReport');
+      // The icon's ligature is text: hidden, it stays out of the item's accessible name.
+      expect(menuItems().every((item) => item.querySelector('mat-icon')!.getAttribute('aria-hidden') === 'true')).toBeTrue();
+      expect(handoff().studentId()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    TabData.tabs.forEach(({ id, name }) => {
+      it(`hands the student over to the chosen ${id} and opens the reports`, async () => {
+        await render();
+
+        await writeFromMenu(0, name);
+        await settle();
+
+        expect(handoff().studentId()).toBe('a');
+        expect(handoff().reportId()).toBe(id);
+        expect(navigate).toHaveBeenCalledWith('/');
+      });
+    });
+
+    it('closes on Escape without writing a report', async () => {
+      await render();
+
+      rowButton(0, 'report').click();
+      await settle();
+      await escape(document.querySelector<HTMLElement>('.mat-mdc-menu-panel')!);
+
+      expect(rowButton(0, 'report').getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(rowButton(0, 'report'));
+      expect(handoff().studentId()).toBeNull();
+      expect(navigate).not.toHaveBeenCalled();
     });
 
     it('leaves nothing waiting when the navigation is refused', async () => {
       navigate.and.resolveTo(false);
       await render();
 
-      rowButton(0, 'report').click();
+      await writeFromMenu(0, 'cambridge');
       await settle();
 
       expect(handoff().studentId()).toBeNull();
@@ -305,12 +355,28 @@ describe('StudentRosterComponent', () => {
       navigate.and.returnValues(new Promise<boolean>((resolve) => (supersede = resolve)), Promise.resolve(true));
       await render();
 
-      rowButton(0, 'report').click();
-      rowButton(1, 'report').click();
+      await writeFromMenu(0, 'cambridge');
+      await settle();
+      await writeFromMenu(1, 'cambridge');
       supersede(false);
       await settle();
 
       expect(handoff().studentId()).toBe('b');
+    });
+
+    it('keeps the report of a later choice for the same student', async () => {
+      let supersede: (ok: boolean) => void = () => undefined;
+      navigate.and.returnValues(new Promise<boolean>((resolve) => (supersede = resolve)), Promise.resolve(true));
+      await render();
+
+      await writeFromMenu(0, 'cambridge');
+      await settle();
+      await writeFromMenu(0, 'teddyEddieReport');
+      supersede(false);
+      await settle();
+
+      expect(handoff().studentId()).toBe('a');
+      expect(handoff().reportId()).toBe('teddy-eddie-report');
     });
   });
 
@@ -880,14 +946,38 @@ describe('StudentRosterComponent', () => {
       expect(field('studentName').value).toBe('Anna Nowak');
     });
 
-    it('writes a report from the sheet', async () => {
-      closeSheetWith('report');
+    describe('write a report', () => {
+      const chooseInSheet = async (report: Tab | undefined): Promise<void> => {
+        sheetOpen.and.returnValues(
+          { afterDismissed: () => of('report') } as unknown as MatBottomSheetRef,
+          { afterDismissed: () => of(report) } as unknown as MatBottomSheetRef
+        );
 
-      rowButton(0, 'more').click();
-      await settle();
+        rowButton(0, 'more').click();
+        await settle();
+      };
 
-      expect(TestBed.inject(ReportStudentHandoffService).studentId()).toBe('a');
-      expect(navigate).toHaveBeenCalledWith('/');
+      it('asks for the report in the type sheet, named after the student, and hands the choice over', async () => {
+        const instant: jasmine.Spy = spyOn(TestBed.inject(TranslateService), 'instant').and.callThrough();
+
+        await chooseInSheet(TabData.tabs[2]);
+
+        const [component, config] = sheetOpen.calls.mostRecent().args;
+
+        expect(component).toBe(ReportTypeSheetComponent);
+        expect(config).toEqual({ data: { activeTabId: null }, ariaLabel: 'students.writeReportFor' });
+        expect(instant).toHaveBeenCalledWith('students.writeReportFor', { name: 'Anna Nowak' });
+        expect(TestBed.inject(ReportStudentHandoffService).studentId()).toBe('a');
+        expect(TestBed.inject(ReportStudentHandoffService).reportId()).toBe(TabData.tabs[2].id);
+        expect(navigate).toHaveBeenCalledWith('/');
+      });
+
+      it('writes nothing when the type sheet closes without a choice', async () => {
+        await chooseInSheet(undefined);
+
+        expect(TestBed.inject(ReportStudentHandoffService).studentId()).toBeNull();
+        expect(navigate).not.toHaveBeenCalled();
+      });
     });
 
     it('asks before a delete, as on desktop', async () => {

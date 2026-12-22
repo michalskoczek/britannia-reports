@@ -24,12 +24,9 @@ import { LayoutService } from '../shared/services/layout.service';
 import { PDF_PREVIEW_COLLAPSED, UiStateService } from '../shared/services/ui-state.service';
 import { PdfPreviewService } from './pdf-preview.service';
 
-/** The tab whose picker takes a student handed over from the roster. */
-const SEMESTER_TAB_ID = 'semester-report';
-
 /** The tab whose template panel takes a handed-over template of each kind. */
 export const TEMPLATE_KIND_TAB_IDS: Readonly<Record<TemplateKind, string>> = {
-  semester: SEMESTER_TAB_ID,
+  semester: 'semester-report',
   year: 'end-of-year-report',
   teddyEddie: 'teddy-eddie-report',
   cambridge: 'cambridge',
@@ -72,8 +69,8 @@ export class ShellComponent implements OnInit, OnDestroy {
   private readonly outlet: Signal<NgComponentOutlet | undefined> = viewChild(NgComponentOutlet);
 
   /**
-   * The report of a handed-over template's kind, the semester report when a student was handed over,
-   * the default tab otherwise.
+   * The report of a handed-over template's kind, the one chosen on the roster when a student was
+   * handed over, the default tab otherwise.
    */
   protected readonly activeTab: WritableSignal<Tab> = signal(this.initialTab());
 
@@ -127,11 +124,7 @@ export class ShellComponent implements OnInit, OnDestroy {
   private initialTab(): Tab {
     const templateKind: TemplateKind | null = this.templateHandoff.kind();
     const preferredId: string | null =
-      templateKind !== null
-        ? TEMPLATE_KIND_TAB_IDS[templateKind]
-        : this.handoff.studentId() !== null
-          ? SEMESTER_TAB_ID
-          : null;
+      templateKind !== null ? TEMPLATE_KIND_TAB_IDS[templateKind] : this.handoff.reportId();
     const preferred: Tab | undefined =
       preferredId !== null
         ? TabData.tabs.find((tab: Tab) => tab.id === preferredId)

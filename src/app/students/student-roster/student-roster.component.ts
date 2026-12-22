@@ -19,6 +19,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconButton } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -27,8 +28,14 @@ import { firstValueFrom } from 'rxjs';
 import { classCounts, ClassCount, classLabelKey, filterStudents } from '../../helper/students/filter-students';
 import { studentInitials } from '../../helper/students/student-initials';
 import { Student, StudentIdentity } from '../../model/student.interface';
+import { Tab } from '../../model/tab.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
+import {
+  ReportTypeSheetComponent,
+  ReportTypeSheetData,
+} from '../../shared/components/UI/report-nav/report-type-sheet/report-type-sheet.component';
 import { LayoutService } from '../../shared/services/layout.service';
+import { TabData } from '../../shared/static-data/tab-data';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { FAILURE_KEYS, FORM_FAILURES } from '../student-failure-keys';
@@ -65,6 +72,10 @@ const SNACKBAR_DURATION_MS = 4000;
   imports: [
     MatIcon,
     MatIconButton,
+    MatMenu,
+    MatMenuContent,
+    MatMenuItem,
+    MatMenuTrigger,
     MatTooltip,
     TranslatePipe,
     ButtonComponent,
@@ -83,6 +94,9 @@ export class StudentRosterComponent implements OnInit {
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
 
   protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+
+  /** The reports "Write a report" offers: the same registry, names and order as the report nav. */
+  protected readonly reports: readonly Tab[] = TabData.tabs;
 
   /** Owned here, rendered by the panel. Add/edit mode and every service call stay here. */
   protected readonly form: FormGroup<StudentFormControls> = createStudentForm();
@@ -300,23 +314,27 @@ export class StudentRosterComponent implements OnInit {
     } else if (action === 'delete') {
       await this.remove(student);
     } else if (action === 'report') {
-      await this.writeReport(student);
+      await this.chooseReport(student);
     }
   }
 
   /**
-   * Opens the semester report with this student already picked.
+   * Opens the chosen report with this student already picked.
    *
    * The id travels through an in-memory service rather than the address, so a
    * reload does not pick the student a second time and no id reaches the history.
    * A navigation the shell refuses leaves nothing waiting. A superseded one
-   * also resolves `false`, so only this call's own student is cleared: a second
-   * click on another student must keep its id.
+   * also resolves `false`, so only this call's own request is cleared: a later
+   * choice, of another student or another report, must keep waiting.
    */
-  protected async writeReport(student: Student): Promise<void> {
-    this.handoff.request(student.id);
+  protected async writeReport(student: Student, report: Tab): Promise<void> {
+    this.handoff.request(student.id, report.id);
 
-    if (!(await this.router.navigateByUrl('/')) && this.handoff.studentId() === student.id) {
+    if (
+      !(await this.router.navigateByUrl('/')) &&
+      this.handoff.studentId() === student.id &&
+      this.handoff.reportId() === report.id
+    ) {
       this.handoff.clear();
     }
   }
@@ -383,6 +401,22 @@ export class StudentRosterComponent implements OnInit {
       this.notify(result.ok ? 'students.deleted' : FAILURE_KEYS[result.failure]);
     } finally {
       this.deletingId.set(null);
+    }
+  }
+
+  /** The desktop menu's counterpart below 1024 px. Closing the sheet without a choice writes nothing. */
+  private async chooseReport(student: Student): Promise<void> {
+    const sheetRef = this.bottomSheet.open<ReportTypeSheetComponent, ReportTypeSheetData, Tab>(
+      ReportTypeSheetComponent,
+      {
+        data: { activeTabId: null },
+        ariaLabel: this.translate.instant('students.writeReportFor', this.nameParams(student)),
+      }
+    );
+    const report: Tab | undefined = await firstValueFrom(sheetRef.afterDismissed());
+
+    if (report) {
+      await this.writeReport(student, report);
     }
   }
 
