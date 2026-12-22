@@ -12,7 +12,7 @@ export interface PdfDownload {
 /**
  * Hands the active report's download to the shell, which shows it as a round button in the row with the
  * report's name below 640 px, without the shell knowing report types. From 640 px each report draws its
- * own button and nothing reads this.
+ * own button and nothing shows this.
  *
  * Apart from `PdfPreviewService` on purpose: an open Cambridge group has no preview but keeps the
  * download of the student on screen. The same ownership rules: a report registers on init and clears on
