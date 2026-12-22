@@ -1,7 +1,7 @@
 ---
 change_id: date-field-click-to-open
 title: Date fields without a format hint that open the calendar on a click
-status: implemented
+status: impl_reviewed
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
@@ -44,3 +44,9 @@ Phase 1 is implemented; the owner confirmed the manual checks 1.6 to 1.8. Next: 
 - **Outside the plan's letter:** an exam row's one-line layout follows the card's width (`@container`, 650 px) instead of the window's. The date column had to grow from 140 to 190 px, and with the PDF preview open the row already ran out of its card.
 - **Checked in the browser during the phase:** all seven places at 390, 820 and 1280 px, in Polish and English (the template editor in Polish only), and at 1280 px with both side panels open.
 - **For the PR body, left alone:** an empty date prints as "1.01.1970" in the PDF, as before this change; at 1024 px with both side panels open the form is so narrow (date field about 104 px) that the date does not fit.
+
+## Checks and review, 2026-12-22
+
+- The review found that Enter in a date field submitted the form (in the Cambridge group settings it wrote them to the group). Fixed: Enter and Alt+Down in the field now open the calendar. This replaces the plan's "the icon is the keyboard way in".
+- Browser check: all seven places at 390, 820 and 1280 px, in Polish and English, no new console errors.
+- Report: `reviews/impl-review.md`. Next: PR into `develop`, then the archive after the merge.
