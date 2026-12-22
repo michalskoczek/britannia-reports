@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, input, OnDestroy, OnInit, ChangeDetectionStrategy, signal } from '@angular/core';
 import { MatError, MatFormField, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import {
   MatDatepicker,
@@ -7,6 +7,7 @@ import {
   MatDatepickerToggle,
 } from '@angular/material/datepicker';
 import { TranslatePipe } from '@ngx-translate/core';
+import { MatIcon } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from '@angular/forms';
 import { ErrorStateMatcher } from '@angular/material/core';
@@ -31,6 +32,7 @@ class ParentErrorStateMatcher implements ErrorStateMatcher {
     MatDatepickerToggle,
     TranslatePipe,
     MatDatepickerInput,
+    MatIcon,
     MatInput,
     ReactiveFormsModule,
     MatDatepickerModule,
@@ -47,16 +49,14 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
   required = input<boolean>(false);
   errorMessage = input<string>('error.fieldIsRequired');
 
-  /** Rendered as `<mat-hint>` only when non-empty. Passed through the translate pipe. */
-  hint = input<string>('');
-
-  /** Blocks typed input and opens the picker on click, the way the Cambridge date field behaves. */
-  readonly = input<boolean>(false);
-
   public readonly ngControl = inject(NgControl, { self: true, optional: true });
 
   protected readonly control = new FormControl<Date | null>(null);
   protected readonly errorStateMatcher: ErrorStateMatcher;
+
+  /** Signals, so that a write from the parent refreshes this OnPush view too. */
+  protected readonly hasValue = signal(false);
+  protected readonly disabled = signal(false);
 
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
@@ -72,7 +72,10 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => this.onChange(value));
+    this.control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
+      this.hasValue.set(!!value);
+      this.onChange(value);
+    });
   }
 
   ngOnDestroy(): void {
@@ -82,6 +85,7 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
 
   writeValue(value: Date | null): void {
     this.control.setValue(value, { emitEvent: false });
+    this.hasValue.set(!!value);
   }
 
   registerOnChange(fn: (value: Date | null) => void): void {
@@ -95,6 +99,7 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
   }
 
   setDisabledState(isDisabled: boolean): void {
+    this.disabled.set(isDisabled);
     if (isDisabled) {
       this.control.disable({ emitEvent: false });
     } else {
@@ -106,10 +111,34 @@ export class DateComponent implements ControlValueAccessor, OnInit, OnDestroy {
     this.onTouched();
   }
 
-  protected onClick(picker: MatDatepicker<Date>): void {
-    if (this.readonly()) {
+  /**
+   * The whole box opens the calendar, not only the input, which is lower than the box. The line under
+   * the box (the error text) belongs to the same form field and must not. A disabled picker ignores
+   * `open()`.
+   */
+  protected onBoxClick(event: MouseEvent, picker: MatDatepicker<Date>): void {
+    const target = event.target as Element;
+
+    if (!target.closest('.mat-mdc-form-field-subscript-wrapper')) {
       picker.open();
     }
+  }
+
+  /**
+   * Enter would submit the surrounding form (a PDF download, or the group settings written to every
+   * student), and Material handles Alt+Down only in a field that accepts typing.
+   */
+  protected onOpenKey(event: Event, picker: MatDatepicker<Date>): void {
+    event.preventDefault();
+    picker.open();
+  }
+
+  /** The button disappears with the value, so the focus goes to the field. */
+  protected onClear(event: MouseEvent, dateInput: HTMLInputElement): void {
+    event.stopPropagation();
+    this.control.setValue(null);
+    this.onTouched();
+    dateInput.focus();
   }
 
   /**

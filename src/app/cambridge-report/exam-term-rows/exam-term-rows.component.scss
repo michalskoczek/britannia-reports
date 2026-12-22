@@ -1,8 +1,13 @@
 @use "../../../assets/styles/utils/index" as ds;
 
+// The room one test needs in one line. It is the card's width, not the window's: an open PDF preview
+// makes the card narrow on a wide screen.
+$one-line: 650px;
+
 // One skill card as in the mockup: a line under the previous block, the skill and its count with
 // "Dodaj test" on the right, then the tests.
 :host {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -38,8 +43,8 @@
   gap: 12px;
 }
 
-// A phone: "Test N" and the delete button on top, the three fields stacked under them. From 640 px
-// the number, the fields in one line and the button sit side by side.
+// A phone: "Test N" and the delete button on top, the three fields stacked under them. In a
+// card wide enough the number, the fields in one line and the button sit side by side.
 .term {
   display: grid;
   grid-template-areas:
@@ -52,7 +57,7 @@
   border: 1px solid ds.$britannia-background;
   border-radius: ds.$radius-20;
 
-  @include ds.breakpoint-tablet() {
+  @container (width >= #{$one-line}) {
     grid-template-areas: "number fields remove";
     grid-template-columns: auto minmax(0, 1fr) 44px;
     padding: 10px 6px 10px 14px;
@@ -73,9 +78,10 @@
   min-width: 0;
   padding-top: 10px;
 
-  // In one line the decision, the longest text, gets the most room.
-  @include ds.breakpoint-tablet() {
-    grid-template-columns: minmax(140px, 1fr) minmax(110px, 0.8fr) minmax(170px, 1.5fr);
+  // In one line the decision, the longest text, gets the most room. The date needs 190 px to show
+  // whole beside its two icons.
+  @container (width >= #{$one-line}) {
+    grid-template-columns: minmax(190px, 1fr) minmax(110px, 0.8fr) minmax(170px, 1.5fr);
   }
 }
 

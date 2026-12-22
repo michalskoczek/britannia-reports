@@ -4,7 +4,7 @@
 
   <div class="settings-grid">
     <div class="settings-field">
-      <app-date formControlName="date" [label]="'chooseDate'" [hint]="'DD.M.RRRR'" [readonly]="true"></app-date>
+      <app-date formControlName="date" [label]="'chooseDate'"></app-date>
       @if (differing().has('date')) {
         <span class="differs">{{ 'cambridgeGroup.settings.differs' | translate }}</span>
       }

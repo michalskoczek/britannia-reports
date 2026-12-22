@@ -1,23 +1,33 @@
-<mat-form-field appearance="outline">
+<mat-form-field appearance="outline" [class.openable]="!disabled()" (click)="onBoxClick($event, picker)">
   <mat-label>{{ label() | translate }}</mat-label>
   <input
+    #dateInput
     matInput
+    readonly
     [formControl]="control"
     [matDatepicker]="picker"
     [required]="required()"
-    [readonly]="readonly()"
     [placeholder]="placeholder() | translate"
     [errorStateMatcher]="errorStateMatcher"
-    (click)="onClick(picker)"
     (blur)="onBlur()"
+    (keydown.enter)="onOpenKey($event, picker)"
+    (keydown.alt.arrowdown)="onOpenKey($event, picker)"
   />
 
   <mat-error>{{ errorMessage() | translate }}</mat-error>
 
-  @if (hint()) {
-    <mat-hint>{{ hint() | translate }}</mat-hint>
-  }
-
-  <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+  <div class="actions" matIconSuffix>
+    @if (hasValue() && !disabled()) {
+      <button
+        class="clear"
+        type="button"
+        [attr.aria-label]="'clearDate' | translate"
+        (click)="onClear($event, dateInput)"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
+    <mat-datepicker-toggle [for]="picker"></mat-datepicker-toggle>
+  </div>
   <mat-datepicker #picker></mat-datepicker>
 </mat-form-field>
