@@ -30,7 +30,7 @@ milestone_status: open
   - MS-02: before S-10, Angular and the packages it needs are upgraded to the newest Angular 22 (user decision 2026-12-09).
   - MS-03: the owner's feedback of 2026-12-21 on staging (S-21 to S-24) is done before the production decision.
   - MS-04: a performance check with about 100 students and 100 templates (S-25) runs on staging before the production decision (owner request 2026-12-21).
-  - MS-05: two more owner requests of 2026-12-22 (S-26, S-27) are done before the performance check, so S-25 stays last and measures the final version.
+  - MS-05: three more owner requests of 2026-12-22 (S-26 to S-28) are done before the performance check, so S-25 stays last and measures the final version.
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -73,7 +73,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | not started |
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | not started |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | not started |
-| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26, S-27 | owner request 2026-12-21 | not started |
+| S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, and a group review with a collapsible bottom bar | S-22, S-23 | owner feedback 2026-12-22 | not started |
+| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-28 | owner request 2026-12-21 | not started |
 
 ## Streams
 
@@ -83,7 +84,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
-| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
+| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built strictly one after another, in the order of the table.
 
@@ -392,12 +393,24 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Risk:** two stacked iframes, tried in a Chrome prototype on 2026-12-22 (#164); the swap waits a fixed time after `load`, so a slow computer may still flash.
 - **Status:** not started
 
+### S-28: Phone layout polish
+
+- **Outcome:** user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, and in the group review collapses the bottom bar and scrolls the filters on one row.
+- **Change ID:** `mobile-layout-polish`
+- **PRD refs:** FR-019, owner feedback 2026-12-22 (#167)
+- **Prerequisites:** S-22, S-23
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** the gap comes from the line Material reserves for field errors, so error messages must be checked after the change; phone only, tablet and desktop stay as they are.
+- **Status:** not started
+
 ### S-25: Performance check on staging
 
 - **Outcome:** owner sees, in `docs/performance-check.md`, how fast the roster, templates, saving, PDFs, group PDFs and the pages are with about 100 students and 100 templates, against agreed targets, with an issue for each target not met.
 - **Change ID:** `performance-check`
 - **PRD refs:** owner request 2026-12-21 (#156)
-- **Prerequisites:** S-24, S-26, S-27
+- **Prerequisites:** S-24, S-26, S-27, S-28
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** the targets (proposed in #156; the owner confirms them before the run).
@@ -431,7 +444,8 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-24       | `roster-report-choice`        | Student roster: choose the report from Write a report             | no                    | After S-23; #153 |
 | S-26       | `report-date-defaults-to-today` | Report date: today instead of 01.01.1970 when not filled in     | no                    | After S-24; PDF check; #163 |
 | S-27       | `pdf-preview-without-flash`   | Live PDF preview: no flash when the form changes                  | no                    | After S-26; #164 |
-| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-27; #156; production decision follows |
+| S-28       | `mobile-layout-polish`        | Phone layout: tighter forms, full-width buttons, collapsible group bar | no               | After S-27; #167 |
+| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-28; #156; production decision follows |
 
 ## Open Roadmap Questions
 
