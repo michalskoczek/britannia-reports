@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use '../../../../assets/styles/utils/index' as ds;
 @use '../../../../assets/styles/mixins' as mixins;
 
@@ -67,18 +68,24 @@
   @include mixins.card-surface(ds.$radius-20);
 
   position: relative;
-  display: flex;
+  isolation: isolate;
   flex: 1;
-  flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
 
+// Stacked: a new page loads under the visible one. The order comes from `z-index`, never from the DOM.
 .frame {
-  flex: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
-  min-height: 0;
+  height: 100%;
   border: 0;
+}
+
+.frame-visible {
+  z-index: 1;
 }
 
 // Quiet: over the bottom of the sheet, out of the way of the page it is about.
@@ -86,9 +93,29 @@
   position: absolute;
   right: 12px;
   bottom: 8px;
-  margin: 0;
+  z-index: 2;
   color: ds.$black-60;
   font: 400 12px/1.4 ds.$font;
+}
+
+// No page yet: covers the sheet, and the viewer starting under it.
+.status-loading {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background-color: ds.$white;
+  font-size: 14px;
+}
+
+.spinner {
+  @include mat.progress-spinner-overrides(
+    (
+      active-indicator-color: ds.$britannia-blue,
+    )
+  );
 }
 
 .status-failed {

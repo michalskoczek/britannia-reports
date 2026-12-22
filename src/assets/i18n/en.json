@@ -492,6 +492,7 @@
     "live": "live",
     "collapse": "Collapse preview",
     "expand": "Show PDF preview",
+    "loading": "Preparing the preview…",
     "refreshing": "Refreshing…",
     "failed": "Could not show the preview",
     "open": "PDF preview"

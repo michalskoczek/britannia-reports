@@ -33,12 +33,30 @@
     </div>
 
     <div class="sheet">
-      @if (src(); as url) {
-        <iframe class="frame" [src]="url" [title]="'pdfPreview.title' | translate" (load)="onFrameLoad()"></iframe>
+      @for (frame of frames(); track frame.id) {
+        <iframe
+          class="frame"
+          [class.frame-visible]="frame.id === visibleId()"
+          [src]="frame.src"
+          [title]="'pdfPreview.title' | translate"
+          [attr.inert]="frame.id === visibleId() ? null : ''"
+          [attr.aria-hidden]="frame.id === visibleId() ? null : 'true'"
+          (load)="scheduleSwap(frame.id)"
+        ></iframe>
       }
 
-      <p class="status" role="status">
-        @switch (state()) {
+      <div class="status" [class.status-loading]="status() === 'loading'" role="status">
+        @switch (status()) {
+          @case ('loading') {
+            <mat-progress-spinner
+              class="spinner"
+              mode="indeterminate"
+              aria-hidden="true"
+              [diameter]="40"
+              [strokeWidth]="4"
+            ></mat-progress-spinner>
+            {{ 'pdfPreview.loading' | translate }}
+          }
           @case ('refreshing') {
             {{ 'pdfPreview.refreshing' | translate }}
           }
@@ -46,7 +64,7 @@
             <span class="status-failed">{{ 'pdfPreview.failed' | translate }}</span>
           }
         }
-      </p>
+      </div>
     </div>
   </section>
 }

@@ -76,9 +76,11 @@ flowchart TB
   `docs/pdf-fidelity-check.md`.
 - The live PDF preview (S-17) belongs to the shell: a report registers a signal of its `pdfmake`
   definition with `PdfPreviewService` and clears it on destroy. From 1024 px the preview column renders
-  it in an iframe; below 1024 px a "Podgląd PDF" icon in the report-type bar opens it in a new tab. A
-  report that registers nothing gets neither. All four reports register (S-17 to S-20); Cambridge only as
-  a single report, so an open CSV group has no preview. A registered definition must be plain data: the
+  each version in its own iframe, which loads under the page on screen and replaces it once the browser
+  has drawn it, so an update does not flash (S-27); below 1024 px a "Podgląd PDF" icon in the
+  report-type bar opens it in a new tab. A report that registers nothing gets neither. All four reports
+  register (S-17 to S-20); Cambridge only as a single report, so an open CSV group has no preview. A
+  registered definition must be plain data: the
   renderer passes pdfmake a `structuredClone` of it, which throws on functions such as a pdfmake `layout`
   callback. So a builder never hands pdfmake a shared or module-level array: pdfmake rewrites the nodes it
   renders in place, and the next definition built from that array no longer clones (S-20).

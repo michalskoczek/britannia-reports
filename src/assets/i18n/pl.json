@@ -492,6 +492,7 @@
     "live": "na żywo",
     "collapse": "Zwiń podgląd",
     "expand": "Pokaż podgląd PDF",
+    "loading": "Przygotowuję podgląd…",
     "refreshing": "Odświeżam…",
     "failed": "Nie udało się pokazać podglądu",
     "open": "Podgląd PDF"
