@@ -73,7 +73,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-24 | `roster-report-choice` | "Write a report" on the roster lets the teacher choose which of the four reports to write | S-20 | FR-024, owner feedback 2026-12-21 | done |
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | done |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
-| S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | in-progress |
+| S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-28 | owner request 2026-12-21 | not started |
 
 ## Streams
@@ -403,7 +403,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** the gap comes from the line Material reserves for field errors, so error messages must be checked after the change; the PDF button moves from the report forms to the shell's row, so the download needs a hand-over between them; phone only, tablet and desktop stay as they are.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-25: Performance check on staging
 
@@ -498,3 +498,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-24: user picks which of the four reports to write from the roster's "Write a report", and that report opens with the student filled in.** — Archived 2026-12-22 → `context/archive/2026-12-22-roster-report-choice/`. Lesson: —.
 - **S-26: user never gets 01.01.1970 on a report: a date that is not filled in is today's date in the form, the preview and the PDF.** — Archived 2026-12-22 → `context/archive/2026-12-22-report-date-defaults-to-today/`. Lesson: —.
 - **S-27: user types with the preview open and the page changes without a blank flash.** — Archived 2026-12-22 → `context/archive/2026-12-22-pdf-preview-without-flash/`. Lesson: —.
+- **S-28: user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, generates the PDF from a round button beside the report's name, and in the group review collapses the top and bottom bars and scrolls the filters on one row.** — Archived 2026-12-22 → `context/archive/2026-12-22-mobile-layout-polish/`. Lesson: —.
