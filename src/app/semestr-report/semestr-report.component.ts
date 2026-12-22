@@ -72,6 +72,8 @@ import {
   toBookCard,
 } from '../shared/report-book-choice';
 import { merge } from 'rxjs';
+import { ReportDate } from '../helper/report-date/report-date';
+import { TODAY } from '../shared/today';
 import { toCalendarDate, toControlDate, toNativeDate } from '../helper/templates/calendar-date';
 
 pdfMake.vfs = pdfFonts.vfs;
@@ -199,6 +201,9 @@ export class SemestrReportComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdfPreview = inject(PdfPreviewService);
+
+  /** Today's date for an empty report date, in the form and in the PDF. */
+  private readonly reportDate = new ReportDate(inject(TODAY));
 
   /** Changes on every language switch, so the translated missing-field list follows it. */
   private readonly lang = toSignal(this.translate.onLangChange);
@@ -641,7 +646,7 @@ export class SemestrReportComponent implements OnInit {
   private toStored(field: TemplateField, value: unknown): unknown {
     switch (field) {
       case 'date':
-        return toCalendarDate(value);
+        return toCalendarDate(this.reportDate.chosen(value));
 
       // Selecting "own training materials" leaves the control `undefined` — that
       // radio binds no `value`, and the group's writeback lands after the
@@ -660,7 +665,7 @@ export class SemestrReportComponent implements OnInit {
   private toControl(field: TemplateField, value: unknown): unknown {
     switch (field) {
       case 'date':
-        return toControlDate(value);
+        return this.reportDate.orPrefill(toControlDate(value));
 
       // Only `undefined` re-checks the own-materials radio, because that is the
       // `value` it compares against. Patching `true` would leave all three blank.
@@ -831,7 +836,7 @@ export class SemestrReportComponent implements OnInit {
    * download is blocked; every downloadable PDF keeps a byte-identical definition.
    */
   public pdfDefinition(form: FormGroup): unknown {
-    const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
+    const date: string = this.reportDate.print(form.value.date);
 
     const commentsArray: string[] = [];
     form.value.comments.forEach((comment: string) => commentsArray.push(comment));
@@ -1278,7 +1283,7 @@ export class SemestrReportComponent implements OnInit {
       studentName: new FormControl(null, Validators.required),
       name: new FormControl(null),
       sex: new FormControl(null, Validators.required),
-      date: new FormControl(null),
+      date: new FormControl(this.reportDate.prefill()),
       class: new FormControl(null),
       teachers: new FormControl(null),
       studentBookTitle: new FormControl(null),

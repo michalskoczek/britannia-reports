@@ -826,8 +826,8 @@ describe('YearReportComponent — new layout', () => {
     it('says what a blank form holds', () => {
       collapseAll();
 
-      // Basic information, grades and signature have nothing to say yet, so they show no line.
-      expect(summaries()).toEqual(['yearForm.summary.noClass', 'yearForm.summary.noComment']);
+      // Basic information says the prefilled date; grades and signature have nothing to say yet.
+      expect(summaries()).toEqual(['12.06.2026', 'yearForm.summary.noClass', 'yearForm.summary.noComment']);
     });
 
     it('sums up each filled section in short', () => {
