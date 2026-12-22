@@ -1,7 +1,7 @@
 ---
 change_id: pdf-preview-without-flash
 title: Live PDF preview updates without a flash
-status: planned
+status: implementing
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
@@ -49,6 +49,21 @@ Five updates per variant. 500 ms itself was not measured before the plan; phase 
 
 Scroll check: with today's single iframe, a preview scrolled with the mouse wheel was back at the top after
 typing, in both browsers.
+
+## Measurements, 2026-12-22 (phase 1, the real component at 500 / 250 ms)
+
+Five updates per report, all four reports. A frame counts as wrong when it matches neither the old nor the new page.
+
+| Browser | Wrong frames (blank or resizing) |
+|---|---|
+| Chrome, headless | 0 of 414 |
+| Edge, headless | 0 of 609 |
+| Edge, with a window | 0 of 565 |
+| Control at 0 / 0 ms, Cambridge | Chrome 30 of 93, Edge 156 of 204 |
+
+- Do not call Playwright's `page.screenshot()` during the measurement: it makes Edge's viewer zoom the page.
+- Known limit in Chrome: Tab can enter the replaced iframe in the 250 ms before it is removed, although it is
+  `inert`. `tabindex="-1"` does not change that. The iframe that is still loading never got the focus. Edge is clean.
 
 Browser check: the `emulators` entry in `.claude/launch.json` dies on this machine. Start them from Bash in the
 background with `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/temp/jdk-uds npx firebase emulators:start --only auth,firestore --project britannia-reports`.

@@ -168,15 +168,15 @@ For about 0.8 s per update two PDF viewers run, at most three when renders overl
 
 #### Automated
 
-- [ ] 1.1 Lint passes: `npm run lint`
-- [ ] 1.2 Type check passes: `npx tsc --noEmit`
-- [ ] 1.3 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
-- [ ] 1.4 Build passes: `npm run build`
-- [ ] 1.5 Existing E2E download specs pass (the "Generate PDF" button, FR-023)
-- [ ] 1.6 Screencast measurement on the real component at 500 / 250 ms: 0 blank and 0 fitting frames in Chrome and Edge, in all four reports
+- [x] 1.1 Lint passes: `npm run lint`
+- [x] 1.2 Type check passes: `npx tsc --noEmit`
+- [x] 1.3 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
+- [x] 1.4 Build passes: `npm run build`
+- [x] 1.5 Existing E2E download specs pass (the "Generate PDF" button, FR-023)
+- [x] 1.6 Screencast measurement on the real component at 500 / 250 ms: 0 blank and 0 fitting frames in Chrome and Edge, in all four reports
 
 #### Manual
 
-- [ ] 1.7 Owner, Chrome: typing in each of the four reports shows no flash
-- [ ] 1.8 Owner, Edge: typing in each of the four reports shows no flash
-- [ ] 1.9 Owner: the first opening shows the spinner and the text, then the page
+- [x] 1.7 Owner, Chrome: typing in each of the four reports shows no flash
+- [x] 1.8 Owner, Edge: typing in each of the four reports shows no flash
+- [x] 1.9 Owner: the first opening shows the spinner and the text, then the page

@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { translateTestingProviders } from '../../testing/translate-testing';
-import { PdfPreviewComponent, PREVIEW_DEBOUNCE_MS } from './pdf-preview.component';
+import { PdfPreviewComponent, PREVIEW_DEBOUNCE_MS, PREVIEW_REMOVE_MS, PREVIEW_SWAP_MS } from './pdf-preview.component';
 import { PDF_PREVIEW_RENDERER, PdfPreviewRenderer } from './pdf-preview-renderer';
 
 /** A render the spec finishes by hand, so a slow earlier one can finish after a later one. */
@@ -17,7 +17,15 @@ describe('PdfPreviewComponent', () => {
   let revoked: string[];
 
   const element = (): HTMLElement => fixture.nativeElement;
-  const frame = (): HTMLIFrameElement | null => element().querySelector('iframe');
+  const frames = (): HTMLIFrameElement[] => [...element().querySelectorAll('iframe')];
+  /** The blob URLs of the iframes on the sheet, oldest first. */
+  const urls = (): string[] => frames().map(({ src }) => src.split('#')[0]);
+  /** The blob URLs of the iframes the teacher can see and reach; never more than one. */
+  const reachable = (): string[] =>
+    frames()
+      .filter((frame) => !frame.hasAttribute('inert') && frame.getAttribute('aria-hidden') !== 'true')
+      .map(({ src }) => src.split('#')[0]);
+  const spinner = (): Element | null => element().querySelector('mat-progress-spinner');
   const status = (): string => element().querySelector('[role="status"]')?.textContent?.trim() ?? '';
 
   /** Text, not a PDF: the iframe never starts the browser's PDF viewer in a spec. */
@@ -32,6 +40,39 @@ describe('PdfPreviewComponent', () => {
     render.resolve(blobOf(render.definition));
     flushMicrotasks();
     fixture.detectChanges();
+  };
+
+  const wait = (ms: number): void => {
+    tick(ms);
+    fixture.detectChanges();
+  };
+
+  /** The iframe has loaded; its page is drawn some time later. */
+  const load = (url: string): void => {
+    frames()
+      .find(({ src }) => src.startsWith(url))!
+      .dispatchEvent(new Event('load'));
+    fixture.detectChanges();
+  };
+
+  /** Types a new version and lets it render, without loading its iframe. Returns its blob URL. */
+  const type = (text: string): string => {
+    setDefinition({ content: [text] });
+    wait(PREVIEW_DEBOUNCE_MS);
+    finish(renders.at(-1)!);
+
+    return created.at(-1)!;
+  };
+
+  /** Types a new version and waits until it is the only one left. */
+  const show = (text: string): string => {
+    const url: string = type(text);
+
+    load(url);
+    wait(PREVIEW_SWAP_MS);
+    wait(PREVIEW_REMOVE_MS);
+
+    return url;
   };
 
   beforeEach(() => {
@@ -71,7 +112,7 @@ describe('PdfPreviewComponent', () => {
     tick(PREVIEW_DEBOUNCE_MS);
 
     expect(element().querySelector('button.rail')).not.toBeNull();
-    expect(frame()).toBeNull();
+    expect(frames()).toEqual([]);
     expect(renders.length).toBe(0);
   }));
 
@@ -86,14 +127,11 @@ describe('PdfPreviewComponent', () => {
     tick(1);
 
     expect(renders.map(({ definition }) => definition)).toEqual([{ content: ['ab'] }]);
-    fixture.detectChanges();
-    expect(status()).toBe('pdfPreview.refreshing');
 
     finish(renders[0]);
 
-    expect(frame()!.src).toBe(`${created[0]}#toolbar=0&navpanes=0&view=FitH`);
-    expect(frame()!.title).toBe('pdfPreview.title');
-    expect(status()).toBe('');
+    expect(frames().map(({ src }) => src)).toEqual([`${created[0]}#toolbar=0&navpanes=0&view=FitH`]);
+    expect(frames()[0].title).toBe('pdfPreview.title');
   }));
 
   it('renders a blank form too, but not a missing definition', fakeAsync(() => {
@@ -120,31 +158,162 @@ describe('PdfPreviewComponent', () => {
     finish(old);
 
     expect(created.length).toBe(1);
-    expect(frame()!.src).toContain(created[0]);
+    expect(urls()).toEqual([created[0]]);
   }));
 
-  it('revokes the replaced URL once the iframe has loaded its successor, and the last one on destroy', fakeAsync(() => {
-    setDefinition({ content: ['one'] });
-    tick(PREVIEW_DEBOUNCE_MS);
-    finish(renders[0]);
+  it('keeps the old page until the new one has had time to draw, then removes it', fakeAsync(() => {
+    const first: string = show('one');
+    const second: string = type('two');
 
-    setDefinition({ content: ['two'] });
-    tick(PREVIEW_DEBOUNCE_MS);
-    finish(renders[1]);
+    load(second);
+    wait(PREVIEW_SWAP_MS - 1);
 
-    const [first, second] = created;
+    expect(urls()).toEqual([first, second]);
+    expect(reachable()).toEqual([first]);
+    expect(status()).toBe('pdfPreview.refreshing');
 
-    expect(revoked).not.toContain(second);
+    wait(1);
 
-    frame()!.dispatchEvent(new Event('load'));
+    expect(urls()).toEqual([first, second]);
+    expect(reachable()).toEqual([second]);
+    expect(status()).toBe('');
 
-    expect(revoked).toContain(first);
-    expect(revoked).not.toContain(second);
+    wait(PREVIEW_REMOVE_MS - 1);
+
+    expect(revoked).toEqual([]);
+
+    wait(1);
+
+    expect(urls()).toEqual([second]);
+    expect(revoked).toEqual([first]);
+  }));
+
+  it('starts the wait again on a second load, because the first can be about:blank', fakeAsync(() => {
+    const first: string = show('one');
+    const second: string = type('two');
+
+    load(second);
+    wait(PREVIEW_SWAP_MS - 1);
+    load(second);
+    wait(PREVIEW_SWAP_MS - 1);
+
+    expect(reachable()).toEqual([first]);
+
+    wait(1);
+
+    expect(reachable()).toEqual([second]);
+
+    tick(PREVIEW_REMOVE_MS);
+  }));
+
+  it('never puts an older page on top of a newer one', fakeAsync(() => {
+    show('one');
+    const second: string = type('two');
+    const third: string = type('three');
+
+    load(third);
+    wait(PREVIEW_SWAP_MS - 1);
+    load(second);
+    wait(1);
+
+    expect(reachable()).toEqual([third]);
+
+    wait(PREVIEW_SWAP_MS + PREVIEW_REMOVE_MS);
+
+    expect(urls()).toEqual([third]);
+    expect(reachable()).toEqual([third]);
+  }));
+
+  it('still updates while the teacher types slowly without a stop', fakeAsync(() => {
+    const first: string = show('one');
+    const second: string = type('two');
+
+    load(second);
+    wait(100);
+
+    const third: string = type('three');
+
+    expect(reachable()).toEqual([second]);
+    expect(status()).withContext('the latest version is not on screen yet').toBe('pdfPreview.refreshing');
+
+    load(third);
+    wait(PREVIEW_SWAP_MS + PREVIEW_REMOVE_MS);
+
+    expect(revoked).toEqual([first, second]);
+    expect(reachable()).toEqual([third]);
+    expect(status()).toBe('');
+  }));
+
+  it('keeps at most three iframes when the new ones are never drawn', fakeAsync(() => {
+    const first: string = show('one');
+    const loadHiddenFrames = (): void =>
+      urls()
+        .filter((url) => url !== first)
+        .forEach(load);
+
+    ['two', 'three', 'four', 'five'].forEach((text: string) => {
+      setDefinition({ content: [text] });
+      // Another `load` twice per render keeps every hidden frame waiting.
+      wait(PREVIEW_DEBOUNCE_MS / 2);
+      loadHiddenFrames();
+      wait(PREVIEW_DEBOUNCE_MS / 2 - 1);
+      loadHiddenFrames();
+      wait(1);
+      finish(renders.at(-1)!);
+    });
+
+    expect(urls()).toEqual([first, created[3], created[4]]);
+    expect(reachable()).toEqual([first]);
+    expect(revoked).toEqual([created[1], created[2]]);
+
+    fixture.destroy();
+  }));
+
+  it('leaves one iframe and one blob URL after many updates, and none on destroy', fakeAsync(() => {
+    ['a', 'ab', 'abc', 'abcd', 'abcde'].forEach(show);
+
+    expect(created.length).toBe(5);
+    expect(urls()).toEqual([created[4]]);
+    expect(revoked).toEqual(created.slice(0, 4));
 
     fixture.destroy();
 
-    expect(revoked).toContain(second);
+    expect(revoked).toEqual(created);
   }));
+
+  it('covers the sheet with a loading state until the first page, and not on later updates', fakeAsync(() => {
+    setDefinition({ content: ['one'] });
+
+    expect(status()).toBe('pdfPreview.loading');
+    expect(spinner()!.getAttribute('aria-hidden')).toBe('true');
+
+    wait(PREVIEW_DEBOUNCE_MS);
+    finish(renders[0]);
+    load(created[0]);
+    wait(PREVIEW_SWAP_MS - 1);
+
+    expect(status()).toBe('pdfPreview.loading');
+    expect(reachable()).toEqual([]);
+
+    wait(1);
+
+    expect(status()).toBe('');
+    expect(spinner()).toBeNull();
+
+    type('two');
+
+    expect(status()).toBe('pdfPreview.refreshing');
+    expect(spinner()).toBeNull();
+
+    fixture.destroy();
+  }));
+
+  it('shows no loading state when there is nothing to render', () => {
+    setDefinition(null);
+
+    expect(status()).toBe('');
+    expect(spinner()).toBeNull();
+  });
 
   it('says so when rendering fails, and recovers on the next definition', fakeAsync(() => {
     setDefinition({ content: ['bad'] });
@@ -154,19 +323,16 @@ describe('PdfPreviewComponent', () => {
     fixture.detectChanges();
 
     expect(status()).toBe('pdfPreview.failed');
+    expect(spinner()).toBeNull();
 
-    setDefinition({ content: ['good'] });
-    tick(PREVIEW_DEBOUNCE_MS);
-    finish(renders[1]);
+    const good: string = show('good');
 
     expect(status()).toBe('');
-    expect(frame()).not.toBeNull();
+    expect(reachable()).toEqual([good]);
   }));
 
   it('collapses to a rail that renders nothing, and opens again', fakeAsync(() => {
-    setDefinition({ content: ['a'] });
-    tick(PREVIEW_DEBOUNCE_MS);
-    finish(renders[0]);
+    const first: string = show('a');
 
     const collapsedValues: boolean[] = [];
     fixture.componentInstance.collapsed.subscribe((value: boolean) => collapsedValues.push(value));
@@ -177,7 +343,7 @@ describe('PdfPreviewComponent', () => {
     const rail: HTMLButtonElement = element().querySelector<HTMLButtonElement>('button.rail')!;
 
     expect(collapsedValues).toEqual([true]);
-    expect(frame()).toBeNull();
+    expect(frames()).toEqual([]);
     expect(rail.getAttribute('aria-label')).toBe('pdfPreview.expand');
 
     setDefinition({ content: ['ab'] });
@@ -189,12 +355,55 @@ describe('PdfPreviewComponent', () => {
     fixture.detectChanges();
 
     expect(collapsedValues).toEqual([true, false]);
-    expect(frame()!.src).toContain(created[0]);
+    expect(urls()).toEqual([first]);
+    expect(reachable()).withContext('the iframe is new, so its page is not drawn yet').toEqual([]);
+    expect(status()).toBe('pdfPreview.loading');
 
-    tick(PREVIEW_DEBOUNCE_MS);
+    load(first);
+    wait(PREVIEW_DEBOUNCE_MS);
+
+    expect(reachable()).toEqual([first]);
 
     expect(renders.map(({ definition }) => definition)).toEqual([{ content: ['a'] }, { content: ['ab'] }]);
     finish(renders[1]);
+    load(created[1]);
+    wait(PREVIEW_SWAP_MS + PREVIEW_REMOVE_MS);
+
+    expect(urls()).toEqual([created[1]]);
+  }));
+
+  it('keeps only the newest page when it collapses during an update, and drops a running render', fakeAsync(() => {
+    const first: string = show('one');
+    const second: string = type('two');
+
+    load(second);
+    setDefinition({ content: ['three'] });
+    wait(PREVIEW_DEBOUNCE_MS - 1);
+    fixture.componentRef.setInput('collapsed', true);
+    fixture.detectChanges();
+
+    expect(revoked).toEqual([first]);
+
+    fixture.componentRef.setInput('collapsed', false);
+    fixture.detectChanges();
+    wait(PREVIEW_DEBOUNCE_MS);
+    fixture.componentRef.setInput('collapsed', true);
+    fixture.detectChanges();
+    finish(renders.at(-1)!);
+
+    expect(created).toEqual([first, second]);
+
+    fixture.destroy();
+
+    expect(revoked).toEqual([first, second]);
+  }));
+
+  it('releases a frame that is still loading when it is destroyed', fakeAsync(() => {
+    show('one');
+    load(type('two'));
+    fixture.destroy();
+
+    expect(revoked).toEqual(created);
   }));
 
   it('starts no render after it is destroyed', fakeAsync(() => {
