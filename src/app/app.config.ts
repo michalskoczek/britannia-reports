@@ -39,7 +39,7 @@ if (!environment.production) {
 
 export const MY_FORMATS = {
   parse: {
-    dateInput: 'MM/DD/YYYY',
+    dateInput: 'DD.MM.YYYY',
   },
   display: {
     dateInput: 'DD.MM.YYYY',
