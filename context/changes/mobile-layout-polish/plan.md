@@ -299,27 +299,27 @@ Unit tests cover the logic (phone signal, hand-over, disabled tap, collapse stat
 
 #### Automated
 
-- [x] 3.1 Unit tests pass: service, registrations, group cases, enabled and disabled tap
-- [x] 3.2 PDF smoke tests pass unchanged
-- [x] 3.3 Lint, type check and build pass
+- [x] 3.1 Unit tests pass: service, registrations, group cases, enabled and disabled tap — 158f75b
+- [x] 3.2 PDF smoke tests pass unchanged — 158f75b
+- [x] 3.3 Lint, type check and build pass — 158f75b
 
 #### Manual
 
-- [x] 3.4 The name and three buttons fit on one row at 360 px for every report type, in both languages
-- [x] 3.5 A tap downloads the PDF; with missing fields it names them and downloads nothing
-- [x] 3.6 In a group the button shows for the open student only
-- [x] 3.7 820 and 1280 px keep today's button
+- [x] 3.4 The name and three buttons fit on one row at 360 px for every report type, in both languages — 158f75b
+- [x] 3.5 A tap downloads the PDF; with missing fields it names them and downloads nothing — 158f75b
+- [x] 3.6 In a group the button shows for the open student only — 158f75b
+- [x] 3.7 820 and 1280 px keep today's button — 158f75b
 
 ### Phase 4: Group review bars, filters and documents
 
 #### Automated
 
-- [ ] 4.1 Unit tests pass: both bars, absent from 640 px, i18n parity
-- [ ] 4.2 Lint, type check, full test run and build pass
+- [x] 4.1 Unit tests pass: both bars, absent from 640 px, i18n parity
+- [x] 4.2 Lint, type check, full test run and build pass
 
 #### Manual
 
-- [ ] 4.3 Collapsing each bar gives its height to the list or the form at 360 and 390 px
-- [ ] 4.4 Filters scroll on one row and the page does not scroll sideways
-- [ ] 4.5 Polish and English checked
-- [ ] 4.6 820 and 1280 px look unchanged
+- [x] 4.3 Collapsing each bar gives its height to the list or the form at 360 and 390 px
+- [x] 4.4 Filters scroll on one row and the page does not scroll sideways
+- [x] 4.5 Polish and English checked
+- [x] 4.6 820 and 1280 px look unchanged

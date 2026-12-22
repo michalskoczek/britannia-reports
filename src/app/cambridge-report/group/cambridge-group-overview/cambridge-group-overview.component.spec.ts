@@ -19,6 +19,7 @@ describe('CambridgeGroupOverviewComponent', () => {
   let fixture: ComponentFixture<CambridgeGroupOverviewComponent>;
   let group: CambridgeGroup;
   let isDesktop: WritableSignal<boolean>;
+  let isPhone: WritableSignal<boolean>;
   let sheetOpen: jasmine.Spy;
   let dialogOpen: jasmine.Spy;
 
@@ -50,6 +51,7 @@ describe('CambridgeGroupOverviewComponent', () => {
 
   beforeEach(async () => {
     isDesktop = signal(true);
+    isPhone = signal(false);
     sheetOpen = jasmine.createSpy('open').and.returnValue({ afterDismissed: () => ({ subscribe: () => {} }) });
     dialogOpen = jasmine.createSpy('dialogOpen');
 
@@ -59,7 +61,7 @@ describe('CambridgeGroupOverviewComponent', () => {
         ...translateTestingProviders,
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideNativeDateAdapter(),
-        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone } },
         { provide: MatBottomSheet, useValue: { open: sheetOpen } },
         { provide: MatDialog, useValue: { open: dialogOpen } },
       ],
@@ -352,6 +354,100 @@ describe('CambridgeGroupOverviewComponent', () => {
       button('cambridgeGroup.settings.title').click();
 
       expect(sheetOpen).toHaveBeenCalled();
+    });
+  });
+
+  describe('the collapsible bars on a phone (S-28)', () => {
+    const headerToggle = (): HTMLButtonElement | null => element().querySelector('.header-toggle');
+    const barToggle = (): HTMLButtonElement | null => element().querySelector('.student-bar-toggle');
+    const buttonsIn = (selector: string): number => element().querySelectorAll(`${selector} button`).length;
+    const click = (target: HTMLButtonElement | null): void => {
+      target!.click();
+      fixture.detectChanges();
+    };
+
+    beforeEach(() => isPhone.set(true));
+
+    it('start expanded, with a name and aria-expanded', () => {
+      create(false);
+
+      expect(headerToggle()!.getAttribute('aria-expanded')).toBe('true');
+      expect(headerToggle()!.getAttribute('aria-label')).toBe('cambridgeGroup.collapseHeader');
+      expect(barToggle()!.getAttribute('aria-expanded')).toBe('true');
+      expect(barToggle()!.getAttribute('aria-label')).toBe('cambridgeGroup.collapseStudentBar');
+      expect(element().querySelector('.file')).not.toBeNull();
+      expect(element().querySelector('.student-actions')).not.toBeNull();
+    });
+
+    it('leave only the title and the toggle in a collapsed header, and bring the rest back', () => {
+      create(false);
+      const toggle: HTMLButtonElement = headerToggle()!;
+
+      click(toggle);
+
+      expect(text('.overview-header .title')).toBe('cambridgeGroup.title');
+      expect(buttonsIn('.overview-header')).toBe(1);
+      expect(element().querySelector('.file')).toBeNull();
+      expect(element().querySelector('.review-progress')).toBeNull();
+      // The same element, so the focus stays on it.
+      expect(headerToggle()).toBe(toggle);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(toggle.getAttribute('aria-label')).toBe('cambridgeGroup.expandHeader');
+      // The other bar is not affected.
+      expect(barToggle()!.getAttribute('aria-expanded')).toBe('true');
+
+      click(toggle);
+
+      expect(element().querySelector('.file')).not.toBeNull();
+      expect(element().querySelector('.settings-open')).not.toBeNull();
+    });
+
+    it('leave only the place, previous, next and the toggle in a collapsed bottom bar', () => {
+      create(false);
+      const toggle: HTMLButtonElement = barToggle()!;
+
+      click(toggle);
+
+      expect(text('.student-position')).toBe('cambridgeGroup.position');
+      expect(buttonsIn('.student-bar')).toBe(3);
+      expect(buttonsIn('.student-nav')).toBe(2);
+      expect(element().querySelector('.student-row')).toBeNull();
+      expect(element().querySelector('.student-actions')).toBeNull();
+      expect(barToggle()).toBe(toggle);
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(toggle.getAttribute('aria-label')).toBe('cambridgeGroup.expandStudentBar');
+      expect(headerToggle()!.getAttribute('aria-expanded')).toBe('true');
+
+      click(toggle);
+
+      expect(button('arrow_back')).toBeDefined();
+      expect(element().querySelector('.student-actions')).not.toBeNull();
+    });
+
+    it('stay as the teacher left them while moving between students', () => {
+      create(false);
+      click(headerToggle());
+      click(barToggle());
+
+      click(element().querySelectorAll<HTMLButtonElement>('.student-nav button')[1]);
+
+      expect(group.selectedIndex()).toBe(1);
+      expect(headerToggle()!.getAttribute('aria-expanded')).toBe('false');
+      expect(barToggle()!.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('are whole and without a toggle from 640 px, even when collapsed on a phone before', () => {
+      create(false);
+      click(headerToggle());
+      click(barToggle());
+
+      isPhone.set(false);
+      fixture.detectChanges();
+
+      expect(headerToggle()).toBeNull();
+      expect(barToggle()).toBeNull();
+      expect(element().querySelector('.file')).not.toBeNull();
+      expect(element().querySelector('.student-actions')).not.toBeNull();
     });
   });
 });

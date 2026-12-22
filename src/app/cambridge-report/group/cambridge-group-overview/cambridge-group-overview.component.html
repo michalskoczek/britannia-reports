@@ -2,40 +2,46 @@
 @let selected = g.selected();
 @let counts = g.counts();
 <section class="overview" [class.overview--detail]="view() === 'detail'">
-  <header class="overview-header">
-    <button
-      class="icon-button"
-      type="button"
-      [attr.aria-label]="'cambridgeGroup.close' | translate"
-      [title]="'cambridgeGroup.close' | translate"
-      (click)="closeGroup.emit()"
-    >
-      <mat-icon aria-hidden="true">close</mat-icon>
-    </button>
+  <header class="overview-header" [class.overview-header--collapsed]="headerCollapsed()">
+    @if (!headerCollapsed()) {
+      <button
+        class="icon-button"
+        type="button"
+        [attr.aria-label]="'cambridgeGroup.close' | translate"
+        [title]="'cambridgeGroup.close' | translate"
+        (click)="closeGroup.emit()"
+      >
+        <mat-icon aria-hidden="true">close</mat-icon>
+      </button>
+    }
 
     <div class="overview-title">
       <h2 class="title">{{ 'cambridgeGroup.title' | translate }}</h2>
-      <p class="file">
-        <mat-icon class="file-icon" aria-hidden="true">description</mat-icon>
-        <span class="file-name">{{ g.fileName }}</span>
-        <span class="file-detail">{{ 'cambridgeGroup.studentCount' | translate: { count: g.total } }}</span>
-        @if (examTypes()) {
-          <span class="file-detail">{{ examTypes() }}</span>
-        }
-      </p>
+      @if (!headerCollapsed()) {
+        <p class="file">
+          <mat-icon class="file-icon" aria-hidden="true">description</mat-icon>
+          <span class="file-name">{{ g.fileName }}</span>
+          <span class="file-detail">{{ 'cambridgeGroup.studentCount' | translate: { count: g.total } }}</span>
+          @if (examTypes()) {
+            <span class="file-detail">{{ examTypes() }}</span>
+          }
+        </p>
+      }
     </div>
 
-    <div class="review-progress">
-      <span class="review-progress-text" id="cambridge-group-progress">
-        {{ 'cambridgeGroup.progress' | translate: { reviewed: counts.reviewed, total: g.activeCount() } }}
-      </span>
-      <progress
-        class="review-progress-bar"
-        aria-labelledby="cambridge-group-progress"
-        max="100"
-        [value]="progressPercent()"
-      ></progress>
-    </div>
+    @if (!headerCollapsed()) {
+      <div class="review-progress">
+        <span class="review-progress-text" id="cambridge-group-progress">
+          {{ 'cambridgeGroup.progress' | translate: { reviewed: counts.reviewed, total: g.activeCount() } }}
+        </span>
+        <progress
+          class="review-progress-bar"
+          aria-labelledby="cambridge-group-progress"
+          max="100"
+          [value]="progressPercent()"
+        ></progress>
+      </div>
+    }
 
     @if (isDesktop()) {
       <app-button
@@ -47,7 +53,7 @@
         [disabled]="g.pdfCount() === 0"
         (clicked)="openDownload()"
       ></app-button>
-    } @else {
+    } @else if (!headerCollapsed()) {
       <button
         class="icon-button download-open-icon"
         type="button"
@@ -60,7 +66,23 @@
       </button>
     }
 
-    @if (!isDesktop()) {
+    <!-- One element in both states, so it keeps the focus. Before the settings button, as on screen. -->
+    @if (isPhone()) {
+      <button
+        class="icon-button header-toggle"
+        type="button"
+        [attr.aria-expanded]="!headerCollapsed()"
+        [attr.aria-label]="
+          (headerCollapsed() ? 'cambridgeGroup.expandHeader' : 'cambridgeGroup.collapseHeader') | translate
+        "
+        [title]="(headerCollapsed() ? 'cambridgeGroup.expandHeader' : 'cambridgeGroup.collapseHeader') | translate"
+        (click)="toggleHeader()"
+      >
+        <mat-icon aria-hidden="true">{{ headerCollapsed() ? 'expand_more' : 'expand_less' }}</mat-icon>
+      </button>
+    }
+
+    @if (!isDesktop() && !headerCollapsed()) {
       <app-button
         class="settings-open"
         [translateKey]="'cambridgeGroup.settings.title'"
@@ -90,7 +112,9 @@
               <mat-icon aria-hidden="true">tune</mat-icon>
               <span class="settings-heading">
                 <span class="settings-title">{{ 'cambridgeGroup.settings.title' | translate }}</span>
-                <span class="settings-scope">{{ 'cambridgeGroup.settings.scope' | translate: { count: g.total } }}</span>
+                <span class="settings-scope">{{
+                  'cambridgeGroup.settings.scope' | translate: { count: g.total }
+                }}</span>
               </span>
               <mat-icon aria-hidden="true">{{ settingsOpen() ? 'expand_less' : 'expand_more' }}</mat-icon>
             </button>
@@ -143,7 +167,7 @@
 
       <!-- The bottom bar: where the student is, moving on, and their own PDF (projected by the report). -->
       <div class="student-bar">
-        @if (!isDesktop()) {
+        @if (!isDesktop() && !studentBarCollapsed()) {
           <button
             class="icon-button"
             type="button"
@@ -159,9 +183,11 @@
           <span class="student-position">
             {{ 'cambridgeGroup.position' | translate: { number: g.selectedIndex() + 1, total: g.total } }}
           </span>
-          <span class="student-row">{{ 'cambridgeGroup.fileRow' | translate: { row: selected.row } }}</span>
-          @if (g.selectedSkipped()) {
-            <span class="skipped-tag">{{ 'cambridgeGroup.status.skipped' | translate }}</span>
+          @if (!studentBarCollapsed()) {
+            <span class="student-row">{{ 'cambridgeGroup.fileRow' | translate: { row: selected.row } }}</span>
+            @if (g.selectedSkipped()) {
+              <span class="skipped-tag">{{ 'cambridgeGroup.status.skipped' | translate }}</span>
+            }
           }
         </div>
 
@@ -188,37 +214,58 @@
           </button>
         </div>
 
-        <div class="student-actions">
-          @if (g.selectedSkipped()) {
-            <app-button
-              [translateKey]="'cambridgeGroup.restore'"
-              [icon]="'undo'"
-              [type]="'button'"
-              [variant]="'secondary'"
-              [phoneWidth]="'auto'"
-              (clicked)="g.restore()"
-            ></app-button>
-          } @else {
-            <app-button
-              [translateKey]="'cambridgeGroup.skip'"
-              [icon]="'block'"
-              [type]="'button'"
-              [variant]="'secondary'"
-              [phoneWidth]="'auto'"
-              (clicked)="g.skip()"
-            ></app-button>
+        @if (isPhone()) {
+          <button
+            class="icon-button student-bar-toggle"
+            type="button"
+            [attr.aria-expanded]="!studentBarCollapsed()"
+            [attr.aria-label]="
+              (studentBarCollapsed() ? 'cambridgeGroup.expandStudentBar' : 'cambridgeGroup.collapseStudentBar')
+                | translate
+            "
+            [title]="
+              (studentBarCollapsed() ? 'cambridgeGroup.expandStudentBar' : 'cambridgeGroup.collapseStudentBar')
+                | translate
+            "
+            (click)="toggleStudentBar()"
+          >
+            <mat-icon aria-hidden="true">{{ studentBarCollapsed() ? 'expand_less' : 'expand_more' }}</mat-icon>
+          </button>
+        }
 
-            <app-button
-              [translateKey]="'cambridgeGroup.approve'"
-              [icon]="'arrow_forward'"
-              [type]="'button'"
-              [phoneWidth]="'auto'"
-              (clicked)="g.approve()"
-            ></app-button>
-          }
+        @if (!studentBarCollapsed()) {
+          <div class="student-actions">
+            @if (g.selectedSkipped()) {
+              <app-button
+                [translateKey]="'cambridgeGroup.restore'"
+                [icon]="'undo'"
+                [type]="'button'"
+                [variant]="'secondary'"
+                [phoneWidth]="'auto'"
+                (clicked)="g.restore()"
+              ></app-button>
+            } @else {
+              <app-button
+                [translateKey]="'cambridgeGroup.skip'"
+                [icon]="'block'"
+                [type]="'button'"
+                [variant]="'secondary'"
+                [phoneWidth]="'auto'"
+                (clicked)="g.skip()"
+              ></app-button>
 
-          <ng-content select="[groupBarAction]"></ng-content>
-        </div>
+              <app-button
+                [translateKey]="'cambridgeGroup.approve'"
+                [icon]="'arrow_forward'"
+                [type]="'button'"
+                [phoneWidth]="'auto'"
+                (clicked)="g.approve()"
+              ></app-button>
+            }
+
+            <ng-content select="[groupBarAction]"></ng-content>
+          </div>
+        }
       </div>
     </div>
   </div>

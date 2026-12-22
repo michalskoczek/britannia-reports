@@ -602,6 +602,10 @@
       "reviewed": "Reviewed",
       "skipped": "Skipped"
     },
+    "collapseHeader": "Collapse the group header",
+    "expandHeader": "Expand the group header",
+    "collapseStudentBar": "Collapse the student bar",
+    "expandStudentBar": "Expand the student bar",
     "backToList": "Back to the list",
     "position": "Student {{number}} of {{total}}",
     "fileRow": "row {{row}} of the file",
