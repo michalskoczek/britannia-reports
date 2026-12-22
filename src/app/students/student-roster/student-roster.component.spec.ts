@@ -16,6 +16,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confi
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
 import { StudentsFailure, StudentsResult, StudentsService } from '../students.service';
+import { TranslateService } from '@ngx-translate/core';
 import { ReportTypeSheetComponent } from '../../shared/components/UI/report-nav/report-type-sheet/report-type-sheet.component';
 import { Tab } from '../../model/tab.interface';
 import { TabData } from '../../shared/static-data/tab-data';
@@ -333,6 +334,7 @@ describe('StudentRosterComponent', () => {
       await escape(document.querySelector<HTMLElement>('.mat-mdc-menu-panel')!);
 
       expect(rowButton(0, 'report').getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(rowButton(0, 'report'));
       expect(handoff().studentId()).toBeNull();
       expect(navigate).not.toHaveBeenCalled();
     });
@@ -955,13 +957,16 @@ describe('StudentRosterComponent', () => {
         await settle();
       };
 
-      it('asks for the report in the type sheet, named after the student, with none marked', async () => {
+      it('asks for the report in the type sheet, named after the student, and hands the choice over', async () => {
+        const instant: jasmine.Spy = spyOn(TestBed.inject(TranslateService), 'instant').and.callThrough();
+
         await chooseInSheet(TabData.tabs[2]);
 
         const [component, config] = sheetOpen.calls.mostRecent().args;
 
         expect(component).toBe(ReportTypeSheetComponent);
         expect(config).toEqual({ data: { activeTabId: null }, ariaLabel: 'students.writeReportFor' });
+        expect(instant).toHaveBeenCalledWith('students.writeReportFor', { name: 'Anna Nowak' });
         expect(TestBed.inject(ReportStudentHandoffService).studentId()).toBe('a');
         expect(TestBed.inject(ReportStudentHandoffService).reportId()).toBe(TabData.tabs[2].id);
         expect(navigate).toHaveBeenCalledWith('/');

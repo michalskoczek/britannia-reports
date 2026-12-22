@@ -134,13 +134,13 @@ The hand-off carries the report, the shell opens it, and the roster asks for it.
 
 #### Automated
 
-- [x] 1.1 Specs pass for the hand-off, the shell opening each of the four reports, the roster menu and the roster sheet
-- [x] 1.2 Unit tests pass
-- [x] 1.3 Lint, types and build pass
+- [x] 1.1 Specs pass for the hand-off, the shell opening each of the four reports, the roster menu and the roster sheet — c3a8326
+- [x] 1.2 Unit tests pass — c3a8326
+- [x] 1.3 Lint, types and build pass — c3a8326
 
 #### Manual
 
-- [x] 1.4 Each of the four reports opens from the menu and from the sheet with the student filled in
-- [x] 1.5 The menu works with the keyboard alone, and closing it returns the focus to the row's button
-- [x] 1.6 The menu and the sheet look right at 390, 820 and 1280 px, in Polish and English
-- [x] 1.7 The unsaved prompt appears when leaving a typed report for the roster
+- [x] 1.4 Each of the four reports opens from the menu and from the sheet with the student filled in — c3a8326
+- [x] 1.5 The menu works with the keyboard alone, and closing it returns the focus to the row's button — c3a8326
+- [x] 1.6 The menu and the sheet look right at 390, 820 and 1280 px, in Polish and English — c3a8326
+- [x] 1.7 The unsaved prompt appears when leaving a typed report for the roster — c3a8326

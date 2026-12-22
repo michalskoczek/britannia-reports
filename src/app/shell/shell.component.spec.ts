@@ -209,7 +209,7 @@ describe('ShellComponent', () => {
     });
 
     ['semester-report', 'end-of-year-report', 'cambridge', 'teddy-eddie-report'].forEach((reportId: string) => {
-      it(`opens the chosen ${reportId}, whose picker takes the student`, async () => {
+      it(`opens the chosen ${reportId}, which has a student picker`, async () => {
         await arriveWith('jan', reportId);
 
         expect(activeIds()).toEqual([reportId]);
