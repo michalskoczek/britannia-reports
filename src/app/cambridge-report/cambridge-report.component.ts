@@ -54,6 +54,7 @@ import { ConfirmDialogComponent, ConfirmDialogData } from '../templates/confirm-
 import { CambridgeTemplateFields } from '../model/report-template.interface';
 import { CAMBRIDGE_TEMPLATE_DEFAULTS } from '../templates/template-domain';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { ReportDate } from '../helper/report-date/report-date';
 import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 import {
   CambridgeExamArrayName,
@@ -215,6 +216,10 @@ export class CambridgeReportComponent implements OnInit {
   private cd = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly today: () => Date = inject(TODAY);
+
+  /** Today's date for an empty report date, in the form and in the PDF. */
+  private readonly reportDate = new ReportDate(this.today);
+
   private readonly dialog = inject(MatDialog);
   private readonly pdfPreview = inject(PdfPreviewService);
   private readonly translate = inject(TranslateService);
@@ -498,7 +503,7 @@ export class CambridgeReportComponent implements OnInit {
     const value = this.form.getRawValue();
 
     return {
-      date: toCalendarDate(value.date),
+      date: toCalendarDate(this.reportDate.chosen(value.date)),
       course: (value.course as string | null) ?? null,
       teachers: (value.teachers as string[] | null) ?? null,
       signature: (value.signature as string | null) ?? null,
@@ -517,7 +522,7 @@ export class CambridgeReportComponent implements OnInit {
    */
   public applyTemplateFields(fields: CambridgeTemplateFields): void {
     this.form.patchValue({
-      date: toControlDate(fields.date),
+      date: this.reportDate.orPrefill(toControlDate(fields.date)),
       course: fields.course,
       teachers: fields.teachers,
       signature: fields.signature,
@@ -538,6 +543,10 @@ export class CambridgeReportComponent implements OnInit {
    * 3. `typeOfExam` is written as a value, never through `examTypeChoice`, so no row is reset and no
    *    dialog asks.
    * 4. The recommendation option is written before the recommended exam: options 1 and 2 clear it.
+   *
+   * A report without a date shows today's (#163), which `readReport` gives back as `null`: the group must
+   * not take it for the student's own date. It is filled in together with the other values, never before the rows
+   * are cleared, because each clear already reads the form back.
    *
    * The form is then marked dirty: an open group always asks before it is left.
    */
@@ -563,7 +572,7 @@ export class CambridgeReportComponent implements OnInit {
       }));
     });
 
-    this.form.patchValue({ ...rest, ...tests });
+    this.form.patchValue({ ...rest, ...tests, date: this.reportDate.orPrefill(report.date) });
     this.form.controls['examRecommendationOptions'].setValue(examRecommendationOptions);
     this.form.controls['examRecommendationResult'].setValue(examRecommendationResult);
 
@@ -572,11 +581,14 @@ export class CambridgeReportComponent implements OnInit {
 
   /**
    * The whole report the form holds, as `writeReport` takes it back. Dates are native `Date`s: the
-   * datepicker holds a `Moment` in the browser.
+   * datepicker holds a `Moment` in the browser. The date is `null` while it is the prefilled one.
    */
   public readReport(): CambridgeReportValue {
     const value = this.form.getRawValue() as CambridgeReportValue;
-    const report: CambridgeReportValue = { ...value, date: toNativeDate(value.date) };
+    const report: CambridgeReportValue = {
+      ...value,
+      date: toNativeDate(this.reportDate.chosen(value.date)),
+    };
 
     ALL_EXAM_ARRAYS.forEach((arrayName: CambridgeExamArrayName) => {
       report[arrayName] = value[arrayName].map((term: CambridgeExamTermValue) => ({
@@ -862,7 +874,7 @@ export class CambridgeReportComponent implements OnInit {
    * (S-20) can build it from any state the form can be in, a blank one included.
    */
   public pdfDefinition(form: FormGroup): unknown {
-    const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
+    const date: string = this.reportDate.print(form.value.date);
 
     const commentsArray: string[] = [];
     form.value.comments.forEach((comment: string) => commentsArray.push(comment));
@@ -1122,7 +1134,7 @@ export class CambridgeReportComponent implements OnInit {
       studentName: new FormControl(null, Validators.required),
       name: new FormControl(null),
       sex: new FormControl(null),
-      date: new FormControl(null),
+      date: new FormControl(this.reportDate.prefill()),
       class: new FormControl(null),
       teachers: new FormControl(null),
       studentBookTitle: new FormControl(null),

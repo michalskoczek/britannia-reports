@@ -54,9 +54,14 @@ export const describeTemplatePartition = (
     it('declares defaults that match the ones the form is built with', () => {
       const defaults: Record<string, unknown> = TEMPLATE_DOMAINS[kind].defaults as unknown as Record<string, unknown>;
 
-      TEMPLATE_DOMAINS[kind].fields.forEach((field: string) => {
-        expect(form().get(field)!.value).withContext(`default for ${field}`).toEqual(defaults[field]);
-      });
+      // A fresh form shows today's date, which a template stores as no date (`helper/report-date/`).
+      expect(form().get('date')!.value).toBeInstanceOf(Date);
+
+      TEMPLATE_DOMAINS[kind].fields
+        .filter((field: string) => field !== 'date')
+        .forEach((field: string) => {
+          expect(form().get(field)!.value).withContext(`default for ${field}`).toEqual(defaults[field]);
+        });
     });
   });
 };

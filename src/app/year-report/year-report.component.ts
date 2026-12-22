@@ -63,6 +63,7 @@ import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { TemplateFieldOf, YearTemplateFields } from '../model/report-template.interface';
 import { YEAR_TEMPLATE_DEFAULTS, YEAR_TEMPLATE_DOMAIN } from '../templates/template-domain';
 import { TemplatePanelComponent } from '../templates/template-panel/template-panel.component';
+import { ReportDate } from '../helper/report-date/report-date';
 import { toCalendarDate, toControlDate } from '../helper/templates/calendar-date';
 import { merge } from 'rxjs';
 import {
@@ -141,6 +142,9 @@ export class YearReportComponent implements OnInit {
   title = 'britannia-reports';
 
   public form!: FormGroup;
+
+  /** Today's date for an empty report date, in the form and in the PDF. */
+  private readonly reportDate = new ReportDate(inject(TODAY));
 
   public classes: { label: string; value: string }[] = classes;
   public readonly teachers: string[] = teachers;
@@ -473,7 +477,7 @@ export class YearReportComponent implements OnInit {
     const patch: Record<string, unknown> = {};
 
     for (const field of YEAR_TEMPLATE_DOMAIN) {
-      patch[field] = field === 'date' ? toControlDate(fields.date) : fields[field];
+      patch[field] = field === 'date' ? this.reportDate.orPrefill(toControlDate(fields.date)) : fields[field];
     }
 
     this.form.patchValue(patch);
@@ -488,7 +492,7 @@ export class YearReportComponent implements OnInit {
   private toStoredTemplateValue(field: TemplateFieldOf<'year'>, value: unknown): unknown {
     switch (field) {
       case 'date':
-        return toCalendarDate(value);
+        return toCalendarDate(this.reportDate.chosen(value));
       case 'ownEducationMaterial':
         return value === undefined ? true : value;
       default:
@@ -701,11 +705,11 @@ export class YearReportComponent implements OnInit {
   /**
    * The `pdfmake` document definition of the report, the one `generatePDF` downloads and the live preview
    * renders (S-18). It never throws for any value the form can hold: since `testing-pdf-input-space` the
-   * untouched form (`class` null) and an all-suppressed detail table build. Empty fields print as they
-   * always have (`null`, `undefined`, `01.01.1970`).
+   * untouched form (`class` null) and an all-suppressed detail table build. An empty date prints as
+   * today's (#163); other empty fields print as they always have (`null`, `undefined`).
    */
   public pdfDefinition(form: FormGroup): unknown {
-    const date: string = new Date(form.value.date).toLocaleDateString('pl-PL');
+    const date: string = this.reportDate.print(form.value.date);
 
     const addSpaceAfterTeacher = (teachers: string[]) => {
       if (!teachers) return;
@@ -1116,7 +1120,7 @@ export class YearReportComponent implements OnInit {
       studentName: new FormControl(null),
       name: new FormControl(null),
       sex: new FormControl(null),
-      date: new FormControl(null),
+      date: new FormControl(this.reportDate.prefill()),
       class: new FormControl(null),
       teachers: new FormControl(null),
       studentBookTitle: new FormControl(null),

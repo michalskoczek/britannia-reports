@@ -540,7 +540,10 @@ describe('SemestrReportComponent — form model contract', () => {
     it('declares defaults that match the ones the form is built with', () => {
       // A drifted default would make "is this template empty" and "would applying
       // this clear something" both wrong, in the same direction, silently.
-      TEMPLATE_DOMAIN.forEach((field) => {
+      // The date is the exception: a fresh form shows today's, which a template stores as no date.
+      expect(component.form.get('date')!.value).toBeInstanceOf(Date);
+
+      TEMPLATE_DOMAIN.filter((field) => field !== 'date').forEach((field) => {
         expect(component.form.get(field)!.value)
           .withContext(`default for ${field}`)
           .toEqual(TEMPLATE_DOMAIN_DEFAULTS[field]);
