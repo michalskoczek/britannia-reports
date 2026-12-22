@@ -18,8 +18,8 @@
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
 
-Lint, types, build and unit tests (1112) were run again after the fixes. The E2E download specs and the
-screencast measurement were not repeated in this review; they are from phase 1, before the F1 fix.
+Lint, types, build and unit tests (1112) were run again after the fixes. The screencast measurement was repeated
+on the final code (`a32ee1b`, 0 wrong frames, see `change.md`), and E2E passed in CI on the same commit.
 
 ## Findings
 
@@ -54,7 +54,7 @@ screencast measurement were not repeated in this review; they are from phase 1, 
 - **Detail**: Measured in phase 1 (`change.md`): Chrome ignores `inert` there, and `tabindex="-1"` does not help.
   The acceptance criterion about the keyboard is met except for this moment.
 - **Fix**: None known without dropping the 250 ms that prevents the flash. State it in the PR for the owner.
-- **Decision**: ACCEPTED, stated in the PR
+- **Decision**: PENDING, stated in the PR; the owner decides
 
 ### F4 — Focus inside the preview is lost when the page is replaced
 

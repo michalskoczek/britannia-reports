@@ -65,6 +65,14 @@ Five updates per report, all four reports. A frame counts as wrong when it match
 - Known limit in Chrome: Tab can enter the replaced iframe in the 250 ms before it is removed, although it is
   `inert`. `tabindex="-1"` does not change that. The iframe that is still loading never got the focus. Edge is clean.
 
+Repeated on the final code (`a32ee1b`, after the review fix), same script, all four reports:
+
+| Browser | Wrong frames |
+|---|---|
+| Chrome, headless | 0 of 410 |
+| Edge, headless | 0 of 592 |
+| Edge, with a window | 0 of 599 |
+
 Browser check: the `emulators` entry in `.claude/launch.json` dies on this machine. Start them from Bash in the
 background with `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/temp/jdk-uds npx firebase emulators:start --only auth,firestore --project britannia-reports`.
 
