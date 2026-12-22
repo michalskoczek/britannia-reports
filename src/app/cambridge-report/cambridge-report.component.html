@@ -4,15 +4,16 @@
     a single report renders it alone. One form either way: the shell's unsaved-report prompt reads it.
   -->
   @if (group(); as openGroup) {
-    <app-cambridge-group-overview [group]="openGroup" (closeGroup)="closeGroup()">
+    <app-cambridge-group-overview [group]="openGroup" [(view)]="groupView" (closeGroup)="closeGroup()">
       <ng-container [ngTemplateOutlet]="reportForm"></ng-container>
 
       <!--
         S-22: in a group the student's PDF button sits on the overview's bottom bar, outside the form,
-        so it is a plain button. The wrapper is always projected and takes no box of its own.
+        so it is a plain button. The wrapper is always projected and takes no box of its own. On a phone
+        the round button in the row with the report's name does this instead (`phoneDownload`).
       -->
       <div class="group-pdf" groupBarAction>
-        @if (!openGroup.selectedSkipped()) {
+        @if (!openGroup.selectedSkipped() && !isPhone()) {
           <ng-container [ngTemplateOutlet]="pdfButton" [ngTemplateOutletContext]="{ $implicit: 'button' }"></ng-container>
         }
       </div>
@@ -232,6 +233,7 @@
               [type]="'button'"
               [variant]="'secondary'"
               [icon]="'add'"
+              [phoneWidth]="'auto'"
               (clicked)="addNextComment()"
             ></app-button>
           </div>
@@ -320,8 +322,9 @@
       </div>
     </app-report-section>
 
-    <!-- A single report's own download, fixed bottom-right; a group puts it on the bottom bar (S-22). -->
-    @if (!group()) {
+    <!-- A single report's own download, fixed bottom-right; a group puts it on the bottom bar (S-22), a phone
+         in the row with the report's name. -->
+    @if (!group() && !isPhone()) {
       <div class="generate-btn">
         <ng-container [ngTemplateOutlet]="pdfButton" [ngTemplateOutletContext]="{ $implicit: 'submit' }"></ng-container>
       </div>

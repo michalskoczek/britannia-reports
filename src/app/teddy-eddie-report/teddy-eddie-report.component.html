@@ -200,9 +200,14 @@
       }
     </app-report-section>
 
-    <!-- No required fields here, so the button is always enabled (FR-023, owner's decision 2026-12-16). -->
-    <div class="generate-btn">
-      <app-button [translateKey]="'downloadPDF'" [type]="'button'" (clicked)="downloadPDF()" [icon]="'download'"></app-button>
-    </div>
+    <!--
+      No required fields here, so the button is always enabled (FR-023, owner's decision 2026-12-16).
+      On a phone the round button in the row with the report's name does this instead (`phoneDownload`).
+    -->
+    @if (!isPhone()) {
+      <div class="generate-btn">
+        <app-button [translateKey]="'downloadPDF'" [type]="'button'" (clicked)="downloadPDF()" [icon]="'download'"></app-button>
+      </div>
+    }
   </form>
 </div>

@@ -80,6 +80,25 @@
   font-size: 12px;
 }
 
+// S-28: on a phone one line that scrolls sideways inside itself, never the page, as on the student
+// roster (`student-filters.component.scss`). The padding leaves room for the focus ring, which
+// `overflow` would cut.
+@include ds.breakpoint-max-tablet() {
+  .filters {
+    flex: none;
+    flex-wrap: nowrap;
+    margin: -4px;
+    padding: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
 .no-matches {
   margin: 0;
   padding: ds.$distance-24 ds.$distance-16;

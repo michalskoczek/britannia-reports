@@ -85,16 +85,17 @@ bottom of the screen below 1024 px adds it to its `bottom`, or the navigation co
 
 | Member | Threshold | Example call site |
 | --- | --- | --- |
-| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `patterns/_form-row.scss` |
+| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `patterns/_form-row.scss`, `cambridge-group-overview.component.scss` |
 | `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss`, `shell.component.scss` (the report centred at max 760 px) |
-| `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (PDF button above it), `patterns/_form-row.scss`, `student-roster.component.scss`, `report-context.component.scss`, `student-picker.component.scss`, `template-panel.component.scss` |
+| `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (floating PDF button above it, from 640 px), `patterns/_form-row.scss`, `student-roster.component.scss`, `report-context.component.scss`, `student-picker.component.scss`, `template-panel.component.scss` |
 | `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `shell.component.scss` (the `nav | report | preview` grid), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
 
 **Amended 2026-12-04 (`student-roster-redesign`, S-06).** The thresholds follow FR-019: phone below
 640 px, tablet from 640 to 1023 px, desktop from 1024 px. They were `768px`, `1200px` and `1600px`; the
 `$xxl-desktop` token and `breakpoint-desktop-xxl()` are gone, as nothing used them. Do not hardcode a
 width in component SCSS. `LayoutService.isDesktop` (`src/app/shared/services/layout.service.ts`) is the
-TypeScript side of `$desktop` and repeats its value, so change both together.
+TypeScript side of `$desktop` and repeats its value, so change both together. `LayoutService.isPhone`
+(`S-28`) is the same for `$tablet`: true exactly where `breakpoint-max-tablet()` applies.
 
 ## 3. Published patterns
 
@@ -273,6 +274,9 @@ sign-in screen it added is built from `app-button` and the published tokens, and
   `appearance="compact"`: the outlined field at 40 px (`app-select` and `app-input-text`), with no line
   reserved under it for an error. Where the row shows its label as text, `[hideLabel]="true"` drops the
   floating label and makes `label` the field's accessible name.
+- **Below 640 px no wrapper reserves the error line** (`S-28`), compact or not: an error still shows under
+  its field and pushes the next one down. Stacked fields sit `$phone-field-gap` (20 px, `_form-row.scss`)
+  apart.
 
 ### Two composition rules worth copying
 
@@ -294,6 +298,10 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | `secondary` | `$britannia-background` / `$britannia-blue` | Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis so they do not compete with submit. Same fill as the section-title bar, so they read as one family. |
 | `danger` | `$britannia-red` / `$white` | Destructive actions — removing a row. |
 
+**Width on a phone** (`S-28`): below 640 px the button fills its container at 36 px high, and stacked
+buttons put the main action last. `[phoneWidth]="'auto'"` keeps the button's own width at 30 px, for one
+beside a heading ("Dodaj test") or on the group review's bottom bar.
+
 ### `app-input-text` has two inputs on purpose
 
 `input-text.component.html` spells the `type="number"` case out as its own `@if` branch instead of
@@ -311,7 +319,7 @@ re-litigated every time someone notices the duplication.
 
 | Not extracted | Where it repeats | Why not |
 | --- | --- | --- |
-| Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:176` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. While a Cambridge group is open the floating button is not drawn at all: the student's PDF button sits on the group overview's bottom bar (`S-22`), so nothing floats over the bar. |
+| Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:176` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. While a Cambridge group is open the floating button is not drawn at all: the student's PDF button sits on the group overview's bottom bar (`S-22`), so nothing floats over the bar. Below 640 px there is no floating button either (`S-28`): the download is a round button in the row with the report's name. |
 | ~~The tab bar's copy of the elevation shadow~~ — **absorbed by `S-01`, 2026-07-28** | `tab-group.component.scss` (deleted with the tab bar in `S-09`) | It now uses `ds.$shadow-1`. Verified a visual no-op by the §7.4 CSS diff, which came back empty. The full `20px` radius stays as it was — that is app shell, not the card's bottom-only radius, and it is still not part of the language. |
 
 Three rows were removed from this table — two by `S-05b`, one by `S-09` — and the reasons are worth keeping:

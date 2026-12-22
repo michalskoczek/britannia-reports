@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  model,
   output,
   Signal,
   signal,
@@ -49,7 +50,7 @@ const SUMMARY_FIELDS: readonly { field: keyof CambridgeGroupSettings; label: str
  * settings the whole group shares, the list of students with search and filters, and the selected
  * student — their warnings, the report form, which `CambridgeReportComponent` projects in so it stays
  * the one form the shell watches, and a bottom bar with their place, skip / restore, "approve and
- * next" and their own PDF button, which the report projects into `[groupBarAction]`.
+ * next" and, from 640 px, their own PDF button, which the report projects into `[groupBarAction]`.
  *
  * S-22: the overview is a frame of the window's height below the pinned top bar. The header and the
  * bottom bar stay; only the student's area (the settings card, the warnings, the form) scrolls, and
@@ -60,6 +61,9 @@ const SUMMARY_FIELDS: readonly { field: keyof CambridgeGroupSettings; label: str
  * either the list or the student, with a back arrow, and the shared settings open in a bottom sheet.
  * Both views stay in the DOM: the projected form is hidden, never destroyed. The header's "Generuj N
  * PDF" (an icon below 1024 px) opens the group download (S-16).
+ *
+ * Below 640 px the teacher can collapse the header and the bottom bar, each on its own, to give their
+ * height to the list or the form (S-28).
  */
 @Component({
   selector: 'app-cambridge-group-overview',
@@ -77,18 +81,31 @@ export class CambridgeGroupOverviewComponent {
   /** The teacher asked to close the group; the report asks before it drops it. */
   public readonly closeGroup = output<void>();
 
-  protected readonly isDesktop: Signal<boolean> = inject(LayoutService).isDesktop;
+  private readonly layout: LayoutService = inject(LayoutService);
+  protected readonly isDesktop: Signal<boolean> = this.layout.isDesktop;
+  protected readonly isPhone: Signal<boolean> = this.layout.isPhone;
 
   /** "Generuj N PDF" in the form the count takes ("Generate 1 PDF", "Generate 2 PDFs"). */
   protected readonly openKey: Signal<string> = computed(
     () => `cambridgeGroup.download.open.${pluralForm(this.group().pdfCount())}`
   );
 
-  /** Below 1024 px: whether the list or the selected student is on screen. */
-  protected readonly view: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');
+  /**
+   * Below 1024 px: whether the list or the selected student is on screen. Two-way, because the report
+   * offers the student's PDF on a phone only while the student shows.
+   */
+  public readonly view = model<'list' | 'detail'>('list');
 
   /** Whether the shared-settings card is open (from 1024 px). */
   protected readonly settingsOpen: WritableSignal<boolean> = signal(true);
+
+  /** What the teacher chose for the two bars on a phone; it lasts while the group is open. */
+  private readonly headerFolded: WritableSignal<boolean> = signal(false);
+  private readonly studentBarFolded: WritableSignal<boolean> = signal(false);
+
+  /** From 640 px both bars are always whole, whatever was chosen on a phone. */
+  protected readonly headerCollapsed: Signal<boolean> = computed(() => this.isPhone() && this.headerFolded());
+  protected readonly studentBarCollapsed: Signal<boolean> = computed(() => this.isPhone() && this.studentBarFolded());
 
   /** "Cambridge STARTERS, Cambridge MOVERS" without the "Cambridge " every type starts with. */
   protected readonly examTypes: Signal<string> = computed(() =>
@@ -141,6 +158,14 @@ export class CambridgeGroupOverviewComponent {
   /** A part as the file names its columns, readable: `Use_of_English` → `Use of English`. */
   protected partName(part: string): string {
     return part.replace(/_/g, ' ');
+  }
+
+  protected toggleHeader(): void {
+    this.headerFolded.update((folded: boolean) => !folded);
+  }
+
+  protected toggleStudentBar(): void {
+    this.studentBarFolded.update((folded: boolean) => !folded);
   }
 
   protected toggleSettings(): void {

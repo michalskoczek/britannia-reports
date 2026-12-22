@@ -1,5 +1,9 @@
 @use "../utils/index" as ds;
 
+// The gap from one field's box to the next on a phone, where the fields reserve no line for an error
+// (`LayoutService.isPhone`). The same as between the selects of a school-year card.
+$phone-field-gap: 20px;
+
 // The flex row the Teddy Eddie form used (its form component, removed in `S-11`), generalized so the three
 // older report forms can drop their Bootstrap grid columns without hand-rolling the same rules three
 // times.
@@ -15,6 +19,14 @@
   justify-content: flex-start;
   gap: $gap;
   width: 100%;
+}
+
+// The spacing of stacked rows on a phone. Include it after the row's own `row-gap` and `margin-bottom`.
+@mixin form-row-phone() {
+  @include ds.breakpoint-max-tablet() {
+    row-gap: $phone-field-gap;
+    margin-bottom: $phone-field-gap;
+  }
 }
 
 // One column inside `form-row`, sized by how many equal columns the row holds — `form-col(2)` is half

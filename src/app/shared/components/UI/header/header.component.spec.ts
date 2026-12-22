@@ -66,7 +66,7 @@ describe('HeaderComponent', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         provideRouter([{ path: '**', component: BlankComponent }]),
         { provide: SessionService, useValue: { state, signOut } },
-        { provide: LayoutService, useValue: { isDesktop } },
+        { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
         { provide: UnsavedReportService, useValue: { confirmLeave, release } },
       ],
     });

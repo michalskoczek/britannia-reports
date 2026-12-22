@@ -1,4 +1,4 @@
-<mat-form-field appearance="outline" [subscriptSizing]="appearance() === 'compact' ? 'dynamic' : 'fixed'">
+<mat-form-field appearance="outline" [subscriptSizing]="subscriptSizing()">
   @if (!hideLabel()) {
     <mat-label>{{ label() | translate }}</mat-label>
   }

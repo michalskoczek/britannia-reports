@@ -56,6 +56,10 @@
   max-width: 760px;
   margin: 0 auto;
   padding: 12px ds.$distance-16 ds.$distance-24;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+  }
 }
 
 @include ds.breakpoint-desktop() {

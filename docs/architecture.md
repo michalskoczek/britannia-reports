@@ -84,6 +84,9 @@ flowchart TB
   renderer passes pdfmake a `structuredClone` of it, which throws on functions such as a pdfmake `layout`
   callback. So a builder never hands pdfmake a shared or module-level array: pdfmake rewrites the nodes it
   renders in place, and the next definition built from that array no longer clones (S-20).
+- Below 640 px "Generuj PDF" belongs to the shell as well (S-28): a report registers its download with
+  `PdfDownloadService`, and the report-type bar shows it as a round button. From 640 px the button stays
+  in the report.
 
 ## 3. Data access
 

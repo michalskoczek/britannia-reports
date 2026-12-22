@@ -81,6 +81,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: ds.$distance-8;
+
+  @include ds.breakpoint-max-tablet() {
+    width: 100%;
+  }
 }
 
 // A small text action rather than a button: picking is the ordinary action, adding the exception.
@@ -111,4 +115,10 @@
   flex-wrap: wrap;
   gap: ds.$distance-8;
   margin-top: ds.$distance-16;
+
+  // The main button comes first in the DOM; on a phone it goes to the bottom, as everywhere else.
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+  }
 }

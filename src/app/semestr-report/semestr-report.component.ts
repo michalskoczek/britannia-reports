@@ -61,7 +61,9 @@ import { ReportSectionComponent } from '../shared/components/form/report-section
 import { ReportContextComponent } from '../shared/components/form/report-context/report-context.component';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 import {
   BOOK_CARD_LIST,
   BOOK_CARD_TITLE,
@@ -201,6 +203,10 @@ export class SemestrReportComponent implements OnInit {
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly pdfPreview = inject(PdfPreviewService);
+  private readonly pdfDownload = inject(PdfDownloadService);
+
+  /** On a phone the round button in the row with the report's name replaces this report's own. */
+  protected readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
 
   /** Today's date for an empty report date, in the form and in the PDF. */
   private readonly reportDate = new ReportDate(inject(TODAY));
@@ -422,6 +428,20 @@ export class SemestrReportComponent implements OnInit {
     return this.pdfDefinition(this.form);
   });
 
+  /** "Generuj PDF" on a phone, in the row with the report's name: the same download and the same gate. */
+  private readonly phoneDownload: Signal<PdfDownload | null> = computed(() => {
+    this.formValue();
+    this.lang();
+
+    return {
+      disabled: this.form.invalid,
+      missingMessage: this.missingForPdf().length
+        ? (this.translate.instant('semesterForm.missingForPdf', { fields: this.missingForPdfLabels() }) as string)
+        : '',
+      download: () => this.generatePDF(this.form),
+    };
+  });
+
   /** The template the report follows, as the panel names it; shown in the collapsed context line. */
   protected readonly appliedTemplateName: WritableSignal<string> = signal('');
 
@@ -493,6 +513,8 @@ export class SemestrReportComponent implements OnInit {
 
     this.pdfPreview.register(this.previewDefinition);
     this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
+    this.pdfDownload.register(this.phoneDownload);
+    this.destroyRef.onDestroy(() => this.pdfDownload.clear(this.phoneDownload));
 
     merge(...REQUIRED_IDENTITY_CONTROLS.map((name: string) => this.form.controls[name].statusChanges))
       .pipe(takeUntilDestroyed(this.destroyRef))

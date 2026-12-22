@@ -65,6 +65,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: ds.$distance-8;
+
+  @include ds.breakpoint-max-tablet() {
+    width: 100%;
+  }
 }
 
 // "Save as template": a round icon button, named by its tooltip and aria-label.

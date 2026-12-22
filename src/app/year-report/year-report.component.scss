@@ -5,6 +5,11 @@
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
 .report {
   padding-bottom: 96px;
+
+  // A phone has no such button: it is in the row with the report's name.
+  @include ds.breakpoint-max-tablet() {
+    padding-bottom: 0;
+  }
 }
 
 // The sections stack one under another, as in the semester form.
@@ -22,6 +27,8 @@
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
+  @include form-row-phone;
+
   .field-half {
     @include form-col(2);
   }
@@ -35,6 +42,8 @@
 // usual 8 px leaves the label touching the cards.
 .field-row--cards {
   margin-bottom: ds.$distance-24;
+
+  @include form-row-phone;
 }
 
 // The context strip: the picker and the template panel, side by side from 1024 px and stacked below,

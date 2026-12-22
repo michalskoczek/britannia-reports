@@ -1,10 +1,11 @@
-import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { InputTextComponent } from './input-text.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { LayoutService } from '../../../services/layout.service';
 
 describe('InputTextComponent', () => {
   let component: InputTextComponent;
@@ -151,5 +152,44 @@ describe('InputTextComponent — error state after a parent write', () => {
     checkParent();
 
     expect(isInvalid()).toBeTrue();
+  });
+});
+
+describe('InputTextComponent — room for an error', () => {
+  let fixture: ComponentFixture<InputTextComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const reservesErrorLine = (): boolean =>
+    fixture.nativeElement.querySelector('.mat-mdc-form-field-subscript-dynamic-size') === null;
+
+  beforeEach(async () => {
+    isPhone = signal(false);
+
+    await TestBed.configureTestingModule({
+      imports: [InputTextComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: LayoutService, useValue: { isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(InputTextComponent);
+    fixture.detectChanges();
+  });
+
+  it('reserves a line for the error from 640 px and none on a phone', () => {
+    expect(reservesErrorLine()).toBeTrue();
+
+    isPhone.set(true);
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
+  });
+
+  it('reserves none when compact, whatever the width', () => {
+    fixture.componentRef.setInput('appearance', 'compact');
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
   });
 });

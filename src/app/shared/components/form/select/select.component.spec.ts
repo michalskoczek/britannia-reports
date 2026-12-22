@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { SelectComponent } from './select.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { LayoutService } from '../../../services/layout.service';
 
 describe('SelectComponent', () => {
   let component: SelectComponent;
@@ -194,5 +195,45 @@ describe('SelectComponent — error state after a parent write', () => {
     checkParent();
 
     expect(isInvalid()).toBeTrue();
+  });
+});
+
+describe('SelectComponent — room for an error', () => {
+  let fixture: ComponentFixture<SelectComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const reservesErrorLine = (): boolean =>
+    fixture.nativeElement.querySelector('.mat-mdc-form-field-subscript-dynamic-size') === null;
+
+  beforeEach(async () => {
+    isPhone = signal(false);
+
+    await TestBed.configureTestingModule({
+      imports: [SelectComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: LayoutService, useValue: { isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(SelectComponent);
+    fixture.componentRef.setInput('itemList', []);
+    fixture.detectChanges();
+  });
+
+  it('reserves a line for the error from 640 px and none on a phone', () => {
+    expect(reservesErrorLine()).toBeTrue();
+
+    isPhone.set(true);
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
+  });
+
+  it('reserves none when compact, whatever the width', () => {
+    fixture.componentRef.setInput('appearance', 'compact');
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
   });
 });

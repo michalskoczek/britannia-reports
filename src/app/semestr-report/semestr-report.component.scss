@@ -8,6 +8,11 @@ $mat-subscript-height: 22px;
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
 .report {
   padding-bottom: 96px;
+
+  // A phone has no such button: it is in the row with the report's name.
+  @include ds.breakpoint-max-tablet() {
+    padding-bottom: 0;
+  }
 }
 
 // The sections stack one under another, in the order of the mockup.
@@ -26,6 +31,8 @@ $mat-subscript-height: 22px;
   // upper field needs room above the floating label of the lower one; the mixin's 16 px is not enough.
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
+
+  @include form-row-phone;
 
   .field-half {
     @include form-col(2);
@@ -52,6 +59,8 @@ $mat-subscript-height: 22px;
 // usual 8 px leaves the label touching the cards.
 .field-row--cards {
   margin-bottom: ds.$distance-24;
+
+  @include form-row-phone;
 }
 
 // The context strip (mockup "Uczeń · Szablon · Okres"): columns that wrap from 1024 px and stack below,

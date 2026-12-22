@@ -15,6 +15,7 @@ import { CambridgeReportComponent } from '../cambridge-report/cambridge-report.c
 import { readCambridgeCsv } from '../helper/cambridge/csv/read-cambridge-csv';
 import { YLE_CSV } from '../shared/testing/cambridge-csv-fixtures';
 import { PDF_PREVIEW_RENDERER } from '../shared/components/pdf-preview/pdf-preview-renderer';
+import { PdfDownloadService } from './pdf-download.service';
 import { PdfPreviewService } from './pdf-preview.service';
 import { PDF_PREVIEW_COLLAPSED } from '../shared/services/ui-state.service';
 
@@ -74,7 +75,7 @@ describe('ShellComponent', () => {
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.
-        { provide: LayoutService, useValue: { isDesktop: signal(true) } },
+        { provide: LayoutService, useValue: { isDesktop: signal(true), isPhone: signal(false) } },
         { provide: PDF_PREVIEW_RENDERER, useValue: previewRenderer },
       ],
     });
@@ -409,6 +410,41 @@ describe('ShellComponent', () => {
       fixture.destroy();
 
       expect(preview.available()).toBeFalse();
+    });
+  });
+
+  describe('the download on a phone (S-28)', () => {
+    let downloads: PdfDownloadService;
+
+    const button = (): HTMLButtonElement | null => element().querySelector('button.bar-download');
+
+    beforeEach(async () => {
+      downloads = TestBed.inject(PdfDownloadService);
+      const layout: LayoutService = TestBed.inject(LayoutService);
+      (layout.isDesktop as WritableSignal<boolean>).set(false);
+      (layout.isPhone as WritableSignal<boolean>).set(true);
+      await settle();
+    });
+
+    it('calls the download the active report registered', async () => {
+      const download: jasmine.Spy = jasmine.createSpy('download');
+      downloads.register(signal({ disabled: false, missingMessage: '', download }));
+      await settle();
+
+      button()!.click();
+
+      expect(download).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the button of the default report, disabled on a blank form', () => {
+      expect(button()!.getAttribute('aria-disabled')).toBe('true');
+    });
+
+    it('forgets the registration when the shell is destroyed', async () => {
+      downloads.register(signal({ disabled: false, missingMessage: '', download: () => undefined }));
+      fixture.destroy();
+
+      expect(downloads.current()).toBeNull();
     });
   });
 

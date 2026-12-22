@@ -330,12 +330,15 @@
       </div>
     </app-report-section>
 
-    <div class="generate-btn">
-      <app-button
-        [translateKey]="'downloadPDF'"
-        [icon]="'download'"
-        [type]="'submit'"
-      ></app-button>
-    </div>
+    <!-- On a phone the round button in the row with the report's name does this instead (`phoneDownload`). -->
+    @if (!isPhone()) {
+      <div class="generate-btn">
+        <app-button
+          [translateKey]="'downloadPDF'"
+          [icon]="'download'"
+          [type]="'submit'"
+        ></app-button>
+      </div>
+    }
   </form>
 </div>

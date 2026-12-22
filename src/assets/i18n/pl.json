@@ -602,6 +602,10 @@
       "reviewed": "Przejrzany",
       "skipped": "Pominięty"
     },
+    "collapseHeader": "Zwiń nagłówek grupy",
+    "expandHeader": "Rozwiń nagłówek grupy",
+    "collapseStudentBar": "Zwiń pasek ucznia",
+    "expandStudentBar": "Rozwiń pasek ucznia",
     "backToList": "Wróć do listy",
     "position": "Uczeń {{number}} z {{total}}",
     "fileRow": "wiersz {{row}} w pliku",

@@ -5,6 +5,8 @@
     [previewAvailable]="preview.available()"
     (requestTab)="requestTab($event)"
     (openPreview)="openPreview()"
+    [pdfDownload]="pdfDownload.current()"
+    (downloadPdf)="pdfDownload.current()?.download()"
   ></app-report-nav>
 
   <div class="report">

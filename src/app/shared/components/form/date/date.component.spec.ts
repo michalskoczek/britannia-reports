@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 
 import { DateComponent } from './date.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { LayoutService } from '../../../services/layout.service';
 
 describe('DateComponent', () => {
   let component: DateComponent;
@@ -195,5 +196,38 @@ describe('DateComponent — calendar-only field', () => {
     expect(clearButton()).toBeNull();
     expect(document.activeElement).toBe(input());
     expect(isCalendarOpen()).toBeFalse();
+  });
+});
+
+describe('DateComponent — room for an error', () => {
+  let fixture: ComponentFixture<DateComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const reservesErrorLine = (): boolean =>
+    fixture.nativeElement.querySelector('.mat-mdc-form-field-subscript-dynamic-size') === null;
+
+  beforeEach(async () => {
+    isPhone = signal(false);
+
+    await TestBed.configureTestingModule({
+      imports: [DateComponent],
+      providers: [
+        ...translateTestingProviders,
+        provideNativeDateAdapter(),
+        { provide: LayoutService, useValue: { isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DateComponent);
+    fixture.detectChanges();
+  });
+
+  it('reserves a line for the error from 640 px and none on a phone', () => {
+    expect(reservesErrorLine()).toBeTrue();
+
+    isPhone.set(true);
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
   });
 });

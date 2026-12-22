@@ -107,5 +107,21 @@
         <mat-icon class="material-symbols-outlined">picture_as_pdf</mat-icon>
       </button>
     }
+
+    @if (isPhone() && pdfDownload(); as offer) {
+      <button
+        class="icon-button bar-download"
+        type="button"
+        [attr.aria-label]="'downloadPDF' | translate"
+        [attr.aria-disabled]="offer.disabled ? 'true' : null"
+        [attr.aria-describedby]="offer.missingMessage ? 'report-nav-pdf-missing' : null"
+        (click)="requestDownload(offer)"
+      >
+        <mat-icon class="material-symbols-outlined">download</mat-icon>
+      </button>
+      @if (offer.missingMessage) {
+        <span id="report-nav-pdf-missing" class="visually-hidden">{{ offer.missingMessage }}</span>
+      }
+    }
   </div>
 }

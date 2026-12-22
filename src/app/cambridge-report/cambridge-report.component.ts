@@ -69,7 +69,9 @@ import { CambridgeGroupOverviewComponent } from './group/cambridge-group-overvie
 import { emptyCambridgeReport } from '../helper/cambridge/csv/read-cambridge-csv';
 import { UnsavedCopy } from '../shell/unsaved-report.service';
 import { firstValueFrom } from 'rxjs';
+import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
+import { LayoutService } from '../shared/services/layout.service';
 
 pdfMake.vfs = pdfFonts.vfs;
 
@@ -222,6 +224,10 @@ export class CambridgeReportComponent implements OnInit {
 
   private readonly dialog = inject(MatDialog);
   private readonly pdfPreview = inject(PdfPreviewService);
+  private readonly pdfDownload = inject(PdfDownloadService);
+
+  /** On a phone the round button in the row with the report's name replaces this report's own. */
+  protected readonly isPhone: Signal<boolean> = inject(LayoutService).isPhone;
   private readonly translate = inject(TranslateService);
   private readonly lang = toSignal(this.translate.onLangChange);
 
@@ -293,6 +299,9 @@ export class CambridgeReportComponent implements OnInit {
    * "Generuj PDF".
    */
   public readonly group: WritableSignal<CambridgeGroup | null> = signal<CambridgeGroup | null>(null);
+
+  /** What an open group shows below 1024 px; bound to the overview, back to the list for each new group. */
+  protected readonly groupView: WritableSignal<'list' | 'detail'> = signal<'list' | 'detail'>('list');
 
   /**
    * The wording of the shell's leave prompt, when this report has its own: an open group's. `null`
@@ -385,6 +394,29 @@ export class CambridgeReportComponent implements OnInit {
   });
 
   /**
+   * "Generuj PDF" on a phone, in the row with the report's name: the same download and the same gate.
+   * An open group offers it for the student on screen only: never over the list, never for a skipped one.
+   */
+  private readonly phoneDownload: Signal<PdfDownload | null> = computed(() => {
+    this.formValue();
+    this.lang();
+
+    const group: CambridgeGroup | null = this.group();
+
+    if (group && (this.groupView() === 'list' || group.selectedSkipped())) {
+      return null;
+    }
+
+    return {
+      disabled: this.form.invalid,
+      missingMessage: this.missingForPdf().length
+        ? (this.translate.instant('cambridgeForm.missingForPdf', { fields: this.missingForPdfLabels() }) as string)
+        : '',
+      download: () => this.generatePDF(this.form),
+    };
+  });
+
+  /**
    * The exam select under the third card. Read from `formValue`, not from the control, so a write that
    * is not a click in this template (a template applied by S-14) still shows it under `OnPush`.
    */
@@ -436,6 +468,8 @@ export class CambridgeReportComponent implements OnInit {
 
     this.pdfPreview.register(this.previewDefinition);
     this.destroyRef.onDestroy(() => this.pdfPreview.clear(this.previewDefinition));
+    this.pdfDownload.register(this.phoneDownload);
+    this.destroyRef.onDestroy(() => this.pdfDownload.clear(this.phoneDownload));
 
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.identityFields.set(this.collectStudentIdentity());
@@ -614,6 +648,7 @@ export class CambridgeReportComponent implements OnInit {
 
     this.appliedTemplateName.set('');
     this.pdfPreview.clear(this.previewDefinition);
+    this.groupView.set('list');
     this.group.set(group);
     group.connect(this);
   }

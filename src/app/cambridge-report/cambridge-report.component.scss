@@ -6,6 +6,11 @@
 // button; a group has no such button (its PDF is on the bottom bar, S-22) and fills a frame instead.
 .report--single {
   padding-bottom: 96px;
+
+  // A phone has no such button: it is in the row with the report's name.
+  @include ds.breakpoint-max-tablet() {
+    padding-bottom: 0;
+  }
 }
 
 // The bar's projected PDF button: no box of its own, the button is one more action in the row.
@@ -28,6 +33,8 @@
   row-gap: ds.$distance-24;
   margin-bottom: ds.$distance-8;
 
+  @include form-row-phone;
+
   .field-half {
     @include form-col(2);
   }
@@ -41,6 +48,8 @@
 // usual 8 px leaves the label touching the cards.
 .field-row--cards {
   margin-bottom: ds.$distance-24;
+
+  @include form-row-phone;
 }
 
 // The context strip: the picker and the template panel, side by side from 1024 px and stacked below,

@@ -80,12 +80,20 @@
   min-height: 0;
   padding: 20px ds.$distance-16;
   overflow: auto;
+
+  @include ds.breakpoint-max-tablet() {
+    gap: $phone-field-gap;
+  }
 }
 
 .field-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0 ds.$distance-16;
+
+  @include ds.breakpoint-max-tablet() {
+    row-gap: $phone-field-gap;
+  }
 }
 
 .field-half {
@@ -97,6 +105,10 @@
   margin: -4px 0 0;
   color: ds.$britannia-red;
   font: 600 13px/1.4 ds.$font;
+
+  @include ds.breakpoint-max-tablet() {
+    margin-top: 4px;
+  }
 }
 
 .privacy-note {
@@ -124,10 +136,21 @@
   gap: ds.$distance-8;
   padding: 12px ds.$distance-16 ds.$distance-16;
   border-top: 1px solid ds.$black-06;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
 }
 
 .save-actions {
   display: flex;
   gap: ds.$distance-8;
   margin-left: auto;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    margin-left: 0;
+  }
 }

@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { TextareaComponent } from './textarea.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { LayoutService } from '../../../services/layout.service';
 
 @Component({
   imports: [ReactiveFormsModule, TextareaComponent],
@@ -68,5 +69,37 @@ describe('TextareaComponent — error state after a parent write', () => {
     checkParent();
 
     expect(isInvalid()).toBeTrue();
+  });
+});
+
+describe('TextareaComponent — room for an error', () => {
+  let fixture: ComponentFixture<TextareaComponent>;
+  let isPhone: WritableSignal<boolean>;
+
+  const reservesErrorLine = (): boolean =>
+    fixture.nativeElement.querySelector('.mat-mdc-form-field-subscript-dynamic-size') === null;
+
+  beforeEach(async () => {
+    isPhone = signal(false);
+
+    await TestBed.configureTestingModule({
+      imports: [TextareaComponent],
+      providers: [
+        ...translateTestingProviders,
+        { provide: LayoutService, useValue: { isPhone } },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(TextareaComponent);
+    fixture.detectChanges();
+  });
+
+  it('reserves a line for the error from 640 px and none on a phone', () => {
+    expect(reservesErrorLine()).toBeTrue();
+
+    isPhone.set(true);
+    fixture.detectChanges();
+
+    expect(reservesErrorLine()).toBeFalse();
   });
 });
