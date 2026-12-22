@@ -195,6 +195,7 @@
               [icon]="'undo'"
               [type]="'button'"
               [variant]="'secondary'"
+              [phoneWidth]="'auto'"
               (clicked)="g.restore()"
             ></app-button>
           } @else {
@@ -203,6 +204,7 @@
               [icon]="'block'"
               [type]="'button'"
               [variant]="'secondary'"
+              [phoneWidth]="'auto'"
               (clicked)="g.skip()"
             ></app-button>
 
@@ -210,6 +212,7 @@
               [translateKey]="'cambridgeGroup.approve'"
               [icon]="'arrow_forward'"
               [type]="'button'"
+              [phoneWidth]="'auto'"
               (clicked)="g.approve()"
             ></app-button>
           }

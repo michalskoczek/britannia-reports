@@ -28,4 +28,10 @@
 .template-name-dialog-actions {
   gap: ds.$distance-8;
   justify-content: flex-end;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
 }

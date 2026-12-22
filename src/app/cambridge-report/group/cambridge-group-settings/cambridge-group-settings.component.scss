@@ -19,6 +19,11 @@
 .settings-hint {
   flex: 1 1 220px;
   margin: 0;
+
+  // In a column the basis would become its height.
+  @include ds.breakpoint-max-tablet() {
+    flex: none;
+  }
 }
 
 .settings-grid {
@@ -69,6 +74,12 @@ app-select + .differs {
   justify-content: flex-end;
   gap: 12px;
   margin-top: ds.$distance-16;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
 }
 
 // "Unapplied changes": empty, and taking no room, until a set field differs from the students.

@@ -41,4 +41,19 @@ describe('ButtonComponent', () => {
 
     expect(button().disabled).toBeFalse();
   });
+
+  it('fills its container on a phone by default', () => {
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement).toHaveClass('phone-full');
+    expect(button()).toHaveClass('button--phone-full');
+  });
+
+  it('keeps its own width on a phone when the caller opts out', () => {
+    fixture.componentRef.setInput('phoneWidth', 'auto');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement).not.toHaveClass('phone-full');
+    expect(button()).not.toHaveClass('button--phone-full');
+  });
 });

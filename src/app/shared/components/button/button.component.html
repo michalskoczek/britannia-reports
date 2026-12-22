@@ -3,6 +3,7 @@
   class="button"
   [class.button--secondary]="variant() === 'secondary'"
   [class.button--danger]="variant() === 'danger'"
+  [class.button--phone-full]="phoneWidth() === 'full'"
   [type]="type()"
   [disabled]="disabled()"
   [attr.aria-label]="ariaLabel() ?? null"

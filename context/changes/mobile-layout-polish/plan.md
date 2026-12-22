@@ -273,27 +273,27 @@ Unit tests cover the logic (phone signal, hand-over, disabled tap, collapse stat
 
 #### Automated
 
-- [x] 1.1 Unit tests pass, including the sizing of each field component on a phone and above it
-- [x] 1.2 Lint and type check pass
+- [x] 1.1 Unit tests pass, including the sizing of each field component on a phone and above it — a0370e8
+- [x] 1.2 Lint and type check pass — a0370e8
 
 #### Manual
 
-- [x] 1.3 Box-to-box gap is about 20 px at 360 and 390 px on every listed screen
-- [x] 1.4 A shown error is readable and does not overlap the next field
-- [x] 1.5 820 and 1280 px look unchanged
+- [x] 1.3 Box-to-box gap is about 20 px at 360 and 390 px on every listed screen — a0370e8
+- [x] 1.4 A shown error is readable and does not overlap the next field — a0370e8
+- [x] 1.5 820 and 1280 px look unchanged — a0370e8
 
 ### Phase 2: Full-width buttons
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass, including both `phoneWidth` values
-- [ ] 2.2 Lint and type check pass
+- [x] 2.1 Unit tests pass, including both `phoneWidth` values
+- [x] 2.2 Lint and type check pass
 
 #### Manual
 
-- [ ] 2.3 Buttons are full width and stacked in the agreed order at 360 and 390 px
-- [ ] 2.4 Heading-side and bottom-bar buttons keep their size
-- [ ] 2.5 820 and 1280 px look unchanged
+- [x] 2.3 Buttons are full width and stacked in the agreed order at 360 and 390 px
+- [x] 2.4 Heading-side and bottom-bar buttons keep their size
+- [x] 2.5 820 and 1280 px look unchanged
 
 ### Phase 3: Round "Generuj PDF"
 

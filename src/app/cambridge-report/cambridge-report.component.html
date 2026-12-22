@@ -40,6 +40,7 @@
       [type]="type"
       [disabled]="form.invalid"
       [ariaDescribedBy]="missingForPdf().length ? 'cambridge-pdf-missing' : undefined"
+      [phoneWidth]="'auto'"
       (clicked)="type === 'button' && generatePDF(form)"
     ></app-button>
     @if (missingForPdf().length) {
@@ -232,6 +233,7 @@
               [type]="'button'"
               [variant]="'secondary'"
               [icon]="'add'"
+              [phoneWidth]="'auto'"
               (clicked)="addNextComment()"
             ></app-button>
           </div>

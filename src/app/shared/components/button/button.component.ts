@@ -5,6 +5,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+export type ButtonPhoneWidth = 'full' | 'auto';
 
 @Component({
   selector: 'app-button',
@@ -12,6 +13,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'danger';
   templateUrl: './button.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './button.component.scss',
+  host: { '[class.phone-full]': "phoneWidth() === 'full'" },
 })
 export class ButtonComponent {
   translateKey = input.required<string>();
@@ -39,6 +41,12 @@ export class ButtonComponent {
    * `danger` is destructive (remove a row).
    */
   variant = input<ButtonVariant>('primary');
+
+  /**
+   * Below 640 px only. `full` fills the container, so a group of buttons stacks one under another.
+   * `auto` keeps the label's width, for a button beside a heading or in a bar.
+   */
+  phoneWidth = input<ButtonPhoneWidth>('full');
 
   clicked = output();
 

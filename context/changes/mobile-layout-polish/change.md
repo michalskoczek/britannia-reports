@@ -33,6 +33,7 @@ All of this is about a phone (below 640 px). Tablet and desktop stay as they are
 - [ ] Example from the screenshots: the template editor's "Odrzuć", "Zapisz zmiany" and "Użyj w nowym raporcie"
 - [ ] "Wspólne ustawienia" in the group review is full width too
 - [ ] Exceptions: the buttons in the group review's bottom bar keep their size, and "Generuj PDF" is a round button (part 3)
+- [ ] Exception (owner, 2026-12-22): "Dodaj test", "Dodaj komentarz" and the roster's "Dodaj ucznia" stay beside their headings at today's size
 
 **3. "Generuj PDF" as a round button**
 

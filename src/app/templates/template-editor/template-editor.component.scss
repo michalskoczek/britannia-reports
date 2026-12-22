@@ -136,10 +136,21 @@
   gap: ds.$distance-8;
   padding: 12px ds.$distance-16 ds.$distance-16;
   border-top: 1px solid ds.$black-06;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
 }
 
 .save-actions {
   display: flex;
   gap: ds.$distance-8;
   margin-left: auto;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    margin-left: 0;
+  }
 }

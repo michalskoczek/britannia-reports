@@ -97,6 +97,11 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: ds.$distance-8;
+
+  @include ds.breakpoint-max-tablet() {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
 }
 
 .download-progress-text {
