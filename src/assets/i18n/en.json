@@ -314,7 +314,7 @@
     "deleted": "Template deleted",
     "nothingToApply": "This template holds no values",
     "nothingChanged": "Nothing was changed",
-    "applied": "Template filled in",
+    "applied": "Template applied to the report",
     "fields": {
       "reportType": "Report type",
       "date": "Date",
