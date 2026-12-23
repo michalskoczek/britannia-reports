@@ -30,7 +30,7 @@ milestone_status: open
   - MS-02: before S-10, Angular and the packages it needs are upgraded to the newest Angular 22 (user decision 2026-12-09).
   - MS-03: the owner's feedback of 2026-12-21 on staging (S-21 to S-24) is done before the production decision.
   - MS-04: a performance check with about 100 students and 100 templates (S-25) runs on staging before the production decision (owner request 2026-12-21).
-  - MS-05: three more owner requests of 2026-12-22 (S-26 to S-28) are done before the performance check, so S-25 stays last and measures the final version.
+  - MS-05: four more owner requests of 2026-12-22 (S-26 to S-29) are done before the performance check, so S-25 stays last and measures the final version.
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -74,7 +74,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | done |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
-| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-28 | owner request 2026-12-21 | not started |
+| S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | in-progress |
+| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | not started |
 
 ## Streams
 
@@ -84,7 +85,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
-| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
+| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-29` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built one after another, in the order of the table. Exception (owner decision 2026-12-22): two slices that change different code may run side by side, by the rules in `.claude/commands/orchestrate.md`.
 
@@ -405,12 +406,24 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Risk:** the gap comes from the line Material reserves for field errors, so error messages must be checked after the change; the PDF button moves from the report forms to the shell's row, so the download needs a hand-over between them; phone only, tablet and desktop stay as they are.
 - **Status:** done
 
+### S-29: Redesigned messages
+
+- **Outcome:** user sees every outcome message in one new look with four types (success, information, warning, error), each with an icon, a title, an optional description and a close button; errors stay until the user closes them.
+- **Change ID:** `snackbar-redesign`
+- **PRD refs:** FR-018, FR-019, owner request 2026-12-22 (#176)
+- **Prerequisites:** S-28
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** —
+- **Risk:** the message must stay above the bottom navigation and fit at 360 px, against Material's own minimum width; the same failure texts are also shown inline and must still read well there; two e2e tests read the old texts.
+- **Status:** in-progress
+
 ### S-25: Performance check on staging
 
 - **Outcome:** owner sees, in `docs/performance-check.md`, how fast the roster, templates, saving, PDFs, group PDFs and the pages are with about 100 students and 100 templates, against agreed targets, with an issue for each target not met.
 - **Change ID:** `performance-check`
 - **PRD refs:** owner request 2026-12-21 (#156)
-- **Prerequisites:** S-24, S-26, S-27, S-28
+- **Prerequisites:** S-24, S-26, S-27, S-28, S-29
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** the targets (proposed in #156; the owner confirms them before the run).
@@ -445,7 +458,8 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-26       | `report-date-defaults-to-today` | Report date: today instead of 01.01.1970 when not filled in     | no                    | After S-24; PDF check; #163 |
 | S-27       | `pdf-preview-without-flash`   | Live PDF preview: no flash when the form changes                  | no                    | After S-26; #164 |
 | S-28       | `mobile-layout-polish`        | Phone layout: tighter forms, full-width buttons, round PDF button, collapsible group bars | no               | After S-27; #167 |
-| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-28; #156; production decision follows |
+| S-29       | `snackbar-redesign`           | Snackbars: redesigned messages for success, information, warning and error | no         | After S-28; #176 |
+| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-29; #156; production decision follows |
 
 ## Open Roadmap Questions
 

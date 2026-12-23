@@ -44,6 +44,9 @@ All tokens are reachable through a single entry point:
 | `$black-08` | `rgba(0, 0, 0, 0.08)` | Header-cell divider | `patterns/_data-table.scss:24` |
 | `$black-06` | `rgba(0, 0, 0, 0.06)` | Body-cell divider | `patterns/_data-table.scss:37` |
 | `$britannia-red` | `#d4162f` | Destructive-action fill — `app-button`'s `danger` variant; sign-in denial and error messages | `button.component.scss:35`, `sign-in.component.scss` |
+| `$success`, `$success-background`, `$success-dark` | `#1e7b3c`, `#dcf1e1`, `#14532d` | Success message: icon circle, card fill, title and close button | `snackbar.component.scss` |
+| `$warning`, `$warning-background`, `$warning-dark` | `#a65300`, `#fdf0d5`, `#6b3d00` | Warning message, the same three roles | `snackbar.component.scss` |
+| `$error-background`, `$error-dark` | `#fdecea`, `#7a1c14` | Error message: card fill, title and close button; its icon circle is `$britannia-red` | `snackbar.component.scss` |
 
 ### Typography — `utils/_typography.scss`
 
@@ -301,6 +304,23 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 **Width on a phone** (`S-28`): below 640 px the button fills its container at 36 px high, and stacked
 buttons put the main action last. `[phoneWidth]="'auto'"` keeps the button's own width at 30 px, for one
 beside a heading ("Dodaj test") or on the group review's bottom bar.
+
+### Outcome messages (`S-29`)
+
+The result of an action is said by `SnackbarService.show({ type, title, description? })`, never by
+`MatSnackBar` directly. Texts are translate keys without a full stop: what happened in the title, what to
+do next in the description.
+
+| Type | For | Stays |
+| --- | --- | --- |
+| `success` | the action worked | 5 s |
+| `info` | nothing went wrong and nothing changed | 5 s |
+| `warning` | the teacher has to notice something, such as missing fields or a template that is gone | 8 s |
+| `error` | the action failed | until closed |
+
+The close button is the only button. The card is 520 px wide at most, 24 px from the bottom, and below
+1024 px 16 px above the bottom navigation (`src/styles.scss`). A message about a field, or one that
+explains an empty area, stays inline instead.
 
 ### `app-input-text` has two inputs on purpose
 

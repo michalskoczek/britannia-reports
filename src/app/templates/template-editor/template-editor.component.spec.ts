@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import {
   ReportTemplate as AnyTemplate,
   ReportTemplateDraft,
@@ -50,7 +50,7 @@ describe('TemplateEditorComponent', () => {
   });
 
   let service: { update: jasmine.Spy };
-  let snackBar: { open: jasmine.Spy };
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let fixture: ComponentFixture<TemplateEditorComponent>;
   let component: TemplateEditorComponent;
   let savedEvents: ReportTemplate[];
@@ -95,7 +95,7 @@ describe('TemplateEditorComponent', () => {
           }),
         ),
     };
-    snackBar = { open: jasmine.createSpy('open') };
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
 
     TestBed.configureTestingModule({
       imports: [TemplateEditorComponent],
@@ -104,7 +104,7 @@ describe('TemplateEditorComponent', () => {
         provideNativeDateAdapter(),
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: TemplatesService, useValue: service },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: SnackbarService, useValue: snackbar },
       ],
     });
   });
@@ -207,7 +207,7 @@ describe('TemplateEditorComponent', () => {
     await save();
 
     expect(savedEvents.map((saved: ReportTemplate) => saved.name)).toEqual(['Klasa 5B']);
-    expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.editor.updated');
+    expect(snackbar.show).toHaveBeenCalledOnceWith({ type: 'success', title: 'templates.editor.updated' });
     expect(component.form.dirty).toBeFalse();
   });
 
@@ -220,7 +220,7 @@ describe('TemplateEditorComponent', () => {
     await save();
 
     expect(element().querySelector('.name-error')?.textContent).toContain('templates.errors.nameTaken');
-    expect(snackBar.open).not.toHaveBeenCalled();
+    expect(snackbar.show).not.toHaveBeenCalled();
     expect(savedEvents).toEqual([]);
     expect(component.form.dirty).toBeTrue();
 
@@ -250,7 +250,11 @@ describe('TemplateEditorComponent', () => {
     await settle();
     await save();
 
-    expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.errors.notFound');
+    expect(snackbar.show).toHaveBeenCalledOnceWith({
+      type: 'warning',
+      title: 'snackbar.templateGone.title',
+      description: 'snackbar.templateGone.description',
+    });
     expect(component.form.getRawValue().course).toBe('Konwersacje');
     expect(component.form.dirty).toBeTrue();
   });

@@ -13,7 +13,6 @@ import {
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Tab } from '../../../../model/tab.interface';
@@ -21,12 +20,10 @@ import { GradeScaleComponent } from '../../../../rating-scale/grade-scale/grade-
 import { GradeScaleOpener } from '../../../../rating-scale/grade-scale/grade-scale-opener.service';
 import { PdfDownload } from '../../../../shell/pdf-download.service';
 import { LayoutService, WIDE_QUERY } from '../../../services/layout.service';
+import { SnackbarService } from '../../../services/snackbar.service';
 import { REPORT_NAV_EXPANDED, UiStateService } from '../../../services/ui-state.service';
 import { TabData } from '../../../static-data/tab-data';
 import { ReportTypeSheetComponent, ReportTypeSheetData } from './report-type-sheet/report-type-sheet.component';
-
-/** Long enough to read a list of field names. */
-const MISSING_DURATION_MS = 6000;
 
 /**
  * The report types and the grade scale: a side panel from 1024 px (expanded from
@@ -83,7 +80,7 @@ export class ReportNavComponent {
     this.tabs.find((tab: Tab) => tab.id === this.activeTabId())
   );
 
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
   private readonly gradeScale: GradeScaleOpener = inject(GradeScaleOpener);
 
@@ -108,7 +105,7 @@ export class ReportNavComponent {
    */
   protected requestDownload(offer: PdfDownload): void {
     if (offer.disabled) {
-      this.snackBar.open(offer.missingMessage, undefined, { duration: MISSING_DURATION_MS });
+      this.snackbar.show({ type: 'warning', title: offer.missingMessage });
     } else {
       this.downloadPdf.emit();
     }

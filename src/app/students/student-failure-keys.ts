@@ -9,6 +9,7 @@
  * Data only, no Angular imports, so both surfaces read one definition.
  */
 
+import { SnackbarMessage } from '../shared/components/snackbar/snackbar-message';
 import { StudentsFailure } from './students.service';
 
 /**
@@ -26,6 +27,29 @@ export const FAILURE_KEYS: Readonly<Record<StudentsFailure, string>> = {
   'permission-denied': 'students.errors.permissionDenied',
   offline: 'students.errors.offline',
   unknown: 'students.errors.unknown',
+};
+
+/**
+ * The same failures as a snackbar says them: a type, a title and a description. Total over the union,
+ * like `FAILURE_KEYS`, whose texts are the ones shown inline. A failure about a field is shown under
+ * that field, so its inline text serves as the title here.
+ */
+export const FAILURE_MESSAGES: Readonly<Record<StudentsFailure, SnackbarMessage>> = {
+  'not-signed-in': {
+    type: 'error',
+    title: 'snackbar.sessionExpired.title',
+    description: 'snackbar.sessionExpired.description',
+  },
+  'name-required': { type: 'error', title: FAILURE_KEYS['name-required'] },
+  'name-too-long': { type: 'error', title: FAILURE_KEYS['name-too-long'] },
+  'sex-required': { type: 'error', title: FAILURE_KEYS['sex-required'] },
+  'permission-denied': {
+    type: 'error',
+    title: 'snackbar.noStudentsAccess.title',
+    description: 'snackbar.noStudentsAccess.description',
+  },
+  offline: { type: 'error', title: 'snackbar.offline.title', description: 'snackbar.offline.description' },
+  unknown: { type: 'error', title: 'snackbar.failed.title', description: 'snackbar.failed.description' },
 };
 
 /**

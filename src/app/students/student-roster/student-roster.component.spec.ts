@@ -2,7 +2,8 @@ import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-message';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
@@ -50,7 +51,7 @@ describe('StudentRosterComponent', () => {
     update: jasmine.Spy;
     remove: jasmine.Spy;
   };
-  let snackBar: { open: jasmine.Spy };
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let dialogOpen: jasmine.Spy;
   let navigate: jasmine.Spy;
   let isDesktop: WritableSignal<boolean>;
@@ -208,7 +209,7 @@ describe('StudentRosterComponent', () => {
     return element === null ? null : element.textContent!.trim();
   };
 
-  const snackBarMessages = (): string[] => snackBar.open.calls.all().map((call) => call.args[0] as string);
+  const snackbarMessages = (): SnackbarMessage[] => snackbar.show.calls.allArgs().map(([message]) => message);
 
   const dialogData = (): ConfirmDialogData => dialogOpen.calls.mostRecent().args[1].data as ConfirmDialogData;
 
@@ -246,7 +247,7 @@ describe('StudentRosterComponent', () => {
       }),
     };
 
-    snackBar = { open: jasmine.createSpy('open') };
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
     isDesktop = signal(true);
 
     await TestBed.configureTestingModule({
@@ -255,7 +256,7 @@ describe('StudentRosterComponent', () => {
         ...translateTestingProviders,
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: StudentsService, useValue: service },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: SnackbarService, useValue: snackbar },
         { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
       ],
     }).compileComponents();
@@ -419,7 +420,7 @@ describe('StudentRosterComponent', () => {
 
       // A snackbar disappears; the area it was explaining stays empty.
       expect(text('.failure')).toContain('students.errors.offline');
-      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(snackbar.show).not.toHaveBeenCalled();
     });
 
     it('loads the list again when the retry is pressed', async () => {
@@ -558,7 +559,7 @@ describe('StudentRosterComponent', () => {
           class: 'Klasa 5 szkoły podstawowej',
         },
       });
-      expect(snackBarMessages()).toEqual(['students.saved']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'students.saved' }]);
       expect(panel()).toBeNull();
       expect(listedNames()).toEqual(['Jan Kowalski']);
 
@@ -579,7 +580,13 @@ describe('StudentRosterComponent', () => {
       submit();
       await settle();
 
-      expect(snackBarMessages()).toEqual(['students.errors.permissionDenied']);
+      expect(snackbarMessages()).toEqual([
+        {
+          type: 'error',
+          title: 'snackbar.noStudentsAccess.title',
+          description: 'snackbar.noStudentsAccess.description',
+        },
+      ]);
       expect(field('studentName').value).toBe('Jan Kowalski');
     });
   });
@@ -617,7 +624,7 @@ describe('StudentRosterComponent', () => {
       expect(service.update).toHaveBeenCalledWith('a', {
         identity: { studentName: 'Anna Nowak-Kowalska', name: '', sex: Sex.FEMALE, class: null },
       });
-      expect(snackBarMessages()).toEqual(['students.updated']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'students.updated' }]);
       expect(listedNames()).toEqual(['Anna Nowak-Kowalska']);
       expect(panel()).toBeNull();
     });
@@ -655,7 +662,7 @@ describe('StudentRosterComponent', () => {
       expect(dialogData().confirmVariant).toBe('danger');
       expect(dialogData().messageParams).toEqual({ name: 'Anna Nowak' });
       expect(service.remove).toHaveBeenCalledWith('a');
-      expect(snackBarMessages()).toEqual(['students.deleted']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'students.deleted' }]);
       expect(listedNames()).toEqual(['Jan Kowalski']);
     });
 
@@ -712,7 +719,9 @@ describe('StudentRosterComponent', () => {
       rowButton(0, 'delete').click();
       await settle();
 
-      expect(snackBarMessages()).toEqual(['students.errors.offline']);
+      expect(snackbarMessages()).toEqual([
+        { type: 'error', title: 'snackbar.offline.title', description: 'snackbar.offline.description' },
+      ]);
       expect(listedNames()).toEqual(['Anna Nowak']);
     });
   });

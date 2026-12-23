@@ -208,6 +208,17 @@ describe('reportTemplates — the owning teacher', () => {
     assert.ok(stored.createdAt.isEqual(CREATED_AT));
   });
 
+  it('is denied an update of a missing template, but may read that it is missing', async () => {
+    // `TemplatesService` tells "deleted in another window" from "no access" by this pair.
+    await seedAllowlist(EMAIL_A);
+    const template = templateRef(teacher(TEACHER_A, EMAIL_A), TEACHER_A);
+
+    await assertFails(updateDoc(template, EDITED_CHANGES));
+
+    const snapshot = await assertSucceeds(getDoc(template));
+    assert.equal(snapshot.exists(), false);
+  });
+
   it('cannot overwrite an existing template with a fresh save — duplicate names', async () => {
     await seedAllowlist(EMAIL_A);
     await seedTemplateForA();

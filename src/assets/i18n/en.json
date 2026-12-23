@@ -310,9 +310,11 @@
     "cancel": "Cancel",
     "loading": "Loading templates…",
     "empty": "No templates yet. Save the first one with \"Save as template\".",
-    "saved": "Template saved.",
-    "deleted": "Template deleted.",
-    "nothingToApply": "This template holds no values, so nothing was changed.",
+    "saved": "Template saved",
+    "deleted": "Template deleted",
+    "nothingToApply": "This template holds no values",
+    "nothingChanged": "Nothing was changed",
+    "applied": "Template applied to the report",
     "fields": {
       "reportType": "Report type",
       "date": "Date",
@@ -374,7 +376,7 @@
       "title": "Duplicate template"
     },
     "copyName": "{{name}} (copy)",
-    "duplicated": "Template copy saved.",
+    "duplicated": "Template copy saved",
     "count": "Number of templates: {{count}}",
     "search": "Search templates",
     "noMatches": "No template matches the search.",
@@ -396,7 +398,7 @@
       "saveChanges": "Save changes",
       "discard": "Discard",
       "useInReport": "Use in a new report",
-      "updated": "Template changes saved."
+      "updated": "Template changes saved"
     }
   },
   "students": {
@@ -430,9 +432,9 @@
     "columnName": "Name in the text",
     "columnSex": "Sex",
     "columnActions": "Actions",
-    "saved": "Student added.",
-    "updated": "Student details saved.",
-    "deleted": "Student deleted.",
+    "saved": "Student added",
+    "updated": "Student details saved",
+    "deleted": "Student deleted",
     "confirmDelete": {
       "title": "Delete this student?",
       "message": "\"{{name}}\" will be permanently removed from your list. This cannot be undone.",
@@ -451,7 +453,7 @@
       "loading": "Loading students…",
       "retry": "Try again",
       "empty": "No students on your list yet. Add the first one below.",
-      "applied": "Student details filled in.",
+      "applied": "Student details filled in",
       "confirmApply": {
         "title": "Fill in this student's details?",
         "message": "\"{{name}}\" changes fields you have already filled in.",
@@ -463,7 +465,7 @@
         "toggle": "Not on the list? Add a student",
         "submit": "Add and pick",
         "cancel": "Cancel",
-        "added": "Student added to your list."
+        "added": "Student added to your list"
       }
     },
     "errors": {
@@ -474,6 +476,33 @@
       "permissionDenied": "You have no access to this student list. Sign in again.",
       "offline": "No connection to the server. Check your internet connection and try again.",
       "unknown": "The operation failed. Try again."
+    }
+  },
+  "snackbar": {
+    "close": "Close message",
+    "offline": {
+      "title": "No connection to the server",
+      "description": "Check your internet connection and try again"
+    },
+    "sessionExpired": {
+      "title": "Your session has expired",
+      "description": "Sign in again"
+    },
+    "noStudentsAccess": {
+      "title": "You have no access to this student list",
+      "description": "Sign in again"
+    },
+    "noTemplatesAccess": {
+      "title": "You have no access to these templates",
+      "description": "Sign in again"
+    },
+    "failed": {
+      "title": "The operation failed",
+      "description": "Try again"
+    },
+    "templateGone": {
+      "title": "This template no longer exists",
+      "description": "It may have been deleted in another window"
     }
   },
   "formControls": {

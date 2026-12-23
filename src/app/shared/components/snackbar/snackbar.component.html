@@ -1,0 +1,16 @@
+<div class="snackbar" [class]="'snackbar--' + message.type">
+  <span class="icon" aria-hidden="true">
+    <mat-icon class="material-symbols-outlined">{{ icon }}</mat-icon>
+  </span>
+
+  <div class="texts">
+    <p class="title">{{ message.title | translate }}</p>
+    @if (message.description; as description) {
+      <p class="description">{{ description | translate }}</p>
+    }
+  </div>
+
+  <button class="close" type="button" [attr.aria-label]="'snackbar.close' | translate" (click)="close()">
+    <mat-icon class="material-symbols-outlined" aria-hidden="true">close</mat-icon>
+  </button>
+</div>
