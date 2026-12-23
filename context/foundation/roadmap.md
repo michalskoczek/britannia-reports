@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-22
+updated: 2026-12-23
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -74,7 +74,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-26 | `report-date-defaults-to-today` | a report date that is not filled in is today's date, never 01.01.1970 | S-23 | owner request 2026-12-22 | done |
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
-| S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | in-progress |
+| S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | not started |
 
 ## Streams
@@ -416,7 +416,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** the message must stay above the bottom navigation and fit at 360 px, against Material's own minimum width; the same failure texts are also shown inline and must still read well there; two e2e tests read the old texts.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-25: Performance check on staging
 
@@ -513,3 +513,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-26: user never gets 01.01.1970 on a report: a date that is not filled in is today's date in the form, the preview and the PDF.** — Archived 2026-12-22 → `context/archive/2026-12-22-report-date-defaults-to-today/`. Lesson: —.
 - **S-27: user types with the preview open and the page changes without a blank flash.** — Archived 2026-12-22 → `context/archive/2026-12-22-pdf-preview-without-flash/`. Lesson: —.
 - **S-28: user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, generates the PDF from a round button beside the report's name, and in the group review collapses the top and bottom bars and scrolls the filters on one row.** — Archived 2026-12-22 → `context/archive/2026-12-22-mobile-layout-polish/`. Lesson: —.
+- **S-29: user sees every outcome message in one new look with four types (success, information, warning, error), each with an icon, a title, an optional description and a close button; errors stay until the user closes them.** — Archived 2026-12-23 → `context/archive/2026-12-22-snackbar-redesign/`. Lesson: —.
