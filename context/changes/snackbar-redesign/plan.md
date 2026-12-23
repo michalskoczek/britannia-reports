@@ -177,21 +177,21 @@ Unit tests cover types, durations, texts and the quick-add variants. Sizes, colo
 
 #### Automated
 
-- [x] 1.1 Unit tests pass: duration and politeness per type, texts, optional description, icon hidden from screen readers, close button
-- [x] 1.2 Lint and type check pass
+- [x] 1.1 Unit tests pass: duration and politeness per type, texts, optional description, icon hidden from screen readers, close button — 3e3d669
+- [x] 1.2 Lint and type check pass — 3e3d669
 
 ### Phase 2: Messages, callers and documents
 
 #### Automated
 
-- [ ] 2.1 Unit tests pass: type and texts at every caller, one quick-add message in both variants, template applied, i18n parity
-- [ ] 2.2 No use of `MatSnackBar` in `src/app` outside the shared snackbar
-- [ ] 2.3 Lint, type check, full test run and build pass
-- [ ] 2.4 E2E suite passes
+- [x] 2.1 Unit tests pass: type and texts at every caller, one quick-add message in both variants, template applied, i18n parity
+- [x] 2.2 No use of `MatSnackBar` in `src/app` outside the shared snackbar
+- [x] 2.3 Lint, type check, full test run and build pass
+- [x] 2.4 E2E suite passes
 
 #### Manual
 
-- [ ] 2.5 All four types match the design at 390, 820 and 1280 px, in Polish and English
-- [ ] 2.6 Below 1024 px the message sits above the bottom navigation; long texts wrap and nothing overflows at 360 px
-- [ ] 2.7 Success closes by itself, an error stays until closed, and the close button works by mouse and keyboard with a visible outline
-- [ ] 2.8 Quick-add shows one message, and applying a template confirms it
+- [x] 2.5 All four types match the design at 390, 820 and 1280 px, in Polish and English
+- [x] 2.6 Below 1024 px the message sits above the bottom navigation; long texts wrap and nothing overflows at 360 px
+- [x] 2.7 Success closes by itself, an error stays until closed, and the close button works by mouse and keyboard with a visible outline
+- [x] 2.8 Quick-add shows one message, and applying a template confirms it

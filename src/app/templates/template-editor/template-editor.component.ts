@@ -17,9 +17,8 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatIconButton } from '@angular/material/button';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatIcon } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { merge } from 'rxjs';
 import { toCalendarDate, toControlDate } from '../../helper/templates/calendar-date';
 import {
@@ -61,12 +60,10 @@ import {
   toMaterialFlags,
 } from '../../shared/report-material-choice';
 import { books, courses, teachers } from '../../shared/select-values';
-import { FAILURE_KEYS } from '../template-failure-keys';
+import { SnackbarService } from '../../shared/services/snackbar.service';
+import { FAILURE_KEYS, FAILURE_MESSAGES } from '../template-failure-keys';
 import { TEMPLATE_DOMAINS } from '../template-domain';
 import { TemplatesFailure, TemplatesResult, TemplatesService } from '../templates.service';
-
-/** Long enough to read one sentence. */
-const SNACKBAR_DURATION_MS = 4000;
 
 /** Failures that are about the name, so they are shown under the name field. */
 const NAME_FAILURES: readonly TemplatesFailure[] = ['name-required', 'name-too-long', 'name-invalid', 'name-taken'];
@@ -140,8 +137,7 @@ const defaultOf = (kind: TemplateKind, field: EditorField): unknown =>
 })
 export class TemplateEditorComponent {
   private readonly templatesService: TemplatesService = inject(TemplatesService);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
-  private readonly translate: TranslateService = inject(TranslateService);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
 
   public readonly template = input.required<ReportTemplate>();
 
@@ -317,14 +313,14 @@ export class TemplateEditorComponent {
         if (NAME_FAILURES.includes(result.failure)) {
           this.nameFailureKey.set(FAILURE_KEYS[result.failure]);
         } else {
-          this.notify(FAILURE_KEYS[result.failure]);
+          this.snackbar.show(FAILURE_MESSAGES[result.failure]);
         }
 
         return;
       }
 
       this.load(result.value.name, result.value.fields as unknown as StoredFields);
-      this.notify('templates.editor.updated');
+      this.snackbar.show({ type: 'success', title: 'templates.editor.updated' });
       this.saved.emit(result.value as ReportTemplate);
     } finally {
       this.saving.set(false);
@@ -365,10 +361,6 @@ export class TemplateEditorComponent {
     } else {
       this.form.markAsPristine();
     }
-  }
-
-  private notify(messageKey: string): void {
-    this.snackBar.open(this.translate.instant(messageKey), undefined, { duration: SNACKBAR_DURATION_MS });
   }
 }
 

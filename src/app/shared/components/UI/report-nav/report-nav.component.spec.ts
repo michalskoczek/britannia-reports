@@ -2,7 +2,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { DebugElement, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarService } from '../../../services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { Subject } from 'rxjs';
@@ -20,7 +20,7 @@ describe('ReportNavComponent', () => {
   let requested: string[];
   let isDesktop: WritableSignal<boolean>;
   let isPhone: WritableSignal<boolean>;
-  let openSnackBar: jasmine.Spy;
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let wide: boolean;
   let openScale: jasmine.Spy;
   let openSheet: jasmine.Spy;
@@ -62,7 +62,7 @@ describe('ReportNavComponent', () => {
     requested = [];
     isDesktop = signal(true);
     isPhone = signal(false);
-    openSnackBar = jasmine.createSpy('open');
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
     wide = true;
     openScale = jasmine.createSpy('open');
     sheetDismissed = new Subject<Tab | undefined>();
@@ -73,7 +73,7 @@ describe('ReportNavComponent', () => {
       providers: [
         ...translateTestingProviders,
         { provide: LayoutService, useValue: { isDesktop, isPhone } },
-        { provide: MatSnackBar, useValue: { open: openSnackBar } },
+        { provide: SnackbarService, useValue: snackbar },
         { provide: BreakpointObserver, useValue: { isMatched: (query: string) => query === WIDE_QUERY && wide } },
         { provide: GradeScaleOpener, useValue: { open: openScale } },
         { provide: MatBottomSheet, useValue: { open: openSheet } },
@@ -312,7 +312,7 @@ describe('ReportNavComponent', () => {
       downloadButton()!.click();
 
       expect(asked).toBe(1);
-      expect(openSnackBar).not.toHaveBeenCalled();
+      expect(snackbar.show).not.toHaveBeenCalled();
     });
 
     it('names the missing fields on a tap instead of downloading', () => {
@@ -330,7 +330,7 @@ describe('ReportNavComponent', () => {
       downloadButton()!.click();
 
       expect(asked).toBe(0);
-      expect(openSnackBar).toHaveBeenCalledOnceWith('Uzupełnij: Klasa', undefined, jasmine.any(Object));
+      expect(snackbar.show).toHaveBeenCalledOnceWith({ type: 'warning', title: 'Uzupełnij: Klasa' });
     });
 
     it('leaves the button to the report from 640 px', () => {

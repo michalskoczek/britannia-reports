@@ -17,8 +17,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import {
   ReportTemplate,
@@ -29,6 +28,7 @@ import {
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { FAILURE_KEYS } from '../template-failure-keys';
@@ -43,9 +43,6 @@ import { TemplateApplyDiff, TemplatesFailure, TemplatesResult, TemplatesService 
  * that two reports share (`date`, `course`…) means the same thing in both.
  */
 const fieldLabelKey = (field: string): string => `templates.fields.${field}`;
-
-/** Long enough to read one sentence, short enough not to sit on the form. */
-const SNACKBAR_DURATION_MS = 4000;
 
 /**
  * The teacher-facing surface for report templates (FR-009…FR-012), as the "Szablon" column of a
@@ -100,8 +97,7 @@ export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
 
   private readonly templatesService: TemplatesService = inject(TemplatesService);
   private readonly dialog: MatDialog = inject(MatDialog);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
-  private readonly translate: TranslateService = inject(TranslateService);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
   private readonly handoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
@@ -234,6 +230,7 @@ export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
 
     if (template !== undefined && (await this.applyTemplate(template))) {
       this.markApplied(template);
+      this.snackbar.show({ type: 'success', title: 'templates.applied' });
 
       return;
     }
@@ -274,7 +271,7 @@ export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
       return FAILURE_KEYS[result.failure];
     }
 
-    this.notify('templates.saved');
+    this.snackbar.show({ type: 'success', title: 'templates.saved' });
 
     // A save is reachable while the list is not: "Save as template" sits beside
     // the failure block, not inside it. In that state the duplicate-name check has
@@ -304,7 +301,11 @@ export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
     // US-01: an all-defaults template applies as a no-op. Said out loud, because a
     // choice that silently does nothing reads as broken rather than as obedient.
     if (this.templatesService.isEmpty(kind, fields)) {
-      this.notify('templates.nothingToApply');
+      this.snackbar.show({
+        type: 'info',
+        title: 'templates.nothingToApply',
+        description: 'templates.nothingChanged',
+      });
 
       return false;
     }
@@ -352,19 +353,5 @@ export class TemplatePanelComponent<K extends TemplateKind> implements OnInit {
     // Escape and a backdrop click both close with `undefined`. Only an explicit
     // confirm counts.
     return (await firstValueFrom(dialogRef.afterClosed())) === true;
-  }
-
-  /**
-   * `instant` rather than `get`, because `MatSnackBar.open` takes a string and not
-   * an observable. The bundle is loaded long before a teacher can reach this
-   * panel, and a snackbar outlives a language switch by a couple of seconds at
-   * most — unlike the dialog, which renders its keys through the pipe.
-   *
-   * The duration is passed rather than left to Material, whose default is `0` —
-   * "never dismiss". An outcome message that has to be clicked away is a nag, and
-   * there is no action to offer alongside it.
-   */
-  private notify(messageKey: string): void {
-    this.snackBar.open(this.translate.instant(messageKey), undefined, { duration: SNACKBAR_DURATION_MS });
   }
 }

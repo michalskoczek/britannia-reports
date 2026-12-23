@@ -1,3 +1,7 @@
+import { SnackbarMessage } from './shared/components/snackbar/snackbar-message';
+import { FAILURE_MESSAGES as STUDENT_FAILURES } from './students/student-failure-keys';
+import { FAILURE_MESSAGES as TEMPLATE_FAILURES } from './templates/template-failure-keys';
+
 /**
  * Every user-facing string ships in both languages (`src/CLAUDE.md` → i18n). A key missing from one
  * file renders as the raw key in that language only, which a check in the other language never sees.
@@ -31,5 +35,13 @@ describe('translation files', () => {
     expect(enKeys.filter((key) => !plKeys.includes(key)))
       .withContext('missing in pl.json')
       .toEqual([]);
+  });
+
+  it('hold every text of a failure snackbar', async () => {
+    const keys: string[] = keysOf(await load('pl'));
+    const messages: SnackbarMessage[] = [...Object.values(STUDENT_FAILURES), ...Object.values(TEMPLATE_FAILURES)];
+    const used: string[] = messages.flatMap(({ title, description }) => (description ? [title, description] : [title]));
+
+    expect(used.filter((key) => !keys.includes(key))).toEqual([]);
   });
 });

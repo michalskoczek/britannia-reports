@@ -66,7 +66,7 @@ test('a saved template edit persists in the same template after a reload, and di
     await expect(item).toContainText('Niezapisane zmiany');
 
     await save.click();
-    await expect(page.getByText('Zmiany w szablonie zapisane.')).toBeVisible();
+    await expect(page.getByText('Zmiany w szablonie zapisane')).toBeVisible();
     await expect(item).not.toContainText('Niezapisane zmiany');
     await expect(save).toBeDisabled();
   });

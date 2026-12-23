@@ -14,7 +14,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
@@ -31,11 +30,12 @@ import { ChipsComponent } from '../../shared/components/form/chips/chips.compone
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { ReportType } from '../../shared/enum/report-type.enum';
 import { LayoutService } from '../../shared/services/layout.service';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { UnsavedCopy, UnsavedReportService } from '../../shell/unsaved-report.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TemplateEditorComponent } from '../template-editor/template-editor.component';
-import { FAILURE_KEYS } from '../template-failure-keys';
+import { FAILURE_KEYS, FAILURE_MESSAGES } from '../template-failure-keys';
 import {
   TemplateNameDialogComponent,
   TemplateNameDialogData,
@@ -47,9 +47,6 @@ export const TEMPLATE_KINDS: readonly TemplateKind[] = ['semester', 'year', 'cam
 
 /** The translate key of a kind's name: the card's type label and its filter chip. */
 export const kindLabelKey = (kind: TemplateKindFilter): string => `templates.kinds.${kind}`;
-
-/** Long enough to read one sentence, short enough not to sit on the list. */
-const SNACKBAR_DURATION_MS = 4000;
 
 /** The leave prompt's wording on this page: what is lost is an edit, not a report. */
 export const UNSAVED_TEMPLATE_COPY: UnsavedCopy = {
@@ -82,7 +79,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
   private readonly templatesService: TemplatesService = inject(TemplatesService);
   private readonly unsaved: UnsavedReportService = inject(UnsavedReportService);
   private readonly dialog: MatDialog = inject(MatDialog);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
   private readonly translate: TranslateService = inject(TranslateService);
   private readonly router: Router = inject(Router);
   private readonly handoff: ReportTemplateHandoffService = inject(ReportTemplateHandoffService);
@@ -237,7 +234,9 @@ export class TemplateListComponent implements OnInit, OnDestroy {
         this.selectedId.set(null);
       }
 
-      this.notify(result.ok ? 'templates.deleted' : FAILURE_KEYS[result.failure]);
+      this.snackbar.show(
+        result.ok ? { type: 'success', title: 'templates.deleted' } : FAILURE_MESSAGES[result.failure],
+      );
     } finally {
       this.deleting.set(false);
     }
@@ -315,7 +314,7 @@ export class TemplateListComponent implements OnInit, OnDestroy {
     }
 
     this.selectedId.set(result.value.id);
-    this.notify('templates.duplicated');
+    this.snackbar.show({ type: 'success', title: 'templates.duplicated' });
 
     return null;
   }
@@ -333,10 +332,6 @@ export class TemplateListComponent implements OnInit, OnDestroy {
     }
 
     return this.translate.instant('templates.copyName', { name: name.slice(0, name.length - overflow).trimEnd() });
-  }
-
-  private notify(messageKey: string): void {
-    this.snackBar.open(this.translate.instant(messageKey), undefined, { duration: SNACKBAR_DURATION_MS });
   }
 }
 

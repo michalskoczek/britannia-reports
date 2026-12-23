@@ -20,7 +20,6 @@ import { MatIconButton } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuContent, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -35,10 +34,11 @@ import {
   ReportTypeSheetData,
 } from '../../shared/components/UI/report-nav/report-type-sheet/report-type-sheet.component';
 import { LayoutService } from '../../shared/services/layout.service';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { TabData } from '../../shared/static-data/tab-data';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
-import { FAILURE_KEYS, FORM_FAILURES } from '../student-failure-keys';
+import { FAILURE_KEYS, FAILURE_MESSAGES, FORM_FAILURES } from '../student-failure-keys';
 import {
   createStudentForm,
   readStudentForm,
@@ -49,9 +49,6 @@ import { StudentsFailure, StudentsResult, StudentsService } from '../students.se
 import { StudentAction, StudentActionsSheetComponent } from './student-actions-sheet/student-actions-sheet.component';
 import { StudentFiltersComponent } from './student-filters/student-filters.component';
 import { StudentPanelComponent } from './student-panel/student-panel.component';
-
-/** Long enough to read one sentence, short enough not to sit on the list. */
-const SNACKBAR_DURATION_MS = 4000;
 
 /**
  * The teacher-facing student roster (FR-005…FR-008), mounted at `/students`.
@@ -87,7 +84,7 @@ export class StudentRosterComponent implements OnInit {
   private readonly studentsService: StudentsService = inject(StudentsService);
   private readonly dialog: MatDialog = inject(MatDialog);
   private readonly bottomSheet: MatBottomSheet = inject(MatBottomSheet);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
   private readonly translate: TranslateService = inject(TranslateService);
   private readonly injector: Injector = inject(Injector);
   private readonly router: Router = inject(Router);
@@ -246,14 +243,14 @@ export class StudentRosterComponent implements OnInit {
         if (FORM_FAILURES.includes(result.failure)) {
           this.formFailureKey.set(FAILURE_KEYS[result.failure]);
         } else {
-          this.notify(FAILURE_KEYS[result.failure]);
+          this.snackbar.show(FAILURE_MESSAGES[result.failure]);
         }
 
         return;
       }
 
       this.closeForm();
-      this.notify(studentId === null ? 'students.saved' : 'students.updated');
+      this.snackbar.show({ type: 'success', title: studentId === null ? 'students.saved' : 'students.updated' });
 
       // A new student hidden by the current filter would look like a failed save.
       if (studentId === null && !this.visibleStudents().some(({ id }: Student) => id === result.value.id)) {
@@ -398,7 +395,9 @@ export class StudentRosterComponent implements OnInit {
         this.closeForm();
       }
 
-      this.notify(result.ok ? 'students.deleted' : FAILURE_KEYS[result.failure]);
+      this.snackbar.show(
+        result.ok ? { type: 'success', title: 'students.deleted' } : FAILURE_MESSAGES[result.failure]
+      );
     } finally {
       this.deletingId.set(null);
     }
@@ -438,14 +437,5 @@ export class StudentRosterComponent implements OnInit {
     // Escape and a backdrop click both close with `undefined`. Only an explicit
     // confirm counts.
     return (await firstValueFrom(dialogRef.afterClosed())) === true;
-  }
-
-  /**
-   * `instant` rather than `get`, because `MatSnackBar.open` takes a string and
-   * not an observable. The duration is passed rather than left to Material,
-   * whose default is `0` — "never dismiss".
-   */
-  private notify(messageKey: string): void {
-    this.snackBar.open(this.translate.instant(messageKey), undefined, { duration: SNACKBAR_DURATION_MS });
   }
 }

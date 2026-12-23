@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-message';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
@@ -37,7 +38,7 @@ describe('StudentPickerComponent', () => {
 
   let sessionState: WritableSignal<SessionState>;
   let gateway: { list: jasmine.Spy; create: jasmine.Spy; update: jasmine.Spy; remove: jasmine.Spy };
-  let snackBar: { open: jasmine.Spy };
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let dialogOpen: jasmine.Spy;
   let applied: StudentIdentity[];
   let fixture: ComponentFixture<StudentPickerComponent>;
@@ -179,7 +180,7 @@ describe('StudentPickerComponent', () => {
     return element === null ? null : element.textContent!.trim();
   };
 
-  const snackBarMessages = (): string[] => snackBar.open.calls.all().map((call) => call.args[0] as string);
+  const snackbarMessages = (): SnackbarMessage[] => snackbar.show.calls.allArgs().map(([message]) => message);
 
   const dialogData = (): ConfirmDialogData => dialogOpen.calls.mostRecent().args[1].data as ConfirmDialogData;
 
@@ -198,7 +199,7 @@ describe('StudentPickerComponent', () => {
       remove: jasmine.createSpy('remove').and.resolveTo(),
     };
 
-    snackBar = { open: jasmine.createSpy('open') };
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
 
     await TestBed.configureTestingModule({
       imports: [StudentPickerComponent],
@@ -207,7 +208,7 @@ describe('StudentPickerComponent', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: StudentsGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: SnackbarService, useValue: snackbar },
       ],
     }).compileComponents();
 
@@ -238,7 +239,7 @@ describe('StudentPickerComponent', () => {
 
       // A snackbar disappears; the area it was explaining stays empty.
       expect(text('.student-picker-failure')).toContain('students.errors.offline');
-      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(snackbar.show).not.toHaveBeenCalled();
     });
 
     it('loads the roster again when the retry is pressed', async () => {
@@ -369,7 +370,7 @@ describe('StudentPickerComponent', () => {
       expect(dialogOpen).not.toHaveBeenCalled();
       expect(applied).toEqual([JAN]);
       expect(selectedId()).toBe('jan');
-      expect(snackBarMessages()).toEqual(['students.picker.applied']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'students.picker.applied' }]);
     });
 
     it('lists overwritten and cleared fields separately before emitting', async () => {
@@ -468,7 +469,9 @@ describe('StudentPickerComponent', () => {
       expect(selectedId()).toBe('new-id');
       // Collapsed and blank again, so the panel is back to its ordinary shape.
       expect(fixture.nativeElement.querySelector('.student-picker-quick-add')).toBeNull();
-      expect(snackBarMessages()).toEqual(['students.picker.applied', 'students.picker.quickAdd.added']);
+      expect(snackbarMessages()).toEqual([
+        { type: 'success', title: 'students.picker.quickAdd.added', description: 'students.picker.applied' },
+      ]);
     });
 
     it('asks the same question a manual pick would before overwriting the form', async () => {
@@ -506,7 +509,7 @@ describe('StudentPickerComponent', () => {
       expect(gateway.create).toHaveBeenCalledTimes(1);
       expect(applied).toEqual([]);
       expect(selectedId()).toBeNull();
-      expect(snackBarMessages()).toEqual(['students.picker.quickAdd.added']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'students.picker.quickAdd.added' }]);
     });
 
     it('reports a refused create in the snackbar and leaves the selection alone', async () => {
@@ -522,7 +525,14 @@ describe('StudentPickerComponent', () => {
 
       // Nothing the teacher typed is wrong, so the message is about the store and
       // belongs in the snackbar — and the form stays open with the values in it.
-      expect(snackBarMessages()).toEqual(['students.picker.applied', 'students.errors.permissionDenied']);
+      expect(snackbarMessages()).toEqual([
+        { type: 'success', title: 'students.picker.applied' },
+        {
+          type: 'error',
+          title: 'snackbar.noStudentsAccess.title',
+          description: 'snackbar.noStudentsAccess.description',
+        },
+      ]);
       expect(text('.student-form-error')).toBeNull();
       expect(selectedId()).toBe('jan');
       expect(applied).toEqual([JAN]);

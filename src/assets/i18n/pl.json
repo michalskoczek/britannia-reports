@@ -310,9 +310,11 @@
     "cancel": "Anuluj",
     "loading": "Wczytywanie szablonów…",
     "empty": "Brak szablonów. Zapisz pierwszy przyciskiem „Zapisz jako szablon”.",
-    "saved": "Szablon zapisany.",
-    "deleted": "Szablon usunięty.",
-    "nothingToApply": "Ten szablon nie zawiera żadnych wartości, więc nic się nie zmieniło.",
+    "saved": "Szablon zapisany",
+    "deleted": "Szablon usunięty",
+    "nothingToApply": "Ten szablon nie zawiera żadnych wartości",
+    "nothingChanged": "Nic się nie zmieniło",
+    "applied": "Szablon wstawiony do raportu",
     "fields": {
       "reportType": "Typ raportu",
       "date": "Data",
@@ -374,7 +376,7 @@
       "title": "Duplikuj szablon"
     },
     "copyName": "{{name}} (kopia)",
-    "duplicated": "Kopia szablonu zapisana.",
+    "duplicated": "Kopia szablonu zapisana",
     "count": "Liczba szablonów: {{count}}",
     "search": "Szukaj szablonu",
     "noMatches": "Żaden szablon nie pasuje do wyszukiwania.",
@@ -396,7 +398,7 @@
       "saveChanges": "Zapisz zmiany",
       "discard": "Odrzuć",
       "useInReport": "Użyj w nowym raporcie",
-      "updated": "Zmiany w szablonie zapisane."
+      "updated": "Zmiany w szablonie zapisane"
     }
   },
   "students": {
@@ -430,9 +432,9 @@
     "columnName": "Imię w tekście",
     "columnSex": "Płeć",
     "columnActions": "Akcje",
-    "saved": "Uczeń dodany.",
-    "updated": "Dane ucznia zapisane.",
-    "deleted": "Uczeń usunięty.",
+    "saved": "Uczeń dodany",
+    "updated": "Dane ucznia zapisane",
+    "deleted": "Uczeń usunięty",
     "confirmDelete": {
       "title": "Usunąć tego ucznia?",
       "message": "„{{name}}” zostanie trwale usunięty z Twojej listy. Tej operacji nie można cofnąć.",
@@ -451,7 +453,7 @@
       "loading": "Wczytywanie uczniów…",
       "retry": "Spróbuj ponownie",
       "empty": "Brak uczniów na liście. Dodaj pierwszego poniżej.",
-      "applied": "Dane ucznia wstawione do raportu.",
+      "applied": "Dane ucznia wstawione do raportu",
       "confirmApply": {
         "title": "Wstawić dane tego ucznia?",
         "message": "„{{name}}” zmieni pola, które już wypełniłeś.",
@@ -463,7 +465,7 @@
         "toggle": "Nie ma go na liście? Dodaj ucznia",
         "submit": "Dodaj i wybierz",
         "cancel": "Anuluj",
-        "added": "Uczeń dodany do Twojej listy."
+        "added": "Uczeń dodany do Twojej listy"
       }
     },
     "errors": {
@@ -477,7 +479,31 @@
     }
   },
   "snackbar": {
-    "close": "Zamknij komunikat"
+    "close": "Zamknij komunikat",
+    "offline": {
+      "title": "Brak połączenia z serwerem",
+      "description": "Sprawdź połączenie z internetem i spróbuj ponownie"
+    },
+    "sessionExpired": {
+      "title": "Twoja sesja wygasła",
+      "description": "Zaloguj się ponownie"
+    },
+    "noStudentsAccess": {
+      "title": "Nie masz dostępu do tej listy uczniów",
+      "description": "Zaloguj się ponownie"
+    },
+    "noTemplatesAccess": {
+      "title": "Nie masz dostępu do tych szablonów",
+      "description": "Zaloguj się ponownie"
+    },
+    "failed": {
+      "title": "Operacja nie udała się",
+      "description": "Spróbuj ponownie"
+    },
+    "templateGone": {
+      "title": "Ten szablon już nie istnieje",
+      "description": "Mógł zostać usunięty w innym oknie"
+    }
   },
   "formControls": {
     "rating": {

@@ -1,7 +1,8 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-message';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
@@ -42,7 +43,7 @@ describe('TemplatePanelComponent', () => {
 
   let sessionState: WritableSignal<SessionState>;
   let gateway: { list: jasmine.Spy; create: jasmine.Spy; remove: jasmine.Spy };
-  let snackBar: { open: jasmine.Spy };
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let dialogOpen: jasmine.Spy;
   let applied: TemplateFieldsByKind[TemplateKind][];
   let appliedNames: string[];
@@ -151,7 +152,7 @@ describe('TemplatePanelComponent', () => {
     return element === null ? null : element.textContent!.trim();
   };
 
-  const snackBarMessages = (): string[] => snackBar.open.calls.all().map((call) => call.args[0] as string);
+  const snackbarMessages = (): SnackbarMessage[] => snackbar.show.calls.allArgs().map(([message]) => message);
 
   const dialogData = (): ConfirmDialogData => dialogOpen.calls.mostRecent().args[1].data as ConfirmDialogData;
 
@@ -169,7 +170,7 @@ describe('TemplatePanelComponent', () => {
       remove: jasmine.createSpy('remove').and.resolveTo(),
     };
 
-    snackBar = { open: jasmine.createSpy('open') };
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
 
     await TestBed.configureTestingModule({
       imports: [TemplatePanelComponent],
@@ -178,7 +179,7 @@ describe('TemplatePanelComponent', () => {
         { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
         { provide: TemplatesGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: SnackbarService, useValue: snackbar },
       ],
     }).compileComponents();
 
@@ -241,7 +242,7 @@ describe('TemplatePanelComponent', () => {
 
       // A snackbar disappears; the area it was explaining stays empty.
       expect(text('.template-panel-failure')).toContain('templates.errors.offline');
-      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(snackbar.show).not.toHaveBeenCalled();
     });
 
     it('loads the list again when the retry is pressed', async () => {
@@ -296,7 +297,7 @@ describe('TemplatePanelComponent', () => {
           fields: fields({ course: 'A2', realizedMaterial: 'Units 1-8' }),
         })
       );
-      expect(snackBarMessages()).toEqual(['templates.saved']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'templates.saved' }]);
       expect(listedNames()).toEqual(['Klasa 5   Semestr']);
       expect(chosenId()).toBe('klasa 5 semestr');
       expect(appliedNames).toEqual(['Klasa 5   Semestr']);
@@ -372,7 +373,7 @@ describe('TemplatePanelComponent', () => {
       await render();
 
       expect(await saveAs('Klasa 6')).toBe('templates.errors.permissionDenied');
-      expect(snackBar.open).not.toHaveBeenCalled();
+      expect(snackbar.show).not.toHaveBeenCalled();
       expect(listedNames()).toEqual(['Klasa 5']);
     });
   });
@@ -388,7 +389,9 @@ describe('TemplatePanelComponent', () => {
 
       expect(applied).toEqual([]);
       expect(dialogOpen).not.toHaveBeenCalled();
-      expect(snackBarMessages()).toEqual(['templates.nothingToApply']);
+      expect(snackbarMessages()).toEqual([
+        { type: 'info', title: 'templates.nothingToApply', description: 'templates.nothingChanged' },
+      ]);
       expect(chosenId()).toBeNull();
       expect(appliedNames).toEqual([]);
     });
@@ -403,6 +406,7 @@ describe('TemplatePanelComponent', () => {
       expect(applied).toEqual([fields({ course: 'A2' })]);
       expect(chosenId()).toBe('klasa 5');
       expect(appliedNames).toEqual(['Klasa 5']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'templates.applied' }]);
     });
 
     it('lists overwritten and cleared fields separately before emitting', async () => {
@@ -465,6 +469,7 @@ describe('TemplatePanelComponent', () => {
 
       expect(applied).toEqual([]);
       expect(chosenId()).toBeNull();
+      expect(snackbar.show).not.toHaveBeenCalled();
     });
   });
 
@@ -486,6 +491,7 @@ describe('TemplatePanelComponent', () => {
       expect(applied).toEqual([fields({ course: 'A2' })]);
       expect(chosenId()).toBe('klasa 5');
       expect(appliedNames).toEqual(['Klasa 5']);
+      expect(snackbarMessages()).toEqual([{ type: 'success', title: 'templates.applied' }]);
       expect(handoff.templateId()).toBeNull();
     });
 
@@ -534,7 +540,9 @@ describe('TemplatePanelComponent', () => {
       await settle();
 
       expect(applied).toEqual([]);
-      expect(snackBarMessages()).toEqual(['templates.nothingToApply']);
+      expect(snackbarMessages()).toEqual([
+        { type: 'info', title: 'templates.nothingToApply', description: 'templates.nothingChanged' },
+      ]);
     });
 
     it('waits for the retry when the load fails', async () => {

@@ -48,7 +48,7 @@ test('a template saved in the year-end report is listed as year-end and opens th
     await dialog.getByRole('textbox', { name: 'Nazwa szablonu' }).fill(newTemplateName);
     await dialog.getByRole('button', { name: 'Zapisz', exact: true }).click();
 
-    await expect(page.getByText('Szablon zapisany.')).toBeVisible();
+    await expect(page.getByText('Szablon zapisany')).toBeVisible();
     await expect(dialog).toBeHidden();
   });
 

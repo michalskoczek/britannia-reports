@@ -16,15 +16,15 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { firstValueFrom } from 'rxjs';
 import { Student, StudentIdentity } from '../../model/student.interface';
 import { ButtonComponent } from '../../shared/components/button/button.component';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { SelectOptions } from '../../shared/components/form/select/select-options';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
-import { FAILURE_KEYS, FORM_FAILURES } from '../student-failure-keys';
+import { FAILURE_KEYS, FAILURE_MESSAGES, FORM_FAILURES } from '../student-failure-keys';
 import {
   createStudentForm,
   readStudentForm,
@@ -40,9 +40,6 @@ import { classes } from '../../shared/select-values';
 
 /** The label a field is listed under in the confirmation dialog. */
 const fieldLabelKey = (field: keyof StudentIdentity): string => `students.fields.${field}`;
-
-/** Long enough to read one sentence, short enough not to sit on the form. */
-const SNACKBAR_DURATION_MS = 4000;
 
 /**
  * The teacher-facing surface for FR-013: pick a student, and the report's four
@@ -88,8 +85,7 @@ export class StudentPickerComponent implements OnInit {
 
   private readonly studentsService: StudentsService = inject(StudentsService);
   private readonly dialog: MatDialog = inject(MatDialog);
-  private readonly snackBar: MatSnackBar = inject(MatSnackBar);
-  private readonly translate: TranslateService = inject(TranslateService);
+  private readonly snackbar: SnackbarService = inject(SnackbarService);
   private readonly handoff: ReportStudentHandoffService = inject(ReportStudentHandoffService);
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
 
@@ -290,7 +286,9 @@ export class StudentPickerComponent implements OnInit {
       return;
     }
 
-    await this.selectStudent(student);
+    if (await this.selectStudent(student)) {
+      this.snackbar.show({ type: 'success', title: 'students.picker.applied' });
+    }
   }
 
   protected openQuickAdd(): void {
@@ -345,7 +343,7 @@ export class StudentPickerComponent implements OnInit {
         if (FORM_FAILURES.includes(result.failure)) {
           this.quickAddFailureKey.set(FAILURE_KEYS[result.failure]);
         } else {
-          this.notify(FAILURE_KEYS[result.failure]);
+          this.snackbar.show(FAILURE_MESSAGES[result.failure]);
         }
 
         return;
@@ -371,13 +369,15 @@ export class StudentPickerComponent implements OnInit {
         await this.reload();
       }
 
-      await this.selectStudent(created);
+      const applied: boolean = await this.selectStudent(created);
 
-      // Notified last, and deliberately after the apply message: the create is
-      // the fact that outlives the pick — the student is on the roster whether or
-      // not the teacher let the details into this report — so it is the one worth
-      // leaving on screen.
-      this.notify('students.picker.quickAdd.added');
+      // One message for both facts, shown once the pick is settled: the student is on
+      // the roster whether or not the teacher let the details into this report.
+      this.snackbar.show({
+        type: 'success',
+        title: 'students.picker.quickAdd.added',
+        ...(applied && { description: 'students.picker.applied' }),
+      });
     } finally {
       this.saving.set(false);
     }
@@ -417,19 +417,26 @@ export class StudentPickerComponent implements OnInit {
     resetStudentForm(this.quickAddForm);
   }
 
-  /** Offers the identity to the report, and keeps the select telling the truth. */
-  private async selectStudent(student: Student): Promise<void> {
+  /**
+   * Offers the identity to the report, and keeps the select telling the truth.
+   *
+   * Returns whether the identity was applied. Says nothing itself: a pick and a
+   * quick-add report the outcome differently.
+   */
+  private async selectStudent(student: Student): Promise<boolean> {
     const applied: boolean = await this.applyIdentity(student.identity);
 
     if (applied) {
       this.selectedId = student.id;
 
-      return;
+      return true;
     }
 
     // The select shows who the report is about. Leaving it on a student whose
     // details were never written would say the wrong thing about the form.
     this.revertSelection();
+
+    return false;
   }
 
   /**
@@ -446,7 +453,6 @@ export class StudentPickerComponent implements OnInit {
     // is the ordinary case of picking a student onto a blank report.
     if (diff.overwritten.length === 0 && diff.cleared.length === 0) {
       this.apply.emit(identity);
-      this.notify('students.picker.applied');
 
       return true;
     }
@@ -465,7 +471,6 @@ export class StudentPickerComponent implements OnInit {
 
     if (confirmed) {
       this.apply.emit(identity);
-      this.notify('students.picker.applied');
     }
 
     return confirmed;
@@ -489,14 +494,5 @@ export class StudentPickerComponent implements OnInit {
     // Escape and a backdrop click both close with `undefined`. Only an explicit
     // confirm counts.
     return (await firstValueFrom(dialogRef.afterClosed())) === true;
-  }
-
-  /**
-   * `instant` rather than `get`, because `MatSnackBar.open` takes a string and
-   * not an observable. The duration is passed rather than left to Material,
-   * whose default is `0` — "never dismiss".
-   */
-  private notify(messageKey: string): void {
-    this.snackBar.open(this.translate.instant(messageKey), undefined, { duration: SNACKBAR_DURATION_MS });
   }
 }

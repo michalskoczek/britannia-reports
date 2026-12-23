@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl } from '@angular/forms';
 import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { SnackbarService } from '../../shared/services/snackbar.service';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -45,7 +45,7 @@ describe('TemplateListComponent', () => {
   };
   let unsaved: { register: jasmine.Spy; clear: jasmine.Spy; confirmLeave: jasmine.Spy };
   let isDesktop: WritableSignal<boolean>;
-  let snackBar: { open: jasmine.Spy };
+  let snackbar: jasmine.SpyObj<SnackbarService>;
   let dialog: { open: jasmine.Spy };
   let router: { navigateByUrl: jasmine.Spy };
   let fixture: ComponentFixture<TemplateListComponent>;
@@ -107,7 +107,7 @@ describe('TemplateListComponent', () => {
       confirmLeave: jasmine.createSpy('confirmLeave').and.resolveTo(true),
     };
     isDesktop = signal(true);
-    snackBar = { open: jasmine.createSpy('open') };
+    snackbar = jasmine.createSpyObj<SnackbarService>('SnackbarService', ['show']);
     dialog = { open: jasmine.createSpy('open').and.returnValue({ afterClosed: () => of(true) }) };
     router = { navigateByUrl: jasmine.createSpy('navigateByUrl').and.resolveTo(true) };
 
@@ -120,7 +120,7 @@ describe('TemplateListComponent', () => {
         { provide: TemplatesService, useValue: service },
         { provide: UnsavedReportService, useValue: unsaved },
         { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
-        { provide: MatSnackBar, useValue: snackBar },
+        { provide: SnackbarService, useValue: snackbar },
         { provide: MatDialog, useValue: dialog },
         { provide: Router, useValue: router },
       ],
@@ -458,7 +458,7 @@ describe('TemplateListComponent', () => {
       expect(data.messageKey).toBe('templates.confirmDelete.message');
       expect(data.messageParams).toEqual({ name: 'Klasa 5 semestr' });
       expect(service.remove).toHaveBeenCalledOnceWith('a');
-      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.deleted');
+      expect(snackbar.show).toHaveBeenCalledOnceWith({ type: 'success', title: 'templates.deleted' });
       expect(editorTitle()).toBe('Zajęcia łączone');
     });
 
@@ -489,7 +489,11 @@ describe('TemplateListComponent', () => {
       await settle();
 
       expect(button('app-template-editor .delete').disabled).toBeFalse();
-      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.errors.permissionDenied');
+      expect(snackbar.show).toHaveBeenCalledOnceWith({
+        type: 'error',
+        title: 'snackbar.noTemplatesAccess.title',
+        description: 'snackbar.noTemplatesAccess.description',
+      });
       expect(names().length).toBe(2);
     });
   });
@@ -559,7 +563,7 @@ describe('TemplateListComponent', () => {
         fields: { ...TEMPLATE_DOMAIN_DEFAULTS, course: 'Angielski ogólny' },
       });
       expect(editorTitle()).toBe('Klasa 5 (wieczór)');
-      expect(snackBar.open.calls.mostRecent().args[0]).toBe('templates.duplicated');
+      expect(snackbar.show).toHaveBeenCalledOnceWith({ type: 'success', title: 'templates.duplicated' });
     });
 
     it('shortens a long name so the suggestion keeps its suffix within 60 characters', async () => {
