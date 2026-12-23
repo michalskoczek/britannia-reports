@@ -22,7 +22,7 @@
 }
 
 // Outcome messages: 520 px at the bottom centre, and above the bottom navigation where there is one,
-// so it can be used while a message is shown. The overlay class outranks Material's own widths.
+// so it can be used while a message is shown. The overlay class outranks Material's surface width.
 .cdk-overlay-container .mat-mdc-snack-bar-container {
   width: auto;
   margin: 0 12px ds.$distance-24;

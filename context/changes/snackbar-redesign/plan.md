@@ -165,6 +165,10 @@ All six callers use the shared snackbar with the types and texts of the issue.
 
 Unit tests cover types, durations, texts and the quick-add variants. Sizes, colours, positions and the live region are measured in the built-in browser by `docs/local-browser-check.md`. No new e2e test: the two existing ones already read a message from the screen.
 
+## Addendum (2026-12-23)
+
+The browser check showed that saving a template deleted in another window said "no access" instead of "no longer exists". The update rule reads the missing document, so Firestore answers `permission-denied`, never `not-found`. After a denied in-place update, `TemplatesService` now reads the document once (`TemplatesGateway.exists`) to tell the two apart. `firestore.rules` is unchanged.
+
 ## References
 
 - Issue: https://github.com/michalskoczek/britannia-reports/issues/176
