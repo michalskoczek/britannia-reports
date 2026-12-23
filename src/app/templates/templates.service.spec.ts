@@ -55,6 +55,7 @@ describe('TemplatesService', () => {
     list: jasmine.Spy;
     create: jasmine.Spy;
     update: jasmine.Spy;
+    exists: jasmine.Spy;
     rename: jasmine.Spy;
     remove: jasmine.Spy;
   };
@@ -73,6 +74,7 @@ describe('TemplatesService', () => {
       list: jasmine.createSpy('list').and.resolveTo([]),
       create: jasmine.createSpy('create').and.resolveTo(),
       update: jasmine.createSpy('update').and.resolveTo(),
+      exists: jasmine.createSpy('exists').and.resolveTo(true),
       rename: jasmine.createSpy('rename').and.resolveTo(),
       remove: jasmine.createSpy('remove').and.resolveTo(),
     };
@@ -520,6 +522,24 @@ describe('TemplatesService', () => {
         failure: 'not-found',
       });
       expect(service.templatesOf('semester')()[0].fields.course).toBe('A1');
+    });
+
+    // What Firestore really answers for a deleted template: the update rule reads the missing document.
+    it('reports a denied update as `not-found` when the template is gone, and as denied otherwise', async () => {
+      spyOn(console, 'error');
+      gateway.update.and.rejectWith(firebaseError('permission-denied'));
+      const service: TemplatesService = await loadTwo();
+      const update = () => service.update('klasa 5', { kind: 'semester', name: 'Klasa 5', fields: fields() });
+
+      gateway.exists.and.resolveTo(false);
+      expect(await update()).toEqual({ ok: false, failure: 'not-found' });
+      expect(gateway.exists).toHaveBeenCalledWith(UID, 'klasa 5');
+
+      gateway.exists.and.resolveTo(true);
+      expect(await update()).toEqual({ ok: false, failure: 'permission-denied' });
+
+      gateway.exists.and.rejectWith(firebaseError('permission-denied'));
+      expect(await update()).toEqual({ ok: false, failure: 'permission-denied' });
     });
 
     it('maps a denied rename to `permission-denied` and keeps the old entry', async () => {

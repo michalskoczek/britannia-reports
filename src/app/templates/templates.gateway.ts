@@ -5,6 +5,7 @@ import {
   doc,
   DocumentData,
   Firestore,
+  getDoc,
   getDocs,
   serverTimestamp,
   setDoc,
@@ -89,8 +90,9 @@ export class TemplatesGateway {
   /**
    * Saves changes to an existing template in place.
    *
-   * `updateDoc`, not `setDoc`: it fails with `not-found` when another tab has
-   * deleted the template instead of quietly recreating it, and it never writes
+   * `updateDoc`, not `setDoc`: it fails when another tab has deleted the
+   * template instead of quietly recreating it (with `permission-denied`, because
+   * the update rule reads the missing document; see `exists`), and it never writes
    * `createdAt`, which is what the update rule requires to stay unchanged.
    * `fields` is one map value, so it is replaced whole, not merged.
    */
@@ -102,6 +104,18 @@ export class TemplatesGateway {
     await runInInjectionContext(this.injector, () =>
       updateDoc(doc(this.firestore, USERS_COLLECTION, uid, REPORT_TEMPLATES_COLLECTION, templateId), { ...changes }),
     );
+  }
+
+  /**
+   * Whether the template is still stored. Tells a refused update of a deleted
+   * template from a real lack of access: the rules answer both the same way.
+   */
+  public async exists(uid: string, templateId: string): Promise<boolean> {
+    const snapshot = await runInInjectionContext(this.injector, () =>
+      getDoc(doc(this.firestore, USERS_COLLECTION, uid, REPORT_TEMPLATES_COLLECTION, templateId)),
+    );
+
+    return snapshot.exists();
   }
 
   /**

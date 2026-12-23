@@ -290,6 +290,8 @@ export class TemplatesService {
    * cannot see. The kind is the draft's and never changes on an update.
    *
    * `not-found` means the template is gone, typically deleted in another tab.
+   * The rules refuse that update with `permission-denied`, so one read tells it
+   * from a real lack of access.
    * It is reported for the in-place path only: a delete in a batch succeeds on a
    * missing document, so a rename of a deleted template recreates it under the
    * new name, which is what the teacher just asked to keep.
@@ -331,7 +333,11 @@ export class TemplatesService {
       try {
         await this.gateway.update(uid, templateId, changes);
       } catch (error: unknown) {
-        return this.fail('Updating a report template failed', error);
+        const failed: TemplatesResult<ReportTemplateOf<K>> = this.fail('Updating a report template failed', error);
+
+        return !failed.ok && failed.failure === 'permission-denied' && (await this.isGone(uid, templateId))
+          ? { ok: false, failure: 'not-found' }
+          : failed;
       }
     } else {
       if (this.isTaken(draft.kind, newId)) {
@@ -449,6 +455,15 @@ export class TemplatesService {
     const state: SessionState = this.session.state();
 
     return state.status === 'authorized' ? state.uid : null;
+  }
+
+  /** False when the read is refused too: then the lack of access is the real reason. */
+  private async isGone(uid: string, templateId: string): Promise<boolean> {
+    try {
+      return !(await this.gateway.exists(uid, templateId));
+    } catch {
+      return false;
+    }
   }
 
   private fail<T>(message: string, error: unknown): TemplatesResult<T> {
