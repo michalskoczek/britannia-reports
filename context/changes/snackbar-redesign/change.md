@@ -1,9 +1,9 @@
 ---
 change_id: snackbar-redesign
 title: Redesigned snackbars for success, information, warning and error
-status: implementing
+status: implemented
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 archived_at: null
 ---
 

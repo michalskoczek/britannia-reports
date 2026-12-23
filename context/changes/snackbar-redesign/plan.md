@@ -184,14 +184,14 @@ Unit tests cover types, durations, texts and the quick-add variants. Sizes, colo
 
 #### Automated
 
-- [x] 2.1 Unit tests pass: type and texts at every caller, one quick-add message in both variants, template applied, i18n parity
-- [x] 2.2 No use of `MatSnackBar` in `src/app` outside the shared snackbar
-- [x] 2.3 Lint, type check, full test run and build pass
-- [x] 2.4 E2E suite passes
+- [x] 2.1 Unit tests pass: type and texts at every caller, one quick-add message in both variants, template applied, i18n parity — d12a2d2
+- [x] 2.2 No use of `MatSnackBar` in `src/app` outside the shared snackbar — d12a2d2
+- [x] 2.3 Lint, type check, full test run and build pass — d12a2d2
+- [x] 2.4 E2E suite passes — d12a2d2
 
 #### Manual
 
-- [x] 2.5 All four types match the design at 390, 820 and 1280 px, in Polish and English
-- [x] 2.6 Below 1024 px the message sits above the bottom navigation; long texts wrap and nothing overflows at 360 px
-- [x] 2.7 Success closes by itself, an error stays until closed, and the close button works by mouse and keyboard with a visible outline
-- [x] 2.8 Quick-add shows one message, and applying a template confirms it
+- [x] 2.5 All four types match the design at 390, 820 and 1280 px, in Polish and English — d12a2d2
+- [x] 2.6 Below 1024 px the message sits above the bottom navigation; long texts wrap and nothing overflows at 360 px — d12a2d2
+- [x] 2.7 Success closes by itself, an error stays until closed, and the close button works by mouse and keyboard with a visible outline — d12a2d2
+- [x] 2.8 Quick-add shows one message, and applying a template confirms it — d12a2d2
