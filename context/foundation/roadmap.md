@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-23
+updated: 2026-12-28
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -75,7 +75,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-27 | `pdf-preview-without-flash` | the live PDF preview updates without a flash | S-20 | owner request 2026-12-22 | done |
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
 | S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
-| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | not started |
+| S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | planning |
 
 ## Streams
 
@@ -428,7 +428,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** the targets (proposed in #156; the owner confirms them before the run).
 - **Risk:** fictional `PERF-` data on a staging test account only, removed at the end; `firebase-admin` for the seed script is a new devDependency and needs the owner's OK. The production decision follows this slice.
-- **Status:** not started
+- **Status:** planning
 
 ## Backlog Handoff
 
