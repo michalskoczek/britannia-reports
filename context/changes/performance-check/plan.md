@@ -247,13 +247,13 @@ Turn the results into the document, open the issues and leave staging clean.
 
 #### Automated
 
-- [ ] 1.1 Tool tests pass
-- [ ] 1.2 Lint and types pass
-- [ ] 1.3 Seed and clean-up on the emulators are exact and leave other documents untouched
+- [x] 1.1 Tool tests pass
+- [x] 1.2 Lint and types pass
+- [x] 1.3 Seed and clean-up on the emulators are exact and leave other documents untouched
 
 #### Manual
 
-- [ ] 1.4 Seeded lists look right and a template of each kind fills its report
+- [x] 1.4 Seeded lists look right and a template of each kind fills its report
 
 ### Phase 2: Measurement spec
 
