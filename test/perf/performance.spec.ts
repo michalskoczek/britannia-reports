@@ -40,8 +40,9 @@ async function times<T>(scenario: (run: number) => Promise<T>): Promise<T[]> {
   return results;
 }
 
+/** By key: on the phone a message covers the bar, and long names make the report wider than the screen, so a click misses. */
 const goTo = (page: Page, section: 'Raporty' | 'Uczniowie' | 'Szablony'): Promise<void> =>
-  page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: section }).click();
+  page.getByRole('navigation', { name: 'Główna nawigacja' }).getByRole('link', { name: section }).press('Enter');
 
 const textField = (page: Page, name: string): Locator => page.getByRole('textbox', { name });
 

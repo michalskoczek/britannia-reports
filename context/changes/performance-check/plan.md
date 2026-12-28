@@ -259,25 +259,25 @@ Turn the results into the document, open the issues and leave staging clean.
 
 #### Automated
 
-- [x] 2.1 Rehearsal on the emulators yields a value for every target on both profiles
-- [x] 2.2 The e2e suite lists no spec from test/perf
-- [x] 2.3 Lint and types pass
+- [x] 2.1 Rehearsal on the emulators yields a value for every target on both profiles — 1d3bab9
+- [x] 2.2 The e2e suite lists no spec from test/perf — 1d3bab9
+- [x] 2.3 Lint and types pass — 1d3bab9
 
 #### Manual
 
-- [x] 2.4 Owner agrees the rehearsal table answers the issue
+- [x] 2.4 Owner agrees the rehearsal table answers the issue — 1d3bab9
 
 ### Phase 3: Measurement on staging
 
 #### Automated
 
-- [ ] 3.1 Results exist for every target on both profiles, from one bundle name
-- [ ] 3.2 Lighthouse reports exist for the roster and the report page on both profiles
+- [x] 3.1 Results exist for every target on both profiles, from one bundle name
+- [x] 3.2 Lighthouse reports exist for the roster and the report page on both profiles
 
 #### Manual
 
-- [ ] 3.3 Owner approved the first write to staging
-- [ ] 3.4 Owner signed in and confirmed the reads from the Firebase console
+- [x] 3.3 Owner approved the first write to staging
+- [x] 3.4 Owner signed in and confirmed the reads from the Firebase console
 
 ### Phase 4: Report, issues and clean-up
 
