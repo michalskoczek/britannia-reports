@@ -283,12 +283,12 @@ Turn the results into the document, open the issues and leave staging clean.
 
 #### Automated
 
-- [x] 4.1 Clean-up leaves no PERF- document and an unchanged count of the others
-- [x] 4.2 Every target has a value and a verdict, and every missed one links to an issue
-- [x] 4.3 No account address, token or uid in the diff
-- [x] 4.4 All gates pass
+- [x] 4.1 Clean-up leaves no PERF- document and an unchanged count of the others — 7340f0f
+- [x] 4.2 Every target has a value and a verdict, and every missed one links to an issue — 7340f0f
+- [x] 4.3 No account address, token or uid in the diff — 7340f0f
+- [x] 4.4 All gates pass — 7340f0f
 
 #### Manual
 
-- [x] 4.5 Owner approved the deletion on staging
-- [x] 4.6 Owner accepts the document
+- [x] 4.5 Owner approved the deletion on staging — 7340f0f
+- [x] 4.6 Owner accepts the document — 7340f0f
