@@ -271,24 +271,24 @@ Turn the results into the document, open the issues and leave staging clean.
 
 #### Automated
 
-- [x] 3.1 Results exist for every target on both profiles, from one bundle name
-- [x] 3.2 Lighthouse reports exist for the roster and the report page on both profiles
+- [x] 3.1 Results exist for every target on both profiles, from one bundle name — 531160c
+- [x] 3.2 Lighthouse reports exist for the roster and the report page on both profiles — 531160c
 
 #### Manual
 
-- [x] 3.3 Owner approved the first write to staging
-- [x] 3.4 Owner signed in and confirmed the reads from the Firebase console
+- [x] 3.3 Owner approved the first write to staging — 531160c
+- [x] 3.4 Owner signed in and confirmed the reads from the Firebase console — 531160c
 
 ### Phase 4: Report, issues and clean-up
 
 #### Automated
 
-- [ ] 4.1 Clean-up leaves no PERF- document and an unchanged count of the others
-- [ ] 4.2 Every target has a value and a verdict, and every missed one links to an issue
-- [ ] 4.3 No account address, token or uid in the diff
-- [ ] 4.4 All gates pass
+- [x] 4.1 Clean-up leaves no PERF- document and an unchanged count of the others
+- [x] 4.2 Every target has a value and a verdict, and every missed one links to an issue
+- [x] 4.3 No account address, token or uid in the diff
+- [x] 4.4 All gates pass
 
 #### Manual
 
-- [ ] 4.5 Owner approved the deletion on staging
-- [ ] 4.6 Owner accepts the document
+- [x] 4.5 Owner approved the deletion on staging
+- [x] 4.6 Owner accepts the document

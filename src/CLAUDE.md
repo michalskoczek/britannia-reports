@@ -23,6 +23,10 @@ npm test -- --watch=false --browsers=ChromeHeadless        # headless single-run
 npm run test:capture                                       # PDF-fidelity capture → docs/pdf-fidelity/captured/ (headed Chrome only)
 npm run emulators                                          # Firebase Auth + Firestore emulators + UI (needs a JDK; run alongside npm start)
 npm run test:rules                                         # Firestore rules tests: node --test test/rules/*.test.mjs, behind emulators:exec (needs a JDK)
+npm run perf:seed -- --target <emulator|staging>           # performance check: 100 students + 100 templates (staging needs --confirm)
+npm run perf:measure                                       # performance check: needs PERF_TARGET and a signed-in Chrome on port 9222
+npm run perf:cleanup -- --target <emulator|staging>        # performance check: removes the seeded run (staging needs --confirm)
+npm run perf:test                                          # tests of the performance scripts (node --test)
 npm run lint                                               # ESLint over **/*.ts and **/*.html
 npm run lint -- --fix                                      # auto-fix what is auto-fixable
 npx firebase deploy --only firestore:rules                 # deploy rules FIRST, before hosting (run npm run test:rules beforehand)
@@ -141,6 +145,8 @@ Fakes in specs are more obliging than Firebase — model the gaps (a `Subject` t
 **Test runner is pinned to Karma + Jasmine.** Spec files live next to their components as `<name>.component.spec.ts`. Do not introduce Jest, Vitest, or Web Test Runner patterns during routine work — a migration is explicit future work, not a side-effect of another change.
 
 **The one non-Karma test suite is `test/rules/`, and it is deliberately kept outside `src/`.** `@firebase/rules-unit-testing` is Node-only, so `npm run test:rules` runs `node --test` under `firebase emulators:exec` on `.mjs` files. Because they sit outside `src/`, Karma, `tsconfig.spec.json` (`src/**/*.spec.ts`) and ESLint (`src/**/*.{ts,html}`) all ignore them — **do not add them to any of those configs**, and do not read this suite as a licence to move `src/` specs off Karma. It is not wired into `npm test`; CI runs it on every PR (job `Firestore rules`) and both deploy workflows run it again before deploying rules. Still run it locally whenever `firestore.rules` changes.
+
+**`test/perf/` is the manual performance check (`S-25`), not a CI gate.** It has its own Playwright config, so `npm run e2e` never picks it up, and it may touch only the emulators and staging. Steps and results: `docs/performance-check.md`.
 
 **Every file in `test/rules/` needs its own `projectId`, and adding one without it breaks a file you did not touch.** `node --test test/rules` starts one process per file, in parallel, against a single shared emulator, and `@firebase/rules-unit-testing` namespaces both data and rules by project id — so two files sharing an id share a dataset, and each one's `clearFirestore()` in `afterEach` deletes the other's fixtures mid-test. `S-03` found this the expensive way: adding `students.test.mjs` made a stable, untouched `report-templates.test.mjs` fail intermittently on a create its own `seedAllowlist` had just made legal, and the error (`PERMISSION_DENIED`, `evaluation error at L…`) pointed at the rules rather than at the runner. A third file needs a third id.
 
