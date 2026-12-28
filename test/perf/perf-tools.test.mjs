@@ -15,6 +15,7 @@ import {
   newRunId,
   templateId,
 } from './lib/perf-data.mjs';
+import { isMet, median, toMarkdown } from './lib/results.ts';
 import { assertSafeTarget, resolveTarget } from './lib/targets.mjs';
 
 const RUN = 'abc123';
@@ -173,5 +174,41 @@ describe('group CSV', () => {
     header
       .filter((column) => !/_(data|wynik|decyzja)$/.test(column))
       .forEach((column) => assert.ok(reader.includes(`'${column}'`), column));
+  });
+});
+
+describe('verdicts', () => {
+  const measurement = (runs, limit) => ({ target: 'T1', what: 'Roster', runs, limit });
+
+  it('takes the middle run, or the mean of the two in the middle', () => {
+    assert.equal(median([900, 100, 300]), 300);
+    assert.equal(median([400, 100, 300, 200]), 250);
+  });
+
+  it('judges a time by its median: under the limit, not at it', () => {
+    const limit = { ms: 1000, judge: 'median' };
+
+    assert.equal(isMet(measurement([5000, 900, 800], limit)), true);
+    assert.equal(isMet(measurement([1000, 1000, 1000], limit)), false);
+  });
+
+  it('judges a delay or a block by its slowest run: up to the limit', () => {
+    const limit = { ms: 200, judge: 'slowest' };
+
+    assert.equal(isMet(measurement([16, 16, 200], limit)), true);
+    assert.equal(isMet(measurement([16, 16, 208], limit)), false);
+  });
+
+  it('gives no verdict without a limit, and refuses a measurement without runs', () => {
+    assert.equal(isMet(measurement([5000])), null);
+    assert.throws(() => isMet(measurement([], { ms: 200, judge: 'slowest' })), /without runs/);
+  });
+
+  it('writes a missed target into the table', () => {
+    const table = toMarkdown({ target: 'emulator' }, [
+      { profile: 'phone', measurements: [measurement([3000.4, 2500, 2600], { ms: 2000, judge: 'median' })] },
+    ]);
+
+    assert.ok(table.includes('| T1 | Roster | 2600 | 3000 | median under 2000 | NOT MET | 3000, 2500, 2600 |'), table);
   });
 });

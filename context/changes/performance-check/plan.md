@@ -247,25 +247,25 @@ Turn the results into the document, open the issues and leave staging clean.
 
 #### Automated
 
-- [x] 1.1 Tool tests pass
-- [x] 1.2 Lint and types pass
-- [x] 1.3 Seed and clean-up on the emulators are exact and leave other documents untouched
+- [x] 1.1 Tool tests pass — a1b2c31
+- [x] 1.2 Lint and types pass — a1b2c31
+- [x] 1.3 Seed and clean-up on the emulators are exact and leave other documents untouched — a1b2c31
 
 #### Manual
 
-- [x] 1.4 Seeded lists look right and a template of each kind fills its report
+- [x] 1.4 Seeded lists look right and a template of each kind fills its report — a1b2c31
 
 ### Phase 2: Measurement spec
 
 #### Automated
 
-- [ ] 2.1 Rehearsal on the emulators yields a value for every target on both profiles
-- [ ] 2.2 The e2e suite lists no spec from test/perf
-- [ ] 2.3 Lint and types pass
+- [x] 2.1 Rehearsal on the emulators yields a value for every target on both profiles
+- [x] 2.2 The e2e suite lists no spec from test/perf
+- [x] 2.3 Lint and types pass
 
 #### Manual
 
-- [ ] 2.4 Owner agrees the rehearsal table answers the issue
+- [x] 2.4 Owner agrees the rehearsal table answers the issue
 
 ### Phase 3: Measurement on staging
 
