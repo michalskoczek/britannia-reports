@@ -81,6 +81,11 @@ $mat-subscript-height: 22px;
       flex: none;
     }
   }
+
+  // A column that may wrap is as wide as its longest name, which scrolls the page sideways.
+  @include ds.breakpoint-max-tablet() {
+    flex-wrap: nowrap;
+  }
 }
 
 .context-column {

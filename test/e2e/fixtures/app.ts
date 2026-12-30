@@ -93,6 +93,36 @@ class Roster {
     return `${DOCUMENTS}/users/${this.uid}/students`;
   }
 
+  /** Writes a student in the stored shape `StudentsService` produces (`src/app/model/student.interface.ts`). */
+  public async seed(student: TestStudent): Promise<void> {
+    const now = { timestampValue: new Date().toISOString() };
+    const response = await fetch(this.collection, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fields: {
+          schemaVersion: { integerValue: '1' },
+          identity: {
+            mapValue: {
+              fields: {
+                studentName: { stringValue: student.studentName },
+                name: { stringValue: student.name },
+                sex: { stringValue: 'female' },
+                class: { nullValue: null },
+              },
+            },
+          },
+          createdAt: now,
+          updatedAt: now,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Seeding student "${student.studentName}" failed: ${response.status} ${await response.text()}`);
+    }
+  }
+
   /** Every document whose identity carries exactly this name. */
   public async findByName(studentName: string): Promise<string[]> {
     const response = await fetch(this.collection, {
@@ -121,10 +151,10 @@ class Roster {
 }
 
 /**
- * The report kinds the seed can write: the two whose template carries
- * `realizedMaterial`, the field the specs assert on.
+ * The report kinds the seed can write. Only `semester` and `year` templates carry
+ * `realizedMaterial`; for the other two the seed leaves it out of the document.
  */
-export type SeedTemplateKind = 'semester' | 'year';
+export type SeedTemplateKind = 'semester' | 'year' | 'cambridge' | 'teddyEddie';
 
 /**
  * A saved template the test is free to edit. The name carries a per-run stamp,
@@ -148,8 +178,24 @@ export interface StoredTestTemplate {
 
 /** The `fields` map of a seeded template, in Firestore REST shape, per kind. */
 function seedFields(kind: SeedTemplateKind, realizedMaterial: string): Record<string, unknown> {
+  const date = { stringValue: '2026-01-30' };
+
+  if (kind === 'teddyEddie') {
+    return { date, age: { nullValue: null } };
+  }
+
+  if (kind === 'cambridge') {
+    return {
+      date,
+      course: { nullValue: null },
+      teachers: { nullValue: null },
+      signature: { nullValue: null },
+      typeOfExam: { nullValue: null },
+    };
+  }
+
   const shared = {
-    date: { stringValue: '2026-01-30' },
+    date,
     teachers: { nullValue: null },
     ownEducationMaterial: { booleanValue: false },
     studentBookTitle: { nullValue: null },

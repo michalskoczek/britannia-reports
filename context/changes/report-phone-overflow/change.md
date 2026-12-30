@@ -1,7 +1,7 @@
 ---
 change_id: report-phone-overflow
 title: Report page fits a phone with long student and template names
-status: planned
+status: implementing
 created: 2026-12-30
 updated: 2026-12-30
 archived_at: null
@@ -23,5 +23,5 @@ Plan approved 2026-12-30, with the e2e test. After the last phase continue with 
 Local setup that worked for the browser check:
 
 - The Firestore emulator needs a temp path without "ł": create `C:/temp/jdk-uds`, then start it from Bash with `JAVA_TOOL_OPTIONS=-Djdk.net.unixdomain.tmpdir=C:/temp/jdk-uds npx firebase emulators:start --only auth,firestore --project britannia-reports`.
-- Not tried yet: the e2e session file should not need a manual sign-in, CI makes it with `node test/e2e/ci-session.mjs`, with the emulators and `npm start` running.
+- The e2e session file needs no manual sign-in: make it with `node test/e2e/ci-session.mjs`, with the emulators and `npm start` running (`E2E_SESSION_FILE` keeps a hand-made one safe).
 - In the browser pane an overflow also widens `innerWidth`; compare `scrollWidth` with the width that was set.
