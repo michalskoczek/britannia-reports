@@ -6,7 +6,7 @@ import { buildGroupCsv } from './lib/perf-data.mjs';
 import { clickToText, longestTask, reset, slowestInteraction } from './lib/recorder';
 
 /**
- * Times the targets of `context/changes/performance-check/plan.md` (T1 to T7) on one seeded account,
+ * Times the targets of `context/archive/2026-12-28-performance-check/plan.md` (T1 to T7) on one seeded account,
  * once per profile. It asserts that each flow worked, never how fast it was: the verdicts are in the
  * results, so a slow run still measures everything.
  *
