@@ -60,6 +60,11 @@ INP for the roster is T2, and INP for the report with the preview is T7.
 
 Lighthouse 13.9.1, median of 3 runs. TBT is the total blocking time.
 
+**These are repeat visits, not first ones**: the app's files were already in the browser cache. A first visit on a
+phone takes about 8 s, see the table above. Lighthouse also uses its own screens (mobile 412 × 823, desktop
+1350 × 940) and calculates the effect of a slow network and processor instead of applying it, so its numbers are not
+comparable with the ones measured by the spec.
+
 | Page                                           | Performance | LCP   | TBT     | CLS   |
 | ---------------------------------------------- | ----------- | ----- | ------- | ----- |
 | Student roster, desktop                        | 96          | 0.8 s | 151 ms  | 0     |
@@ -68,8 +73,8 @@ Lighthouse 13.9.1, median of 3 runs. TBT is the total blocking time.
 | Report with the PDF preview collapsed, desktop | 94          | 0.8 s | 182 ms  | 0.026 |
 | Report, mobile (no live preview)               | 67          | 3.2 s | 1556 ms | 0.021 |
 
-Lighthouse warned in most runs that the page did not finish loading. In the reports checked, the only request
-left open was Firestore's `Listen` channel; everything else ended within about 2 s.
+Lighthouse warned in most runs that the page did not finish loading. In every report with the warning the only
+request left open was Firestore's `Listen` channel.
 
 ## Size of the first load
 
@@ -84,15 +89,15 @@ left open was Firestore's `Listen` channel; everything else ended within about 2
 
 Each page was loaded 10 times in its own quiet window. The account held 112 students and 111 templates.
 
-| Page                           | Expected from the code, one load | 10 loads   |
-| ------------------------------ | -------------------------------- | ---------- |
-| Student roster                 | about 114                        | about 1140 |
-| Template list                  | about 113                        | about 1130 |
-| Report page (loads both lists) | about 226                        | about 2260 |
+| Page                           | Expected from the code, one load | The same, 10 loads |
+| ------------------------------ | -------------------------------- | ------------------ |
+| Student roster                 | about 114                        | about 1140         |
+| Template list                  | about 113                        | about 1130         |
+| Report page (loads both lists) | about 226                        | about 2260         |
 
-The expected count is every document of the loaded lists plus one or two reads of the allowlist. The owner
-compared it with the usage in the Firebase console and confirmed that it agrees; the exact console figures
-were not written down.
+Both columns are calculated, not measured. The expected count is every document of the loaded lists, one read of the
+allowlist by the app and one by the security rules for each list. The owner compared it with the usage in the Firebase
+console and confirmed that it agrees; the exact console figures were not written down.
 
 Both lists are read in full and kept in memory until a reload, so reads grow with the number of students and
 templates. The free plan has 50,000 reads a day, which is about 220 loads of the report page at this size.
@@ -116,6 +121,14 @@ templates. The free plan has 50,000 reads a day, which is about 220 loads of the
   next time.
 - Event Timing reports nothing under 16 ms, and long tasks count from 50 ms.
 - The names of the test records are longer than most real names.
+- The LCP in "Recorded without a verdict" is read as soon as the list or the form is on screen. A larger element
+  painted later would not count, so it can be too low.
+- For T7 the spec checks that the preview rendered during the run, not that a key was pressed during a render. The
+  pauses in the typing make that likely.
+- Download times compare the clock of the page with the clock of the script. A difference of a few milliseconds is
+  possible, small beside the 2 s limit.
+- T2 checks before the measurement that each filter works. It would not notice a filter that answers late, for example
+  after a debounce.
 
 ## Repeating the run
 
@@ -140,14 +153,15 @@ Never run this against production; the scripts know only `emulator` and `staging
    PERF_ACCOUNT_EMAIL=<address> npm run perf:seed -- --target staging --confirm
    ```
 
-4. Measure, about 11 minutes. Do not use the computer meanwhile. The results go to `test/perf/.output/`.
+4. Measure, about 11 minutes. Do not use the computer meanwhile. The results go to `test/perf/.output/`. If a scenario
+   failed, the table starts with `INCOMPLETE` and names it; run it again with `-- --project phone -g "T5"`.
 
    ```bash
    PERF_TARGET=staging npm run perf:measure
    ```
 
-5. Run Lighthouse on `/students` and on `/`, with `--preset=desktop` and without it (mobile). For the desktop report
-   page open the PDF preview first. `--disable-storage-reset` keeps the sign-in.
+5. Run Lighthouse three times on `/students` and on `/`, with `--preset=desktop` and without it (mobile), one run after
+   another, and take the median. For the desktop report page do it with the PDF preview collapsed and open. `--disable-storage-reset` keeps the sign-in.
 
    ```bash
    npx lighthouse@13.9.1 https://britannia-reports-staging.web.app/students --port=9222 \
@@ -156,7 +170,14 @@ Never run this against production; the scripts know only `emulator` and `staging
 
 6. For the reads, load each page 10 times with a few quiet minutes in between, and compare the usage in the
    Firebase console.
-7. Check that the build name (`main-….js`) is still the same. If a deploy changed it, measure again.
+7. Check that the build name (`main-….js`) is still the same. If a deploy changed it, measure again. For the size of a
+   file, raw and compressed:
+
+   ```bash
+   curl -s https://britannia-reports-staging.web.app/<file> | wc -c
+   curl -s -H 'Accept-Encoding: br' https://britannia-reports-staging.web.app/<file> | wc -c
+   ```
+
 8. Clean up. Do not add or delete students or templates on the account between the seed and this step: the script
    compares the counts. Without `--confirm` it only lists.
 
@@ -165,7 +186,21 @@ Never run this against production; the scripts know only `emulator` and `staging
    npm run perf:cleanup -- --target staging --confirm
    ```
 
+   If it reports different counts because someone did change the account, and no document of the run is left, delete
+   the file it names. Until then a new seed is refused. The file is the only record of the run id: do not remove this
+   checkout before the clean-up.
+
 9. Close the test Chrome and delete its profile folder.
 
-To try the scripts out first, use `--target emulator` and `PERF_TARGET=emulator` with the emulators and the app on
-`http://localhost:4200`. For meaningful phone numbers serve an optimised, compressed build there, not `npm start`.
+### Rehearsal on the emulators
+
+Use `--target emulator` and `PERF_TARGET=emulator`, with the emulators running and the app on `http://localhost:4200`.
+`npm start` is too slow for the phone profile, so build an optimised version that still talks to the emulators:
+
+```bash
+npx ng build --configuration development --optimization --output-hashing all --output-path <folder outside the repo>
+```
+
+**Never use a plain `ng build` or `--configuration production` here**: that app talks to the real production project,
+and the spec checks only the address. Serve `<folder>/browser` on port 4200 with a server that compresses files and
+answers unknown paths with `index.html`.

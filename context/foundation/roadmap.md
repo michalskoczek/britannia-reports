@@ -426,8 +426,8 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Prerequisites:** S-24, S-26, S-27, S-28, S-29
 - **Parallel with:** —
 - **Blockers:** —
-- **Unknowns:** the targets (proposed in #156; the owner confirms them before the run).
-- **Risk:** fictional `PERF-` data on a staging test account only, removed at the end; `firebase-admin` for the seed script is a new devDependency and needs the owner's OK. The production decision follows this slice.
+- **Unknowns:** none; the owner confirmed the targets on 2026-12-28.
+- **Risk:** fictional `PERF-` data on a staging test account only, removed at the end; the seed script uses the Firestore REST API, so there is no new dependency. The production decision follows this slice.
 - **Status:** in-progress
 
 ## Backlog Handoff

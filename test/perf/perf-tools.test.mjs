@@ -210,5 +210,13 @@ describe('verdicts', () => {
     ]);
 
     assert.ok(table.includes('| T1 | Roster | 2600 | 3000 | median under 2000 | NOT MET | 3000, 2500, 2600 |'), table);
+    assert.ok(!table.includes('INCOMPLETE'), table);
+  });
+
+  it('says in the table which scenarios were not measured', () => {
+    const table = toMarkdown({ status: 'failed' }, [], ['phone, T5: the PDF of one student (failed)']);
+
+    assert.ok(table.includes('- status: failed'), table);
+    assert.ok(table.includes('**INCOMPLETE. Not measured:**\n\n- phone, T5: the PDF of one student (failed)'), table);
   });
 });

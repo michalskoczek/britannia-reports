@@ -28,6 +28,8 @@ export interface RunInfo {
   browser: string;
   commit: string;
   startedAt: string;
+  /** `passed` only when every scenario was measured. */
+  status: string;
 }
 
 export function median(values: readonly number[]): number {
@@ -60,7 +62,12 @@ const VERDICTS = new Map<boolean | null, string>([
 const limitText = ({ limit }: Measurement): string =>
   limit ? `${limit.judge === 'median' ? 'median under' : 'slowest up to'} ${limit.ms}` : '–';
 
-export function toMarkdown(info: RunInfo, profiles: readonly ProfileResults[]): string {
+/** `notMeasured` names the scenarios that did not pass: their rows are missing from the tables. */
+export function toMarkdown(
+  info: RunInfo,
+  profiles: readonly ProfileResults[],
+  notMeasured: readonly string[] = []
+): string {
   const facts = Object.entries(info).map(([name, value]) => `- ${name}: ${value}`);
   const tables = profiles.map(({ profile, measurements }) => {
     const rows = [...measurements]
@@ -89,5 +96,10 @@ export function toMarkdown(info: RunInfo, profiles: readonly ProfileResults[]): 
     ].join('\n');
   });
 
-  return `${['# Measured results', facts.join('\n'), ...tables].join('\n\n')}\n`;
+  const missing =
+    notMeasured.length > 0
+      ? [['**INCOMPLETE. Not measured:**', '', ...notMeasured.map((name) => `- ${name}`)].join('\n')]
+      : [];
+
+  return `${['# Measured results', facts.join('\n'), ...missing, ...tables].join('\n\n')}\n`;
 }

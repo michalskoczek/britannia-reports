@@ -53,7 +53,9 @@ async function cleanup() {
     throw new Error(
       `Check the account by hand. Left of the run: ${after.ofRun.length}. Other documents: ` +
         `${after.students.length} students and ${after.templates.length} templates, ` +
-        `before the seed ${before.students} and ${before.templates}. Kept ${stateFile(target)}.`
+        `before the seed ${before.students} and ${before.templates}. Kept ${stateFile(target)}: run the ` +
+        'clean-up again if documents of the run are left. If only the other counts differ and you know why ' +
+        '(someone added or removed a record since the seed), delete that file to finish.'
     );
   }
 

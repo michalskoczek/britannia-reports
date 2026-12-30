@@ -12,6 +12,7 @@ import { MEASUREMENTS, PAGE_INFO, PageInfo } from './results-reporter';
 const CHROME_URL = process.env['PERF_CHROME_URL'] ?? 'http://127.0.0.1:9222';
 const OUTPUT_DIR = join(__dirname, '..', '.output');
 const DOWNLOADS = join(OUTPUT_DIR, 'downloads');
+const DOWNLOAD_TIMEOUT_MS = 60_000;
 
 /** The only two addresses the check may open; the names are those of `targets.mjs`. */
 const APP_URLS = new Map([
@@ -87,17 +88,29 @@ async function connect(appUrl: string): Promise<Browser> {
 function watchDownloads(session: CDPSession): Downloads {
   return {
     async clickToDownload(page, action) {
-      const started = new Promise<{ at: number; fileName: string; guid: string }>((resolve) =>
-        session.once('Browser.downloadWillBegin', ({ suggestedFilename, guid }) =>
-          resolve({ at: Date.now(), fileName: suggestedFilename, guid })
-        )
-      );
+      let onBegin: (event: { suggestedFilename: string }) => void = () => undefined;
+      let timer: NodeJS.Timeout | undefined;
+      const started = new Promise<{ at: number; fileName: string }>((resolve) => {
+        onBegin = ({ suggestedFilename }) => resolve({ at: Date.now(), fileName: suggestedFilename });
+        session.on('Browser.downloadWillBegin', onBegin);
+      });
 
-      await action();
-      const { at, fileName } = await started;
-      const clickedAt = await page.evaluate(() => performance.timeOrigin + window.perf.lastClick);
+      try {
+        await action();
+        const timeout = new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error(`No download started within ${DOWNLOAD_TIMEOUT_MS / 1000} s of the click.`)),
+            DOWNLOAD_TIMEOUT_MS
+          );
+        });
+        const { at, fileName } = await Promise.race([started, timeout]);
+        const clickedAt = await page.evaluate(() => performance.timeOrigin + window.perf.lastClick);
 
-      return { ms: at - clickedAt, fileName };
+        return { ms: at - clickedAt, fileName };
+      } finally {
+        clearTimeout(timer);
+        session.off('Browser.downloadWillBegin', onBegin);
+      }
     },
   };
 }
@@ -139,22 +152,25 @@ export const test = base.extend<PerfFixtures & PerfOptions, PerfWorkerFixtures>(
   perfPage: async ({ chrome, profile, seededRun }, use, testInfo) => {
     const page = await chrome.contexts()[0].newPage();
 
-    await addRecorder(page);
-    await applyProfile(page, profile);
-    await page.bringToFront();
-    await use(page);
+    try {
+      await addRecorder(page);
+      await applyProfile(page, profile);
+      await page.bringToFront();
+      await use(page);
 
-    const info: PageInfo = {
-      target: seededRun.target,
-      url: seededRun.url,
-      bundle: await page.evaluate(
-        () =>
-          [...document.scripts].map(({ src }) => src.split('/').at(-1) ?? '').find((name) => /^main/.test(name)) ?? ''
-      ),
-      browser: chrome.version(),
-    };
-    await testInfo.attach(PAGE_INFO, { body: JSON.stringify(info), contentType: 'application/json' });
-    await page.close();
+      const info: PageInfo = {
+        target: seededRun.target,
+        url: seededRun.url,
+        bundle: await page.evaluate(
+          () =>
+            [...document.scripts].map(({ src }) => src.split('/').at(-1) ?? '').find((name) => /^main/.test(name)) ?? ''
+        ),
+        browser: chrome.version(),
+      };
+      await testInfo.attach(PAGE_INFO, { body: JSON.stringify(info), contentType: 'application/json' });
+    } finally {
+      await page.close();
+    }
   },
 
   // eslint-disable-next-line no-empty-pattern

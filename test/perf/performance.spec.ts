@@ -120,6 +120,27 @@ test('T1: both lists and the report page after opening', async ({ perfPage: page
   record({ target: null, what: `Report page (${profile}), LCP; a CSV group opens in it`, runs: reportPaints });
 });
 
+/**
+ * Checks, outside the measured time, that a filter narrows the list to the rows with `text` and that
+ * undoing it brings them all back. Inside it the check itself would slow the interaction down.
+ */
+async function expectFilters(
+  rows: Locator,
+  text: string,
+  apply: () => Promise<void>,
+  undo: () => Promise<void>
+): Promise<void> {
+  const all = await rows.count();
+  const matching = await rows.filter({ hasText: text }).count();
+
+  expect(matching, `the seeded rows with "${text}"`).toBeGreaterThan(0);
+  expect(matching, `the seeded rows with "${text}"`).toBeLessThan(all);
+  await apply();
+  await expect(rows).toHaveCount(matching);
+  await undo();
+  await expect(rows).toHaveCount(all);
+}
+
 test('T2: search and filters on both lists', async ({ perfPage: page, seededRun, record }) => {
   const search = async (box: Locator, text: string): Promise<void> => {
     await box.click();
@@ -131,10 +152,25 @@ test('T2: search and filters on both lists', async ({ perfPage: page, seededRun,
   };
 
   await openList(page, seededRun, '/students');
+  const rows = page.getByRole('listitem').filter({ hasText: seededRun.prefix });
   const classes = page.getByRole('group', { name: 'Klasa' });
+  const studentSearch = page.getByRole('searchbox', { name: 'Szukaj po imieniu lub nazwisku' });
+  await expectFilters(
+    rows,
+    'Testowska',
+    () => studentSearch.fill('Testowska'),
+    () => studentSearch.fill('')
+  );
+  await expectFilters(
+    rows,
+    'Klasa 4 szkoły podstawowej',
+    () => classes.getByRole('button', { name: /^Klasa 4 szkoły podstawowej/ }).click(),
+    () => classes.getByRole('button', { name: /^Wszystkie/ }).click()
+  );
+
   const students = await times(() =>
     slowestInteraction(page, async () => {
-      await search(page.getByRole('searchbox', { name: 'Szukaj po imieniu lub nazwisku' }), 'Testowska');
+      await search(studentSearch, 'Testowska');
       for (const name of [/^Klasa 4 szkoły podstawowej/, /^Osoba dorosła/, /^Wszystkie/]) {
         const chip = classes.getByRole('button', { name });
         await chip.click();
@@ -145,9 +181,23 @@ test('T2: search and filters on both lists', async ({ perfPage: page, seededRun,
 
   await openList(page, seededRun, '/templates');
   const kinds = page.getByRole('radiogroup', { name: 'Typ raportu' });
+  const templateSearch = page.getByRole('searchbox', { name: 'Szukaj szablonu' });
+  await expectFilters(
+    rows,
+    'roczny',
+    () => templateSearch.fill('roczny'),
+    () => templateSearch.fill('')
+  );
+  await expectFilters(
+    rows,
+    'Cambridge',
+    () => kinds.getByRole('radio', { name: 'Cambridge' }).check(),
+    () => kinds.getByRole('radio', { name: 'Wszystkie' }).check()
+  );
+
   const templates = await times(() =>
     slowestInteraction(page, async () => {
-      await search(page.getByRole('searchbox', { name: 'Szukaj szablonu' }), 'roczny');
+      await search(templateSearch, 'roczny');
       for (const name of ['Całoroczny', 'Cambridge', 'Wszystkie']) {
         await kinds.getByRole('radio', { name }).check();
       }
@@ -278,7 +328,7 @@ for (const size of [30, 100]) {
     await openReports(page, seededRun);
     await openBlankReport(page, 'Raport Cambridge', profile);
 
-    await times(async () => {
+    await times(async (run) => {
       const chooserPromise = page.waitForEvent('filechooser');
       await page.getByRole('button', { name: 'Cała grupa z pliku CSV' }).click();
       const chooser = await chooserPromise;
@@ -290,9 +340,18 @@ for (const size of [30, 100]) {
       await chooser.setFiles(file);
       opening.push((await shown) - chosenAt);
 
+      const search = page.getByRole('searchbox', { name: 'Szukaj ucznia' });
+      if (run === 1) {
+        await expectFilters(
+          page.getByRole('listitem').filter({ hasText: seededRun.prefix }),
+          'Testowska',
+          () => search.fill('Testowska'),
+          () => search.fill('')
+        );
+      }
+
       interactions.push(
         await slowestInteraction(page, async () => {
-          const search = page.getByRole('searchbox', { name: 'Szukaj ucznia' });
           await search.pressSequentially('Testowska', { delay: KEY_DELAY });
           await search.press('ControlOrMeta+a');
           await search.press('Delete');
