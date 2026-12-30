@@ -120,14 +120,14 @@ One e2e spec, as above. In the built-in browser: four reports, 360, 390, 820 and
 
 #### Automated
 
-- [x] 1.1 The new test fails before the fix in all four reports and passes after it
-- [x] 1.2 The whole e2e suite passes: `npm run e2e`
-- [x] 1.3 Lint passes: `npm run lint`
-- [x] 1.4 Types pass: `npx tsc --noEmit`
-- [x] 1.5 Build passes: `npm run build`
-- [x] 1.6 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless`
+- [x] 1.1 The new test fails before the fix in all four reports and passes after it — 3fe7e70
+- [x] 1.2 The whole e2e suite passes: `npm run e2e` — 3fe7e70
+- [x] 1.3 Lint passes: `npm run lint` — 3fe7e70
+- [x] 1.4 Types pass: `npx tsc --noEmit` — 3fe7e70
+- [x] 1.5 Build passes: `npm run build` — 3fe7e70
+- [x] 1.6 Unit tests pass: `npm test -- --watch=false --browsers=ChromeHeadless` — 3fe7e70
 
 #### Manual
 
-- [x] 1.7 On a phone, or at 360 and 390 px, a report with long names does not scroll sideways and the names end with an ellipsis
-- [x] 1.8 At 820 and 1280 px the context card looks the same as before
+- [x] 1.7 On a phone, or at 360 and 390 px, a report with long names does not scroll sideways and the names end with an ellipsis — 3fe7e70
+- [x] 1.8 At 820 and 1280 px the context card looks the same as before — 3fe7e70
