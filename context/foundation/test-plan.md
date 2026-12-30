@@ -546,6 +546,9 @@ these unless the underlying assumption changes.
   exclusion in the 2026-09-08 interview and deliberately **not** chosen.
   Re-evaluate if a risk surfaces whose failure is invisible to every layer
   below the browser. (Source: 2026-09-08 interview Q5; §1 principle #1.)
+  2026-12-30: one such risk is FR-019 at phone width, so
+  `report-phone-width.spec.ts` checks that the report page does not scroll
+  sideways; the unit test window is too wide for the phone styles to apply.
 
 ## 8. Freshness Ledger
 

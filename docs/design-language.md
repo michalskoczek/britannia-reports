@@ -88,7 +88,7 @@ bottom of the screen below 1024 px adds it to its `bottom`, or the navigation co
 
 | Member | Threshold | Example call site |
 | --- | --- | --- |
-| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `patterns/_form-row.scss`, `cambridge-group-overview.component.scss` |
+| `breakpoint-max-tablet()` | `width < 640px` (phone) | `button.component.scss`, `patterns/_form-row.scss`, `cambridge-group-overview.component.scss`, the four `*-report.component.scss` (the context strip does not wrap) |
 | `$tablet` / `breakpoint-tablet()` | `width >= 640px` | `styles.scss`, `shell.component.scss` (the report centred at max 760 px) |
 | `breakpoint-max-desktop()` | `width < 1024px` (phone and tablet) | `app.component.scss` and `styles.scss` (room for the bottom navigation), the four `*-report.component.scss` (floating PDF button above it, from 640 px), `patterns/_form-row.scss`, `student-roster.component.scss`, `report-context.component.scss`, `student-picker.component.scss`, `template-panel.component.scss` |
 | `$desktop` / `breakpoint-desktop()` | `width >= 1024px` | `header.component.scss` (navigation in the bar), `shell.component.scss` (the `nav | report | preview` grid), `student-roster.component.scss`, `student-filters.component.scss`, `student-panel.component.scss` |
