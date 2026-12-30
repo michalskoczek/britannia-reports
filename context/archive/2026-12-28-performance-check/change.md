@@ -1,10 +1,10 @@
 ---
 change_id: performance-check
 title: Performance check with about 100 students and 100 templates
-status: impl_reviewed
+status: archived
 created: 2026-12-28
 updated: 2026-12-30
-archived_at: null
+archived_at: 2026-12-30T09:41:09Z
 ---
 
 ## Notes
