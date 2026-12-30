@@ -127,7 +127,8 @@ templates. The free plan has 50,000 reads a day, which is about 220 loads of the
   pauses in the typing make that likely.
 - Download times compare the clock of the page with the clock of the script. A difference of a few milliseconds is
   possible, small beside the 2 s limit.
-- T2 checks before the measurement that each filter works. It would not notice a filter that answers late, for example
+- In the published run T2 did not check that the filters narrowed the lists. The spec checks it since `7c62155`, after
+  the timed runs, so the numbers stay comparable. It would still not notice a filter that answers late, for example
   after a debounce.
 
 ## Repeating the run

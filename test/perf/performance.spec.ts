@@ -122,7 +122,8 @@ test('T1: both lists and the report page after opening', async ({ perfPage: page
 
 /**
  * Checks, outside the measured time, that a filter narrows the list to the rows with `text` and that
- * undoing it brings them all back. Inside it the check itself would slow the interaction down.
+ * undoing it brings them all back. Call it after the timed runs: before them it would warm the list up and
+ * hide the slow first interaction.
  */
 async function expectFilters(
   rows: Locator,
@@ -155,6 +156,18 @@ test('T2: search and filters on both lists', async ({ perfPage: page, seededRun,
   const rows = page.getByRole('listitem').filter({ hasText: seededRun.prefix });
   const classes = page.getByRole('group', { name: 'Klasa' });
   const studentSearch = page.getByRole('searchbox', { name: 'Szukaj po imieniu lub nazwisku' });
+
+  const students = await times(() =>
+    slowestInteraction(page, async () => {
+      await search(studentSearch, 'Testowska');
+      for (const name of [/^Klasa 4 szkoły podstawowej/, /^Osoba dorosła/, /^Wszystkie/]) {
+        const chip = classes.getByRole('button', { name });
+        await chip.click();
+        await expect(chip).toHaveAttribute('aria-pressed', 'true');
+      }
+    })
+  );
+
   await expectFilters(
     rows,
     'Testowska',
@@ -168,20 +181,19 @@ test('T2: search and filters on both lists', async ({ perfPage: page, seededRun,
     () => classes.getByRole('button', { name: /^Wszystkie/ }).click()
   );
 
-  const students = await times(() =>
+  await openList(page, seededRun, '/templates');
+  const kinds = page.getByRole('radiogroup', { name: 'Typ raportu' });
+  const templateSearch = page.getByRole('searchbox', { name: 'Szukaj szablonu' });
+
+  const templates = await times(() =>
     slowestInteraction(page, async () => {
-      await search(studentSearch, 'Testowska');
-      for (const name of [/^Klasa 4 szkoły podstawowej/, /^Osoba dorosła/, /^Wszystkie/]) {
-        const chip = classes.getByRole('button', { name });
-        await chip.click();
-        await expect(chip).toHaveAttribute('aria-pressed', 'true');
+      await search(templateSearch, 'roczny');
+      for (const name of ['Całoroczny', 'Cambridge', 'Wszystkie']) {
+        await kinds.getByRole('radio', { name }).check();
       }
     })
   );
 
-  await openList(page, seededRun, '/templates');
-  const kinds = page.getByRole('radiogroup', { name: 'Typ raportu' });
-  const templateSearch = page.getByRole('searchbox', { name: 'Szukaj szablonu' });
   await expectFilters(
     rows,
     'roczny',
@@ -193,15 +205,6 @@ test('T2: search and filters on both lists', async ({ perfPage: page, seededRun,
     'Cambridge',
     () => kinds.getByRole('radio', { name: 'Cambridge' }).check(),
     () => kinds.getByRole('radio', { name: 'Wszystkie' }).check()
-  );
-
-  const templates = await times(() =>
-    slowestInteraction(page, async () => {
-      await search(templateSearch, 'roczny');
-      for (const name of ['Całoroczny', 'Cambridge', 'Wszystkie']) {
-        await kinds.getByRole('radio', { name }).check();
-      }
-    })
   );
 
   const limit = { ms: 200, judge: 'slowest' } as const;
@@ -341,7 +344,8 @@ for (const size of [30, 100]) {
       opening.push((await shown) - chosenAt);
 
       const search = page.getByRole('searchbox', { name: 'Szukaj ucznia' });
-      if (run === 1) {
+      // Only before the last run: earlier it would warm the list up for the runs that are timed.
+      if (run === RUNS) {
         await expectFilters(
           page.getByRole('listitem').filter({ hasText: seededRun.prefix }),
           'Testowska',

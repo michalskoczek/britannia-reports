@@ -28,7 +28,7 @@ export interface RunInfo {
   browser: string;
   commit: string;
   startedAt: string;
-  /** `passed` only when every scenario was measured. */
+  /** `passed` only when every scenario of this run was measured; a run can select fewer than all. */
   status: string;
 }
 

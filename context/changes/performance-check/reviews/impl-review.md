@@ -52,7 +52,7 @@ path was found for the scripts to touch production or for the clean-up to delete
 - **Dimension**: Safety & Quality
 - **Location**: test/perf/performance.spec.ts:124
 - **Detail**: Only the search box and the state of the chips are asserted. If filtering broke or gained a delay, T2 could report "met" without measuring it. Today's numbers are not affected: the filter is synchronous.
-- **Fix**: Assert the narrowed list after typing and the full list after clearing. Done outside the measured time, so a filter that answers late is still not caught; the document says so.
+- **Fix**: Assert the narrowed list after typing and the full list after clearing. Done after the timed runs (`pr-reviewer` found that the first version ran before them and warmed the list up), so a filter that answers late is still not caught; the document says so.
 - **Decision**: FIXED
 
 ### F4 — The document leaves out or blurs some conditions
