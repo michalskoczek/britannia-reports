@@ -77,7 +77,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
 | S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | done |
-| S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | not started |
+| S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | planning |
 | S-31 | `roster-filter-speed` | on a phone, search and class filter react within 200 ms on a roster of about 100 students | S-25 | FR-006, FR-019, found by S-25 | not started |
 
 ## Streams
@@ -443,7 +443,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** the cause in #183 is a guess from the styles; confirm it first.
 - **Risk:** the full name must stay available to a screen reader when it is shortened on screen; phone only, tablet and desktop stay as they are.
-- **Status:** not started
+- **Status:** planning
 
 ### S-31: Faster roster filters on a phone
 
