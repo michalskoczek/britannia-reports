@@ -31,6 +31,7 @@ milestone_status: open
   - MS-03: the owner's feedback of 2026-12-21 on staging (S-21 to S-24) is done before the production decision.
   - MS-04: a performance check with about 100 students and 100 templates (S-25) runs on staging before the production decision (owner request 2026-12-21).
   - MS-05: four more owner requests of 2026-12-22 (S-26 to S-29) are done before the performance check, so S-25 stays last and measures the final version.
+  - MS-06: two phone problems found by the performance check (S-30, S-31) are done before the production decision and before the clean-up issue #130 (owner decision 2026-12-30).
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -76,6 +77,8 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
 | S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | done |
+| S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | not started |
+| S-31 | `roster-filter-speed` | on a phone, search and class filter react within 200 ms on a roster of about 100 students | S-25 | FR-006, FR-019, found by S-25 | not started |
 
 ## Streams
 
@@ -85,7 +88,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
-| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-29` → `S-25` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-25`. |
+| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-29` → `S-25` → `S-30` → `S-31` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-31`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built one after another, in the order of the table. Exception (owner decision 2026-12-22): two slices that change different code may run side by side, by the rules in `.claude/commands/orchestrate.md`.
 
@@ -427,8 +430,32 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Parallel with:** —
 - **Blockers:** —
 - **Unknowns:** none; the owner confirmed the targets on 2026-12-28.
-- **Risk:** fictional `PERF-` data on a staging test account only, removed at the end; the seed script uses the Firestore REST API, so there is no new dependency. The production decision follows this slice.
+- **Risk:** fictional `PERF-` data on a staging test account only, removed at the end; the seed script uses the Firestore REST API, so there is no new dependency. The production decision followed this slice until S-30 and S-31 were added (2026-12-30).
 - **Status:** done
+
+### S-30: Report page fits a phone with long names
+
+- **Outcome:** user on a phone chooses a student and a template with long names and the report page does not scroll sideways, in all four reports.
+- **Change ID:** `report-phone-overflow`
+- **PRD refs:** FR-019, found by S-25 (#183)
+- **Prerequisites:** S-25
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** the cause in #183 is a guess from the styles; confirm it first.
+- **Risk:** the full name must stay available to a screen reader when it is shortened on screen; phone only, tablet and desktop stay as they are.
+- **Status:** not started
+
+### S-31: Faster roster filters on a phone
+
+- **Outcome:** user on a phone searches and filters a roster of about 100 students and the list reacts within 200 ms.
+- **Change ID:** `roster-filter-speed`
+- **PRD refs:** FR-006, FR-019, found by S-25 (#182)
+- **Prerequisites:** S-25
+- **Parallel with:** —
+- **Blockers:** —
+- **Unknowns:** whether a real phone is over the limit too (measured 232 ms on Chrome's emulation), and the cause; check the phone, then profile, before changing anything.
+- **Risk:** the miss is small, so a fix that makes the roster more complex may cost more than it gives; row actions and keyboard focus must work as before.
+- **Status:** not started
 
 ## Backlog Handoff
 
@@ -459,7 +486,9 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-27       | `pdf-preview-without-flash`   | Live PDF preview: no flash when the form changes                  | no                    | After S-26; #164 |
 | S-28       | `mobile-layout-polish`        | Phone layout: tighter forms, full-width buttons, round PDF button, collapsible group bars | no               | After S-27; #167 |
 | S-29       | `snackbar-redesign`           | Snackbars: redesigned messages for success, information, warning and error | no         | After S-28; #176 |
-| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-29; #156; production decision follows |
+| S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-29; #156 |
+| S-30       | `report-phone-overflow`       | Report page scrolls sideways on a phone with long student and template names | no         | After S-25; #183 |
+| S-31       | `roster-filter-speed`         | Student roster: search and filters over 200 ms on a phone with 100 students | no          | After S-30; #182; production decision follows |
 
 ## Open Roadmap Questions
 
