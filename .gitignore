@@ -72,5 +72,8 @@ Thumbs.db
 /test/e2e/.output
 /playwright-report
 
+# Performance check: the seeded run's id and account, and the measured results
+/test/perf/.output
+
 # Claude Code personal settings (each developer keeps their own)
 /.claude/settings.local.json

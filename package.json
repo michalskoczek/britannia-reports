@@ -12,6 +12,10 @@
     "e2e": "playwright test",
     "e2e:auth:save": "node test/e2e/auth-session.mjs save",
     "e2e:auth:restore": "node test/e2e/auth-session.mjs restore",
+    "perf:seed": "node test/perf/seed.mjs",
+    "perf:cleanup": "node test/perf/cleanup.mjs",
+    "perf:measure": "playwright test --config test/perf/playwright.config.ts",
+    "perf:test": "node --test test/perf/perf-tools.test.mjs",
     "emulators": "firebase emulators:start --import=./.emulator-data --export-on-exit",
     "lint": "ng lint"
   },
