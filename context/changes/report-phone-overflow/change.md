@@ -1,7 +1,7 @@
 ---
 change_id: report-phone-overflow
 title: Report page fits a phone with long student and template names
-status: implemented
+status: impl_reviewed
 created: 2026-12-30
 updated: 2026-12-30
 archived_at: null
@@ -15,8 +15,8 @@ archived_at: null
 
 Acceptance criteria of #183:
 
-- [ ] No sideways scroll at 360 and 390 px with a long student name and a long template name, in all four reports
-- [ ] The full name is still available to a screen reader
+- [x] No sideways scroll at 360 and 390 px with a long student name and a long template name, in all four reports
+- [x] The full name is still available to a screen reader
 
 Plan approved 2026-12-30, with the e2e test. After the last phase continue with `/task 183` from step 5.
 
