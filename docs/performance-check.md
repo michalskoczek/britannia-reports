@@ -9,6 +9,7 @@ group of 30 and 100 students. Measured on staging on 2026-12-28 for issue
 - **On desktop every target is met**, most of them with a wide margin.
 - **On a phone one target is not met**: search and class filter on the student roster. The slowest reaction
   was 232 ms, the limit is 200 ms ([#182](https://github.com/michalskoczek/britannia-reports/issues/182)).
+  The owner accepted this result on 2026-12-31, so no fix is planned.
 - **Group PDFs do not freeze the page**: 100 PDFs take about 5 s on desktop and 21 s on a phone, and the
   longest block on the phone is 477 ms.
 - **The first visit on a phone is slow**, about 8 s. It has no target. The main file is 1.1 MB compressed.
