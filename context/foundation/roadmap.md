@@ -3,7 +3,7 @@ project: "Britannia Reports"
 version: 2
 status: active
 created: 2026-12-02
-updated: 2026-12-30
+updated: 2026-12-31
 prd_version: 2
 main_goal: market-feedback
 top_blocker: external
@@ -77,7 +77,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-28 | `mobile-layout-polish` | on a phone: even, small gaps between fields, full-width buttons, a round "Generate PDF" beside the report's name, and a group review with collapsible bars | S-22, S-23 | owner feedback 2026-12-22 | done |
 | S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | done |
-| S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | in-progress |
+| S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | done |
 | S-31 | `roster-filter-speed` | on a phone, search and class filter react within 200 ms on a roster of about 100 students | S-25 | FR-006, FR-019, found by S-25 | not started |
 
 ## Streams
@@ -443,7 +443,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** the cause in #183 is a guess from the styles; confirm it first.
 - **Risk:** the full name must stay available to a screen reader when it is shortened on screen; phone only, tablet and desktop stay as they are.
-- **Status:** in-progress
+- **Status:** done
 
 ### S-31: Faster roster filters on a phone
 
@@ -544,3 +544,4 @@ Everything else the slices need is present, or enters with the first slice that 
 - **S-28: user on a phone fills in forms with the same small gap between fields everywhere, taps full-width buttons, generates the PDF from a round button beside the report's name, and in the group review collapses the top and bottom bars and scrolls the filters on one row.** — Archived 2026-12-22 → `context/archive/2026-12-22-mobile-layout-polish/`. Lesson: —.
 - **S-29: user sees every outcome message in one new look with four types (success, information, warning, error), each with an icon, a title, an optional description and a close button; errors stay until the user closes them.** — Archived 2026-12-23 → `context/archive/2026-12-22-snackbar-redesign/`. Lesson: —.
 - **S-25: owner sees, in `docs/performance-check.md`, how fast the roster, templates, saving, PDFs, group PDFs and the pages are with about 100 students and 100 templates, against agreed targets, with an issue for each target not met.** — Archived 2026-12-30 → `context/archive/2026-12-28-performance-check/`. Lesson: —.
+- **S-30: user on a phone chooses a student and a template with long names and the report page does not scroll sideways, in all four reports.** — Archived 2026-12-31 → `context/archive/2026-12-30-report-phone-overflow/`. Lesson: —.

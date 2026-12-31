@@ -1,10 +1,10 @@
 ---
 change_id: report-phone-overflow
 title: Report page fits a phone with long student and template names
-status: impl_reviewed
+status: archived
 created: 2026-12-30
-updated: 2026-12-30
-archived_at: null
+updated: 2026-12-31
+archived_at: 2026-12-31T07:02:11Z
 ---
 
 ## Notes
