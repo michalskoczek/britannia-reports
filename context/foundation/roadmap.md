@@ -24,14 +24,14 @@ milestone_status: open
 
 - **Intent:** teachers work in the new layout on any device, reuse templates in all four reports, and prepare Cambridge reports for a whole group from one file; the client can judge it on staging and decide about production.
 - **Source materials:** `context/foundation/prd.md` (v2, amendments of 2026-12-02) and `context/changes/cambridge-csv-import/`.
-- **Done when:** every F-NN and S-NN below is `done` and the client has made the production decision.
+- **Done when:** every F-NN and S-NN below is `done`, or `dropped` by the owner, and the client has made the production decision.
 - **Scope anchors:** US-02, US-03, FR-019 to FR-028. The MVP requirements (US-01, FR-001 to FR-018) were covered by M-1 and must keep working.
   - MS-01: before any other work in this milestone, Angular and the packages it needs are upgraded to the newest Angular 21 (user request and decision, 2026-12-03).
   - MS-02: before S-10, Angular and the packages it needs are upgraded to the newest Angular 22 (user decision 2026-12-09).
   - MS-03: the owner's feedback of 2026-12-21 on staging (S-21 to S-24) is done before the production decision.
   - MS-04: a performance check with about 100 students and 100 templates (S-25) runs on staging before the production decision (owner request 2026-12-21).
   - MS-05: four more owner requests of 2026-12-22 (S-26 to S-29) are done before the performance check, so S-25 stays last and measures the final version.
-  - MS-06: two phone problems found by the performance check (S-30, S-31) are done before the production decision and before the clean-up issue #130 (owner decision 2026-12-30).
+  - MS-06: two phone problems found by the performance check (S-30, S-31) are done before the production decision and before the clean-up issue #130 (owner decision 2026-12-30). S-31 was dropped on 2026-12-31: the roster is fast enough (owner decision).
 
 **Release rule.** Every slice merges to `develop` and stops on staging. Nothing goes to `master` until the client agrees. The client sees the result three times: after S-07, after S-14 and after S-16. The production decision comes after S-20, when the PDF preview is in (user decision 2026-12-08).
 
@@ -78,7 +78,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | S-29 | `snackbar-redesign` | every outcome message shows at a glance whether it is a success, information, a warning or an error | S-28 | FR-018, FR-019, owner request 2026-12-22 | done |
 | S-25 | `performance-check` | the owner knows, with numbers, how the app behaves with about 100 students, 100 templates and large CSV groups | S-24, S-26 to S-29 | owner request 2026-12-21 | done |
 | S-30 | `report-phone-overflow` | on a phone the report page never scrolls sideways, also with long student and template names | S-25 | FR-019, found by S-25 | done |
-| S-31 | `roster-filter-speed` | on a phone, search and class filter react within 200 ms on a roster of about 100 students | S-25 | FR-006, FR-019, found by S-25 | not started |
+| S-31 | `roster-filter-speed` | on a phone, search and class filter react within 200 ms on a roster of about 100 students | S-25 | FR-006, FR-019, found by S-25 | dropped |
 
 ## Streams
 
@@ -88,7 +88,7 @@ v2 extends the same idea: less typing per report. Every report type gets templat
 | B      | Reports and templates | `S-08` → `S-09` → `F-04` → `S-10` → `S-11` → `S-12` → `S-13` → `S-14` | Starts from `S-06`. Second client demo. |
 | C      | Cambridge group       | `S-15` → `S-16`                              | Joins Stream B at `S-12`. Third client demo. |
 | D      | PDF preview           | `S-17` → `S-18` → `S-19` → `S-20`            | After `S-16` (user decision 2026-12-08). S-17 builds the shared preview. |
-| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-29` → `S-25` → `S-30` → `S-31` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). The production decision follows `S-31`. |
+| E      | Owner feedback        | `S-21` → `S-22` → `S-23` → `S-24` → `S-26` → `S-27` → `S-28` → `S-29` → `S-25` → `S-30` → `S-31` | After `S-20` (owner feedback 2026-12-21 and 2026-12-22). `S-31` was dropped 2026-12-31, so the production decision follows `S-30`. |
 
 The streams show reading order, not parallel work. The slices share styles, translations and report components, so they are built one after another, in the order of the table. Exception (owner decision 2026-12-22): two slices that change different code may run side by side, by the rules in `.claude/commands/orchestrate.md`.
 
@@ -455,7 +455,7 @@ Everything else the slices need is present, or enters with the first slice that 
 - **Blockers:** —
 - **Unknowns:** whether a real phone is over the limit too (measured 232 ms on Chrome's emulation), and the cause; check the phone, then profile, before changing anything.
 - **Risk:** the miss is small, so a fix that makes the roster more complex may cost more than it gives; row actions and keyboard focus must work as before.
-- **Status:** not started
+- **Status:** dropped (owner decision 2026-12-31: the roster is fast enough; the cause was not profiled and no real phone was measured)
 
 ## Backlog Handoff
 
@@ -488,7 +488,7 @@ Everything else the slices need is present, or enters with the first slice that 
 | S-29       | `snackbar-redesign`           | Snackbars: redesigned messages for success, information, warning and error | no         | After S-28; #176 |
 | S-25       | `performance-check`           | Performance check with about 100 students and 100 templates       | no                    | After S-29; #156 |
 | S-30       | `report-phone-overflow`       | Report page scrolls sideways on a phone with long student and template names | no         | After S-25; #183 |
-| S-31       | `roster-filter-speed`         | Student roster: search and filters over 200 ms on a phone with 100 students | no          | After S-30; #182; production decision follows |
+| S-31       | `roster-filter-speed`         | Student roster: search and filters over 200 ms on a phone with 100 students | no          | Dropped 2026-12-31; #182 closed as not planned |
 
 ## Open Roadmap Questions
 
@@ -499,6 +499,7 @@ Everything else the slices need is present, or enters with the first slice that 
 
 ## Parked
 
+- **Faster roster filters on a phone (S-31, #182).** Search and class filter took up to 232 ms against a 200 ms limit in Chrome's phone emulation. Why parked: owner decision 2026-12-31, it is fast enough. If revived, check a real phone and profile first.
 - **Ask before dropping a typed student form.** Leaving `/students` with the add/edit panel holding typed data (a header link, sign-out, or the row's "Write a report") drops it without a prompt; the unsaved prompt (`UnsavedReportService`) covers only report forms. Why parked: user decision 2026-12-04, after the S-06 implementation review (finding F4); S-06 scoped the prompt to reports. Revive by registering the panel's form with the same prompt.
 - **Report history.** Why parked: user decision 2026-12-02, PRD §Non-Goals. A future idea; if revived, the preferred form is answers without names rather than stored PDFs.
 - **Student archive.** Why parked: PRD §Non-Goals. A future idea that depends on report history.
