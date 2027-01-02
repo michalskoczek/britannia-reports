@@ -234,7 +234,6 @@ export class CambridgeReportComponent implements OnInit {
   public readonly teachers: string[] = teachers;
   public readonly courses: string[] = courses;
 
-
   public readonly examsRecommendations: string[] = examsRecommendations;
 
   /**

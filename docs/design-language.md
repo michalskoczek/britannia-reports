@@ -36,14 +36,14 @@ All tokens are reachable through a single entry point:
 | --- | --- | --- | --- |
 | `$main-color` | `#0022b7` | Focus outlines and chosen options | `date.component.scss`, `exam-term-rows.component.scss` |
 | `$britannia-blue` | `#1c4794` | Primary text on light surfaces | `patterns/_path-card.scss`, `cambridge-report.component.scss` |
-| `$britannia-dark` | `#2d3845` | Raised button fill — `app-button`'s `primary` variant | `button.component.scss:7` |
+| `$britannia-dark` | `#2d3845` | Raised button fill — `app-button`'s `primary` variant | `button.component.scss` |
 | `$britannia-background` | `#d6dcf5` | Borders of cards inside a section; `app-button`'s `secondary` variant fill | `patterns/_path-card.scss`, `button.component.scss` |
 | `$britannia-light-blue` | `#eef0fa` | Light fills and hover states | `date.component.scss`, `exam-term-rows.component.scss` |
 | `$white` | `#ffffff` | Card surfaces | `patterns/_card.scss` |
 | `$black-87` | `rgba(0, 0, 0, 0.87)` | Body text | `sign-in.component.scss`, `cambridge-report.component.scss` |
 | `$black-08` | `rgba(0, 0, 0, 0.08)` | Dividers | `semestr-report.component.scss`, `student-roster.component.scss` |
 | `$black-06` | `rgba(0, 0, 0, 0.06)` | Hairlines between stacked parts | `patterns/_context-strip.scss`, `snackbar.component.scss` |
-| `$britannia-red` | `#d4162f` | Destructive-action fill — `app-button`'s `danger` variant; sign-in denial and error messages | `button.component.scss:35`, `sign-in.component.scss` |
+| `$britannia-red` | `#d4162f` | Destructive-action fill — `app-button`'s `danger` variant; sign-in denial and error messages | `button.component.scss`, `sign-in.component.scss` |
 | `$success`, `$success-background`, `$success-dark` | `#1e7b3c`, `#dcf1e1`, `#14532d` | Success message: icon circle, card fill, title and close button | `snackbar.component.scss` |
 | `$warning`, `$warning-background`, `$warning-dark` | `#a65300`, `#fdf0d5`, `#6b3d00` | Warning message, the same three roles | `snackbar.component.scss` |
 | `$error-background`, `$error-dark` | `#fdecea`, `#7a1c14` | Error message: card fill, title and close button; its icon circle is `$britannia-red` | `snackbar.component.scss` |
@@ -63,7 +63,7 @@ the sizes in use did not pass the two-consumer test — a scale would have been 
 | --- | --- | --- |
 | `$distance-8` | `8px` | `cambridge-group-overview.component.scss`, `report-nav.component.scss` |
 | `$distance-16` | `16px` | `patterns/_context-strip.scss`, `patterns/_path-card.scss` |
-| `$distance-24` | `24px` | `styles.scss:20` |
+| `$distance-24` | `24px` | `styles.scss` |
 | `$distance-32` | `32px` | `sign-in.component.scss` (card padding), `cambridge-group-overview.component.scss` |
 | `$distance-40` | `40px` | `sign-in.component.scss` (card top margin), `app.component.scss` (boot indicator) |
 | `$bottom-nav-height` | `80px` | `header.component.scss` (the bottom navigation below 1024 px), `app.component.scss` and `styles.scss` (room under the page), the four `*-report.component.scss` (`.generate-btn` raised above it) |
@@ -314,7 +314,7 @@ re-litigated every time someone notices the duplication.
 
 | Not extracted | Where it repeats | Why not |
 | --- | --- | --- |
-| Fixed generate-button offsets | `app.component.scss:6`, `teddy-eddie-report.component.scss:8`, `semestr-report.component.scss:54`, `year-report.component.scss:97` use `bottom: 30px`; `cambridge-report.component.scss:176` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. While a Cambridge group is open the floating button is not drawn at all: the student's PDF button sits on the group overview's bottom bar (`S-22`), so nothing floats over the bar. Below 640 px there is no floating button either (`S-28`): the download is a round button in the row with the report's name. |
+| Fixed generate-button offsets | `app.component.scss`, `teddy-eddie-report.component.scss`, `semestr-report.component.scss`, `year-report.component.scss` use `bottom: 30px`; `cambridge-report.component.scss` uses `bottom: 10px` | Repeated by coincidence, not by intent, and already inconsistent. A token would freeze the inconsistency and imply a decision nobody made. `S-05b` left the `10px` outlier alone for the same reason. While a Cambridge group is open the floating button is not drawn at all: the student's PDF button sits on the group overview's bottom bar (`S-22`), so nothing floats over the bar. Below 640 px there is no floating button either (`S-28`): the download is a round button in the row with the report's name. |
 | ~~The tab bar's copy of the elevation shadow~~ — **absorbed by `S-01`, 2026-07-28** | `tab-group.component.scss` (deleted with the tab bar in `S-09`) | It now uses `ds.$shadow-1`. Verified a visual no-op by the §7.4 CSS diff, which came back empty. The full `20px` radius stays as it was — that is app shell, not the card's bottom-only radius, and it is still not part of the language. |
 
 Three rows were removed from this table — two by `S-05b`, one by `S-09` — and the reasons are worth keeping:

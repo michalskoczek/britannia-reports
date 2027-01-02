@@ -413,27 +413,6 @@ export class TeddyEddieReportComponent implements OnInit {
     return this.form.get('teddyEddieArray') as FormArray;
   }
 
-  additionalComment(form: FormGroup): any {
-    if (this.form.getRawValue().additionalComment !== null) {
-      return {
-        text: form.value.additionalComment,
-        fontSize: 9,
-      };
-    } else {
-      return {};
-    }
-  }
-
-  realizedMaterial(form: FormGroup): any {
-    if (form.value.allMaterialCompleted) {
-      return { text: 'Pierwsza połowa materiału' };
-    } else if (form.value.halfMaterialCompleted) {
-      return { text: 'Cały materiał' };
-    } else if (!form.value.allMaterialCompleted && !form.value.halfMaterialCompleted) {
-      return { text: `${form.value.realizedMaterial}` };
-    }
-  }
-
   public downloadPDF(): any {
     this.generatePDF(this.form);
   }

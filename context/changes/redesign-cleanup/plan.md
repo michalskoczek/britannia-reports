@@ -325,3 +325,22 @@ Bring the conventions in line with the code and prove that nothing visible chang
 
 - On the owner's request (2027-01-02) the grade scale row `75-79%` (4-) moved to its place under `80-84%` (4).
   It is the one visible change of this branch. The PDF has its own scale table and is not affected.
+  A new case in `grade-scale.component.spec.ts` guards the order.
+
+### Removed and kept beyond the lists above
+
+Found while implementing or in the review, under the same rule (no reader, or a reader that stays):
+
+- Translation keys: 41 removed, not 34. The seven more are the texts `grupowym BRITANNIA Fast/Regular/Support Track.`,
+  `indywidualnym.` and `indywidualnym BRITANNIA Fast/Regular/Support Track.`
+- `learningMode`: five keys removed. `learningMode.list.newFirstElement`, `newSecondElement` and `newThirdElement` stay,
+  because the year-end form shows them.
+- Members: semester `marks`, year-end `readinessToContinueOnNextLevelOptions` and `examsRecommendations`, and 26
+  `FormArray` getters (14 in the semester form, 12 in the Cambridge form).
+- Teddy Eddie `additionalComment()` and `realizedMaterial()`: no caller, removed after the review.
+- The constants `learningRecommendations` and `marks` stay: the semester PDF-fidelity fixture reads them.
+
+### Test count
+
+1169 unit tests on the whole suite. The 1176 reported after phases 1 to 4 came from two halves run with `--exclude`,
+which replaces the exclusion in `angular.json` and so added the eight cases of `pdf-fidelity-capture.spec.ts`.
