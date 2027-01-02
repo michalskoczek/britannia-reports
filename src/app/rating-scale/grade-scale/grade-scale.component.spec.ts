@@ -36,6 +36,12 @@ describe('GradeScaleComponent', () => {
     expect(element.querySelector('.note')!.textContent).toContain('* Ocena celująca');
   });
 
+  it('lists the percentages from the highest to the lowest', () => {
+    const lowerBounds: number[] = ELEMENT_DATA.map(({ percent }) => parseInt(percent, 10));
+
+    expect(lowerBounds).toEqual([...lowerBounds].sort((a: number, b: number) => b - a));
+  });
+
   it('closes the dialog it was opened in', () => {
     const element: HTMLElement = render(false, true);
 

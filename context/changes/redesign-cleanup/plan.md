@@ -320,3 +320,8 @@ Bring the conventions in line with the code and prove that nothing visible chang
   still says, as history, that two `.mat-mdc-row` rules were removed.
 - `context/foundation/health-check.md` still names the `form-wrapper` spec. It is a dated audit of an earlier
   state, so it is kept as it was.
+
+### Addition after the last phase
+
+- On the owner's request (2027-01-02) the grade scale row `75-79%` (4-) moved to its place under `80-84%` (4).
+  It is the one visible change of this branch. The PDF has its own scale table and is not affected.
