@@ -34,15 +34,15 @@ All tokens are reachable through a single entry point:
 
 | Token | Value | What it is for | Example call site |
 | --- | --- | --- | --- |
-| `$main-color` | `#0022b7` | Material tab theming only | `custom-theme/_tab.scss:17` |
-| `$britannia-blue` | `#1c4794` | Primary text on light surfaces; table header text | `patterns/_section-title.scss:12`, `header.component.scss:16` |
+| `$main-color` | `#0022b7` | Focus outlines and chosen options | `date.component.scss`, `exam-term-rows.component.scss` |
+| `$britannia-blue` | `#1c4794` | Primary text on light surfaces | `patterns/_path-card.scss`, `cambridge-report.component.scss` |
 | `$britannia-dark` | `#2d3845` | Raised button fill — `app-button`'s `primary` variant | `button.component.scss:7` |
-| `$britannia-background` | `#d6dcf5` | Section-title bar fill; `app-button`'s `secondary` variant fill | `patterns/_section-title.scss:13`, `button.component.scss:24` |
-| `$britannia-light-blue` | `#eef0fa` | Data-table header row fill | `patterns/_data-table.scss:15` |
-| `$white` | `#ffffff` | Card and table-row surfaces | `patterns/_card.scss:7` |
-| `$black-87` | `rgba(0, 0, 0, 0.87)` | Disabled-cell text, kept legible | `patterns/_data-table.scss:77` |
-| `$black-08` | `rgba(0, 0, 0, 0.08)` | Header-cell divider | `patterns/_data-table.scss:24` |
-| `$black-06` | `rgba(0, 0, 0, 0.06)` | Body-cell divider | `patterns/_data-table.scss:37` |
+| `$britannia-background` | `#d6dcf5` | Borders of cards inside a section; `app-button`'s `secondary` variant fill | `patterns/_path-card.scss`, `button.component.scss` |
+| `$britannia-light-blue` | `#eef0fa` | Light fills and hover states | `date.component.scss`, `exam-term-rows.component.scss` |
+| `$white` | `#ffffff` | Card surfaces | `patterns/_card.scss` |
+| `$black-87` | `rgba(0, 0, 0, 0.87)` | Body text | `sign-in.component.scss`, `cambridge-report.component.scss` |
+| `$black-08` | `rgba(0, 0, 0, 0.08)` | Dividers | `semestr-report.component.scss`, `student-roster.component.scss` |
+| `$black-06` | `rgba(0, 0, 0, 0.06)` | Hairlines between stacked parts | `patterns/_context-strip.scss`, `snackbar.component.scss` |
 | `$britannia-red` | `#d4162f` | Destructive-action fill — `app-button`'s `danger` variant; sign-in denial and error messages | `button.component.scss:35`, `sign-in.component.scss` |
 | `$success`, `$success-background`, `$success-dark` | `#1e7b3c`, `#dcf1e1`, `#14532d` | Success message: icon circle, card fill, title and close button | `snackbar.component.scss` |
 | `$warning`, `$warning-background`, `$warning-dark` | `#a65300`, `#fdf0d5`, `#6b3d00` | Warning message, the same three roles | `snackbar.component.scss` |
@@ -52,37 +52,41 @@ All tokens are reachable through a single entry point:
 
 | Token | Value | Example call site |
 | --- | --- | --- |
-| `$font` | `"Montserrat", sans-serif` | `patterns/_section-title.scss:7`, `button.component.scss:12` |
+| `$font` | `"Montserrat", sans-serif` | `patterns/_path-card.scss`, `button.component.scss` |
 
-There is no type scale. Font sizes are still written inline at each site (`20px` in the section title,
-`13px` in table headers, `14px` on buttons). Three sizes across three unrelated surfaces did not pass the
-two-consumer test — a scale would have been invented, not extracted.
+There is no type scale. Font sizes are still written inline at each site. When the language was extracted,
+the sizes in use did not pass the two-consumer test — a scale would have been invented, not extracted.
 
 ### Spacing — `utils/_spacing.scss`
 
 | Token | Value | Example call site |
 | --- | --- | --- |
-| `$distance-8` | `8px` | `patterns/_section-title.scss:14`, `report-nav.component.scss` |
-| `$distance-16` | `16px` | `patterns/_section-title.scss:14`, `header.component.scss:7` |
+| `$distance-8` | `8px` | `cambridge-group-overview.component.scss`, `report-nav.component.scss` |
+| `$distance-16` | `16px` | `patterns/_context-strip.scss`, `patterns/_path-card.scss` |
 | `$distance-24` | `24px` | `styles.scss:20` |
-| `$distance-32` | `32px` | `sign-in.component.scss` (card padding) |
+| `$distance-32` | `32px` | `sign-in.component.scss` (card padding), `cambridge-group-overview.component.scss` |
 | `$distance-40` | `40px` | `sign-in.component.scss` (card top margin), `app.component.scss` (boot indicator) |
 | `$bottom-nav-height` | `80px` | `header.component.scss` (the bottom navigation below 1024 px), `app.component.scss` and `styles.scss` (room under the page), the four `*-report.component.scss` (`.generate-btn` raised above it) |
+| `$header-pinned-offset`, `$header-pinned-offset-desktop` | `88px`, `96px` | `student-panel.component.scss`, `shell.component.scss`, `cambridge-group-overview.component.scss` (where content stops under the pinned top bar) |
+| `$report-bar-height` | `44px` | `report-nav.component.scss` (the report-type bar below 1024 px), `cambridge-group-overview.component.scss` |
+| `$shell-gap` | `14px` | `shell.component.scss` (the gap under that bar), `cambridge-group-overview.component.scss` |
+| `$shell-top-desktop` | `20px` | `shell.component.scss` (the space above the report from 1024 px), `cambridge-group-overview.component.scss` |
 
-`$bottom-nav-height` is the one size token that names a thing rather than a step: anything fixed to the
-bottom of the screen below 1024 px adds it to its `bottom`, or the navigation covers it.
+The tokens from `$bottom-nav-height` down name a thing rather than a step. Anything fixed to the bottom of
+the screen below 1024 px adds `$bottom-nav-height` to its `bottom`, or the navigation covers it. The group
+overview computes the height of its frame from the others, so change a size in the token, not at its owner.
 
 ### Radius — `utils/_radius.scss`
 
 | Token | Value | Example call site |
 | --- | --- | --- |
-| `$radius-20` | `20px` | `patterns/_card.scss:6`, `patterns/_section-title.scss:19` |
+| `$radius-20` | `20px` | `patterns/_card.scss`, `patterns/_path-card.scss` |
 
 ### Elevation — `utils/_elevation.scss`
 
 | Token | Value | Example call site |
 | --- | --- | --- |
-| `$shadow-1` | Material's three-layer elevation triple | `patterns/_card.scss:9`, `patterns/_section-title.scss:20` |
+| `$shadow-1` | Material's three-layer elevation triple | `patterns/_card.scss`, `report-section.component.scss` |
 
 ### Breakpoints — `utils/_breakpoints.scss`
 
@@ -114,54 +118,51 @@ There is no `patterns/index.scss` — `mixins.scss` is the barrel.
 ### `card-surface($radius)`
 
 The white elevated surface. Emits exactly three declarations: `background-color`, `border-radius`,
-`box-shadow`. Default radius is `0 0 $radius-20 $radius-20` — bottom corners only, because the card
-normally sits under a section-title bar that rounds the top. Pass a full radius for a standalone card.
+`box-shadow`. Default radius is `0 0 $radius-20 $radius-20` — bottom corners only, for a
+card under a header that rounds the top. Pass a full radius for a standalone card.
 
 **Deliberately does not emit** layout: `padding`, `margin`, `width`, `max-width`, `height`, `overflow` all
-differ between the three current consumers and stay in the consumer's own rule.
+differ between the consumers and stay in the consumer's own rule.
 
-Consumer: `form-wrapper.component.scss:4`. The two Teddy Eddie tables, the other two, were removed in
-`S-11`.
+Consumers include `report-section.component.scss`, `report-context.component.scss`,
+`header.component.scss` and `student-panel.component.scss`.
 
-### `data-table-cells`
+### `context-strip`
 
-Every Material table override the two Teddy Eddie tables shared until `S-11`: header row and header cell styling, row
-background, cell padding and hairline dividers, in-cell form fields stripped of their notched outline, and
-the disabled-cell text colour override.
+The strip at the top of a report form's context card: the student picker and the template panel side by
+side from 1024 px, stacked with a hairline between them below. It includes the phone rule
+`flex-wrap: nowrap` below 640 px (`S-30`), without which a long name scrolls the page sideways.
 
-> **Usage constraint — this one bites.** Include it inside a selector that scopes it. **Never at the root
-> of a stylesheet.**
->
-> The mixin emits an `::ng-deep` block. Nested under `.te-table` it compiles to
-> `.te-table[_ngcontent-x] .mat-mdc-cell` — scoped to the component. At stylesheet root it compiles to a
-> bare `.mat-mdc-cell` and overrides **every Material table in the app**.
->
-> This is not a hypothetical. `semestr-report.component.scss:66` declares
-> `::ng-deep .mat-mdc-row { height: 38px !important }` at root, and `year-report.component.scss:105`
-> repeats it. That is why the Teddy Eddie tables get their row height from two components a reader would
-> never think to look at. Do not reproduce the pattern in new work.
+**Emits its own selectors** (`.context-strip`, `.context-column`, `--student`, `--template`): include it at
+the stylesheet's root. A third column stays in its own form: `--period` in the semester form, `--upload`
+in the Cambridge form.
 
-No consumers since `S-11`: the two Teddy Eddie tables became `path-card` lists, as the year-end form's
-tables did in `S-10`, and the semester form's inline grade-scale table left with `S-09`. The mixin is kept
-for the next Material table.
+Consumers: the four `*-report.component.scss`.
 
-#### The three root-level `::ng-deep` leaks are knowingly retained
+### `path-cards`
 
-An earlier revision of this document assigned the cleanup of the two `.mat-mdc-row` rules to `S-05b`.
-**That instruction was wrong and has been withdrawn.** `S-05b` investigated and found that neither the
-table stylesheets nor `data-table-cells` sets a row height — so those two rules are the *only* source of
-the Teddy Eddie tables' 38px rows. Deleting them would grow the reference tab's rows to Material's ~52px
-default, which is a visible change to the tab that takes no delta in that slice.
+The school-year paths: one bordered card per school year, the year and the class or age with the switch on
+top, the selects in a grid under them. It **emits its own selectors** (`.path-*` and `.spacer`), so include
+it at the stylesheet's root. What a skipped year looks like stays in the forms.
 
-There is a third leak of the same shape: `date.component.scss:7-9` declares
-`::ng-deep .mat-mdc-form-field-flex { height: 36px }` at stylesheet root, so it governs every Material
-form field in the app from the moment `app-date` first renders.
+Consumers: `year-report.component.scss`, `teddy-eddie-report.component.scss`.
 
-All three are **deliberately retained**, each with a comment at its site saying so. Since `S-11` no report
-renders a `mat-table`, so the two `.mat-mdc-row` rules have lost their reason; removing them is a follow-up
-of its own. Removing any of them
-is a visual change across surfaces far from the file it lives in, and belongs to a change that owns that
+### `visually-hidden`
+
+Text for screen readers only. Declarations only, no selector.
+
+Consumers: `semestr-report.component.scss`, `cambridge-report.component.scss`, `report-nav.component.scss`.
+
+### One root-level `::ng-deep` leak is knowingly retained
+
+`date.component.scss` declares `::ng-deep .mat-mdc-form-field-flex { height: 36px }` at stylesheet root, so
+it governs every Material form field in the app from the moment `app-date` first renders. Removing it is a
+visual change across surfaces far from the file it lives in, and belongs to a change that owns that
 outcome — not to a drive-by cleanup.
+
+Do not reproduce the pattern: nest `::ng-deep` under `:host` or a class of the component. Two
+`.mat-mdc-row` rules of the same shape, in the semester and year-end styles, were removed in #130, once no
+template had a `mat-table` left.
 
 ### `form-row($gap)` / `form-col($of, $gap)`
 
@@ -174,31 +175,16 @@ Taking the column *count* rather than a raw width is the point: two `width: 50%`
 gap overflow their row, `calc((100% - 16px) / 2)` does not. Pass the same `$gap` to both if you override
 it.
 
-Both emit **declarations only and carry no selector**, the same convention `data-table-empty-cell` set —
+Both emit **declarations only and carry no selector** —
 the consumer keeps its own nesting, typically a `.field-row` class holding `.field-half` / `.field-full`
 children.
 
-Consumers: `semestr-report.component.scss:14`, `year-report.component.scss:14`,
-`teddy-eddie-report.component.scss:22`, `cambridge-report.component.scss:20`. Since `S-12` the
+`_form-row.scss` also holds two sizes. `$phone-field-gap` (20 px) is the gap between stacked fields on a
+phone. `$mat-subscript-height` (22 px) is the line Material keeps under a field for its hint or error;
+derive an offset that pulls something into that line from it.
+
+Consumers: the four `*-report.component.scss`. Since `S-12` the
 Cambridge skill card (`exam-term-rows.component.scss`) lays its test rows out in a grid of its own.
-
-### `data-table-empty-cell`
-
-The italic centred "no data" row body. **Declarations only, no selector of its own** — the two consumers
-nest their `.no-data-row .mat-cell` at different depths, and a mixin that emitted the selector would
-change specificity in one of them. Include it inside whatever nesting the consumer already has.
-
-No consumers since `S-11` (it served the two Teddy Eddie tables).
-
-### `section-tile`
-
-The section-header bar: the top half of the card surface, filled `$britannia-background` with
-`$britannia-blue` text and a `$radius-20 $radius-20 0 0` radius.
-
-The name is a typo for "tile"/"title" that predates this document. It was kept because it is already
-published and consumed; renaming it would be a breaking change for no functional gain.
-
-Consumer: `section-title.component.scss:4`.
 
 ## 4. Composition
 
@@ -214,8 +200,6 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 | Component | Inputs | Call sites |
 | --- | --- | --- |
-| `app-form-wrapper` | `[sectionTitle]`, content projected | no report form since `S-12` |
-| `app-section-title` | `[sectionTitle]` (translate key) | no report form since `S-11` |
 | `app-input-text` | `formControlName`, `[label]`, `[type]`, `[placeholder]`, `[required]`, `[errorMessage]` | `teddy-eddie-report.component.html:34`, `semestr-report.component.html` (student name), `exam-term-rows.component.html:28` (`[type]="'number'"`) |
 | `app-select` | the above minus `[type]`, plus `[itemList]`, `[multiple]`, `(selectionChange)` | `teddy-eddie-report.component.html:50`, `year-report.component.html:33` (`[multiple]`), `year-report.component.html:51` (`(selectionChange)`) |
 | `app-textarea` | `formControlName`, `[label]`, `[placeholder]`, `[required]`, `[errorMessage]`, `[rows]` | `semestr-report.component.html` (realized material, comment), `year-report.component.html:282` |
@@ -264,16 +248,10 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 - A date → **`app-date`**. The calendar is the only way to set it: a click anywhere in the box or on the
   icon opens it, and typing is blocked. "×" (shown only for a set, enabled field) empties it. From the
   keyboard, Enter and Alt+Down in the field open it, as does the icon. There is no format hint.
-- Never a raw `mat-form-field` — **outside a table cell**. The wrappers carry the `appearance="outline"`
+- Never a raw `mat-form-field`. The wrappers carry the `appearance="outline"`
   choice, the translate pipe on labels, and the error-state plumbing that makes a control show its parent's
   validation state.
-- **Inside a Material table cell, use a raw `<mat-form-field class="cell-field">`.** This is the one
-  exception, and it is the established pattern, not a shortcut: `data-table-cells` styles `.cell-field`
-  (`_data-table.scss:44`) precisely for in-cell controls, stripping the subscript area so a row stays one
-  line high. The wrappers render their own label and error subscript, which is what you want in a form and
-  wrong in a 38px table row. No call site since `S-11`: the year-end form's two tables went in `S-10`,
-  the Teddy Eddie form's two in `S-11`.
-- **Rows of fields outside a table** (`S-10`, the year-end grades and path; `S-11`, both Teddy Eddie paths) use the wrappers with
+- **Dense rows of fields** (`S-10`, the year-end grades and path; `S-11`, both Teddy Eddie paths) use the wrappers with
   `appearance="compact"`: the outlined field at 40 px (`app-select` and `app-input-text`), with no line
   reserved under it for an error. Where the row shows its label as text, `[hideLabel]="true"` drops the
   floating label and makes `label` the field's accessible name.
@@ -283,10 +261,7 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 
 ### Two composition rules worth copying
 
-- `app-form-wrapper` already renders `app-section-title` above its card. Use the wrapper for a titled form
-  section; use `app-section-title` alone when the content below it is not a form (the tables do this).
-  A form redesigned to the v2 mockups (`S-09` onwards) uses `app-report-context` at the top and an
-  `app-report-section` per section instead; both hide their content when collapsed and never destroy it,
+- A report form uses `app-report-context` at the top and an `app-report-section` per section. Both hide their content when collapsed and never destroy it,
   so validation and the `@if` blocks inside keep working.
 - **Buttons inside a `<form>` must pass `[type]`.** `app-button` defaults `type` to `"text"`, which is not
   a valid `<button>` type, so HTML's invalid-value default makes it a **submit** button. Pass
@@ -298,7 +273,7 @@ sign-in screen it added is built from `app-button` and the published tokens, and
 | Variant | Fill / label | For |
 | --- | --- | --- |
 | `primary` (default) | `$britannia-dark` / `$white` | The page's main action — "download PDF". |
-| `secondary` | `$britannia-background` / `$britannia-blue` | Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis so they do not compete with submit. Same fill as the section-title bar, so they read as one family. |
+| `secondary` | `$britannia-background` / `$britannia-blue` | Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis so they do not compete with submit. |
 | `danger` | `$britannia-red` / `$white` | Destructive actions — removing a row. |
 
 **Width on a phone** (`S-28`): below 640 px the button fills its container at 36 px high, and stacked
@@ -345,9 +320,8 @@ re-litigated every time someone notices the duplication.
 Three rows were removed from this table — two by `S-05b`, one by `S-09` — and the reasons are worth keeping:
 
 - **`.subtitle { font: 600 22px/1 $font }`** was listed as a live repetition across the three older report
-  stylesheets. All three now compose `app-section-title` instead, so the class is gone from every one of
-  them. `rating-scale.component.scss:3` still declares its own `.subtitle` at `600 20px/24px` — a
-  different value on a surface `S-05b` did not touch.
+  stylesheets. `S-05b` replaced it with a shared title component, and the report sections carry their own
+  title since `S-09`, so the class is gone.
 - **`height: 250px !important` on signature textareas** was listed as un-extracted repetition. It was in
   fact **dead CSS**: the rule existed in all three stylesheets and was applied by no template. `S-05b`
   deleted it rather than leaving an entry describing something that never ran. This is why `app-textarea`
@@ -371,8 +345,8 @@ Recorded rather than hidden, so nobody rediscovers them as surprises.
   two slices.
 - ~~**`tab-group.component.scss` still holds a fifth copy of the elevation shadow**~~ — absorbed by `S-01`,
   see §5.
-- **Three root-level `::ng-deep` blocks escape their components on purpose** — see §3. They are load
-  bearing, not oversights.
+- **One root-level `::ng-deep` block escapes its component on purpose** — see §3. It is load bearing, not
+  an oversight.
 - **Almost nothing enforces any of this.** There is still no stylelint config and no visual-regression
   harness; the build failing on a missing SCSS member remains the whole *style* safety net. What did
   arrive with `S-05b` is one layer down: form-model contract specs in

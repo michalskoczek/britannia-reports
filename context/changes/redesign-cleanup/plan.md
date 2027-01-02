@@ -286,21 +286,37 @@ Bring the conventions in line with the code and prove that nothing visible chang
 
 #### Automated
 
-- [x] 3.1 One definition each of `RECOMMENDATION_TAKE_EXAM`, `isSet`, the plural rule and the animations provider
-- [x] 3.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
-- [x] 3.3 Unit tests pass, with no case lost except the removed `form-wrapper` spec
+- [x] 3.1 One definition each of `RECOMMENDATION_TAKE_EXAM`, `isSet`, the plural rule and the animations provider — 222bc47
+- [x] 3.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass — 222bc47
+- [x] 3.3 Unit tests pass, with no case lost except the removed `form-wrapper` spec — 222bc47
 
 ### Phase 4: Documents and full verification
 
 #### Automated
 
-- [ ] 4.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` and the development build pass
-- [ ] 4.2 Unit tests pass
-- [ ] 4.3 E2E pass on the local stack, `report-phone-width.spec.ts` included
-- [ ] 4.4 Eight "after" PDFs match the "before" set (`docs/pdf-fidelity-check.md`)
-- [ ] 4.5 Documents name no removed file, mixin or component
-- [ ] 4.6 Built-in browser check at 390, 820 and 1280 px in Polish and English, with a clean console
+- [x] 4.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` and the development build pass
+- [x] 4.2 Unit tests pass
+- [x] 4.3 E2E pass on the local stack, `report-phone-width.spec.ts` included
+- [x] 4.4 Eight "after" PDFs match the "before" set (`docs/pdf-fidelity-check.md`)
+- [x] 4.5 Documents name no removed file, mixin or component
+- [x] 4.6 Built-in browser check at 390, 820 and 1280 px in Polish and English, with a clean console
 
 #### Manual
 
-- [ ] 4.7 The four report forms, a Cambridge group from a CSV file, the student panel and the grade scale look as before
+- [x] 4.7 The four report forms, a Cambridge group from a CSV file, the student panel and the grade scale look as before
+
+### PDF fidelity check
+
+- Date: 2027-01-02
+- Report types compared: all four, both fixtures each
+- Before: captured from unchanged code at `bfec058`, same machine and dependencies
+- Verdict: no differences. In all eight pairs the size is equal and the only differing bytes are the
+  `CreationDate` digits and the trailer's `/ID`, so every content stream is byte-identical
+  (`docs/pdf-fidelity-check.md` §7)
+
+### Document check
+
+- `src/CLAUDE.md` and `docs/design-language.md` name no removed file, mixin or component. The design language
+  still says, as history, that two `.mat-mdc-row` rules were removed.
+- `context/foundation/health-check.md` still names the `form-wrapper` spec. It is a dated audit of an earlier
+  state, so it is kept as it was.
