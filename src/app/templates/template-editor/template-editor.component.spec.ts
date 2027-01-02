@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import {
   ReportTemplate as AnyTemplate,
@@ -8,9 +8,10 @@ import {
   ReportTemplateFields,
   ReportTemplateOf,
 } from '../../model/report-template.interface';
-import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../../shared/report-material-choice';
+import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../../helper/report-choices/report-material-choice';
 import { ReportType } from '../../shared/enum/report-type.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import {
   CAMBRIDGE_TEMPLATE_DEFAULTS,
   CAMBRIDGE_TEMPLATE_DOMAIN,
@@ -102,7 +103,7 @@ describe('TemplateEditorComponent', () => {
       providers: [
         ...translateTestingProviders,
         provideNativeDateAdapter(),
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: TemplatesService, useValue: service },
         { provide: SnackbarService, useValue: snackbar },
       ],

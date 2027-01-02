@@ -5,7 +5,6 @@ import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-messa
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
@@ -18,6 +17,7 @@ import {
 import { SelectOptions } from '../../shared/components/form/select/select-options';
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../confirm-dialog/confirm-dialog.component';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TEDDY_EDDIE_TEMPLATE_DEFAULTS, TEMPLATE_DOMAIN_DEFAULTS } from '../template-domain';
@@ -176,7 +176,7 @@ describe('TemplatePanelComponent', () => {
       imports: [TemplatePanelComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: TemplatesGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },
         { provide: SnackbarService, useValue: snackbar },

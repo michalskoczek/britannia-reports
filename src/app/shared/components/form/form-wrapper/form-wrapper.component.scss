@@ -1,9 +1,0 @@
-@use '../../../../../assets/styles/mixins' as *;
-
-.wrapper {
-  @include card-surface;
-  margin: 0 auto;
-  padding: 16px;
-  width: 100%;
-  height: max-content;
-}

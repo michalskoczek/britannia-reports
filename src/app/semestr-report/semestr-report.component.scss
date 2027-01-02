@@ -1,9 +1,6 @@
 @use "../../assets/styles/utils/index" as ds;
 @use "../../assets/styles/mixins" as *;
 
-// The height of the line Material keeps under a form field for its hint or error.
-$mat-subscript-height: 22px;
-
 // The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
 .report {
@@ -63,55 +60,8 @@ $mat-subscript-height: 22px;
   @include form-row-phone;
 }
 
-// The context strip (mockup "Uczeń · Szablon · Okres"): columns that wrap from 1024 px and stack below,
-// each stacked one set off by a hairline as in the mobile mockup.
-.context-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: ds.$distance-16 ds.$distance-24;
-
-  @include ds.breakpoint-max-desktop() {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-
-    // Stacked, a column's flex basis would become its height.
-    > .context-column {
-      flex: none;
-    }
-  }
-
-  // A column that may wrap is as wide as its longest name, which scrolls the page sideways.
-  @include ds.breakpoint-max-tablet() {
-    flex-wrap: nowrap;
-  }
-}
-
-.context-column {
-  min-width: 0;
-
-  @include ds.breakpoint-max-desktop() {
-    padding: 12px 0;
-
-    & + & {
-      border-top: 1px solid ds.$black-06;
-    }
-  }
-}
-
-.context-column--student {
-  flex: 1 1 260px;
-
-  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
-  @include ds.breakpoint-max-desktop() {
-    padding-right: 44px;
-  }
-}
-
-.context-column--template {
-  flex: 1 1 300px;
-}
+// The context strip, plus the period as its third column.
+@include context-strip;
 
 .context-column--period {
   display: flex;
@@ -119,11 +69,6 @@ $mat-subscript-height: 22px;
   flex: 1 1 100%;
   flex-direction: column;
   gap: 6px;
-}
-
-// The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
-.context-strip:has(.student-picker-quick-add) .context-column--student {
-  flex-basis: 100%;
 }
 
 .context-label {
@@ -186,15 +131,7 @@ $mat-subscript-height: 22px;
 
 // Read by screen readers as the button's description, never shown.
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+  @include visually-hidden;
 }
 
 .generate-btn {
@@ -219,17 +156,4 @@ $mat-subscript-height: 22px;
       margin-inline-start: auto;
     }
   }
-}
-
-// Kept although this form has no `mat-radio-button` any more: the block escapes the component and
-// the Cambridge and year-end forms still render radios, so removing it is a visual change there.
-::ng-deep .mat-mdc-radio-button .mdc-radio {
-  padding: 8px 2px 8px 16px;
-}
-
-// Deliberately kept, despite escaping this component: it was the only source of the Teddy Eddie tables'
-// 38px row height. No report renders a `mat-table` since `S-11`; removing it is a follow-up of its own.
-// See `docs/design-language.md` §3.
-::ng-deep .mat-mdc-row {
-  height: 38px !important;
 }

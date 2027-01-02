@@ -1,6 +1,6 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { TemplateKind } from '../model/report-template.interface';
 import { LayoutService } from '../shared/services/layout.service';
 import { TabData } from '../shared/static-data/tab-data';
@@ -8,6 +8,7 @@ import { ReportStudentHandoffService } from '../students/report-student-handoff.
 import { ReportTemplateHandoffService } from '../templates/report-template-handoff.service';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../shared/testing/animations-testing';
 import { ShellComponent } from './shell.component';
 import { UnsavedReportService } from './unsaved-report.service';
 import { By } from '@angular/platform-browser';
@@ -71,7 +72,7 @@ describe('ShellComponent', () => {
       imports: [ShellComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         // The side panel, whose type buttons carry the tab ids; the type bar below 1024 px has its own spec.

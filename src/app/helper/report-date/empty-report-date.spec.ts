@@ -1,7 +1,7 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { CambridgeReportComponent } from '../../cambridge-report/cambridge-report.component';
 import { TemplateFieldsByKind, TemplateKind } from '../../model/report-template.interface';
@@ -9,6 +9,7 @@ import { SemestrReportComponent } from '../../semestr-report/semestr-report.comp
 import { capturePdfDefinition } from '../../shared/testing/pdf-fidelity/render-pdf';
 import { semestrReportTestingProviders } from '../../shared/testing/semestr-report-testing';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { TODAY } from '../../shared/today';
 import { PdfPreviewService } from '../../shell/pdf-preview.service';
 import { TeddyEddieReportComponent } from '../../teddy-eddie-report/teddy-eddie-report.component';
@@ -51,7 +52,7 @@ REPORTS.forEach(({ kind, type }) => {
       await TestBed.configureTestingModule({
         providers: [
           ...translateTestingProviders,
-          { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+          ...animationsDisabledTestingProviders,
           provideNativeDateAdapter(),
           ...semestrReportTestingProviders(),
           { provide: TODAY, useValue: () => new Date(TODAY_PINNED) },

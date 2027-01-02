@@ -1,14 +1,15 @@
 import { signal, WritableSignal } from '@angular/core';
 import { Provider } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup } from '@angular/forms';
 
-import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../shared/report-material-choice';
+import { MATERIAL_ALL, MATERIAL_FIRST_HALF, MATERIAL_OWN_TEXT } from '../helper/report-choices/report-material-choice';
 import { YearReportComponent } from './year-report.component';
 import { StudentIdentity } from '../model/student.interface';
-import { BOOK_CARD_LIST, BOOK_CARD_OWN, BOOK_CARD_TITLE } from '../shared/report-book-choice';
+import { BOOK_CARD_LIST, BOOK_CARD_OWN, BOOK_CARD_TITLE } from '../helper/report-choices/report-book-choice';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../shared/testing/animations-testing';
 import { yearFixtures } from '../shared/testing/pdf-fidelity/fixtures/year-report.fixture';
 import { yearEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/year-report.edge.fixture';
 import { captureDownloadFileName, capturePdfDefinition, renderToBlob } from '../shared/testing/pdf-fidelity/render-pdf';
@@ -35,7 +36,7 @@ import { LayoutService } from '../shared/services/layout.service';
  */
 const yearReportProviders = (): Provider[] => [
   ...translateTestingProviders,
-  { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+  ...animationsDisabledTestingProviders,
   provideNativeDateAdapter(),
   ...semestrReportTestingProviders(),
   // The school years follow today's date; pinned like the PDF capture, inside 2025-2026.

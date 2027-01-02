@@ -17,13 +17,13 @@ import pdfMake from 'pdfmake/build/pdfmake';
 // @ts-expect-error pdfFonts
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { classes, teachers, courses } from '../shared/select-values';
-import { Marks, marks } from '../shared/marks';
 import {
   additionalExamInformations,
   examsRecommendations,
   examsSelect,
-  learningRecommendations,
-  resultOfExam,
+  RECOMMENDATION_NEXT_TEST,
+  RECOMMENDATION_NOT_THIS_YEAR,
+  RECOMMENDATION_TAKE_EXAM,
 } from '../shared/exams';
 import { image } from '../shared/images-base64';
 import { GenerateTableA1 } from '../helper/cambridge/static-function/generate-table-A1';
@@ -129,11 +129,6 @@ const ALL_EXAM_ARRAYS: readonly CambridgeExamArrayName[] = [...A1_SKILLS, ...A2B
   (skill: ExamSkill) => skill.arrayName as CambridgeExamArrayName
 );
 
-/** The three recommendation cards. Values are what the old radios wrote and the PDF reads. */
-export const RECOMMENDATION_NEXT_TEST = '1';
-export const RECOMMENDATION_NOT_THIS_YEAR = '2';
-export const RECOMMENDATION_TAKE_EXAM = '3';
-
 /** The prompt before a file replaces a single report the teacher has typed into. */
 const IMPORT_REPLACES_COPY: UnsavedCopy = {
   titleKey: 'cambridgeGroup.replace.title',
@@ -238,14 +233,8 @@ export class CambridgeReportComponent implements OnInit {
   public readonly classes: { label: string; value: string }[] = classes;
   public readonly teachers: string[] = teachers;
   public readonly courses: string[] = courses;
-  public readonly marks: Marks[] = marks;
-
-  public readonly resultOfExam: string[] = resultOfExam;
-  public readonly examsSelect: string[] = examsSelect;
 
   public readonly examsRecommendations: string[] = examsRecommendations;
-
-  public learningRecommendations: string[] = learningRecommendations;
 
   /**
    * The exam type the teacher picks. Outside `form`, because only the teacher's choice starts the
@@ -774,54 +763,6 @@ export class CambridgeReportComponent implements OnInit {
 
   get recommendations(): FormArray {
     return this.form.get('recommendations') as FormArray;
-  }
-
-  get listeningA1Array(): FormArray {
-    return this.form.get('listeningA1Array') as FormArray;
-  }
-
-  get writingAndReadingA1Array(): FormArray {
-    return this.form.get('writingAndReadingA1Array') as FormArray;
-  }
-
-  get speakingA1Array(): FormArray {
-    return this.form.get('speakingA1Array') as FormArray;
-  }
-
-  get listeningA2B1Array(): FormArray {
-    return this.form.get('listeningA2B1Array') as FormArray;
-  }
-
-  get readingA2B1Array(): FormArray {
-    return this.form.get('readingA2B1Array') as FormArray;
-  }
-
-  get writingA2B1Array(): FormArray {
-    return this.form.get('writingA2B1Array') as FormArray;
-  }
-
-  get speakingA2B1Array(): FormArray {
-    return this.form.get('speakingA2B1Array') as FormArray;
-  }
-
-  get listeningB2C1Array(): FormArray {
-    return this.form.get('listeningB2C1Array') as FormArray;
-  }
-
-  get readingB2C1Array(): FormArray {
-    return this.form.get('readingB2C1Array') as FormArray;
-  }
-
-  get useOfEnglishB2C1Array(): FormArray {
-    return this.form.get('useOfEnglishB2C1Array') as FormArray;
-  }
-
-  get writingB2C1Array(): FormArray {
-    return this.form.get('writingB2C1Array') as FormArray;
-  }
-
-  get speakingB2C1Array(): FormArray {
-    return this.form.get('speakingB2C1Array') as FormArray;
   }
 
   public addNextComment(): void {

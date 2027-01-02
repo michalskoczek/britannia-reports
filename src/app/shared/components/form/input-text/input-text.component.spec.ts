@@ -1,10 +1,10 @@
 import { ChangeDetectorRef, Component, ChangeDetectionStrategy, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { InputTextComponent } from './input-text.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../testing/animations-testing';
 import { LayoutService } from '../../../services/layout.service';
 
 describe('InputTextComponent', () => {
@@ -127,7 +127,7 @@ describe('InputTextComponent — error state after a parent write', () => {
       imports: [ParentWriteInputTextComponentHostComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
       ],
     }).compileComponents();
 

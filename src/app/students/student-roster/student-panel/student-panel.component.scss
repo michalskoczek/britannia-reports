@@ -1,11 +1,11 @@
 @use '../../../../assets/styles/utils/index' as ds;
 @use '../../../../assets/styles/mixins' as *;
 
-// Fills the screen under the top bar: 16px above it, its 56px, 16px below it.
+// Fills the screen under the pinned top bar.
 // Above the bottom navigation (100), below the overlays.
 .panel {
   position: fixed;
-  inset: 88px 0 0;
+  inset: ds.$header-pinned-offset 0 0;
   z-index: 200;
   display: flex;
   flex-direction: column;

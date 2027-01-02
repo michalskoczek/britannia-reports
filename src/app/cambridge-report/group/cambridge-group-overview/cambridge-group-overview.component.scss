@@ -13,14 +13,13 @@ $shadow-room: 4px;
 // Below this the frame stops shrinking and the page scrolls instead of the form being crushed.
 $frame-min-height: 480px;
 
-// How much more than 16 px the shell leaves above the report from 1024 px (20 px).
-$shell-extra-top-desktop: 4px;
+// How much more than 16 px the shell leaves above the report from 1024 px.
+$shell-extra-top-desktop: ds.$shell-top-desktop - ds.$distance-16;
 
-// Below 1024 px the report-type bar (44 px) and the shell's 14 px gap sit above the frame
-// (`report-nav.component.scss`, `shell.component.scss`). The frame leaves them room, so it fits the
-// window as the page opens: otherwise its bottom bar would start under the bottom navigation, and the
-// form's own scrolling never moves the page.
-$type-bar-room: 44px + 14px;
+// Below 1024 px the report-type bar and the shell's gap sit above the frame. The frame
+// leaves them room, so it fits the window as the page opens: otherwise its bottom bar would start under
+// the bottom navigation, and the form's own scrolling never moves the page.
+$type-bar-room: ds.$report-bar-height + ds.$shell-gap;
 
 // S-22: a frame of the window's height, 16 px above the bottom of the window (above the bottom
 // navigation below 1024 px), which the page's own bottom padding gives, so the page does not scroll.
@@ -92,7 +91,7 @@ $type-bar-room: 44px + 14px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 8px;
+  gap: 4px ds.$distance-8;
   margin: 0;
   color: ds.$black-60;
   font: 400 13px/1.4 ds.$font;
@@ -113,7 +112,7 @@ $type-bar-room: 44px + 14px;
 
 .file-detail::before {
   content: '·';
-  margin-right: 8px;
+  margin-right: ds.$distance-8;
 }
 
 .review-progress {
@@ -252,15 +251,15 @@ $type-bar-room: 44px + 14px;
 .settings-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 8px;
-  margin: -4px 0 ds.$distance-8 32px;
+  gap: 2px ds.$distance-8;
+  margin: -4px 0 ds.$distance-8 ds.$distance-32;
   color: ds.$black-87;
   font: 400 13px/1.4 ds.$font;
 }
 
 .summary-part + .summary-part::before {
   content: '·';
-  margin-right: 8px;
+  margin-right: ds.$distance-8;
   color: ds.$black-60;
 }
 
@@ -346,7 +345,7 @@ $type-bar-room: 44px + 14px;
 }
 
 .skipped-tag {
-  padding: 2px 8px;
+  padding: 2px ds.$distance-8;
   border-radius: ds.$radius-20;
   background-color: ds.$britannia-light-blue;
   color: ds.$black-60;

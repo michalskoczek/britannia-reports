@@ -6,13 +6,13 @@ import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-messa
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { By } from '@angular/platform-browser';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
 import { Student, StudentDraft, StudentIdentity } from '../../model/student.interface';
 import { Sex } from '../../shared/enum/sex.enum';
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
@@ -254,7 +254,7 @@ describe('StudentRosterComponent', () => {
       imports: [StudentRosterComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: StudentsService, useValue: service },
         { provide: SnackbarService, useValue: snackbar },
         { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },

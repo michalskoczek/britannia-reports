@@ -5,7 +5,6 @@ import { By } from '@angular/platform-browser';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { SnackbarMessage } from '../../shared/components/snackbar/snackbar-message';
 import { SnackbarService } from '../../shared/services/snackbar.service';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { of } from 'rxjs';
 import { SessionService } from '../../auth/session.service';
 import { SessionState } from '../../model/auth.interface';
@@ -14,6 +13,7 @@ import { SelectOptions } from '../../shared/components/form/select/select-option
 import { SelectComponent } from '../../shared/components/form/select/select.component';
 import { Sex } from '../../shared/enum/sex.enum';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../templates/confirm-dialog/confirm-dialog.component';
 import { ReportStudentHandoffService } from '../report-student-handoff.service';
 import { STUDENT_IDENTITY_DEFAULTS } from '../student-domain';
@@ -205,7 +205,7 @@ describe('StudentPickerComponent', () => {
       imports: [StudentPickerComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: StudentsGateway, useValue: gateway },
         { provide: SessionService, useValue: { state: sessionState } },
         { provide: SnackbarService, useValue: snackbar },

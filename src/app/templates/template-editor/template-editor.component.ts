@@ -50,7 +50,7 @@ import {
   bookMaterialValue,
   OWN_BOOK_TITLE,
   toBookCard,
-} from '../../shared/report-book-choice';
+} from '../../helper/report-choices/report-book-choice';
 import { ageTE } from '../../shared/development-path';
 import { examsSelect } from '../../shared/exams';
 import {
@@ -58,7 +58,7 @@ import {
   MATERIAL_OWN_TEXT,
   toMaterialChoice,
   toMaterialFlags,
-} from '../../shared/report-material-choice';
+} from '../../helper/report-choices/report-material-choice';
 import { books, courses, teachers } from '../../shared/select-values';
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import { FAILURE_KEYS, FAILURE_MESSAGES } from '../template-failure-keys';

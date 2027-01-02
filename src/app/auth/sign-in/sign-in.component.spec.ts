@@ -1,9 +1,9 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter, Router } from '@angular/router';
 import { SessionState } from '../../model/auth.interface';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { SessionService } from '../session.service';
 import { SignInComponent } from './sign-in.component';
 
@@ -40,7 +40,7 @@ describe('SignInComponent', () => {
       imports: [SignInComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideRouter([]),
         { provide: SessionService, useValue: { state, signIn } },
       ],

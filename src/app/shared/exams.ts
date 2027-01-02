@@ -34,8 +34,6 @@ export const examsRecommendations: string[] = [
 
 export const examsSelect: string[] = [...A1Exams, ...A2B1Exams, ...B2C1Exams];
 
-export const examsCount: string[] = ['first', 'second', 'third'];
-
 export const additionalExamInformations: string[] = [
   'Międzynarodowe egzaminy Cambridge English to prestiżowa seria certyfikatów językowych dla dzieci, młodzieży i dorosłych. Są one uznawane na całym świecie i potwierdzają znajomość języka angielskiego zgodnie ze Skalą CEFR – od poziomów podstawowych aż po pełną biegłość językową.',
   'BRITANNIA jest autoryzowanym Cambridge Preparation Centre, co oznacza, że przygotowujemy uczniów zgodnie z oficjalnymi standardami egzaminacyjnymi.',
@@ -57,8 +55,7 @@ export const learningRecommendations: string[] = [
   'indywidualnym BRITANNIA Support Track.',
 ];
 
-export const kindOfCourses: string[] = [
-  'BFT czyli BRITANNIA Fast Track – dla uczniów celujących i wzorowych, którzy mają wyniki od 90% wzwyż, wyróżniają się swobodą w komunikacji i aktywnie wykorzystują poznane treści, są otwarci i maksymalnie zaangażowani w naukę, regularnie i w szybszym tempie podchodzą do kolejnych egzaminów Cambridge. Często w tej grupie znajdują się dzieci, które w kolejnych latach startują w konkursach językowych lub wybierają dwujęzyczne profile w liceum. Grupy BFT zazwyczaj nie są grupami dowożonymi, są złożone z dzieci z różnych klas i szkół',
-  'BRT czyli BRITANNIA Regular Track – dla uczniów, którzy opanowali materiał bardzo dobrze i dobrze, są zawsze przygotowani, oraz chętni i zmotywowani, by posługiwać się angielskim i osiągać jak najlepsze rezultaty; zależy im, by jak najlepiej poznać angielski. Uczniowie z tej grupy zazwyczaj regularnie podchodzą do kolejnych egzaminów Cambridge.',
-  'BST czyli BRITANNIA Support Track – dla uczniów osiągających wyniki poniżej 65% oraz tych, którzy potrzebują więcej wsparcia w opanowaniu materiału i z nieśmiałością podchodzą do aktywizacji mówienia i muszą bardziej otworzyć się na naukę.',
-];
+/** The three recommendation options of the Cambridge report. Values are what the old radios wrote and the PDF reads. */
+export const RECOMMENDATION_NEXT_TEST = '1';
+export const RECOMMENDATION_NOT_THIS_YEAR = '2';
+export const RECOMMENDATION_TAKE_EXAM = '3';

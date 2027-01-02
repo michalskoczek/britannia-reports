@@ -4,11 +4,9 @@ import {
   CambridgeReportValue,
   ImportWarning,
 } from '../../../model/cambridge-import.interface';
+import { RECOMMENDATION_TAKE_EXAM } from '../../../shared/exams';
 import { WARNING_KEYS } from './match-options';
 import { PartArrays, partArraysFor } from './read-cambridge-csv';
-
-/** The recommendation option "take the exam": the only one with a recommended exam to fill in. */
-const RECOMMENDATION_TAKE_EXAM = '3';
 
 const isFilled = (value: string | null | undefined): boolean => value !== null && value !== undefined && value !== '';
 

@@ -1,9 +1,10 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { semestrReportTestingProviders } from '../semestr-report-testing';
 import { translateTestingProviders } from '../translate-testing';
+import { animationsDisabledTestingProviders } from '../animations-testing';
 import { ReportFixture } from './report-fixture';
 import { capturePdfDefinition, downloadDefinition } from './render-pdf';
 import { TODAY } from '../../today';
@@ -53,7 +54,7 @@ function captureSuite<TComponent>(
         // (`S-11`) and Cambridge (`S-12`) forms mount the picker too.
         providers: [
           ...translateTestingProviders,
-          { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+          ...animationsDisabledTestingProviders,
           provideNativeDateAdapter(),
           ...semestrReportTestingProviders(),
           // The year-end form takes its school years from today's date (S-10). Pinned inside the

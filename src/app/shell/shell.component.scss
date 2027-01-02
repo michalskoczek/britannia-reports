@@ -11,7 +11,7 @@ $shadow-room: 4px;
     'nav'
     'report';
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: ds.$shell-gap;
   margin-top: ds.$distance-16;
 
   @include ds.breakpoint-tablet {
@@ -27,7 +27,7 @@ $shadow-room: 4px;
     align-items: start;
     column-gap: 0;
     max-width: none;
-    margin-top: 20px;
+    margin-top: ds.$shell-top-desktop;
 
     &--preview {
       grid-template-columns: auto minmax(0, 1fr) clamp(340px, 40vw, 680px);

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 
 import { SelectComponent } from './select.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../testing/animations-testing';
 import { LayoutService } from '../../../services/layout.service';
 
 describe('SelectComponent', () => {
@@ -88,7 +88,7 @@ describe('SelectComponent picks', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SelectComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
+      providers: [...translateTestingProviders, ...animationsDisabledTestingProviders],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SelectComponent);
@@ -170,7 +170,7 @@ describe('SelectComponent — error state after a parent write', () => {
       imports: [ParentWriteSelectComponentHostComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
       ],
     }).compileComponents();
 

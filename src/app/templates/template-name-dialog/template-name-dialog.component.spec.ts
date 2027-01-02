@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { TemplateNameDialogComponent, TemplateNameDialogData } from './template-name-dialog.component';
 
 describe('TemplateNameDialogComponent', () => {
@@ -34,7 +34,7 @@ describe('TemplateNameDialogComponent', () => {
       imports: [TemplateNameDialogComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: MAT_DIALOG_DATA, useValue: data },
         { provide: MatDialogRef, useValue: dialogRef },
       ],

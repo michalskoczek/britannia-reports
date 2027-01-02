@@ -1,4 +1,4 @@
-import { ChoiceCardOption } from './components/form/choice-cards/choice-cards.component';
+import { ChoiceCardOption } from '../../shared/components/form/choice-cards/choice-cards.component';
 
 /**
  * The book choice shared by the semester and the year-end form: three cards in place of the radio

@@ -7,6 +7,7 @@ import {
   ImportedCambridgeStudent,
 } from '../../../model/cambridge-import.interface';
 import { ExamTypes } from '../../../shared/enum/exam-type.enum';
+import { RECOMMENDATION_TAKE_EXAM } from '../../../shared/exams';
 import {
   MatchResult,
   WARNING_KEYS,
@@ -33,7 +34,6 @@ export const CSV_ERROR_KEYS = {
 
 const NAME_COLUMN = 'Imie_nazwisko';
 const SCORE_SUFFIX = '_wynik';
-const RECOMMENDATION_TAKE_EXAM = '3';
 
 export type PartArrays = Readonly<Record<string, CambridgeExamArrayName>>;
 

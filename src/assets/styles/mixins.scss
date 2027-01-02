@@ -1,18 +1,11 @@
 @forward "patterns/card";
-@forward "patterns/data-table";
+@forward "patterns/context-strip";
 @forward "patterns/form-row";
-@forward "patterns/section-title";
+@forward "patterns/path-card";
+@forward "patterns/visually-hidden";
 
 @mixin flex-center {
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-@mixin default-button {
-  background-color: transparent;
-  border: none;
-  margin: 0;
-  padding: 0;
-  color: #000;
 }

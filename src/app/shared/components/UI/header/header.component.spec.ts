@@ -1,6 +1,5 @@
 import { Component, signal, WritableSignal, ChangeDetectionStrategy } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { provideRouter, Router } from '@angular/router';
 import { SessionService } from '../../../../auth/session.service';
 import { SessionState } from '../../../../model/auth.interface';
@@ -8,6 +7,7 @@ import { UnsavedReportService } from '../../../../shell/unsaved-report.service';
 import { LanguageService } from '../../../services/language.service';
 import { LayoutService } from '../../../services/layout.service';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../testing/animations-testing';
 import { HeaderComponent } from './header.component';
 
 @Component({ changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
@@ -63,7 +63,7 @@ describe('HeaderComponent', () => {
       imports: [HeaderComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideRouter([{ path: '**', component: BlankComponent }]),
         { provide: SessionService, useValue: { state, signOut } },
         { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },
