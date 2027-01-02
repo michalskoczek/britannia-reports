@@ -1,10 +1,10 @@
 ---
 change_id: redesign-cleanup
 title: Remove unused translations, styles and code left by the redesign
-status: impl_reviewed
+status: archived
 created: 2027-01-02
 updated: 2027-01-02
-archived_at: null
+archived_at: 2027-01-02T15:03:46Z
 ---
 
 ## Notes
