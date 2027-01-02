@@ -1,9 +1,10 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { TeddyEddieReportComponent } from './teddy-eddie-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../shared/testing/animations-testing';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { teddyEddieFixtures } from '../shared/testing/pdf-fidelity/fixtures/teddy-eddie-report.fixture';
 import { teddyEddieEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/teddy-eddie-report.edge.fixture';
@@ -32,7 +33,7 @@ const RECORDED_TODAY = new Date(2026, 5, 12);
 
 const providers = (today: Date) => [
   ...translateTestingProviders,
-  { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+  ...animationsDisabledTestingProviders,
   provideNativeDateAdapter(),
   // The student picker's roster, auth and dialog, as in the semester and year specs.
   ...semestrReportTestingProviders(),

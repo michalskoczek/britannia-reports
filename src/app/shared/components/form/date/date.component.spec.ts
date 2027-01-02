@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { DateComponent } from './date.component';
 import { translateTestingProviders } from '../../../testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../testing/animations-testing';
 import { LayoutService } from '../../../services/layout.service';
 
 describe('DateComponent', () => {
@@ -14,7 +15,7 @@ describe('DateComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [DateComponent],
-      providers: [...translateTestingProviders, { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }, provideNativeDateAdapter()]
+      providers: [...translateTestingProviders, ...animationsDisabledTestingProviders, provideNativeDateAdapter()]
     })
     .compileComponents();
 
@@ -65,7 +66,7 @@ describe('DateComponent — error state after a parent write', () => {
       imports: [ParentWriteDateComponentHostComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
       ],
     }).compileComponents();
@@ -113,7 +114,7 @@ describe('DateComponent — calendar-only field', () => {
       imports: [ParentWriteDateComponentHostComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
       ],
     }).compileComponents();

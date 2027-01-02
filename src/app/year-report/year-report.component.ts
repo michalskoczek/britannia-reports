@@ -56,7 +56,7 @@ import {
   bookMaterialValue,
   OWN_BOOK_TITLE,
   toBookCard,
-} from '../shared/report-book-choice';
+} from '../helper/report-choices/report-book-choice';
 import { StudentIdentity } from '../model/student.interface';
 import { STUDENT_IDENTITY_DEFAULTS } from '../students/student-domain';
 import { TemplateFieldOf, YearTemplateFields } from '../model/report-template.interface';
@@ -72,7 +72,7 @@ import {
   MATERIAL_OWN_TEXT,
   toMaterialChoice,
   toMaterialFlags,
-} from '../shared/report-material-choice';
+} from '../helper/report-choices/report-material-choice';
 import { PdfDownload, PdfDownloadService } from '../shell/pdf-download.service';
 import { PdfPreviewService } from '../shell/pdf-preview.service';
 import { LayoutService } from '../shared/services/layout.service';
@@ -257,7 +257,7 @@ export class YearReportComponent implements OnInit {
   /** The template the report follows, as the panel names it; shown in the collapsed context line. */
   protected readonly appliedTemplateName: WritableSignal<string> = signal('');
 
-  /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
+  /** The three book cards, in the old radio order (`helper/report-choices/report-book-choice.ts`). */
   protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
 
   /**

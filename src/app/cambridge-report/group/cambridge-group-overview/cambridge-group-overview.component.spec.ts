@@ -1,6 +1,6 @@
 import { Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { CambridgeGroupOverviewComponent } from './cambridge-group-overview.component';
@@ -8,6 +8,7 @@ import { CambridgeGroup } from '../cambridge-group';
 import { readCambridgeCsv } from '../../../helper/cambridge/csv/read-cambridge-csv';
 import { YLE_CSV } from '../../../shared/testing/cambridge-csv-fixtures';
 import { translateTestingProviders } from '../../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../shared/testing/animations-testing';
 import { LayoutService } from '../../../shared/services/layout.service';
 import { courses } from '../../../shared/select-values';
 import { ImportedCambridgeStudent } from '../../../model/cambridge-import.interface';
@@ -59,7 +60,7 @@ describe('CambridgeGroupOverviewComponent', () => {
       imports: [CambridgeGroupOverviewComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         { provide: LayoutService, useValue: { isDesktop, isPhone } },
         { provide: MatBottomSheet, useValue: { open: sheetOpen } },
@@ -471,7 +472,7 @@ describe('CambridgeGroupOverviewComponent — what the report projects (S-22)', 
       imports: [OverviewHostComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         { provide: LayoutService, useValue: { isDesktop: signal(true), isPhone: signal(false) } },
         { provide: MatBottomSheet, useValue: { open: () => null } },

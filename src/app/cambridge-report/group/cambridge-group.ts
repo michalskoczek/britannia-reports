@@ -88,7 +88,7 @@ const sameSetting = (a: string | string[] | null, b: string | string[] | null): 
   JSON.stringify(a) === JSON.stringify(b);
 
 /** Whether a shared setting holds anything: an empty one leaves the students' own values alone. */
-const isSet = (value: string | string[] | null): boolean =>
+export const isSet = (value: string | string[] | null): boolean =>
   value !== null && value !== '' && !(Array.isArray(value) && value.length === 0);
 
 /**

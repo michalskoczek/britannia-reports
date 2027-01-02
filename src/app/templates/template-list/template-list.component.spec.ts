@@ -1,7 +1,7 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl } from '@angular/forms';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { SnackbarService } from '../../shared/services/snackbar.service';
 import { Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { ReportTemplate as AnyTemplate, ReportTemplateOf } from '../../model/rep
 type ReportTemplate = ReportTemplateOf<'semester'>;
 import { LayoutService } from '../../shared/services/layout.service';
 import { translateTestingProviders } from '../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../shared/testing/animations-testing';
 import { ReportFormSource, UnsavedReportService } from '../../shell/unsaved-report.service';
 import { ReportTemplateHandoffService } from '../report-template-handoff.service';
 import { TemplateEditorComponent } from '../template-editor/template-editor.component';
@@ -116,7 +117,7 @@ describe('TemplateListComponent', () => {
       providers: [
         ...translateTestingProviders,
         provideNativeDateAdapter(),
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: TemplatesService, useValue: service },
         { provide: UnsavedReportService, useValue: unsaved },
         { provide: LayoutService, useValue: { isDesktop, isPhone: signal(false) } },

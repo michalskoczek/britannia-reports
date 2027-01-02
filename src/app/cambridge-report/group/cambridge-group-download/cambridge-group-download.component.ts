@@ -19,7 +19,7 @@ import { RenderPdfBytes, RenderProgress, renderPdfs, renderWithPdfMake } from '.
 import { PdfFile, zipPdfs } from '../../../helper/cambridge/group-pdf/zip-pdfs';
 import { zipFileName } from '../../../helper/cambridge/group-pdf/pdf-file-names';
 import { saveFile } from '../../../helper/cambridge/group-pdf/save-file';
-import { pluralForm } from '../../../helper/cambridge/group-pdf/plural-form';
+import { pluralForm } from '../../../helper/plural-form';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { SegmentComponent } from '../../../shared/components/form/segment/segment.component';
 import { SelectOptions } from '../../../shared/components/form/select/select-options';

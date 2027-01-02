@@ -1,4 +1,4 @@
-import { ChoiceCardOption } from './components/form/choice-cards/choice-cards.component';
+import { ChoiceCardOption } from '../../shared/components/form/choice-cards/choice-cards.component';
 
 /**
  * The year-end form's material choice, shared by that form and the template editor: three cards in

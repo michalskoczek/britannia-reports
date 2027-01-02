@@ -1,6 +1,6 @@
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 
 import { CambridgeReportComponent } from '../../../cambridge-report/cambridge-report.component';
 import { TeddyEddieReportComponent } from '../../../teddy-eddie-report/teddy-eddie-report.component';
@@ -8,12 +8,13 @@ import { YearReportComponent } from '../../../year-report/year-report.component'
 import { booksToChoosingTE, courseLevelTE, coursesTE } from '../../development-path';
 import { ExamTypes } from '../../enum/exam-type.enum';
 import { resultOfExam } from '../../exams';
-import { BOOK_CARD_LIST, BOOK_CARD_TITLE } from '../../report-book-choice';
-import { MATERIAL_ALL, MATERIAL_OWN_TEXT } from '../../report-material-choice';
+import { BOOK_CARD_LIST, BOOK_CARD_TITLE } from '../../../helper/report-choices/report-book-choice';
+import { MATERIAL_ALL, MATERIAL_OWN_TEXT } from '../../../helper/report-choices/report-material-choice';
 import { books, classes, courses, teachers } from '../../select-values';
 import { TODAY } from '../../today';
 import { semestrReportTestingProviders } from '../semestr-report-testing';
 import { translateTestingProviders } from '../translate-testing';
+import { animationsDisabledTestingProviders } from '../animations-testing';
 import { capturePdfDefinition } from './render-pdf';
 
 /**
@@ -48,7 +49,7 @@ describe('PDF fidelity of a template apply', () => {
     await TestBed.configureTestingModule({
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(2026, 5, 12) },

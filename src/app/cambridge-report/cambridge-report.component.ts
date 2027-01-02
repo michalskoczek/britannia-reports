@@ -21,6 +21,9 @@ import {
   additionalExamInformations,
   examsRecommendations,
   examsSelect,
+  RECOMMENDATION_NEXT_TEST,
+  RECOMMENDATION_NOT_THIS_YEAR,
+  RECOMMENDATION_TAKE_EXAM,
 } from '../shared/exams';
 import { image } from '../shared/images-base64';
 import { GenerateTableA1 } from '../helper/cambridge/static-function/generate-table-A1';
@@ -125,11 +128,6 @@ export const examSkillsFor = (typeOfExam: string | null | undefined): readonly E
 const ALL_EXAM_ARRAYS: readonly CambridgeExamArrayName[] = [...A1_SKILLS, ...A2B1_SKILLS, ...B2C1_SKILLS].map(
   (skill: ExamSkill) => skill.arrayName as CambridgeExamArrayName
 );
-
-/** The three recommendation cards. Values are what the old radios wrote and the PDF reads. */
-export const RECOMMENDATION_NEXT_TEST = '1';
-export const RECOMMENDATION_NOT_THIS_YEAR = '2';
-export const RECOMMENDATION_TAKE_EXAM = '3';
 
 /** The prompt before a file replaces a single report the teacher has typed into. */
 const IMPORT_REPLACES_COPY: UnsavedCopy = {

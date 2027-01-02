@@ -1,11 +1,12 @@
 import { signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
 
 import { SemestrReportComponent } from './semestr-report.component';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../shared/testing/animations-testing';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { semestrFixtures } from '../shared/testing/pdf-fidelity/fixtures/semestr-report.fixture';
 import { semestrEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/semestr-report.edge.fixture';
@@ -52,7 +53,7 @@ describe('SemestrReportComponent — PDF fidelity smoke', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -102,7 +103,7 @@ describe('SemestrReportComponent — pdfDefinition', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -172,7 +173,7 @@ describe('SemestrReportComponent — reachable edge states', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -226,7 +227,7 @@ describe('SemestrReportComponent — the submit gate', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -264,7 +265,7 @@ describe('SemestrReportComponent — why "Generuj PDF" is disabled (FR-023)', ()
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -348,7 +349,7 @@ describe('SemestrReportComponent — the live PDF preview (S-17)', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -474,7 +475,7 @@ describe('SemestrReportComponent — form model contract', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -579,7 +580,7 @@ describe('SemestrReportComponent — template collect and apply', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -743,7 +744,7 @@ describe('SemestrReportComponent — student identity collect and apply', () => 
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -890,7 +891,7 @@ describe('SemestrReportComponent — the sex-driven mark remap', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1042,7 +1043,7 @@ describe('SemestrReportComponent — shared report controls keep the form values
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1222,7 +1223,7 @@ describe('SemestrReportComponent — old widgets write these exact values', () =
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1414,7 +1415,7 @@ describe('SemestrReportComponent — the identity toggle', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -1495,7 +1496,7 @@ describe('SemestrReportComponent — "Generuj PDF" on a phone (S-28)', () => {
       imports: [SemestrReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },

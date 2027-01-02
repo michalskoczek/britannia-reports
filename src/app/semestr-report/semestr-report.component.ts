@@ -71,7 +71,7 @@ import {
   bookMaterialValue,
   OWN_BOOK_TITLE,
   toBookCard,
-} from '../shared/report-book-choice';
+} from '../helper/report-choices/report-book-choice';
 import { merge } from 'rxjs';
 import { ReportDate } from '../helper/report-date/report-date';
 import { TODAY } from '../shared/today';
@@ -320,7 +320,7 @@ export class SemestrReportComponent implements OnInit {
   /** `sex` as a segment, in `sexes` order; the labels are the keys `app-select` translated. */
   protected readonly sexOptions: SelectOptions<string>[] = sexes.map((sex: string) => ({ label: sex, value: sex }));
 
-  /** The three book cards, in the old radio order (`shared/report-book-choice.ts`). */
+  /** The three book cards, in the old radio order (`helper/report-choices/report-book-choice.ts`). */
   protected readonly bookCards: ChoiceCardOption[] = BOOK_CARDS;
 
   /**

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MATERIAL_ANIMATIONS, provideNativeDateAdapter } from '@angular/material/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { FormArray, FormGroup, Validators } from '@angular/forms';
 import { signal, WritableSignal } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { Sex } from '../shared/enum/sex.enum';
 import { examsRecommendations, resultOfExam } from '../shared/exams';
 import { classes, courses, teachers } from '../shared/select-values';
 import { translateTestingProviders } from '../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../shared/testing/animations-testing';
 import { semestrReportTestingProviders } from '../shared/testing/semestr-report-testing';
 import { cambridgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/cambridge-report.fixture';
 import { cambridgeEdgeFixtures } from '../shared/testing/pdf-fidelity/fixtures/edge/cambridge-report.edge.fixture';
@@ -56,7 +57,7 @@ describe('CambridgeReportComponent — PDF fidelity smoke', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -146,7 +147,7 @@ describe('CambridgeReportComponent — reachable edge states', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -200,7 +201,7 @@ describe('CambridgeReportComponent — the submit gate', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -295,7 +296,7 @@ describe('CambridgeReportComponent — form model contract', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
       ],
@@ -388,7 +389,7 @@ describe('CambridgeReportComponent — S-12 behaviour', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
@@ -785,7 +786,7 @@ describe('CambridgeReportComponent — the CSV group seam', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(PINNED_TODAY) },
@@ -1160,7 +1161,7 @@ describe('CambridgeReportComponent — the live PDF preview and why "Generuj PDF
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(true) }) } },
@@ -1295,7 +1296,7 @@ describe('CambridgeReportComponent — PDF of an imported student', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: TODAY, useValue: () => new Date(2026, 5, 12) },
@@ -1394,7 +1395,7 @@ describe('CambridgeReportComponent — "Generuj PDF" on a phone (S-28)', () => {
       imports: [CambridgeReportComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         provideNativeDateAdapter(),
         ...semestrReportTestingProviders(),
         { provide: LayoutService, useValue: { isDesktop: signal(false), isPhone } },

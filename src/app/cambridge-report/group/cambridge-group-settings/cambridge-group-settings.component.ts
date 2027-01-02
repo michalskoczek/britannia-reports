@@ -3,7 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { CambridgeGroup } from '../cambridge-group';
+import { CambridgeGroup, isSet } from '../cambridge-group';
 import { CambridgeGroupSettings } from '../../../model/cambridge-import.interface';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { DateComponent } from '../../../shared/components/form/date/date.component';
@@ -11,10 +11,6 @@ import { SelectComponent } from '../../../shared/components/form/select/select.c
 import { ChipsComponent } from '../../../shared/components/form/chips/chips.component';
 import { courses, teachers } from '../../../shared/select-values';
 import { toCalendarDate, toControlDate } from '../../../helper/templates/calendar-date';
-
-/** Whether a setting holds anything. */
-const isSet = (value: string | string[] | null): boolean =>
-  value !== null && value !== '' && !(Array.isArray(value) && value.length === 0);
 
 /** The settings form: the four fields every student of a group shares. */
 interface SettingsControls {

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { unzipSync } from 'fflate';
 import { translateTestingProviders } from '../../../shared/testing/translate-testing';
+import { animationsDisabledTestingProviders } from '../../../shared/testing/animations-testing';
 import { CambridgeGroup } from '../cambridge-group';
 import { CambridgeReportValue, ImportedCambridgeStudent } from '../../../model/cambridge-import.interface';
 import { CambridgeGroupDownloadComponent, RENDER_PDF_BYTES, SAVE_FILE } from './cambridge-group-download.component';
@@ -63,7 +63,7 @@ describe('CambridgeGroupDownloadComponent', () => {
       imports: [CambridgeGroupDownloadComponent],
       providers: [
         ...translateTestingProviders,
-        { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+        ...animationsDisabledTestingProviders,
         { provide: MAT_DIALOG_DATA, useValue: { group: makeGroup() } },
         { provide: MatDialogRef, useValue: dialogRef },
         { provide: RENDER_PDF_BYTES, useValue: render },

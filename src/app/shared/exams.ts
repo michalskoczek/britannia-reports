@@ -54,3 +54,8 @@ export const learningRecommendations: string[] = [
   'indywidualnym BRITANNIA Regular Track.',
   'indywidualnym BRITANNIA Support Track.',
 ];
+
+/** The three recommendation options of the Cambridge report. Values are what the old radios wrote and the PDF reads. */
+export const RECOMMENDATION_NEXT_TEST = '1';
+export const RECOMMENDATION_NOT_THIS_YEAR = '2';
+export const RECOMMENDATION_TAKE_EXAM = '3';

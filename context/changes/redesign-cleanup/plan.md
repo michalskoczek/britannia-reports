@@ -278,17 +278,17 @@ Bring the conventions in line with the code and prove that nothing visible chang
 
 #### Automated
 
-- [x] 2.1 Compiled CSS of every touched component holds the same rules as after Phase 1, order of unrelated rules aside
-- [x] 2.2 `npm run lint` and `npm run build` pass
-- [x] 2.3 Unit tests pass
+- [x] 2.1 Compiled CSS of every touched component holds the same rules as after Phase 1, order of unrelated rules aside — 80ff90c
+- [x] 2.2 `npm run lint` and `npm run build` pass — 80ff90c
+- [x] 2.3 Unit tests pass — 80ff90c
 
 ### Phase 3: Share the copied code
 
 #### Automated
 
-- [ ] 3.1 One definition each of `RECOMMENDATION_TAKE_EXAM`, `isSet`, the plural rule and the animations provider
-- [ ] 3.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
-- [ ] 3.3 Unit tests pass, with no case lost except the removed `form-wrapper` spec
+- [x] 3.1 One definition each of `RECOMMENDATION_TAKE_EXAM`, `isSet`, the plural rule and the animations provider
+- [x] 3.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
+- [x] 3.3 Unit tests pass, with no case lost except the removed `form-wrapper` spec
 
 ### Phase 4: Documents and full verification
 

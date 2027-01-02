@@ -19,7 +19,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { CambridgeGroup, CambridgeSharedSettings } from '../cambridge-group';
 import { CambridgeGroupSettings } from '../../../model/cambridge-import.interface';
 import { toNativeDate } from '../../../helper/templates/calendar-date';
-import { pluralForm } from '../../../helper/cambridge/group-pdf/plural-form';
+import { pluralForm } from '../../../helper/plural-form';
 import { CambridgeGroupListComponent } from '../cambridge-group-list/cambridge-group-list.component';
 import { ButtonComponent } from '../../../shared/components/button/button.component';
 import { LayoutService } from '../../../shared/services/layout.service';
