@@ -22,12 +22,11 @@ import {
   homeworksMarks,
   involvementMarks,
   Marks,
-  marks,
   prepareToLectureMarks,
   pronunciationMarks,
   vocabularyMarks,
 } from '../shared/marks';
-import { additionalExamInformations, examsRecommendations, learningRecommendations } from '../shared/exams';
+import { additionalExamInformations, examsRecommendations } from '../shared/exams';
 import { image } from '../shared/images-base64';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ReportType } from '../shared/enum/report-type.enum';
@@ -251,13 +250,10 @@ export class SemestrReportComponent implements OnInit {
    */
   public readonly studentIdentity: Signal<StudentIdentity> = this.identityFields.asReadonly();
 
-  public readonly sexes: string[] = sexes;
   public readonly classes: { label: string; value: string }[] = classes;
   public readonly teachers: string[] = teachers;
   public readonly books: string[] = books;
   public readonly courses: string[] = courses;
-
-  public readonly marks: Marks[] = marks;
 
   public readonly pronunciationMarks: Marks[] = pronunciationMarks;
   public readonly vocabularyMarks: Marks[] = vocabularyMarks;
@@ -265,12 +261,9 @@ export class SemestrReportComponent implements OnInit {
   public readonly homeworksMarks: Marks[] = homeworksMarks;
   public readonly involvementMarks: Marks[] = involvementMarks;
   public readonly behaviourMarks: Marks[] = behaviourMarks;
-  public readonly frequencyMarks: Marks[] = frequencyMarks;
 
   public isCheckedBook = false;
   public isCheckedOwnTitle = false;
-
-  public learningRecommendations: string[] = learningRecommendations;
 
   public isChecked = false;
 
@@ -291,7 +284,6 @@ export class SemestrReportComponent implements OnInit {
     'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABICAIAAAD51HXFAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAACOSURBVHhe7dAxAQAwEAOh+jedrn8eQAJvHDpCR+gIHaEjdISO0BE6QkfoCB2hI3SEjtAROkJH6AgdoSN0hI7QETpCR+gIHaEjdISO0BE6QkfoCB2hI3SEjtAROkJH6AgdoSN0hI7QETpCR+gIHaEjdISO0BE6QkfoCB2hI3SEjtAROkJH6AgdoSN0hI5j+48/qHbII7vkAAAAAElFTkSuQmCC';
 
   protected readonly ReportType = ReportType;
-  protected readonly Sex = Sex;
   protected readonly examsRecommendations = examsRecommendations;
 
   /** Attendance marks carry no female variant, so this list never depends on `sex`. */
@@ -715,62 +707,6 @@ export class SemestrReportComponent implements OnInit {
   private syncBookVisibility(fields: ReportTemplateFields): void {
     this.isCheckedBook = fields.studentBookTitle !== null || fields.ownEducationMaterial === BOOK_FROM_LIST;
     this.isCheckedOwnTitle = fields.ownTitleStudentBook !== null || fields.ownEducationMaterial === OWN_BOOK_TITLE;
-  }
-
-  get comments(): FormArray {
-    return this.form.get('comments') as FormArray;
-  }
-
-  get recommendations(): FormArray {
-    return this.form.get('recommendations') as FormArray;
-  }
-
-  get listeningA1Array(): FormArray {
-    return this.form.get('listeningA1Array') as FormArray;
-  }
-
-  get writingAndReadingA1Array(): FormArray {
-    return this.form.get('writingAndReadingA1Array') as FormArray;
-  }
-
-  get speakingA1Array(): FormArray {
-    return this.form.get('speakingA1Array') as FormArray;
-  }
-
-  get listeningA2B1Array(): FormArray {
-    return this.form.get('listeningA2B1Array') as FormArray;
-  }
-
-  get readingA2B1Array(): FormArray {
-    return this.form.get('readingA2B1Array') as FormArray;
-  }
-
-  get writingA2B1Array(): FormArray {
-    return this.form.get('writingA2B1Array') as FormArray;
-  }
-
-  get speakingA2B1Array(): FormArray {
-    return this.form.get('speakingA2B1Array') as FormArray;
-  }
-
-  get listeningB2C1Array(): FormArray {
-    return this.form.get('listeningB2C1Array') as FormArray;
-  }
-
-  get readingB2C1Array(): FormArray {
-    return this.form.get('readingB2C1Array') as FormArray;
-  }
-
-  get useOfEnglishB2C1Array(): FormArray {
-    return this.form.get('useOfEnglishB2C1Array') as FormArray;
-  }
-
-  get writingB2C1Array(): FormArray {
-    return this.form.get('writingB2C1Array') as FormArray;
-  }
-
-  get speakingB2C1Array(): FormArray {
-    return this.form.get('speakingB2C1Array') as FormArray;
   }
 
   public onCheckboxChangeBook(): void {
@@ -1214,17 +1150,6 @@ export class SemestrReportComponent implements OnInit {
             ],
           ],
         },
-      };
-    } else {
-      return {};
-    }
-  }
-
-  private recommendationToExamCambridge(form: FormGroup): any {
-    if (form.getRawValue().recommendationToCambridgeExam) {
-      return {
-        text: 'Na podstawie grudniowej sesji egzaminacyjno-diagnostycznej wystawiamy wstępną rekomendację do podejścia do egzaminu Cambridge na koniec roku szkolnego.',
-        style: 'recommendation',
       };
     } else {
       return {};

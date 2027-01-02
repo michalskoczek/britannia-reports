@@ -33,7 +33,7 @@
 
 // Repeated in-form actions — "add a row", "add a comment". Deliberately lower emphasis than the
 // primary variant so they do not compete with the form's submit button. The fill is the same token
-// the `app-section-title` bar uses, so the two read as one family.
+// the `app-report-section` bar uses, so the two read as one family.
 //
 // Equal specificity with `.button`, so these win on source order. Keep them below it.
 .button--secondary {

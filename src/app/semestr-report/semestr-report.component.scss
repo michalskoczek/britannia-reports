@@ -220,16 +220,3 @@ $mat-subscript-height: 22px;
     }
   }
 }
-
-// Kept although this form has no `mat-radio-button` any more: the block escapes the component and
-// the Cambridge and year-end forms still render radios, so removing it is a visual change there.
-::ng-deep .mat-mdc-radio-button .mdc-radio {
-  padding: 8px 2px 8px 16px;
-}
-
-// Deliberately kept, despite escaping this component: it was the only source of the Teddy Eddie tables'
-// 38px row height. No report renders a `mat-table` since `S-11`; removing it is a follow-up of its own.
-// See `docs/design-language.md` §3.
-::ng-deep .mat-mdc-row {
-  height: 38px !important;
-}

@@ -269,10 +269,10 @@ Bring the conventions in line with the code and prove that nothing visible chang
 
 #### Automated
 
-- [ ] 1.1 No removed key or symbol is referenced in `src/` or `test/`
-- [ ] 1.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
-- [ ] 1.3 Unit tests pass, i18n parity included
-- [ ] 1.4 Compiled CSS differs only by the removed blocks and files
+- [x] 1.1 No removed key or symbol is referenced in `src/` or `test/`
+- [x] 1.2 `npm run lint`, `npx tsc --noEmit` and `npm run build` pass
+- [x] 1.3 Unit tests pass, i18n parity included
+- [x] 1.4 Compiled CSS differs only by the removed blocks and files
 
 ### Phase 2: Share the copied styles
 

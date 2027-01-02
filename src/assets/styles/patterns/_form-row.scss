@@ -8,8 +8,8 @@ $phone-field-gap: 20px;
 // older report forms can drop their Bootstrap grid columns without hand-rolling the same rules three
 // times.
 //
-// Both mixins emit declarations only and carry no selector of their own, matching the convention
-// `data-table-empty-cell` set: the consumer keeps its own nesting.
+// Both mixins emit declarations only and carry no selector of their own: the consumer keeps its own
+// nesting.
 
 // A row of form controls. Wraps on overflow so a narrow viewport degrades instead of overflowing.
 @mixin form-row($gap: ds.$distance-16) {

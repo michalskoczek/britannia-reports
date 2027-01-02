@@ -16,7 +16,6 @@ import pdfMake from 'pdfmake/build/pdfmake';
 // @ts-expect-error pdfFont
 import pdfFonts from 'pdfmake/build/vfs_fonts';
 import { classes, teachers, books, courses } from '../shared/select-values';
-import { Marks, marks } from '../shared/marks';
 import { baner } from '../shared/baner-base64';
 import {
   certificationPurpose,
@@ -156,7 +155,6 @@ export class YearReportComponent implements OnInit {
   public readonly teachers: string[] = teachers;
   public readonly books: string[] = books;
   public readonly courses: string[] = courses;
-  public readonly marks: Marks[] = marks;
 
   /**
    * The path's school years, the first one being the year the report is written in. Read once, when
@@ -167,15 +165,6 @@ export class YearReportComponent implements OnInit {
   public classesInSchool: string[] = classesInSchool;
   public certificationPurpose: string[] = certificationPurpose;
   public schoolExam: string[] = schoolExam;
-
-  public parentDecisionValues: { label: string; value: string }[] = parentDecisionValues;
-  public certificationPurposeOnThisYear: { label: string; value: string }[] = certificationPurposeOnThisYear;
-  public markEvaluations: { label: string; value: string }[] = markEvaluations;
-  public recommendationsInNextYear: { label: string; value: string }[] = recommendationsInNextYear;
-  public readinessToContinueOnNextLevelOptions: { label: string; value: string }[] =
-    readinessToContinueOnNextLevelOptions;
-
-  public readonly examsRecommendations: { label: string; value: string }[] = examsRecommendationsInTable;
 
   public isCheckedBook = false;
   public isCheckedOwnTitle = false;
