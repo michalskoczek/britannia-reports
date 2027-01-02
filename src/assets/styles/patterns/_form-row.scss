@@ -4,6 +4,9 @@
 // (`LayoutService.isPhone`). The same as between the selects of a school-year card.
 $phone-field-gap: 20px;
 
+// The height of the line Material keeps under a form field for its hint or error.
+$mat-subscript-height: 22px;
+
 // The flex row the Teddy Eddie form used (its form component, removed in `S-11`), generalized so the three
 // older report forms can drop their Bootstrap grid columns without hand-rolling the same rules three
 // times.

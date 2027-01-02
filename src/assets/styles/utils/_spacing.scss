@@ -11,3 +11,8 @@ $header-height-desktop: 64px;
 $header-strip: $distance-16;
 $header-pinned-offset: $header-strip + $header-height + $distance-16;
 $header-pinned-offset-desktop: $header-strip + $header-height-desktop + $distance-16;
+// The report-type bar above a report below `$desktop`, and the shell's gap under it.
+$report-bar-height: 44px;
+$shell-gap: 14px;
+// What the shell leaves above the report from `$desktop`.
+$shell-top-desktop: 20px;

@@ -1,5 +1,8 @@
 @forward "patterns/card";
+@forward "patterns/context-strip";
 @forward "patterns/form-row";
+@forward "patterns/path-card";
+@forward "patterns/visually-hidden";
 
 @mixin flex-center {
   display: flex;

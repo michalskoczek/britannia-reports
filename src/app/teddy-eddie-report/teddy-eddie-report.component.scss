@@ -1,8 +1,8 @@
 @use "../../assets/styles/utils/index" as ds;
 @use "../../assets/styles/mixins" as *;
 
-// Copied from `year-report.component.scss` (S-10), as S-10 copied the semester form's: the two forms
-// share the layout but not a stylesheet yet.
+// The layout of `year-report.component.scss` (S-10). The context strip and the path cards are shared
+// patterns; the rest is still a copy.
 
 // The shell sizes the column (full width on a phone, 760 px centred on a tablet, the report area
 // from 1024 px); the bottom padding keeps the last section clear of the fixed download button.
@@ -40,60 +40,7 @@
   }
 }
 
-// The context strip: the picker and the template panel, side by side from 1024 px and stacked below,
-// as in the semester form (which adds the period).
-.context-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: ds.$distance-16 ds.$distance-24;
-
-  @include ds.breakpoint-max-desktop() {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-
-    // Stacked, a column's flex basis would become its height.
-    > .context-column {
-      flex: none;
-    }
-  }
-
-  // A column that may wrap is as wide as its longest name, which scrolls the page sideways.
-  @include ds.breakpoint-max-tablet() {
-    flex-wrap: nowrap;
-  }
-}
-
-.context-column {
-  min-width: 0;
-
-  @include ds.breakpoint-max-desktop() {
-    padding: 12px 0;
-
-    & + & {
-      border-top: 1px solid ds.$black-06;
-    }
-  }
-}
-
-.context-column--student {
-  flex: 1 1 260px;
-
-  // Below 1024 px the card's collapse button sits over the top right corner of the strip.
-  @include ds.breakpoint-max-desktop() {
-    padding-right: 44px;
-  }
-}
-
-.context-column--template {
-  flex: 1 1 300px;
-}
-
-// The quick-add form lives inside the picker, so while it is open the picker takes the whole strip.
-.context-strip:has(.student-picker-quick-add) .context-column--student {
-  flex-basis: 100%;
-}
+@include context-strip;
 
 // A year left out of the report fades, so the teacher sees at a glance what the PDF will not show;
 // the switch itself stays at full strength.
@@ -106,56 +53,7 @@
   font: 400 12px ds.$font;
 }
 
-// Both paths, as in the year form: one bordered card per school year, the year and the age or class
-// with the switch on top, the selects in a grid under them (stacked on a phone).
-.path-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-bottom: ds.$distance-24;
-}
-
-.path-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 10px 10px 18px ds.$distance-16;
-  border: 1px solid ds.$britannia-background;
-  border-radius: ds.$radius-20;
-}
-
-.path-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  min-height: 36px;
-}
-
-.path-year {
-  color: ds.$britannia-blue;
-  font: 600 15px ds.$font;
-}
-
-.path-class {
-  color: ds.$black-60;
-  font: 400 13px ds.$font;
-}
-
-.spacer {
-  flex: 1;
-}
-
-// Right-aligned also when a phone wraps it under the year.
-.path-head .skip-toggle {
-  margin-left: auto;
-}
-
-.path-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 20px ds.$distance-16;
-}
+@include path-cards;
 
 .empty-note {
   margin: 0 0 ds.$distance-24;
