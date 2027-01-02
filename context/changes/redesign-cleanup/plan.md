@@ -294,16 +294,16 @@ Bring the conventions in line with the code and prove that nothing visible chang
 
 #### Automated
 
-- [x] 4.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` and the development build pass
-- [x] 4.2 Unit tests pass
-- [x] 4.3 E2E pass on the local stack, `report-phone-width.spec.ts` included
-- [x] 4.4 Eight "after" PDFs match the "before" set (`docs/pdf-fidelity-check.md`)
-- [x] 4.5 Documents name no removed file, mixin or component
-- [x] 4.6 Built-in browser check at 390, 820 and 1280 px in Polish and English, with a clean console
+- [x] 4.1 `npm run lint`, `npx tsc --noEmit`, `npm run build` and the development build pass — c8b0ce2
+- [x] 4.2 Unit tests pass — c8b0ce2
+- [x] 4.3 E2E pass on the local stack, `report-phone-width.spec.ts` included — c8b0ce2
+- [x] 4.4 Eight "after" PDFs match the "before" set (`docs/pdf-fidelity-check.md`) — c8b0ce2
+- [x] 4.5 Documents name no removed file, mixin or component — c8b0ce2
+- [x] 4.6 Built-in browser check at 390, 820 and 1280 px in Polish and English, with a clean console — c8b0ce2
 
 #### Manual
 
-- [x] 4.7 The four report forms, a Cambridge group from a CSV file, the student panel and the grade scale look as before
+- [x] 4.7 The four report forms, a Cambridge group from a CSV file, the student panel and the grade scale look as before — c8b0ce2
 
 ### PDF fidelity check
 
